@@ -74,6 +74,12 @@ extern char *mes_date_month_name[];
 void mes_util_string_put(void *s, int c);
 void mes_util_string_puts(void *s, const char *str);
 void mes_util_string_puti(void *s, int v, int width, int base);
+typedef struct MesDStr {
+    unsigned short *chars;
+    int len;
+} MesDStr;
+int mes_util_digit(int c);
+int mes_util_streq3(const unsigned short *a, const char *b, int n);
 MesDate *mes_date_new(MesContext *ctx)
 {
     MesDate *d = mes_gc_alloc(ctx, 7);
@@ -343,7 +349,133 @@ MesValue mes_date_string(MesContext *ctx, MesDate *d, int date, int time, int lo
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_date", mes_date_from_string);
+MesDate *mes_date_from_string(MesContext *ctx, MesValue s)
+{
+    MesValue str;
+    MesDate *d;
+    MesDate *ret;
+    unsigned short *cp;
+    int len;
+    int n;
+    int c;
+    int k;
+    int sign;
+    int gmtoff;
+    int nozone;
+
+    str = mes_eval_to_string(ctx, s);
+    ret = NULL;
+    if ((str & 3) == 3) {
+        *--ctx->sp = str;
+        d = mes_date_new(ctx);
+        d->valid = 1;
+        *--ctx->sp = (MesValue)d;
+        nozone = 0;
+        sign = 0;
+        gmtoff = mes_date_local_gmtoff;
+        len = ((MesDStr *)(str & ~3))->len;
+        cp = ((MesDStr *)(str & ~3))->chars;
+        while (len > 0) {
+            if (mes_util_digit(*cp) >= 0) {
+                n = 0;
+                while (len > 0 && (k = mes_util_digit(*cp)) >= 0) {
+                    n = n * 10 + k;
+                    cp++;
+                    len--;
+                }
+                if (sign != 0) {
+                    gmtoff = (n / 100 * 60 + n % 100) * sign * 60;
+                    sign = 0;
+                } else if (n >= 100) {
+                    d->year = n;
+                } else if (d->year < 0 && n >= 32) {
+                    d->year = n + 1900;
+                } else if (d->month < 0 && n > 0) {
+                    d->month = n;
+                } else if (d->mday < 0 && n > 0) {
+                    d->mday = n;
+                } else if (d->hours < 0) {
+                    d->hours = n;
+                } else if (d->minutes < 0) {
+                    d->minutes = n;
+                } else if (d->seconds < 0) {
+                    d->seconds = n;
+                }
+            } else if (len >= 2 && mes_util_streq3(cp, "am", 2)) {
+                cp += 2;
+                len -= 2;
+                if (d->hours == 12)
+                    d->hours = 0;
+                else if (d->hours > 12)
+                    d->valid = 0;
+            } else if (len >= 2 && mes_util_streq3(cp, "pm", 2)) {
+                cp += 2;
+                len -= 2;
+                if (d->hours < 12)
+                    d->hours += 12;
+                else if (d->hours > 12)
+                    d->valid = 0;
+            } else if (len >= 3 && mes_util_streq3(cp, "gmt", 3)) {
+                len -= 3;
+                cp += 3;
+                if (len > 0) {
+                    c = *cp;
+                    if (c == '+' || c == '-') {
+                        sign = c == '+' ? 1 : -1;
+                        cp++;
+                        len--;
+                    } else {
+                        nozone = 1;
+                    }
+                } else {
+                    nozone = 1;
+                }
+            } else if (len >= 3 && mes_util_streq3(cp, (const char *)mes_date_local_zone, 3)) {
+                cp += 3;
+                len -= 3;
+                gmtoff = mes_date_local_gmtoff;
+            } else if (len >= 3) {
+                for (n = 0; n < 12; n++) {
+                    if (mes_util_streq3(cp, mes_date_month_name[n], 3)) {
+                        if (d->month > 0 && d->mday < 0)
+                            d->mday = d->month;
+                        d->month = n + 1;
+                        cp += 3;
+                        len -= 3;
+                        break;
+                    }
+                }
+                if (n == 12) {
+                    len--;
+                    cp++;
+                }
+            } else {
+                len--;
+                cp++;
+            }
+        }
+        if (d->year < 0)
+            d->year = 0;
+        if (d->month < 0)
+            d->month = 1;
+        if (d->mday < 0)
+            d->mday = 1;
+        if (d->hours < 0)
+            d->hours = 0;
+        if (d->minutes < 0)
+            d->minutes = 0;
+        if (d->seconds < 0)
+            d->seconds = 0;
+        if (!nozone) {
+            d->gmtoff = gmtoff;
+            if (gmtoff == mes_date_local_gmtoff)
+                d->zone = mes_date_local_zone;
+        }
+        ctx->sp += 2;
+        ret = d;
+    }
+    return ret;
+}
 
 MesDate *mes_date_from_value(MesContext *ctx, MesValue v)
 {
