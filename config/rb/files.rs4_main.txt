@@ -260,7 +260,10 @@ rodata 0x108D50 src/net/saru_petit_network_host
 0x99374 load_bmp        1.9.2           load_bmp.c
 0x99F20 load_tga        1.9.2           load_tga.c
 0x9A4DC load_tm2        1.9.2           load_tm2.c
-0x9AA2C libwave         1.9.2           libwave.c
+# libwave: .comment says 1.9.2, but func_0009B950/func_0009C48C keep loop invariants in s-registers
+# (base+48, 0x100000) that only the larger loop.c hoisting threshold of the 1.11.0 tree reproduces
+# (FINDINGS "psp-gcc 1.11.0": unfixed VFPU registers); every other function compiles the same with both.
+0x9AA2C libwave         1.11.0          libwave.c
 0x9C7A0 libsas          1.9.2           libsas.c
 # SCEA SCERT network library (one STT_FILE "Please do not hack this library file. Thanks.
 # SCEA SCERT"): objects from each file's static rcsid ("$Header: /projects/rtime/CVS/<path>,v")
