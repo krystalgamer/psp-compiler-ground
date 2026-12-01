@@ -152,8 +152,6 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeGameFind",
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeGameFind", InitLANFindReply);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeGameFind", OnReceivedLANFindRequest);
-
 typedef struct { int w[0x12]; } LFBlob;
 typedef struct {
     int a0; int a4; int a8; int aC;
@@ -164,7 +162,51 @@ typedef struct {
     unsigned short s0, s2; int b4; unsigned int addr; char name[0x10]; int b1C, b20;
     int b24, b28, b2C, b30, b34, b38, b3C, b40; LFBlob blob; int y[8];
 } LFResult;
+typedef struct {
+    int r0; int r4; int r8; unsigned int rC; int r10; int r14; int r18; int r1C; int r20; int r24;
+    LFBlob blob; int x[8]; int r90;
+} LFRequestQ;
 extern char D_0010E058[];
+int OnReceivedLANFindRequest(LFResult *d, LFRequestQ *s)
+{
+    int t0 = s->r0;
+    int t4 = s->r4;
+    int f;
+    d->b20 = t0;
+    f = s->r8;
+    d->b1C = t4;
+    if (f != 0) {
+        d->addr = s->rC;
+        sprintf(d->name, D_0010E058, s->rC >> 24, (s->rC >> 16) & 0xFF, s->rC & 0xFFFF);
+        {
+        int u10 = s->r10, u1C = s->r1C;
+        d->b24 = u10;
+        d->b38 = u1C;
+        }
+        d->b28 = s->r14;
+        d->b2C = s->r18;
+        d->b30 = s->r1C;
+        d->b34 = s->r20;
+        {
+        int u20 = s->r20, u24 = s->r24;
+        d->b3C = u20;
+        d->b40 = u24;
+        }
+        d->blob = s->blob;
+        d->y[0] = s->x[0];
+        d->y[1] = s->x[1];
+        d->y[2] = s->x[2];
+        d->y[3] = s->x[3];
+        d->y[4] = s->x[4];
+        d->y[5] = s->x[5];
+        d->y[6] = s->x[6];
+        d->y[7] = s->x[7];
+        d->b4 = s->r90;
+    }
+    return 0;
+}
+
+
 int OnReceivedLANFindReply(LFResult *d, LFReply *s)
 {
     d->addr = s->addr;
