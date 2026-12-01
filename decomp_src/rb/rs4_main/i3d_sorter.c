@@ -1,6 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 #include "m2c_macros.h"
+/* STAND-IN: the middleware's ins acts as a volatile asm (scheduling barrier, never hoisted or put in a delay slot);
+   __builtin_allegrex_ins doesn't with our cc1 (tmp/mw3/NOTES.md) */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 
 #ifndef NULL
@@ -122,7 +125,21 @@ int I3dRender__SortTagCmdProc_ClearState(char *r, char *t)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_sorter", I3dRender__SortTagCmdProc_ClearStateAndSendPacket);
+typedef struct { int pad[4]; int idx; unsigned int addr; void *next; } I3dSTagCS;
+typedef struct { int pad; unsigned int *pk; int state[1]; } I3dRSState;
+int I3dRender__SortTagCmdProc_ClearStateAndSendPacket(char *r, I3dSTagCS *t)
+{
+	I3dRSState *st = (I3dRSState *)(r + 0x1E4);
+	unsigned int *pk = st->pk;
+	unsigned int a;
+	st->state[t->idx] = 0;
+	a = __builtin_allegrex_ext(t->addr, 0, 30);
+	pk[0] = 0x10000000 | __builtin_allegrex_ext(a, 8, 20);
+	pk[1] = I3D_INS(0x08000000, a, 0, 24);
+	pk = t->next;
+	st->pk = pk;
+	return 0;
+}
 
 int I3dTtyPrintf();
 int I3dRender__SortTagCmdProc_LogMsg(void *r, char *t)

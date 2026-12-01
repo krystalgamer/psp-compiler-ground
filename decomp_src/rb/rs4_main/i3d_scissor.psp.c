@@ -479,7 +479,22 @@ unsigned int *I3dGuPatchPrim_PSP(unsigned int *p, int prim)
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuDrawBezier_PSP);
+unsigned int *I3dGuDrawBezier_PSP(unsigned int *p, int vtype, int ucount, int vcount, const void *indices, const void *vertices)
+{
+    unsigned int v;
+    p[0] = 0x12000000 | vtype;
+    p[1] = 0x10000000 | __builtin_allegrex_ext((unsigned int)vertices, 8, 20);
+    p += 2;
+    if (indices) {
+        v = I3D_INS(0x02000000, (unsigned int)indices, 0, 24);
+        *p++ = v;
+    }
+    v = I3D_INS(0x01000000, (unsigned int)vertices, 0, 24);
+    p[0] = v;
+    v = I3D_INS(0x05000000 | ucount, vcount, 8, 8);
+    p[1] = v;
+    return p + 2;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -499,7 +514,15 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuLight_PSP);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuLightSpot_PSP);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuLightColor_PSP);
+unsigned int *I3dGuLightColor_PSP(unsigned int *p, int light, int type, unsigned int color)
+{
+    unsigned int v;
+    if (type == 1) v = 0x8F;
+    else if (type == 2) v = 0x90;
+    else v = 0x91;
+    *p = I3D_INS((v + light * 3) << 24, color, 0, 24);
+    return p + 1;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuDepthRange_PSP);
 
