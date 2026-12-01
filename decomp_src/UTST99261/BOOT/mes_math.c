@@ -35,6 +35,9 @@ extern const double D_0013B950;
 extern const double D_0013B9C0;
 extern const double D_0013B9A0;
 
+extern const double D_0013B958, D_0013B960, D_0013B968, D_0013B970;
+extern const double D_0013B978, D_0013B980, D_0013B988, D_0013B990;
+double atan2(double y, double x);
 MesValue mes_math_abs(MesContext *ctx, MesValue v)
 {
     MesValue n = mes_eval_to_number(ctx, v);
@@ -104,7 +107,55 @@ MesValue mes_math_atan(MesContext *ctx, MesValue v)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_math", mes_math_atan2);
+MesValue mes_math_atan2(MesContext *ctx, MesValue vy, MesValue vx)
+{
+    MesValue y;
+    MesValue x;
+    double yd;
+    double xd;
+
+    y = mes_eval_to_number(ctx, vy);
+    yd = mes_num(y);
+    x = mes_eval_to_number(ctx, vx);
+    xd = mes_num(x);
+    if (y == 0x1C || x == 0x1C)
+        return 0x1C;
+    if ((y == 0x14 || yd > 0) && (x == 1 || x == 0x10))
+        return mes_number_alloc(ctx, D_0013B958);
+    if (y == 1) {
+        if (x == 0x10 || xd < 0)
+            return mes_number_alloc(ctx, D_0013B960);
+        return 1;
+    }
+    if (y == 0x10) {
+        if (x == 0x10 || xd < 0)
+            return mes_number_alloc(ctx, D_0013B968);
+        return 0x10;
+    }
+    if ((y == 0x18 || yd < 0) && (x == 1 || x == 0x10))
+        return mes_number_alloc(ctx, D_0013B970);
+    if (y != 0x14 && y != 0x18 && yd > 0 && x == 0x14)
+        return 1;
+    if (y != 0x14 && y != 0x18 && yd > 0 && x == 0x18)
+        return mes_number_alloc(ctx, D_0013B960);
+    if (y != 0x14 && y != 0x18 && yd < 0 && x == 0x14)
+        return 0x10;
+    if (y != 0x14 && y != 0x18 && yd < 0 && x == 0x18)
+        return mes_number_alloc(ctx, D_0013B968);
+    if (y == 0x14 && x != 0x14 && x != 0x18)
+        return mes_number_alloc(ctx, D_0013B958);
+    if (y == 0x18 && x != 0x14 && x != 0x18)
+        return mes_number_alloc(ctx, D_0013B970);
+    if (y == 0x14 && x == 0x14)
+        return mes_number_alloc(ctx, D_0013B978);
+    if (y == 0x14 && x == 0x18)
+        return mes_number_alloc(ctx, D_0013B980);
+    if (y == 0x18 && x == 0x14)
+        return mes_number_alloc(ctx, D_0013B988);
+    if (y == 0x18 && x == 0x18)
+        return mes_number_alloc(ctx, D_0013B990);
+    return mes_number_alloc(ctx, atan2(yd, xd));
+}
 
 MesValue mes_math_ceil(MesContext *ctx, MesValue v)
 {
