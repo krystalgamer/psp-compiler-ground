@@ -687,7 +687,16 @@ int NetIJoin(int *a, int *st)
     return r;
 }
 
-typedef struct { int on; char *ci; char name[12]; unsigned int cidx; unsigned int sidx; int x1C; int x20; int x24; int x28; int x2C; int x30; int x34; int x38; int x3C; int x40; int x44; } DmeJoinParams;
+typedef void (*DmeJoinCb1C)(void *);
+typedef int (*DmeJoinCb20)(void *, int);
+typedef void (*DmeJoinCb28)(void *, void *);
+typedef void (*DmeJoinCb30)(void *, int, int);
+typedef void (*DmeJoinCb38)(int, void *);
+typedef void (*DmeJoinCb40)(void *, int, void *);
+struct DmeObjList;
+/* callback/user-data pairs: the pointer vs int alias sets explain the interleaved copy in NetJoin2 */
+typedef struct { int on; char *ci; char name[12]; unsigned int cidx; unsigned int sidx; DmeJoinCb1C x1C; DmeJoinCb20 x20; int x24;
+                 DmeJoinCb28 x28; int x2C; DmeJoinCb30 x30; int x34; DmeJoinCb38 x38; int x3C; DmeJoinCb40 x40; int x44; } DmeJoinParams;
 typedef enum { DME_CST_0 } DmeCliState;
 typedef struct { char p0[0xC]; DmeCliState state; int cidx; int sidx; int p18; int master; int active; } DmeCliInfo;
 typedef struct { unsigned int bits[8]; int base; int end; } DmeBitMaskJ;
@@ -712,7 +721,7 @@ int NetJoin2(DmeJoinParams *p)
     DmeCliInfo *st;
     int me;
     int i, n;
-    int cb;
+    DmeJoinCb20 cb;
 
     if (p == NULL) return 0x17;
     if (p->on == 0) return 0x26;
@@ -725,34 +734,20 @@ int NetJoin2(DmeJoinParams *p)
     if (gObjectInterface.p138 != 0) return 0x10;
     if (*(int *)(ci + 0x468) == 4) return 0xF;
     if (*(int *)(ci + 0x454) != 1) return 0x17;
-    /* STAND-IN: explicit local copies reproduce the orig load/store interleave (all fields int, aliasing) */
-    {
-    int t24, t2C, t28, t30, t34, t38, t40, t3C, t1C, t44;
-    t24 = p->x24;
-    GI(0x144) = t24;
-    t2C = p->x2C;
-    t28 = p->x28;
-    t30 = p->x30;
-    GP(0x14C) = t2C;
-    t34 = p->x34;
-    t38 = p->x38;
-    t40 = p->x40;
-    GP(0x154) = t34;
-    t3C = p->x3C;
-    t1C = p->x1C;
-    GP(0x148) = t28;
-    *(int *)(ci + 0x47C) = t3C;
-    t44 = p->x44;
-    GP(0x150) = t30;
-    *(int *)(ci + 0x478) = t38;
-    *(int *)(ci + 0x480) = t40;
-    *(int *)(ci + 0x484) = t44;
-    GP(0x13C) = t1C;
-    GI(0x140) = cb;
-    *(int *)((char *)gObjectInterfacePtr + 0x120) = 0;
-    GP(0x138) = (int)ci;
-    *(int *)((char *)gObjectInterfacePtr + 0x134) = 0;
-    }
+    GI(0x144) = p->x24;
+    *(DmeJoinCb28 *)((char *)gObjectInterfacePtr + 0x148) = p->x28;
+    GP(0x14C) = p->x2C;
+    *(DmeJoinCb30 *)((char *)gObjectInterfacePtr + 0x150) = p->x30;
+    GP(0x154) = p->x34;
+    *(DmeJoinCb38 *)(ci + 0x478) = p->x38;
+    *(int *)(ci + 0x47C) = p->x3C;
+    *(DmeJoinCb40 *)(ci + 0x480) = p->x40;
+    *(int *)(ci + 0x484) = p->x44;
+    *(DmeJoinCb1C *)((char *)gObjectInterfacePtr + 0x13C) = p->x1C;
+    *(DmeJoinCb20 *)((char *)&gObjectInterface + 0x140) = cb;
+    *(struct DmeObjList **)((char *)gObjectInterfacePtr + 0x120) = NULL;
+    *(char **)((char *)gObjectInterfacePtr + 0x138) = ci;
+    *(struct DmeObjList **)((char *)gObjectInterfacePtr + 0x134) = NULL;
     InitObjectUpdateList();
     c = NetCreateClient(ci, *(int *)(ci + 0x404));
     if (c == NULL) return 0x16;
