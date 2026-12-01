@@ -55,6 +55,13 @@ NAMED = {
         "zzzzdummy": ("pre_release_fws.zip", "102_selfboot/kd/zzzzdummy.dat"),
         "lflash_write": ("pre_release_fws.zip", "102_selfboot/lflash_write.prx"),
     },
+    # WipEout Pulse beta (2007-05-31) game-sharing module: psp-gcc
+    # 1.11.0.internal with symbols and DWARF (Sony's adhoc_stick_server
+    # sample, SDK libgu/libgum, newlib, libgcc)
+    "wipeout": {
+        "SHARE": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/WipEout Pulse (Europe) (En,Fr,De,Es,It) "
+                  "(Beta) (v0.02) (2007-05-31)/USRDIR/UCET00713/GSHARE/SHARE.BIN"),
+    },
 }
 
 

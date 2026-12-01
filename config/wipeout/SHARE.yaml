@@ -1,0 +1,216 @@
+name: SHARE (wipeout)
+sha1: 2b206dbc79e10fdf00c8496be778e7ed8c0902fc
+options:
+  basename: SHARE
+  target_path: tmp/baserom/wipeout/SHARE.prx
+  elf_path: tmp/build/wipeout/SHARE.elf
+  base_path: ../..
+  platform: psp
+  compiler: GCC
+
+  asm_path: tmp/asm/wipeout/SHARE
+  src_path: decomp_src/wipeout/SHARE
+  build_path: tmp/build/wipeout
+  ld_script_path: tmp/build/wipeout/SHARE.ld
+  cache_path: tmp/build/wipeout/.splat_cache.SHARE
+  symbol_addrs_path:
+    - config/wipeout/symbol_addrs.SHARE.txt
+    - tmp/build/wipeout/prx_syms.SHARE.txt
+  reloc_addrs_path: [tmp/build/wipeout/reloc_addrs.SHARE.txt]
+  asset_path: tmp/assets/wipeout/SHARE
+  extensions_path: tools/splat_ext
+  undefined_funcs_auto_path: tmp/build/wipeout/undefined_funcs_auto.SHARE.txt
+  undefined_syms_auto_path: tmp/build/wipeout/undefined_syms_auto.SHARE.txt
+
+  find_file_boundaries: false
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  migrate_rodata_to_functions: true
+  use_legacy_include_asm: false
+  generate_asm_macros_files: false
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  asm_end_label: endlabel
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  gp_value: 0x8830
+  add_set_gp_64: false
+  named_regs_for_c_funcs: false
+  ld_bss_is_noload: true
+  emit_subalign: false
+  ld_align_segment_vram_end: false
+  ld_align_section_vram_end: false
+  disasm_unknown: true
+  global_vram_start: 0x0
+  global_vram_end: 0x83D380
+
+segments:
+  - [0x0, bin, elf_header]
+  - name: SHARE
+    type: code
+    start: 0xC0
+    vram: 0x0
+    subsegments:
+      - { start: 0xC0, type: asm, name: init, linker_section: .init }
+      - { start: 0xE4, type: prxpad, order: .text }
+      - [0x100, asm, asm/text_40]
+      - [0x1E8, c, crt0]
+      - [0x5B0, c, adhoc_stick_server/gamesharing_utility]
+      - [0x82C, c, adhoc_stick_server/handler]
+      - [0xAB0, c, adhoc_stick_server/load_modules]
+      - [0xB94, c, adhoc_stick_server/main]
+      - [0x1DCC, c, adhoc_stick_server/net]
+      - [0x298C, c, adhoc_stick_server/network_utility]
+      - [0x2DA8, c, libgum]
+      - [0x69DC, c, libgu]
+      - [0xA270, c, font]
+      - [0xA76C, c, newlib/libm/math/sf_cos]
+      - [0xA834, c, newlib/libm/math/sf_sin]
+      - [0xA900, c, newlib/libm/math/wf_sqrt]
+      - [0xAA30, c, newlib/libm/math/ef_rem_pio2]
+      - [0xAD80, c, newlib/libm/math/ef_sqrt]
+      - [0xAEA4, c, newlib/libm/math/kf_cos]
+      - [0xAFC4, c, newlib/libm/math/kf_rem_pio2]
+      - [0xB784, c, newlib/libm/math/kf_sin]
+      - [0xB858, c, newlib/libm/common/s_matherr]
+      - [0xB860, c, newlib/libm/math/sf_fabs]
+      - [0xB874, c, newlib/libm/math/sf_floor]
+      - [0xB950, c, newlib/libm/math/sf_isnan]
+      - [0xB964, c, newlib/libm/common/sf_scalbn]
+      - [0xBA7C, c, newlib/libm/common/sf_copysign]
+      - [0xBA9C, c, libgcc/fp-bit/__extendsfdf2]
+      - [0xBAE8, c, libgcc/dp-bit/__make_dp]
+      - [0xBB1C, c, libgcc/dp-bit/__truncdfsf2]
+      - [0xBB94, c, libgcc/fp-bit/__unpack_f]
+      - [0xBC58, c, libgcc/fp-bit/__make_fp]
+      - [0xBC88, c, libgcc/dp-bit/__pack_d]
+      - [0xBEF0, c, libgcc/dp-bit/__unpack_d]
+      - [0xC004, c, libgcc/fp-bit/__pack_f]
+      - [0xC134, c, kernel_bridge]
+      - [0xC7AC, c, newlib/libc/sys/psp/atexit]
+      - [0xC880, c, newlib/libc/errno/errno]
+      - [0xC89C, asm, asm/text_C7DC]
+      - [0xC8C0, c, newlib/libc/sys/psp/exit]
+      - [0xC9A4, asm, asm/text_C8E4]
+      - [0xC9C0, c, newlib/libc/sys/psp/getreent]
+      - [0xC9E8, c, newlib/libc/stdlib/mallocr/malloc_extend_top]
+      - [0xD158, c, newlib/libc/string/memcmp]
+      - [0xD1DC, c, newlib/libc/machine/mips/memset]
+      - [0xD294, c, newlib/libc/sys/psp/mlock]
+      - [0xD30C, asm, asm/text_D24C]
+      - [0xD340, c, newlib/libc/sys/psp/modreent]
+      - [0xD7B4, asm, asm/text_D6F4]
+      - [0xD7C0, c, newlib/libc/stdio/printf]
+      - [0xD850, c, newlib/libc/stdio/puts]
+      - [0xD904, c, newlib/libc/reent/reent]
+      - [0xDC10, c, newlib/libc/reent/sbrkr]
+      - [0xDC6C, c, newlib/libc/stdio/sprintf]
+      - [0xDD54, c, newlib/libc/machine/mips/strlen]
+      - [0xDD6C, c, newlib/libc/machine/mips/strncpy]
+      - [0xDEF4, c, newlib/libc/stdio/vfprintf]
+      - [0xFD1C, c, newlib/libc/stdlib/wcrtomb]
+      - [0xFDD8, c, newlib/libc/stdlib/wcsrtombs]
+      - [0xFF90, c, newlib/libc/stdlib/wctomb_r]
+      - [0x103B0, c, newlib/libc/stdio/wsetup]
+      - [0x104D0, c, newlib/libc/stdlib/dtoa]
+      - [0x11B64, c, newlib/libc/stdio/fflush]
+      - [0x11C60, c, newlib/libc/stdio/findfp]
+      - [0x11ED8, c, newlib/libc/stdlib/mallocr/_free_r]
+      - [0x12290, c, newlib/libc/stdio/fvwrite]
+      - [0x12670, c, newlib/libc/stdio/fwalk]
+      - [0x12778, c, newlib/libc/locale/locale]
+      - [0x12888, c, newlib/libc/stdio/makebuf]
+      - [0x129F0, c, newlib/libc/stdlib/malloc]
+      - [0x12A50, c, newlib/libc/string/memchr]
+      - [0x12B38, c, newlib/libc/machine/mips/memcpy]
+      - [0x12C44, asm, asm/text_12B84]
+      - [0x12C80, c, newlib/libc/sys/psp/memmove]
+      - [0x12F68, asm, asm/text_12EA8]
+      - [0x12F80, c, newlib/libc/stdlib/mprec]
+      - [0x13E8C, c, newlib/libc/stdlib/mallocr/_realloc_r]
+      - [0x143E4, c, newlib/libm/math/s_isinf]
+      - [0x14418, c, newlib/libm/math/s_isnan]
+      - [0x1443C, c, newlib/libc/stdio/stdio]
+      - [0x145E8, c, newlib/libc/machine/mips/strcmp]
+      - [0x1465C, c, newlib/libc/reent/writer]
+      - [0x146C4, c, newlib/libc/stdlib/mallocr/_calloc_r]
+      - [0x14780, c, newlib/libc/reent/closer]
+      - [0x147DC, c, newlib/libc/reent/fstatr]
+      - [0x14840, c, newlib/libc/reent/lseekr]
+      - [0x148A8, c, newlib/libc/reent/readr]
+      - [0x14910, c, libgcc/libgcc2/__udivdi3]
+      - [0x14E84, c, libgcc/libgcc2/__umoddi3]
+      - [0x15430, c, libgcc/dp-bit/_fpadd_parts]
+      - [0x15854, c, libgcc/dp-bit/__muldf3]
+      - [0x15BCC, c, libgcc/dp-bit/__divdf3]
+      - [0x15DF0, c, libgcc/dp-bit/__eqdf2]
+      - [0x15E78, c, libgcc/dp-bit/__nedf2]
+      - [0x15F00, c, libgcc/dp-bit/__gtdf2]
+      - [0x15F88, c, libgcc/dp-bit/__gedf2]
+      - [0x16010, c, libgcc/dp-bit/__ltdf2]
+      - [0x16098, c, libgcc/dp-bit/__floatsidf]
+      - [0x16174, c, libgcc/dp-bit/__fixdfsi]
+      - [0x16248, c, libgcc/dp-bit/__negdf2]
+      - [0x1628C, c, libgcc/dp-bit/__fpcmp_parts_d]
+      - [0x163F0, asm, asm/text_16330]
+      - { start: 0x16448, type: asm, name: fini, linker_section: .fini }
+      - { start: 0x16464, type: asm, name: sceStub, linker_section: .sceStub.text }
+      - { start: 0x16734, type: prxpad, order: .text }
+      - { start: 0x16740, type: rodata, name: lib_ent_top, linker_section: .lib.ent.top }
+      - { start: 0x16744, type: rodata, name: lib_ent, linker_section: .lib.ent }
+      - { start: 0x16754, type: rodata, name: lib_ent_btm, linker_section: .lib.ent.btm }
+      - { start: 0x16758, type: rodata, name: lib_stub_top, linker_section: .lib.stub.top }
+      - { start: 0x1675C, type: rodata, name: lib_stub, linker_section: .lib.stub }
+      - { start: 0x1689C, type: rodata, name: lib_stub_btm, linker_section: .lib.stub.btm }
+      - { start: 0x168A0, type: rodata, name: module_info, linker_section: .rodata.sceModuleInfo }
+      - { start: 0x168D4, type: rodata, name: resident, linker_section: .rodata.sceResident }
+      - { start: 0x16A38, type: rodata, name: nid, linker_section: .rodata.sceNid }
+      - { start: 0x16BA0, type: rodata, name: ctors, linker_section: .ctors }
+      - { start: 0x16BA8, type: rodata, name: dtors, linker_section: .dtors }
+      - { start: 0x16BB0, type: rodata, name: jcr, linker_section: .jcr }
+      - { start: 0x16BB4, type: rodata, name: eh_frame, linker_section: .eh_frame }
+      - { start: 0x16C2C, type: prxpad, order: .rodata }
+      - [0x16C30, .rodata, crt0]
+      - [0x16C78, .rodata, adhoc_stick_server/gamesharing_utility]
+      - [0x16DE4, .rodata, adhoc_stick_server/handler]
+      - [0x16E04, .rodata, adhoc_stick_server/load_modules]
+      - [0x16F2C, .rodata, adhoc_stick_server/main]
+      - [0x171B8, .rodata, adhoc_stick_server/net]
+      - [0x174D0, .rodata, adhoc_stick_server/network_utility]
+      - [0x17660, .rodata, libgum]
+      - [0x176C0, .rodata, libgu]
+      - [0x17B3C, .rodata, font]
+      - [0x17E3C, .rodata, newlib/libm/math/sf_cos]
+      - [0x17E40, .rodata, newlib/libm/math/wf_sqrt]
+      - [0x17E50, .rodata, newlib/libm/math/ef_rem_pio2]
+      - [0x18234, .rodata, newlib/libm/math/ef_sqrt]
+      - [0x18240, .rodata, newlib/libm/math/kf_cos]
+      - [0x18280, .rodata, newlib/libm/math/kf_rem_pio2]
+      - [0x182E0, .rodata, newlib/libm/math/kf_sin]
+      - [0x18318, .rodata, newlib/libm/common/s_matherr]
+      - [0x1831C, .rodata, newlib/libm/math/sf_floor]
+      - [0x18324, .rodata, newlib/libm/common/sf_scalbn]
+      - [0x18344, .rodata, kernel_bridge]
+      - [0x18388, .rodata, newlib/libc/stdlib/mallocr/malloc_extend_top]
+      - [0x1838C, .rodata, newlib/libc/sys/psp/modreent]
+      - [0x183E4, .rodata, newlib/libc/stdio/puts]
+      - [0x183E8, .rodata, newlib/libc/stdio/vfprintf]
+      - [0x185C8, .rodata, newlib/libc/stdlib/wctomb_r]
+      - [0x185E8, .rodata, newlib/libc/stdlib/dtoa]
+      - [0x18668, .rodata, newlib/libc/locale/locale]
+      - [0x186B0, .rodata, newlib/libc/stdlib/mprec]
+      - [0x187E8, .rodata, libgcc/dp-bit/__floatsidf]
+      - [0x187F0, .rodata, libgcc/dp-bit/__fpcmp_parts_d]
+  - [0x18908, bin, seg1_align]
+  - name: SHARE_seg1
+    type: code
+    start: 0x18940
+    vram: 0x18880
+    bss_size: 0x8242B4
+    subsegments:
+      - [0x18940, data, data]
+      - { start: 0x1917C, type: bss, vram: 0x190C0 }
+  - [0x1917C, bin, elf_trailer]
+  - [0xFABDC]
