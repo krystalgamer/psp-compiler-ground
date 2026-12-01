@@ -145,7 +145,27 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", D_00109630);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dDrawArrayWithScissor_PSP);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuMaterial_PSP);
+static inline unsigned int *GuMatAmbient_(unsigned int *p, unsigned int color)
+{
+	unsigned int v = 0x55000000;
+	v = I3D_INS(v, color, 0, 24);
+	color >>= 24;
+	p[0] = v;
+	p[1] = 0x58000000 | color;
+	return p + 2;
+}
+static inline unsigned int *GuMatCmd_(unsigned int *p, unsigned int cmd, unsigned int color)
+{
+	*p = I3D_INS(cmd, color, 0, 24);
+	return p + 1;
+}
+unsigned int *I3dGuMaterial_PSP(unsigned int *p, int mode, unsigned int color)
+{
+	if (mode & 1) p = GuMatAmbient_(p, color);
+	if (mode & 2) p = GuMatCmd_(p, 0x56000000, color);
+	if (mode & 4) p = GuMatCmd_(p, 0x57000000, color);
+	return p;
+}
 
 unsigned int *I3dGuColor_PSP(unsigned int *p, unsigned int color)
 {
@@ -171,7 +191,16 @@ unsigned int *I3dGuClutMode_PSP(unsigned int *p, int cpsm, int shift, int mask, 
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuClutLoad_PSP);
+unsigned int *I3dGuClutLoad_PSP(unsigned int *p, int n, unsigned int addr)
+{
+    unsigned int v = 0xB0000000;
+    v = I3D_INS(v, addr, 0, 24);
+    addr >>= 8;
+    p[0] = v;
+    p[1] = 0xB1000000 | addr;
+    p[2] = 0xC4000000 | n;
+    return p + 3;
+}
 
 unsigned int *I3dGuAlphaFunc_PSP(unsigned int *p, int func, int value, int mask)
 {
@@ -323,7 +352,18 @@ unsigned int *I3dGuTexEnvColor_PSP(unsigned int *p, unsigned int color)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuTexImage_PSP);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuTexMapMode_PSP);
+unsigned int *I3dGuTexMapMode_PSP(unsigned int *p, int mode, int a, int b)
+{
+    unsigned int v, w;
+    g_I3dGuEmuWork[0x24 / 4] = mode;
+    v = mode | 0xC0000000;
+    v = I3D_INS(v, g_I3dGuEmuWork[0x28 / 4], 8, 2);
+    p[0] = v;
+    w = a | 0xC1000000;
+    w = I3D_INS(w, b, 8, 2);
+    p[1] = w;
+    return p + 2;
+}
 
 unsigned int *I3dGuTexProjMapMode_PSP(unsigned int *p, int mode)
 {
@@ -399,7 +439,27 @@ void *I3dGuBoneMatrix_PSP(void *arg0, int arg1, void *arg2) {
     return arg0 + 0x34;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuDrawArray_PSP);
+unsigned int *I3dGuDrawArray_PSP(unsigned int *p, int prim, int vtype, int count, const void *indices, const void *vertices)
+{
+    if (vtype) *p++ = 0x12000000 | vtype;
+    *p++ = 0x10000000 | (((unsigned int)vertices >> 8) & 0xFFFFF);
+    if (indices) {
+        unsigned int v = 0x02000000;
+        v = I3D_INS(v, (unsigned int)indices, 0, 24);
+        *p++ = v;
+    }
+    {
+        unsigned int v = 0x01000000;
+        v = I3D_INS(v, (unsigned int)vertices, 0, 24);
+        *p++ = v;
+    }
+    {
+        unsigned int v = 0x04000000 | count;
+        v = I3D_INS(v, prim, 16, 3);
+        *p = v;
+    }
+    return p + 1;
+}
 
 unsigned int *I3dGuPatchDivide_PSP(unsigned int *p, int x, int y)
 {
@@ -449,7 +509,12 @@ unsigned int *I3dGuDepthOffset_PSP(unsigned int *p, int off)
     return I3dGuDepthRange_PSP(p, g_I3dGuEmuWork[0x18 / 4], g_I3dGuEmuWork[0x1C / 4]);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuOffset_PSP);
+unsigned int *I3dGuOffset_PSP(unsigned int *p, int x, int y)
+{
+    p[0] = I3D_INS(0x4C000000, x, 4, 12);
+    p[1] = I3D_INS(0x4D000000, y, 4, 12);
+    return p + 2;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuViewport_PSP);
 
@@ -464,7 +529,16 @@ unsigned int *I3dGuScissor_PSP(unsigned int *p, int x, int y, int w, int h)
     return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuBlendFunc_PSP);
+unsigned int *I3dGuBlendFunc_PSP(unsigned int *p, int op, int src, int dst, unsigned int fixa, unsigned int fixb)
+{
+    src |= 0xDF000000;
+    src = I3D_INS(src, dst, 4, 4);
+    src = I3D_INS(src, op, 8, 3);
+    p[0] = src;
+    p[1] = I3D_INS(0xE0000000, fixa, 0, 24);
+    p[2] = I3D_INS(0xE1000000, fixb, 0, 24);
+    return p + 3;
+}
 
 unsigned int *I3dGuSpecular_PSP(unsigned int *p, float power)
 {
@@ -480,9 +554,19 @@ unsigned int *I3dGuRet_PSP(unsigned int *p)
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuCall_PSP);
+unsigned int *I3dGuCall_PSP(unsigned int *p, unsigned int addr)
+{
+    p[0] = 0x10000000 | __builtin_allegrex_ext(addr, 8, 20);
+    p[1] = I3D_INS(0x0A000000, addr, 0, 24);
+    return p + 2;
+}
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuJump_PSP);
+unsigned int *I3dGuJump_PSP(unsigned int *p, unsigned int addr)
+{
+    p[0] = 0x10000000 | __builtin_allegrex_ext(addr, 8, 20);
+    p[1] = I3D_INS(0x08000000, addr, 0, 24);
+    return p + 2;
+}
 
 unsigned int *I3dGuEnd_PSP(unsigned int *p)
 {
@@ -501,9 +585,27 @@ unsigned int *I3dGuSignal_PSP(unsigned int *p, int behavior, int signal)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuBeginObject_PSP);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuEndObject_PSP);
+unsigned int *I3dGuEndObject_PSP(unsigned int *p)
+{
+    int n = g_I3dGuEmuWork[8];
+    unsigned int v = 0x09000000;
+    unsigned int *q = (unsigned int *)g_I3dGuEmuWork[10 + n];
+    v = I3D_INS(v, (unsigned int)p, 0, 24);
+    *q = v;
+    g_I3dGuEmuWork[8] = n - 1;
+    return p;
+}
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuGetMemory_PSP);
+unsigned int *I3dGuGetMemory_PSP(unsigned int *p, int size)
+{
+    unsigned int next = (unsigned int)p + ((size + 11) & ~3);
+    unsigned int b;
+    p[0] = ((next >> 8) & 0xFFFFF) | 0x10000000;
+    b = 0x08000000;
+    b = I3D_INS(b, next, 0, 24);
+    p[1] = b;
+    return (unsigned int *)next;
+}
 
 unsigned int *I3dGuPixelMask_PSP(unsigned int *p, unsigned int mask)
 {

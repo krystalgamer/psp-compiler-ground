@@ -1,6 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 #include "m2c_macros.h"
+/* STAND-IN: the middleware's ins acts as a volatile asm (scheduling barrier, never hoisted or put in a delay slot);
+   __builtin_allegrex_ins doesn't with our cc1 (tmp/mw3/NOTES.md) */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", g_aTestFuncTbl);
@@ -105,7 +108,30 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPacketEntry_
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSetPicture);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSetClut);
+static inline unsigned int *PkClutMode_(unsigned int *p, int cpsm, int shift, int mask, int a3)
+{
+	unsigned int v = 0xC5000000 | cpsm;
+	v = I3D_INS(v, shift, 2, 5);
+	v = I3D_INS(v, mask, 8, 8);
+	v = I3D_INS(v, a3, 16, 5);
+	*p = v;
+	return p + 1;
+}
+static inline unsigned int *PkClutLoad_(unsigned int *p, int num, unsigned int addr)
+{
+	p[0] = I3D_INS(0xB0000000, addr, 0, 24);
+	p[1] = 0xB1000000 | (addr >> 8);
+	p[2] = 0xC4000000 | num;
+	return p + 3;
+}
+unsigned int *I3dPkSetClut(unsigned int *p, unsigned char *clut, int idx)
+{
+	if (clut[0x26] == 2) {
+		p = PkClutMode_(p, clut[0x25], 0, 0xFF, 0);
+		p = PkClutLoad_(p, clut[0x24], *(int *)(clut + 0x18) + *(int *)(clut + 0x20) * idx);
+	}
+	return p;
+}
 
 unsigned int *I3dPkSetClut();
 unsigned int *I3dPkSetPicture();
@@ -124,7 +150,18 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendFogSta
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendLightStatus);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendAmbientLight);
+unsigned int I3dColPackA8B8G8R8_u_(void *c) __asm__("I3dColPackA8B8G8R8");
+unsigned int *I3dPkSendAmbientLight(unsigned int *p, char *ls)
+{
+	void *amb = *(void **)(ls + 0x82C);
+	if (amb != NULL) {
+		unsigned int color = I3dColPackA8B8G8R8_u_(amb);
+		p[0] = I3D_INS(0x5C000000, color, 0, 24);
+		p[1] = 0x5D000000 | (color >> 24);
+		p += 2;
+	}
+	return p;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendViewStatus);
 

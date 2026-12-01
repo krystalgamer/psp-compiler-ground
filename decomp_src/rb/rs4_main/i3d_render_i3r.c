@@ -1,5 +1,8 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
+/* STAND-IN: the middleware's ins acts as a volatile asm (scheduling barrier, never hoisted or put in a delay slot);
+   __builtin_allegrex_ins doesn't with our cc1 (tmp/mw3/NOTES.md) */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 typedef struct I3dRSt { int tag[3]; int *last; int num; int *bucket[256]; int b2[256]; int render; int s818, s81C, s820, def, cur, light, fog, view; int reg[256][2]; } I3dRSt;
 int I3dRender__OpenTrashUca(void *arg0);
@@ -106,4 +109,28 @@ unsigned int *MakePresetPacket_SendScissorStrip(unsigned int *pk, unsigned int *
 	return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", iI3dPkDrawLayers_ScissorOn);
+unsigned int *iI3dPkDrawLayers_ScissorOn(unsigned int *p, signed char *chan, unsigned int *addr, unsigned int n, void *cl, int sc)
+{
+	unsigned int i;
+	int c;
+	for (i = 0; i < n; i++) {
+		c = chan[i];
+		if (c != -1) {
+			void *ch;
+			I3rPrimRef *b, *e;
+			unsigned int a = addr[i];
+			p[0] = 0x10000000 | __builtin_allegrex_ext(a, 8, 20);
+			p[1] = I3D_INS(0x0A000000, a, 0, 24);
+			p += 2;
+			ch = I3rCluster__GetChannelByIndex_PSP(cl, c);
+			b = I3rChannel__GetBeginPrimitive_PSP(ch);
+			e = I3rChannel__GetEndPrimitive_PSP(ch);
+			do {
+				char *pr = b->prim;
+				b++;
+				p = I3dDrawArrayWithScissor_PSP(p, sc, ((unsigned char *)pr)[0x25], *(int *)pr, *(int *)(pr + 4), *(int *)(pr + 8), *(int *)(pr + 0x10));
+			} while (b != e);
+		}
+	}
+	return p;
+}
