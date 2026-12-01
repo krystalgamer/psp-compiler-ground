@@ -3649,6 +3649,9 @@ static __inline__ void sceGupClearDepth(SceGupContext *pContext, int depth)
    same source).  -O3 outputs it after the rest of the file with the other out-of-line libgup.h inlines,
    so its asm is included from a deferred wrapper in the same place (as cxx/defer_asm.h does);
    sceGupDrawSprite references the wrapper so that it is output right after it. */
+#if defined(M2CTX) || defined(PERMUTER)
+#define DEFER_INCLUDE_ASM(FOLDER, NAME) static void NAME##__asm(void) {}
+#else
 #define DEFER_INCLUDE_ASM(FOLDER, NAME) \
  static void NAME##__asm(void) __attribute__((section(".discard.asm"))); \
  static void NAME##__asm(void) \
@@ -3657,6 +3660,7 @@ static __inline__ void sceGupClearDepth(SceGupContext *pContext, int depth)
           ".include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" \
           ".section .discard.asm\n.ent " #NAME "__asm\n"); \
  }
+#endif
 DEFER_INCLUDE_ASM("tmp/asm/wipeout/SHARE/nonmatchings/libgu", sceGupClear)
 static __inline__ void sceGupDepthRange(SceGupContext *pContext, int znear, int zfar)
 {
