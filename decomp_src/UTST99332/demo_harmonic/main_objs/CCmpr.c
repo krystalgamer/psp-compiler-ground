@@ -201,7 +201,81 @@ void CCmpr::EncodeItem(hc_item_t *item, hc_node_t *node)
     item->nbits = n;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/CCmpr", _ZN5CCmpr13HuffmanEncodeEv);
+bool CCmpr::HuffmanEncode()
+{
+    int i;
+    int bit = 0, byte = 0;
+    if (!CreateHuffmanTree())
+        return false;
+    hc_item_t *table = (hc_item_t *)malloc(CountLeaves() * sizeof(hc_item_t));
+    if (!table)
+        return false;
+    int count = 0;
+    for (i = 0; i < pool_size; i++) {
+        if (pool[i].used && pool[i].node.type == 2) {
+            table[count].item = pool[i].node.item;
+            EncodeItem(&table[count], &pool[i].node);
+            count++;
+        }
+    }
+    unsigned char *bits = (unsigned char *)malloc(input_size * 2);
+    if (!bits)
+        return false;
+    memset(bits, 0, input_size * 2);
+    for (i = 0; i < item_count; i++) {
+        for (int k = 0; k < count; k++) {
+            if (table[k].item == ((unsigned long *)items)[i]) {
+                for (int j = 0; j < table[k].nbits; j++) {
+                    if (table[k].code & (1 << j))
+                        bits[byte] |= 1 << bit;
+                    if (++bit >= 8) {
+                        bit = 0;
+                        byte++;
+                    }
+                }
+            }
+        }
+    }
+    int nbytes = byte;
+    if (bit > 0)
+        nbytes = byte + 1;
+    unsigned char *out = (unsigned char *)malloc(input_size * 2 + 0x1000);
+    if (!out)
+        return false;
+    __builtin_memcpy(out + 8, &count, 4);
+    int pos = 12;
+    for (i = 0; i < count; i++) {
+        out[pos++] = table[i].nbits;
+        if (table[i].nbits <= 8) {
+            unsigned char c = table[i].code;
+            __builtin_memcpy(out + pos, &c, 1);
+            pos += 1;
+        } else if (table[i].nbits <= 16) {
+            unsigned short s = table[i].code;
+            __builtin_memcpy(out + pos, &s, 2);
+            pos += 2;
+        } else {
+            __builtin_memcpy(out + pos, &table[i].code, 4);
+            pos += 4;
+        }
+        __builtin_memcpy(out + pos, &table[i].item, 4);
+        pos += 4;
+    }
+    memcpy(out + pos, bits, nbytes);
+    __builtin_memcpy(out, &input_size, 4);
+    pos += nbytes;
+    __builtin_memcpy(out + 4, &nbytes, 4);
+    output = malloc(pos);
+    if (!output)
+        return false;
+    memcpy(output, out, pos);
+    output_size = pos;
+    free(table);
+    free(bits);
+    free(out);
+    FreeNodePool();
+    return true;
+}
 
 bool CCmpr::Compress()
 {
