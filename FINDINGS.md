@@ -1049,6 +1049,19 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   is source, not compiler.  libxu is built with the game's
   `-Os -fno-strength-reduce`.
 
+- **TalkMan's later builds confirm the 1.9.2 and 1.11.0 trees.**  The
+  unchanged C of psp184's mpegon/mpegstr (1.8.3) rebuilds four later
+  builds byte-identically, each with its own compiler: TalkMan-shiki for
+  Kids' mpegstr (1.11.0, with 1.11.0.internal SDK objects), TalkMan-shiki's
+  mpegon (1.9.2 + 1.10.2.internal objects) and TalkMan EU's mpegon and
+  mpegstr (1.9.2 + 1.8.4.internal).  34 functions compile differently
+  under 1.8.3 and 1.11.0 and each matches its own version.  Those
+  differences are all already known: 1.8.3 with `-mext` matches every unit
+  but two, both the 1.9.2 `ins` pattern (`sceWaveSetLoopMode`; modreent's
+  `_clrmodreent` round-down to 32 as `ins ...,zero,0,5`).  Source changes
+  between the builds (`playMovie`'s extra `sceKernelCheckCallback()`,
+  each game's `main`, newer crt0/kernel_bridge) show in the DWARF line
+  numbers.  1.10.2.internal objects are built with the 1.11.0 tree.
 - **rs4_main's i3d middleware: `ins`, `ext`, `lb` are source, not compiler.**
   The i3d libraries' `ins` never moves out of its block or into a delay
   slot, `& 0xFFFFFF`/`& 0x3FFFFFFF` come out as `ext` into a new register
