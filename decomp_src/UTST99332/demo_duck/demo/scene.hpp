@@ -699,7 +699,7 @@ public:
     void mult(const math::matrix &, bool, bool);
     char _p0[4];
     std::stack<StackElement> _stack;    /* 0x4 */
-    char _p2C[0x54 - 0x2C];
+    std::stack<bool> _s2C;              /* 0x2C */
     int _pass;                      /* 0x54 */
     char _p58[0x15C - 0x58];
     unsigned int _enabled;          /* 0x15C */

@@ -6,6 +6,7 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_TEMPLATE_DEFS
 #include "../main.hpp"
+#include "../gl.hpp"
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
    first public symbol, the deferred-asm wrapper of the (still asm) first function */
@@ -40,9 +41,11 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_TraversalV
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStackC1ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStackD2Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStackD1Ev);
+scene::TraversalVarStack::~TraversalVarStack()
+{
+    internal_pop();
+    glPopMatrix();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStack13internal_pushEv);
 
@@ -85,9 +88,7 @@ void scene::TraversalVarStack::enable(Enabled e, bool on)
 namespace std {
 typedef scene::TraversalVarStack::StackElement TVS_SE;
 template deque<TVS_SE>::deque(const deque<TVS_SE> &);
-template deque<TVS_SE>::~deque();
 template deque<bool>::deque(const deque<bool> &);
-template deque<bool>::~deque();
 template _Deque_iterator<bool, bool &, bool *> __copy(_Deque_iterator<bool, const bool &, const bool *>,
                                                       _Deque_iterator<bool, const bool &, const bool *>,
                                                       _Deque_iterator<bool, bool &, bool *>, random_access_iterator_tag);
