@@ -118,6 +118,7 @@ extern void *gObjectInterfacePtr;
 extern void *gStreamMediaInterfacePtr;
 int NetMapRtError();
 extern int gbInitialized_132A84;
+extern unsigned int gnInitCount_132A88;
 extern void *gDmeGlobals;
 
 #define DME_LOCK(r) \
@@ -188,9 +189,53 @@ int NetSetDefaultInitializeParams(int *p)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", NetInitialize);
+int rt_mutex_create(); int NetIInitialize();
+int NetInitialize(int *p, int *st)
+{
+    int r, e;
 
-extern unsigned int gnInitCount_132A88;
+    *(int *)((char *)gDmeGlobals + 0x24) = 0;
+    if (st == NULL) return 0x17;
+    st[1] = 0x12;
+    st[0] = 1;
+    if (p == NULL) {
+        st[1] = 0x17;
+        return 0x17;
+    }
+    if (p[0] != 1) {
+        st[1] = 0x26;
+        return 0x17;
+    }
+    if (gnInitCount_132A88 != 0) {
+        gnInitCount_132A88++;
+        st[1] = 0;
+        return 0;
+    }
+    if (*(int *)((char *)gDmeGlobals + 0x24) != 0) {
+        st[1] = 0x2B;
+        return 0x2B;
+    }
+    if (rt_mutex_create((char *)gDmeGlobals + 0x28) != 0) {
+        st[1] = 0x2B;
+        return 0x2B;
+    }
+    *(int *)((char *)gDmeGlobals + 0x24) = 1;
+    gbInitialized_132A84 = 1;
+    r = NetMapRtError(NetMutexLock());
+    if (r != 0) return r;
+    e = NetIInitialize(p, st);
+    r = NetMapRtError(NetMutexUnlock());
+    if (r != 0) return r;
+    if (e != 0) {
+        gnInitCount_132A88 = 1;
+        gbInitialized_132A84 = 0;
+        return e;
+    }
+    gnInitCount_132A88 = 1;
+    gbInitialized_132A84 = 1;
+    return 0;
+}
+
 int NetIClose(); void ClearInterfacePointers(); int rt_mutex_destroy();
 int NetClose(void)
 {
