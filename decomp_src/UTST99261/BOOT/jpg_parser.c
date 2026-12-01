@@ -71,6 +71,31 @@ typedef struct JHT { unsigned int count; int *size; int *code; JHV *val; } JHT;
 typedef struct JDHTCTX { JBS *bs; u8 pad4[0x108]; JHT ht[2][4]; u8 pad18C[0x501]; s8 progressive; } JDHTCTX;
 u8 *getNextAddress(JBS *bs);
 void *memset(void *p, int c, unsigned int n);
+typedef struct JSCOMP { u8 id; u8 h; u8 v; u8 tq; u16 w; u16 hh; u16 bw; u16 bh; } JSCOMP;
+typedef struct JSCTX {
+    JBS *bs;
+    u8 pad4[0xC0];
+    u8 prec;                    /* 0xC4 */
+    u16 width;                  /* 0xC6 */
+    u16 height;                 /* 0xC8 */
+    u8 ncomp;                   /* 0xCA */
+    u16 wblk;                   /* 0xCC */
+    u16 hblk;                   /* 0xCE */
+    u16 mcuw;                   /* 0xD0 */
+    u16 mcuh;                   /* 0xD2 */
+    u8 padD4[8];
+    JSCOMP ci[4];               /* 0xDC */
+    u8 pad10C[0x581];
+    u8 progressive;             /* 0x68D */
+    u8 hmax;                    /* 0x68E */
+    u8 vmax;                    /* 0x68F */
+} JSCTX;
+int mrkDNL(JCTX *ctx);
+double ceil(double x);
+extern const double D_001326D0; /* 65536.0 */
+/* STAND-IN: gcc's own unsigned short -> double conversion; its 65536.0 pool constant must stay the
+   asm rodata item D_001326D0 (the original emits it after mrkAPP0's strings, our cc1 before mrkSOF2) */
+#define JS_U16TOD(x) ({ int _t = (short)(x); double _d = _t; if (_t < 0) _d += D_001326D0; _d; })
 int mrkRES(void) {
     return 1;
 }
@@ -101,7 +126,97 @@ int mrkDNL(JCTX *ctx) {
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", mrkSOF0);
+int mrkSOF0(JSCTX *ctx)
+{
+    int err;
+    u8 *cur;
+    int bit;
+    int f14;
+    int valid;
+    int i;
+    int v;
+
+    if (ctx->prec != 0)
+        return -1;
+    if ((u16)getWord(ctx->bs, 1) < 11)
+        return -1;
+    ctx->progressive = 0;
+    ctx->prec = getByte(ctx->bs);
+    if (ctx->prec != 8)
+        return -1;
+    ctx->height = getWord(ctx->bs, 1);
+    err = 0;
+    cur = ctx->bs->cur;
+    bit = ctx->bs->bit;
+    f14 = ctx->bs->unk14;
+    valid = ctx->bs->valid;
+    for (;;) {
+        i = getMarker((JCTX *)ctx);
+        if (i == -1)
+            break;
+        if (i == 0xDC) {
+            if (mrkDNL((JCTX *)ctx) == -1) {
+                err = 1;
+                break;
+            }
+        } else if (i == 0xD9)
+            break;
+    }
+    ctx->bs->cur = cur;
+    ctx->bs->bit = bit;
+    ctx->bs->unk14 = f14;
+    ctx->bs->valid = valid;
+    if (err)
+        return -1;
+    if (ctx->height == 0)
+        return -1;
+    ctx->width = getWord(ctx->bs, 1);
+    if (ctx->width == 0)
+        return -1;
+    ctx->ncomp = getByte(ctx->bs);
+    if (ctx->ncomp != 1 && ctx->ncomp != 3)
+        return -1;
+    if (ctx->bs->valid == 0)
+        return -1;
+    for (i = 0; i < ctx->ncomp; i++) {
+        ctx->ci[i].id = getByte(ctx->bs);
+        if (ctx->ci[i].id >= 4)
+            return -1;
+        v = getByte(ctx->bs);
+        ctx->ci[i].h = (v & 0xF0) >> 4;
+        if (ctx->ci[i].h < 1 || ctx->ci[i].h > 4)
+            return -1;
+        if (ctx->ci[i].h > ctx->hmax)
+            ctx->hmax = ctx->ci[i].h;
+        ctx->ci[i].v = v & 0xF;
+        if (ctx->ci[i].v < 1 || ctx->ci[i].v > 4)
+            return -1;
+        if (ctx->ci[i].v > ctx->vmax)
+            ctx->vmax = ctx->ci[i].v;
+        ctx->ci[i].tq = getByte(ctx->bs);
+        if (ctx->ci[i].tq >= 4)
+            return -1;
+    }
+    if (ctx->bs->valid == 0)
+        return -1;
+    ctx->wblk = (ctx->width >> 3) + ((ctx->width & 7) != 0);
+    ctx->hblk = (ctx->height >> 3) + ((ctx->height & 7) != 0);
+    if (ctx->ncomp == 1) {
+        ctx->ci[0].h = 1;
+        ctx->ci[0].v = 1;
+        ctx->hmax = 1;
+        ctx->vmax = 1;
+    }
+    if (ctx->hmax == 0 || ctx->vmax == 0)
+        return -1;
+    ctx->mcuw = ctx->wblk / ctx->hmax;
+    if (ctx->wblk % ctx->hmax)
+        ctx->mcuw++;
+    ctx->mcuh = ctx->hblk / ctx->vmax;
+    if (ctx->hblk % ctx->vmax)
+        ctx->mcuh++;
+    return 1;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -110,7 +225,100 @@ int mrkSOF1(void) {
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", mrkSOF2);
+int mrkSOF2(JSCTX *ctx)
+{
+    int err;
+    u8 *cur;
+    int bit;
+    int f14;
+    int valid;
+    int i;
+    int v;
+
+    if (ctx->prec != 0)
+        return -1;
+    if ((u16)getWord(ctx->bs, 1) < 11)
+        return -1;
+    ctx->progressive = 1;
+    ctx->prec = getByte(ctx->bs);
+    if (ctx->prec != 8)
+        return -1;
+    ctx->height = getWord(ctx->bs, 1);
+    err = 0;
+    cur = ctx->bs->cur;
+    bit = ctx->bs->bit;
+    f14 = ctx->bs->unk14;
+    valid = ctx->bs->valid;
+    for (;;) {
+        i = getMarker((JCTX *)ctx);
+        if (i == -1)
+            break;
+        if (i == 0xDC) {
+            if (mrkDNL((JCTX *)ctx) == -1) {
+                err = 1;
+                break;
+            }
+        } else if (i == 0xD9)
+            break;
+    }
+    ctx->bs->cur = cur;
+    ctx->bs->bit = bit;
+    ctx->bs->unk14 = f14;
+    ctx->bs->valid = valid;
+    if (err)
+        return -1;
+    if (ctx->height == 0)
+        return -1;
+    ctx->width = getWord(ctx->bs, 1);
+    if (ctx->width == 0)
+        return -1;
+    ctx->ncomp = getByte(ctx->bs);
+    if (ctx->ncomp != 1 && ctx->ncomp != 3)
+        return -1;
+    for (i = 0; i < ctx->ncomp; i++) {
+        ctx->ci[i].id = getByte(ctx->bs);
+        if (ctx->ci[i].id >= 4)
+            return -1;
+        v = getByte(ctx->bs);
+        ctx->ci[i].h = (v & 0xF0) >> 4;
+        if (ctx->ci[i].h < 1 || ctx->ci[i].h > 4)
+            return -1;
+        if (ctx->ci[i].h > ctx->hmax)
+            ctx->hmax = ctx->ci[i].h;
+        ctx->ci[i].v = v & 0xF;
+        if (ctx->ci[i].v < 1 || ctx->ci[i].v > 4)
+            return -1;
+        if (ctx->ci[i].v > ctx->vmax)
+            ctx->vmax = ctx->ci[i].v;
+        ctx->ci[i].tq = getByte(ctx->bs);
+        if (ctx->ci[i].tq >= 4)
+            return -1;
+    }
+    ctx->wblk = (ctx->width >> 3) + ((ctx->width & 7) != 0);
+    ctx->hblk = (ctx->height >> 3) + ((ctx->height & 7) != 0);
+    if (ctx->ncomp == 1) {
+        ctx->ci[0].h = 1;
+        ctx->ci[0].v = 1;
+        ctx->hmax = 1;
+        ctx->vmax = 1;
+        ctx->mcuw = ctx->wblk;
+        ctx->mcuh = ctx->hblk;
+    } else {
+        ctx->mcuw = ctx->wblk / ctx->hmax;
+        if (ctx->wblk % ctx->hmax)
+            ctx->mcuw++;
+        ctx->mcuh = ctx->hblk / ctx->vmax;
+        if (ctx->hblk % ctx->vmax)
+            ctx->mcuh++;
+    }
+    for (i = 0; i < ctx->ncomp; i++) {
+        ctx->ci[i].w = ceil(JS_U16TOD(ctx->width) * ctx->ci[i].h / ctx->hmax);
+        ctx->ci[i].hh = ceil(JS_U16TOD(ctx->height) * ctx->ci[i].v / ctx->vmax);
+        ctx->ci[i].bw = (ctx->ci[i].w >> 3) + ((ctx->ci[i].w & 7) != 0);
+        ctx->ci[i].bh = (ctx->ci[i].hh >> 3) + ((ctx->ci[i].hh & 7) != 0);
+    }
+    return 1;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -1107,6 +1315,8 @@ int IMG_pngReadHeader(JPNGCTX *ctx, JIMGINFO *info) {
     info->unk14 = NULL;
     return 1;
 }
+
+
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", D_001326D0);
 
