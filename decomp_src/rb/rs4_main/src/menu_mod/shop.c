@@ -32,7 +32,126 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_0010418C)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", Sub_Shop);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopAniSet);
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041AC);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041B0);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041CC);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041D8);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041E4);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104208);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104224);
+
+typedef struct { char pad[0x802C]; int anm[32]; } ShopAnmW;
+
+int bxAnmInit(int);
+void _AniInfoSet_3CB84(int anm);
+void _AniFrameSet(int anm, int frame);
+int _ShopAniSet(char *w)
+{
+	int t1[5][10] = {
+		{ 0xE1, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE, 0xFF, 0x100, -1 },
+		{ 0xE2, 0x101, 0x102, 0x103, 0x104, 0x105, 0x106, 0x107, 0x108, -1 },
+		{ 0xE2, 0x109, 0x10A, 0x10B, 0x10C, 0x10D, 0x10E, 0x10F, 0x110, -1 },
+		{ 0xE3, 0x111, 0x112, 0x113, 0x114, 0x115, 0x116, 0x117, 0x118, -1 },
+		{ 0x13D, 0x14C, 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153, -1 }
+	};
+	int t2[34] = {
+		0xE5, 0xE4, 0xED, 0xEE, 0xEF, 0xF0, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xEB,
+		0xEC, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0x121, 0x18D, 0x123,
+		0x124, 0x125, 0x126, 0x127, 0x128, 0x129, 0x12A, 0x11F, 0x180, -1
+	};
+	int t3[43] = {
+		0xE5, 0xE4, 0x164, 0x13B, 0x13C, 0xF0, 0x154, 0x155, 0x156, 0x157, 0x158, 0x159,
+		0x15A, 0x144, 0x145, 0x146, 0x147, 0x148, 0x149, 0x14A, 0x14B, 0x121, 0x18D, 0x123,
+		0x124, 0x125, 0x126, 0x127, 0x128, 0x129, 0x12A, 0x15F, 0x160, 0x161, 0x162, 0x13E,
+		0x13F, 0x167, 0x140, 0x141, 0x142, 0x143, -1
+	};
+	int i, n = 0;
+	int k = *(int *)(w + 8);
+
+	w[0x34] = 1;
+	w[0x30] = -1;
+	w[0x31] = -1;
+	w[0x32] = -1;
+	w[0x33] = -1;
+	w[0x35] = -1;
+	w[0x36] = -1;
+	w[0x37] = -1;
+	w[0x38] = -1;
+	w[0x39] = -1;
+	*(int *)(w + 0x3C) = 0;
+	for (i = 0; t1[k][i] != -1; i++) {
+		int r = resGetDatLocal(1, t1[k][i]);
+		((ShopAnmW *)w)->anm[n] = bxAnmInit(r);
+		_AniInfoSet_3CB84(((ShopAnmW *)w)->anm[n]);
+		n++;
+	}
+	if (*(int *)(w + 8) != 4) {
+		for (i = 0; t2[i] != -1; i++) {
+			k = t2[i];
+			int r = resGetDatLocal(1, k);
+			((ShopAnmW *)w)->anm[n] = bxAnmInit(r);
+			_AniInfoSet_3CB84(((ShopAnmW *)w)->anm[n]);
+			if (k == 0xEE)
+				w[0x35] = n;
+			else if (k == 0xE5)
+				w[0x32] = n;
+			else if (k == 0xF0)
+				w[0x30] = n;
+			else if (k == 0xE6)
+				w[0x31] = n;
+			else if (k == 0xF1)
+				w[0x33] = n;
+			else if (k == 0xED)
+				w[0x36] = n;
+			else if (k == 0x121)
+				w[0x37] = n;
+			else if (k == 0x123)
+				w[0x38] = n;
+			else if (k == 0x11F)
+				w[0x39] = n;
+			n++;
+		}
+	} else {
+		for (i = 0; t3[i] != -1; i++) {
+			k = t3[i];
+			int r = resGetDatLocal(1, k);
+			((ShopAnmW *)w)->anm[n] = bxAnmInit(r);
+			_AniInfoSet_3CB84(((ShopAnmW *)w)->anm[n]);
+			if (k == 0x13B)
+				w[0x35] = n;
+			else if (k == 0xE5)
+				w[0x32] = n;
+			else if (k == 0xF0)
+				w[0x30] = n;
+			else if (k == 0x154)
+				w[0x31] = n;
+			else if (k == 0x144)
+				w[0x33] = n;
+			else if (k == 0x164)
+				w[0x36] = n;
+			else if (k == 0x121)
+				w[0x37] = n;
+			else if (k == 0x123)
+				w[0x38] = n;
+			n++;
+		}
+	}
+	*(int *)(w + 0x3C) = n;
+	if (*(int *)(w + 8) == 4) {
+		char *sd = (char *)saveGetCurrentData();
+		for (i = 0; i < 9; i++)
+			_AniFrameSet(*(int *)(w + (w[0x38] + i) * 4 + 0x802C), *(int *)(sd + 0x664));
+		for (i = 0; i < 5; i++)
+			_TtrFontPutSet_3F420(i + 0x80, sd + i * 0xD0 + 0x254, 0, 0);
+	}
+	return 0;
+}
 
 void _AniInfoSet_3CB84(int anm)
 {
@@ -216,26 +335,6 @@ int _ShopDeckCheck(char *w, ShopCard *c)
 	}
 	return r;
 }
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041AC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041B0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041CC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041D8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001041E4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104208);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104224);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104238);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104300);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104388);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopDeckCheckSet);
 
