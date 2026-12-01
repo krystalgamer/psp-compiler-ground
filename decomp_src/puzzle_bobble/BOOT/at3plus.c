@@ -401,8 +401,6 @@ int at3_bgm_play_end(void) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-/* Close: on success the original stores BgmThread before setting v0 (ours fills the delay slot with the store). */
 extern char D_0002EEE0[], D_0002EF00[], D_0002EF0C[], D_0002EF2C[], D_0002EF40[], D_0002EF50[];
 extern unsigned char aucFirstBuf[], aucSecondBuf[];
 extern int BgmThread;
@@ -427,13 +425,9 @@ int at3_bgm_play(char *path)
 		thid = sceKernelCreateThread(D_0002EF00, play_atrac3plus, 0x12, 0x10000, 0, 0);
 		if (thid >= 0) {
 			ret = sceKernelStartThread(thid, 0x14, &playArg);
-			if (ret != 0) {
-				printf(D_0002EF0C, ret);
-			} else {
-				printf(D_0002EF40, path);
-				BgmThread = thid;
-				return thid;
-			}
+			if (ret == 0)
+				goto ok;
+			printf(D_0002EF0C, ret);
 		} else {
 			printf(D_0002EF50, thid);
 			ret = thid;
@@ -444,7 +438,8 @@ int at3_bgm_play(char *path)
 		ret = -1;
 	}
 	return ret;
+ok:
+	printf(D_0002EF40, path);
+	BgmThread = thid;
+	return thid;
 }
-#else
-INCLUDE_ASM("tmp/asm/puzzle_bobble/BOOT/nonmatchings/at3plus", at3_bgm_play);
-#endif
