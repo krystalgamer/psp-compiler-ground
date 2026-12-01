@@ -8,8 +8,6 @@
 extern SceUID thid;
 extern SceUChar8 aucReadBuf0[1048578];
 
-#ifdef NON_MATCHING
-/* the original keeps status in v1 throughout and shares one printf */
 int BgmInit(void)
 {
 	ScePlayArg playArg0;
@@ -20,8 +18,9 @@ int BgmInit(void)
 		printf("init_atrac3plus error :0x%08X\n", status);
 		return -1;
 	}
-	status = thid = sceKernelCreateThread("at3pplay", play_atrac3plus, 0x3D, 0x10000, 0, NULL);
-	if (status < 0) {
+	thid = sceKernelCreateThread("at3pplay", play_atrac3plus, 0x3D, 0x10000, 0, NULL);
+	if (thid < 0) {
+		status = thid;
 		printf("sceKernelCreateThread:0x%08X\n", status);
 		return -1;
 	}
@@ -32,9 +31,6 @@ int BgmInit(void)
 	}
 	return 0;
 }
-#else
-INCLUDE_ASM("tmp/asm/sampler/sampler/nonmatchings/bgm", BgmInit);
-#endif
 
 int BgmTerm(void)
 {
