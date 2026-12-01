@@ -55,6 +55,9 @@ void draw_cube(float, float, float);
 void solid_revolution(const vertex *, int, int, float, float);
 void wire_revolution(const vertex *, int, int, float, float);
 void DrawCylinder(float, float, int, int);
+void DrawSphere(float, int, int, float, float);
+void DrawTorus(float, float, int, int, float, float, bool);
+void DrawFrame(math::vector_xyzw, math::vector_xyzw, math::vector_xyzw, math::vector_xyzw, float);
 extern common::tmp_array<vertex> vertex_cache1, vertex_cache2;
 }
 
@@ -199,7 +202,24 @@ void glutils::DrawCube(float x, float y, float z)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils9DrawFrameEN4math11vector_xyzwES1_S1_S1_f);
+void glutils::DrawFrame(math::vector_xyzw o, math::vector_xyzw x, math::vector_xyzw y, math::vector_xyzw z, float s)
+{
+    glBegin(GL_LINES);
+    math::vector_xyzw e;
+    e = o + x * s;
+    glColor3f(1, 0, 0);
+    glVertex3fv(&o.x);
+    glVertex3fv(&e.x);
+    e = o + y * s;
+    glColor3f(0, 1, 0);
+    glVertex3fv(&o.x);
+    glVertex3fv(&e.x);
+    e = o + z * s;
+    glColor3f(0, 0, 1);
+    glVertex3fv(&o.x);
+    glVertex3fv(&e.x);
+    glEnd();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils9draw_cubeEfff);
 
