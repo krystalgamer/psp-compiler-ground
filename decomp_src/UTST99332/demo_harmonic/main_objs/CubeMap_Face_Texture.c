@@ -1,5 +1,5 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-exceptions */
+/* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
 #define DEMO_STATICS_MATH
@@ -11,15 +11,9 @@ __asm__(".globl _GLOBAL__I__ZN7CubeMap4Face7TextureC2Ev");
 __asm__(".globl _GLOBAL__D__ZN7CubeMap4Face7TextureC2Ev");
 #include "UTST99332/demo_duck/gl.hpp"
 
-/* the strings stay in the module's .rodata (asm) */
-extern const char D_00160DD4[];     /* "../lib/glutils/CubeMap.cpp" */
-extern const char D_00160DF0[];     /* "_T._id == 0" */
-extern const char D_00160DFC[];     /* " *** error " */
-extern const char D_00160E08[];     /* " " */
-extern const char init_texture_name[] __asm__("_ZZN7CubeMap12init_textureERNS_4Face7TextureEE19__PRETTY_FUNCTION__");
 #define CM_ASSERT(c, s, fn, line) \
     do if (!(c)) { \
-        common::common_internal::assert_display(D_00160DFC, s, D_00160DD4, fn, line, D_00160E08); \
+        common::common_internal::assert_display(" *** error ", s, "../lib/glutils/CubeMap.cpp", fn, line, " "); \
         common::common_internal::on_error(); \
         common::common_internal::clash(); \
     } while (0)
@@ -36,7 +30,6 @@ CubeMap::Face::Texture::~Texture()
     }
 }
 
-extern const char D_00160D9C[];
 CubeMap::CubeMap()
 {
     cube_size = 2000.0f;
@@ -44,7 +37,7 @@ CubeMap::CubeMap()
     resize = 0;
     textures = false;
     wireframe = false;
-    basename = D_00160D9C;
+    basename = "";
     init_face((FaceEnum)0);
     init_face((FaceEnum)1);
     init_face((FaceEnum)2);
@@ -70,7 +63,7 @@ void CubeMap::init_face(FaceEnum f)
 
 void CubeMap::init_texture(Face::Texture &_T)
 {
-    CM_ASSERT(_T._id == 0, D_00160DF0, init_texture_name, 158);
+    CM_ASSERT(_T._id == 0, "_T._id == 0", __PRETTY_FUNCTION__, 158);
     gl::GenTextures(1, &_T._id);
     if (_T._id != 0) {
         _T.t.setFiltering(linear ? (textures::Filtering)0 : (textures::Filtering)1);
@@ -81,16 +74,12 @@ void CubeMap::init_texture(Face::Texture &_T)
     }
 }
 
-extern const char D_00160E40[];     /* ".tga" */
-extern const char D_00160E48[];     /* " *** warning " */
-extern const char D_00160E58[];     /* "w == h" */
-extern const char lft_name[] __asm__("_ZZN7CubeMap17load_face_textureENS_8FaceEnumEE19__PRETTY_FUNCTION__");
 void CubeMap::load_face_texture(FaceEnum f)
 {
     Face &face = faces[f];
     std::string name = basename;
     name += GetFaceName(f);
-    name += D_00160E40;
+    name += ".tga";
     textures::Texture::OverrideAlpha(-2);
     textures::Texture::OverrideAlpha(0);
     if (face.tex.t.load(name.c_str()))
@@ -102,7 +91,7 @@ void CubeMap::load_face_texture(FaceEnum f)
     float w = face.tex.t.width();
     float h = face.tex.t.height();
     if (!(w == h)) {
-        common::common_internal::assert_display(D_00160E48, D_00160E58, D_00160DD4, lft_name, 227, D_00160E08);
+        common::common_internal::assert_display(" *** warning ", "w == h", "../lib/glutils/CubeMap.cpp", __PRETTY_FUNCTION__, 227, " ");
         common::common_internal::on_warning();
     }
     face.tc_min = 0.5f / w;
@@ -112,20 +101,15 @@ void CubeMap::load_face_texture(FaceEnum f)
 void CubeMap::face_setup_debug(FaceEnum f)
 {
     glDisable(GL_TEXTURE_2D);
-    /* STAND-IN: the switch's jump table stays in the module's .rodata (asm data D_00160E60) */
-    static void *const cases[] __attribute__((section(".discard.jtbl"))) = { &&c0, &&c1, &&c2, &&c3, &&c4, &&c5 };
-    extern void *const D_00160E60[];
-    if ((unsigned int)f >= 6)
-        return;
-    goto *D_00160E60[f];
-    c0: glColor3f(0, 0, 1); return;
-    c1: glColor3f(1, 1, 0); return;
-    c2: glColor3f(0, 1, 0); return;
-    c3: glColor3f(1, 0, 1); return;
-    c4: glColor3f(1, 0, 0); return;
-    c5: glColor3f(0, 1, 1); return;
+    switch (f) {
+    case 0: glColor3f(0, 0, 1); break;
+    case 1: glColor3f(1, 1, 0); break;
+    case 2: glColor3f(0, 1, 0); break;
+    case 3: glColor3f(1, 0, 1); break;
+    case 4: glColor3f(1, 0, 0); break;
+    case 5: glColor3f(0, 1, 1); break;
+    }
 }
-
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/CubeMap_Face_Texture", _ZN7CubeMap10face_setupENS_8FaceEnumE);
 
 void CubeMap::draw_face(FaceEnum f)

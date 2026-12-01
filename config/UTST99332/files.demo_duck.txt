@@ -618,9 +618,9 @@ bss 0x18EDEC -
 # psp_vram: psp::vram (.bss)
 bss 0x18D7D8 main_objs/psp_vram
 bss 0x18D85C -
-# CubeMap float pools
+# CubeMap: whole .rodata (float pools in .rodata.cst4 first, then the strings and jump tables)
 rodata 0x1637E0 main_objs/CubeMap_Face_Texture
-rodata 0x16383C -
+cst4 0x1637E0-0x16383C main_objs/CubeMap_Face_Texture
 # CubeMap statics
 bss 0x18DF60 main_objs/CubeMap_Face_Texture
 bss 0x18DFE4 -
