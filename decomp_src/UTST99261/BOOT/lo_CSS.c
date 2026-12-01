@@ -103,6 +103,13 @@ extern const double D_00139B30;
 extern const double D_00139B38;
 extern const double D_00139B40;
 typedef struct CSSNVAL { u8 x0[0x20]; s16 unit; s16 x22; int x24; double d; } CSSNVAL;
+extern const double D_00139BA8;
+extern const double D_00139BB0;
+extern const double D_00139BB8;
+extern const double D_00139BC0;
+extern const double D_00139BC8;
+extern const double D_00139BD0;
+extern const double D_00139BD8;
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", D_00139910);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", D_00139914);
@@ -819,7 +826,77 @@ int transFontSize(int h) {
     return i;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", cssFontSize);
+void cssFontSize(void *ctx, BOX *box, CSSVALUE *val, int n) {
+    switch (val->unit) {
+    case 2:
+        if (box->parent == NULL)
+            break;
+        box->style->fontSize = transFontSize((box->parent->style->fontSize * 4 + 4) * D_00139BA8 * ((CSSNVAL *)val)->d);
+        break;
+    case 3:
+        if (box->parent == NULL)
+            break;
+        box->style->fontSize = transFontSize((box->parent->style->fontSize * 4 + 4) * (int)((CSSNVAL *)val)->d);
+        break;
+    case 4:
+        if (box->parent == NULL)
+            break;
+        box->style->fontSize = transFontSize((box->parent->style->fontSize * 4 + 4) * D_00139BB0 * ((CSSNVAL *)val)->d);
+        break;
+    case 1:
+    case 5:
+        box->style->fontSize = transFontSize(((CSSNVAL *)val)->d);
+        break;
+    case 6:
+        box->style->fontSize = transFontSize(((CSSNVAL *)val)->d * D_00139BB8);
+        break;
+    case 7:
+        box->style->fontSize = transFontSize(((CSSNVAL *)val)->d * D_00139BC0);
+        break;
+    case 8:
+        box->style->fontSize = transFontSize(((CSSNVAL *)val)->d * D_00139BC8);
+        break;
+    case 9:
+        box->style->fontSize = transFontSize(((CSSNVAL *)val)->d * D_00139BD0);
+        break;
+    case 10:
+        box->style->fontSize = transFontSize(((CSSNVAL *)val)->d * D_00139BD8);
+        break;
+    case 0x15:
+        switch (val->ident) {
+        case 0xCD:
+        case 0xD0:
+            box->style->fontSize = 0;
+            break;
+        case 0x9E:
+            box->style->fontSize = 1;
+            break;
+        case 0x6C:
+            box->style->fontSize = 2;
+            break;
+        case 0x58:
+            box->style->fontSize = 3;
+            break;
+        case 0xC9:
+            box->style->fontSize = 4;
+            break;
+        case 0xCF:
+            box->style->fontSize = 5;
+            break;
+        case 0xA1:
+            if (box->style->fontSize > 0)
+                box->style->fontSize--;
+            break;
+        case 0x59:
+            if (box->style->fontSize < 6)
+                box->style->fontSize++;
+            break;
+        }
+        break;
+    }
+    if (box->style->fontSize >= 0 && box->style->fontSize < 7)
+        box->style->unk64 = ui_global->color[box->style->unk6A][box->style->fontSize];
+}
 
 void cssFontStyle(void *ctx, BOX *box, CSSVALUE *val, int n) {
     switch (val->ident) {
