@@ -96,7 +96,74 @@ RELEASE_ARG:
     return status;
 }
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/at3plus", play_atrac3plus);
+int play_atrac3plus(SceSize args, void *argp)
+{
+    SceAtracArg *pPlayArg = (SceAtracArg *)argp;
+    SceInt32 status;
+    SceUInt32 finishflag;
+    SceUInt32 uiWritePosition = 0;
+    SceUInt32 uiPlayPosition = 0;
+    SceInt32 iRemainFrame;
+    SceInt32 iReadThreshold;
+    SceInt32 iVol = 0x8000;
+    SceInt32 fadeoutflag = 0;
+    SceInt32 *outputBuf;
+    SceInt32 aiOutputBuf[8206];
+
+    outputBuf = (SceInt32 *)((unsigned int)&aiOutputBuf[15] & ~63);
+    status = sceAtracGetRemainFrame(pPlayArg->atracID, &iRemainFrame);
+    if (status < 0) {
+        printf("sceAtracGetRemainFrame err 0x%x\n", status);
+    }
+    do {
+        SceUInt32 sample;
+
+        status = sceAtracDecodeData(pPlayArg->atracID, (SceShort16 *)(outputBuf + uiWritePosition), (int *)&sample, (int *)&finishflag, &iRemainFrame);
+        if (status < 0) {
+            SceInt32 innerInfo;
+            sceAtracGetInternalErrorInfo(pPlayArg->atracID, &innerInfo);
+            printf("sceAtracDecodeData err 0x%x (%d)\n", status, innerInfo);
+            break;
+        }
+        uiWritePosition += sample;
+        if (uiWritePosition - uiPlayPosition >= 2048) {
+            SceInt32 output_samples = (uiWritePosition - uiPlayPosition) & ~63;
+            sceWaveAudioSetSample(pPlayArg->outputChannel, output_samples);
+            sceWaveAudioWriteBlocking(pPlayArg->outputChannel, iVol, iVol, outputBuf + uiPlayPosition);
+            uiPlayPosition += output_samples;
+        }
+        if (uiWritePosition >= 6144) {
+            uiWritePosition -= uiPlayPosition;
+            memcpy(outputBuf, outputBuf + uiPlayPosition, uiWritePosition * 4);
+            uiPlayPosition = 0;
+        }
+        if (fadeoutflag != 0) {
+            iVol -= 0x400;
+            if (iVol < 0) {
+                iVol = 0;
+                finishflag = 1;
+            }
+        } else {
+            status = sceKernelPollEventFlag(pPlayArg->finishflag, 1, 1, 0);
+            if (status == 0) {
+                fadeoutflag = 1;
+            }
+            if (status < 0 && status != (SceInt32)0x800201AF) {
+                printf("status = 0x%x(in sceKernelPollEventFlag)\n", status);
+            }
+        }
+    } while (finishflag == 0);
+    if (iVol != 0 && uiPlayPosition < uiWritePosition) {
+        SceInt32 paddingSize = 2048 - (uiWritePosition - uiPlayPosition);
+        memset(outputBuf + uiWritePosition, 0, paddingSize * 4);
+        sceWaveAudioSetSample(pPlayArg->outputChannel, 2048);
+        sceWaveAudioWriteBlocking(pPlayArg->outputChannel, iVol, iVol, outputBuf + uiPlayPosition);
+    }
+    sceWaveAudioWriteBlocking(pPlayArg->outputChannel, iVol, iVol, 0);
+    release_arg(pPlayArg);
+    sceKernelExitThread(0);
+    return 0;
+}
 
 void finish_atrac3plus(SceAtracArg *pPlayArg)
 {
