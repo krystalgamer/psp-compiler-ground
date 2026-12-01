@@ -589,7 +589,7 @@ bss 0x18E534 main_objs/glutils_TrackballInterface
 bss 0x18E5F8 -
 # static initializers (header statics): float pools and .bss (s22, 2)
 rodata 0x16D320 main_objs/scene_VertexArray
-rodata 0x16D354 -
+rodata 0x16D358 -
 bss 0x1900FC main_objs/scene_VertexArray
 bss 0x190200 -
 rodata 0x1734E0 main_objs/sgl_RT

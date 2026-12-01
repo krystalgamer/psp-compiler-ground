@@ -64,7 +64,64 @@ void scene::VertexArray::calcRefmapTexcoords(const TraversalVarStack &s)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArray13calcShlColorsERKN2sh9VectorRGBERKN3sgl20TransferVectorVectorE);
+extern "C" const char D_0016D4F8[], D_0016D524[], D_0016D53C[];
+extern const char csc_name[] __asm__("_ZZN5scene11VertexArray13calcShlColorsERKN2sh9VectorRGBERKN3sgl20TransferVectorVectorEE19__PRETTY_FUNCTION__");
+
+bool scene::VertexArray::calcShlColors(const sh::VectorRGB &light, const sgl::TransferVectorVector &tv)
+{
+    if (Graph::disable_sh_calculation)
+        return false;
+    if (tv.empty())
+        return false;
+    if (_light.r.equal(light.r, 1e-4f) && _light.g.equal(light.g, 1e-4f) && _light.b.equal(light.b, 1e-4f))
+        return false;
+    SGL_ASSERT(tv.size() == _v_ptr->size(), D_0016D3DC, D_0016D4F8, D_0016D400, csc_name, 0xAC, D_0016D3E8);
+    SGL_ASSERT(_v_ptr == &_v38, D_0016D3DC, D_0016D524, D_0016D400, csc_name, 0xAE, D_0016D3E8);
+    if (_f34)
+        SGL_ASSERT(_v44.size() == _v38.size(), D_0016D3DC, D_0016D53C, D_0016D400, csc_name, 0xB2, D_0016D3E8);
+    std::vector<vertex_formats::T2F_C4UB_N3F_V3F>::iterator d = _v44.begin();
+    std::vector<vertex_formats::T2F_C4UB_N3F_V3F>::iterator v = _v_ptr->begin();
+    unsigned int alpha = 0x80000000;
+    __asm__(
+        ".set push\n"
+        ".set noreorder\n"
+        "lv.q C100, %0\n"
+        "lv.q C110, %1\n"
+        "lv.q C120, %2\n"
+        "lv.s S130, %3\n"
+        ".set pop\n"
+        : : "m"(light.r), "m"(light.g), "m"(light.b), "m"(alpha));
+    for (sgl::TransferVectorVector::const_iterator t = tv.begin(); t != tv.end(); ++t, ++v) {
+        vertex_formats::T2F_C4UB_N3F_V3F *p = &*v;
+        /* STAND-IN: the original converts the vertex pointer to its colour part (a base class at offset 8: null check) */
+        unsigned char (*c)[4] = p ? &p->c : 0;
+        __asm__(
+            ".set push\n"
+            ".set noreorder\n"
+            "lv.q C000, %1\n"
+            "lv.q C010, %2\n"
+            "lv.q C020, %3\n"
+            "vdot.q S200, C000, C100\n"
+            "vdot.q S201, C010, C110\n"
+            "vdot.q S202, C020, C120\n"
+            "vmov.s S003, S130\n"
+            "vsat0.t C000, C200\n"
+            "viim.s S010, 255\n"
+            "vscl.t C000, C000, S010\n"
+            "vf2iz.t C000, C000, 23\n"
+            "vi2uc.q S000, C000\n"
+            "sv.s S000, %0\n"
+            ".set pop\n"
+            : "=m"(*c) : "m"(t->r), "m"(t->g), "m"(t->b));
+        if (_f34) {
+            *(int *)d->c = *(const int *)v->c;
+            ++d;
+        }
+    }
+    _f0 = true;
+    _light = light;
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArray19calcDefaultShlAlphaERKN3sgl20TransferVectorVectorE);
 
