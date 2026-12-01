@@ -801,7 +801,29 @@ int I3dcs_GetIntersectRRaySphereA(const float *c, const float *a1, const float *
 	return I3dcs_GetIntersectRaySphereA(c, a1, s, a3, a4);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3dcs_IsIntersectCylSphereA);
+int I3dcs_IsIntersectCylSphereA(const float *cyl, const float *ax, const float *sph)
+{
+	float e[4] __attribute__((aligned(16)));
+	float n[4] __attribute__((aligned(16)));
+	float v[4] __attribute__((aligned(16)));
+	float r = cyl[3] + sph[3];
+	float d;
+
+	d = I3dcs_GetSqrDistPointSegA(sph, cyl, ax, 0);
+	if (r * r < d)
+		return 0;
+	I3dVecAddA(e, cyl, ax);
+	I3dVecNormalizeXYZA(n, ax);
+	I3dVecSubA(v, cyl, sph);
+	d = I3dVecDotA(n, v);
+	if (sph[3] < d)
+		return 0;
+	I3dVecSubA(v, sph, e);
+	d = I3dVecDotA(n, v);
+	if (sph[3] < d)
+		return 0;
+	return 1;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
