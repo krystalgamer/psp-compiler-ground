@@ -1386,7 +1386,7 @@ public:
 };
 const char *FormatName(Format);
 void SaveBmp(const char *, int, int, const unsigned char *, const unsigned char *, int);
-void SaveTga(const char *, int, int, const unsigned char *, int);
+bool SaveTga(const char *, int, int, const unsigned char *, int);
 bool SaveGlBuffer(const char *, int);
 void TgaSnapshot(const char *);
 unsigned char TgaAutoNamedSnapshot(const char *);

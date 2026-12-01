@@ -106,7 +106,69 @@ int textures::textures_internal::Tga::load(const char *name)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Tga", _ZN8textures17textures_internal3Tga10load_errorENS1_5ErrorEPKc);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Tga", _ZN8textures7SaveTgaEPKciiPKhi);
+/* STAND-IN: the TGA header/footer initializers stay in the module's .rodata (asm): copied from their labels */
+struct TgaHeader { unsigned char b[18]; };
+struct TgaFooter { unsigned char b[26]; };
+extern const TgaHeader D_00177380;
+extern const TgaFooter D_00177394;
+extern template void byte_array::write<short>(unsigned int, const short);
+bool textures::SaveTga(const char *name, int w, int h, const unsigned char *pixels, int bpp)
+{
+    if (bpp != 24 && bpp != 32 && bpp != 16)
+        return false;
+    int n = w * h;
+    int bytes = bpp / 8;
+    TgaHeader header = D_00177380;
+    unsigned int size = n * bytes + 44;
+    TgaFooter footer = D_00177394;
+    common::FileDump f(size);
+    common::t_array<unsigned char> a(size);
+    unsigned char *data = a.addr();
+    byte_array b(header.b, 0);
+    b.write(16, (unsigned char)bpp);
+    b.write(12, (short)w);
+    b.write(14, (short)h);
+    __builtin_memcpy(data, header.b, 18);
+    switch (bpp) {
+    case 32: {
+        unsigned char *dst = data + 18;
+        const unsigned char *src = pixels;
+        for (int i = 0; i < n; i++) {
+            *dst++ = src[2];
+            *dst++ = src[1];
+            *dst++ = src[0];
+            *dst++ = src[3];
+            src += 4;
+        }
+        break;
+    }
+    case 24: {
+        unsigned char *dst = data + 18;
+        const unsigned char *src = pixels;
+        for (int i = 0; i < n; i++) {
+            *dst++ = src[2];
+            *dst++ = src[1];
+            *dst++ = src[0];
+            src += 4;
+        }
+        break;
+    }
+    case 16: {
+        unsigned char *dst = data + 18;
+        const unsigned char *src = pixels;
+        for (int i = 0; i < n; i++) {
+            *dst++ = *src++;
+            *dst++ = *src++;
+        }
+        break;
+    }
+    }
+    __builtin_memcpy(data + 18 + w * h * bytes, footer.b, 26);
+    f.setArray(a.addr(), a.bytesize());
+    f.blocking(false);
+    f.binary();
+    return f.save(name) == 0;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Tga", _ZN8textures12SaveGlBufferEPKci);
 
