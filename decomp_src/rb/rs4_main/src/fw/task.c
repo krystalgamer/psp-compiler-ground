@@ -289,7 +289,30 @@ void taskAllFree(void) {
     consPrintf(&D_000FC0A8);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/task", taskSendProc);
+int taskSendProc(int *t, int proc, int a, void *b, int c)
+{
+	int *p;
+	int r, n;
+	if (t != NULL && t[1] == 0) {
+		consPrintf(&D_000FC070, &D_000FC058, 0x177, "taskSendProc", &D_000FC1C0);
+		return -1;
+	}
+	n = 0;
+	p = (int *)taskHeadAlive();
+	proc = coreFunc(proc);
+	if (p != NULL) {
+		do {
+			if (p[2] == proc) {
+				r = taskProc(p, a, b, c);
+				if (t != NULL)
+					taskProc(t, 9, p, r);
+				n++;
+			}
+			p = rsvNextAlive((void **)p);
+		} while (p != NULL);
+	}
+	return n;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/task", D_000FC1C0);
 
