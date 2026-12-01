@@ -66,7 +66,21 @@ float math::FastNoise(unsigned int n)
     return 1.0f - ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7FFFFFFF) * 9.31322574615478515625e-10f;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/math_safe_acosf", _ZN4math5angle17BetweenTwoVectorsERKNS_9vector_xyES3_);
+/* the vector_xy normalize/dot helpers (names unknown) */
+static inline math::vector_xy btv_normalize(const math::vector_xy &v)
+{
+    float l = sqrtf(v.x * v.x + v.y * v.y);
+    float s = l == 0 ? 0 : 1.0f / l;
+    return math::vector_xy(v.x * s, v.y * s);
+}
+static inline float btv_dot(const math::vector_xy &a, const math::vector_xy &b) { return a.x * b.x + a.y * b.y; }
+float math::angle::BetweenTwoVectors(const vector_xy &a, const vector_xy &b)
+{
+    float r = acosf(btv_dot(btv_normalize(a), btv_normalize(b)));
+    if (a.x * b.y - a.y * b.x > 0)
+        return r;
+    return -r;
+}
 
 float math::angle::BetweenTwoVectors2(const vector_xyzw &a, const vector_xyzw &b)
 {
