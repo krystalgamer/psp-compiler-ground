@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 M2C_UNK sceKernelCpuResumeIntr(int);                /* extern */
 int sceKernelCpuSuspendIntr();                      /* extern */
-extern unsigned int DrawPC;
+extern volatile unsigned int DrawPC[2];
 
 extern int Env;
 void *sceGuSwapBuffers(void);
@@ -112,12 +112,61 @@ void drawGuCallback(int arg0) {
 
     if (arg0 == 0x52) {
         temp_s0 = sceKernelCpuSuspendIntr();
-        DrawPC = sceKernelGetSystemTimeLow();
+        DrawPC[0] = sceKernelGetSystemTimeLow();
         sceKernelCpuResumeIntr(temp_s0);
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/draw", drawXchg);
+extern volatile unsigned int CorePC[2];
+extern volatile unsigned int BasePC[2];
+extern int GeStack[];
+extern unsigned char D_000FB8D8;
+int sceGuCheckList(void);
+int sceGuFinishId(unsigned int);
+int sceGuSync(int, int);
+void UtilityUpdate(void);
+void sceDisplayWaitVblankStartCB(void);
+void thrVSync(void);
+void sceKernelDcacheWritebackAll(void);
+int sceGuSendList(int, void *, int, int, void *);
+void sceGuClear(int);
+static inline void drawSetPC(volatile unsigned int *p)
+{
+	int s = sceKernelCpuSuspendIntr();
+	*p = sceKernelGetSystemTimeLow();
+	sceKernelCpuResumeIntr(s);
+}
+void drawXchg(int vsync)
+{
+	int s;
+
+	drawSetPC(&CorePC[0]);
+	if (!(sceGuCheckList() <= 0x10000))
+		consPrintf(&D_000FB850, &D_000FB840, 0x27D, "drawXchg", "Ret <= DispListSize");
+	if (!(sceGuFinishId(0x52) >= 0))
+		consPrintf(&D_000FB850, &D_000FB840, 0x282, "drawXchg", &D_000FB8D8);
+	sceGuSync(0, 0);
+	UtilityUpdate();
+	if (vsync != 0) {
+		do {
+			sceDisplayWaitVblankStartCB();
+			thrVSync();
+		} while (VSyncCt < vsync);
+	}
+	drawSwap();
+	BasePC[1] = BasePC[0];
+	CorePC[1] = CorePC[0];
+	DrawPC[1] = DrawPC[0];
+	s = sceKernelCpuSuspendIntr();
+	VSyncCt = 0;
+	BasePC[0] = sceKernelGetSystemTimeLow();
+	sceKernelCpuResumeIntr(s);
+	sceKernelDcacheWritebackAll();
+	if (sceGuSendList(0, pDispKick, 0, 0x20, GeStack) != 0)
+		consPrintf(&D_000FB850, &D_000FB840, 0x2B4, "drawXchg", &D_000FB8E4);
+	drawStart();
+	sceGuClear(7);
+}
 
 int drawSetTexture(void *arg0) {
     unsigned short temp_a1;
