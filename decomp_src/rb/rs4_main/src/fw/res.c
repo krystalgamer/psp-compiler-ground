@@ -186,7 +186,70 @@ int resGetCurrentInst(void) {
     return CurrentInst;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", resInitInst);
+typedef struct {
+	int p0;
+	int f4;
+	int *p8;
+	unsigned int nC;
+	int f10;
+	void *hdr;
+	unsigned int inst : 4;
+	unsigned int f18 : 4;
+	unsigned int sect : 8;
+	unsigned int idx : 16;
+	int size;
+} ResEntI;
+typedef struct { ResEntI *ent; int num; } ResSectI;
+typedef struct { int f0; ResSectI *sect; int num; int flags; } ResHdrI;
+void resInitInst(int inst, ResHdrI *h)
+{
+	ResSectI *s;
+	ResEntI *e;
+	int i, n, j, m;
+	unsigned int k;
+
+	h->sect = (ResSectI *)((int)h->sect + (int)h);
+	n = h->num;
+	i = 0;
+	for (s = h->sect; n != 0; n--, s++, i++) {
+		if (s->num == 0)
+			continue;
+		m = s->num;
+		s->ent = (ResEntI *)((int)s->ent + (int)h);
+		for (e = s->ent, j = 0; m != 0; m--, e++, j++) {
+			e->inst = inst;
+			e->f18 = 0xF;
+			e->hdr = h;
+			e->sect = i;
+			e->idx = j;
+			switch (i) {
+			case 0:
+			case 1:
+			case 3:
+			case 4:
+				e->size = 0;
+				if (!((h->flags >> 1) & 1) && e->p0 != 0)
+					e->p0 += (int)h;
+				break;
+			case 2:
+			case 5:
+			case 6:
+				{
+					unsigned int z = e->p8 != NULL ? 0 : e->f4;
+					e->size = (z << 1) >> 1;
+				}
+				if (e->p0 != 0)
+					e->p0 += (int)h;
+				break;
+			}
+			if (e->p8 != NULL) {
+				e->p8 = (int *)((int)e->p8 + (int)h);
+				for (k = 0; k < e->nC; k++)
+					e->p8[k] += (int)h;
+			}
+		}
+	}
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FBC4C);
 
