@@ -782,7 +782,51 @@ int i3dAttachProc(char *o, int *a)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeHitAssignTbl);
+extern unsigned char D_000FCF88, D_000FCF8C, D_000FCFA4, D_000FCFB4;
+int I3cRoot__Get_nNode(int);
+char *I3cRoot__GetNodeName(int, unsigned short);
+int i3dMakeHitAssignTbl(int mdl, int hit)
+{
+	int n, i, cnt;
+	short *tbl;
+	char *name;
+	int idx;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCDE0, "i3dMakeHitAssignTbl");
+	}
+	n = I3cRoot__Get_nNode(hit);
+	tbl = NULL;
+	if (n > 0)
+		tbl = _memAlloc(n * 2, &D_000FCCA8, 0x616);
+	cnt = 0;
+	if (n != 0) {
+		for (i = 0; i < n; i++) {
+			name = I3cRoot__GetNodeName(hit, i);
+			idx = name != NULL ? I3rRoot__GetNodeIndexByName(mdl, (int)name) : -1;
+			tbl[i] = idx >= 0 ? (short)idx : (short)-1;
+			if (idx < 0) {
+				if (sceKernelGetGPI() & 1)
+					consPrintf(&D_000FCF8C, name != NULL ? name : (char *)&D_000FCF88);
+			} else {
+				cnt++;
+			}
+		}
+		if (cnt * 100 / n < 50) {
+			_memFree((int)tbl, &D_000FCCA8, 0x62D);
+			tbl = NULL;
+			if (sceKernelGetGPI() & 1)
+				consPrintf(&D_000FCFA4);
+		}
+	} else {
+		if (sceKernelGetGPI() & 1)
+			consPrintf(&D_000FCFB4);
+	}
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCE38);
+	}
+	return (int)tbl;
+}
 
 int i3dCollisionInitModel(void *arg0, void *arg1) {
     int temp_s0;
