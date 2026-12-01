@@ -1028,9 +1028,63 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", N
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetFindNextSessionMaster);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", CreateGlobalObjectInfo);
+#define GOI(o) ((char *)gObjectInterfacePtr + (o))
+#define GOU(o) (*(unsigned int *)GOI(o))
+/* each check has its own block-local result (distinct pseudos: the failure returns are not merged) */
+#define DME_ALLOC_CHECK(e) { int r = NetMapRtError(e); if (r != 0) return r; }
+int CreateGlobalObjectInfo(void)
+{
+    unsigned int i;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", DestroyGlobalObjectInfo);
+    if (GOU(0xF8) != 0 && GOU(0xFC) != 0) {
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x158), GOU(0xF8) * 4));
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x15C), GOU(0xF8) * 4));
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x160), GOU(0xF8) * 4));
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x168), GOU(0xF8) * GOU(0xFC) * 32));
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x16C), GOU(0xF8) * 48));
+        for (i = 0; i < GOU(0xF8); i++) {
+            DME_ALLOC_CHECK(rt_memory_allocate_init_zero(*(char **)GOI(0x16C) + i * 0x30 + 0x28, GOU(0xFC) * 4));
+            DME_ALLOC_CHECK(rt_memory_allocate_init_zero(*(char **)GOI(0x16C) + i * 0x30 + 0x2C, GOU(0xFC) * 4));
+        }
+    }
+    if (GOU(0x100) != 0) {
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x17C), GOU(0x100) * 4));
+    }
+    if (GOU(0x104) != 0) {
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x164), GOU(0x104) * 4));
+    }
+    if (GOU(0x108) != 0) {
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x170), GOU(0x108) * 4));
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x174), GOU(0x108) * 4));
+        DME_ALLOC_CHECK(rt_memory_allocate_init_zero(GOI(0x178), GOU(0x108) * 4));
+    }
+    return 0;
+}
+
+int DestroyGlobalObjectInfo(void)
+{
+    unsigned int i;
+
+    if (*(void **)((char *)gObjectInterfacePtr + 0x158) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x158);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x15C) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x15C);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x160) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x160);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x168) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x168);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x16C) != NULL) {
+        for (i = 0; i < *(unsigned int *)((char *)gObjectInterfacePtr + 0xF8); i++) {
+            if (*(void **)(*(char **)((char *)gObjectInterfacePtr + 0x16C) + i * 0x30 + 0x28) != NULL)
+                rt_memory_free(*(char **)((char *)gObjectInterfacePtr + 0x16C) + i * 0x30 + 0x28);
+            if (*(void **)(*(char **)((char *)gObjectInterfacePtr + 0x16C) + i * 0x30 + 0x2C) != NULL)
+                rt_memory_free(*(char **)((char *)gObjectInterfacePtr + 0x16C) + i * 0x30 + 0x2C);
+        }
+        rt_memory_free((char *)gObjectInterfacePtr + 0x16C);
+    }
+    if (*(void **)((char *)gObjectInterfacePtr + 0x17C) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x17C);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x164) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x164);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x170) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x170);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x174) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x174);
+    if (*(void **)((char *)gObjectInterfacePtr + 0x178) != NULL) rt_memory_free((char *)gObjectInterfacePtr + 0x178);
+    return 0;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", D_0010DCF0);
 
