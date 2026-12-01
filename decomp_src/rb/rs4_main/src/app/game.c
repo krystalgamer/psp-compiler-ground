@@ -15,7 +15,7 @@ typedef struct { char pad[0x9C]; int mode; int pad2; int player; } GameDataSw;
 typedef struct { int module; int f4; int f8; void *task[2]; } GameInst;
 typedef struct { int flags; int f4; int f8; GameInst inst[5]; int f70, f74; unsigned char b78, b79, b7a, b7b; int f7c; int f80; int f84, f88, f8c, f90; int f94; int f98; int mode; int fA0; int player; } GameDataT;
 #define G ((GameDataT *)&GameData)
-extern unsigned char D_000FC690, D_000FC6AC, D_000FCB74;
+extern unsigned char D_000FC690, D_000FC6AC;
 void *taskInit(int);
 void ctrlSetVirtualType(int);
 void taskAllFree(void);
@@ -220,9 +220,37 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCAD4);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCB24);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", gameTaskInit);
+int gameTaskInit(int arg)
+{
+	int inst = resGetCurrentInst();
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCB74);
+	switch (G->mode) {
+	default:
+		consPrintf(&D_000FC690, &D_000FC6AC, 0x283, "gameTaskInit", "FALSE");
+		return 1;
+	case 0:
+	case 2:
+	case 3:
+	case 4:
+		{
+			void *a = taskInit(arg);
+			G->inst[inst].task[0] = a;
+			G->inst[inst].task[1] = NULL;
+		}
+		ctrlSetVirtualType(0);
+		break;
+	case 1:
+		{
+			void *a = taskInit(arg);
+			void *b = taskInit(arg);
+			G->inst[inst].task[0] = a;
+			G->inst[inst].task[1] = b;
+		}
+		ctrlSetVirtualType(2);
+		break;
+	}
+	return 1;
+}
 
 int gameTaskTerm(void)
 {
@@ -351,7 +379,7 @@ int gameChgGameMode(int mode)
 	G->f98 = resGetCurrentInst();
 	switch (mode) {
 	default:
-		consPrintf(&D_000FC690, &D_000FC6AC, 0x355, "gameChgGameMode", &D_000FCB74);
+		consPrintf(&D_000FC690, &D_000FC6AC, 0x355, "gameChgGameMode", "FALSE");
 		break;
 	case 0:
 	case 3:
