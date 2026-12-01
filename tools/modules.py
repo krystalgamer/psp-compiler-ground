@@ -86,6 +86,12 @@ NAMED = {
     "gss": {
         "BOOT": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Game Sharing Server Disc (Europe)/SYSDIR/BOOT.BIN"),
     },
+    # Blood+ Final Piece (JP): the htmlviewer target's program rebuilt by
+    # psp-1.9.2 (SDK objects 1.8.4.internal), symbols and DWARF
+    "htmlviewer": {
+        "bloodplus": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Blood+ - Final Piece - Saigo no "
+                      "Kakera (Japan)/USRDIR/data/htmlviewer.prx"),
+    },
 }
 
 
@@ -103,7 +109,7 @@ def targets():
                 out[t] = {n.split(".")[0]: f"zip:{zname}:{n}" for n in sorted(z.namelist()) if not n.endswith("/")}
     for t, mods in NAMED.items():
         if all((ROOT / "inputs" / z).exists() for z, _ in mods.values()):
-            out[t] = {m: f"zip:{z}:{n}" for m, (z, n) in mods.items()}
+            out.setdefault(t, {}).update({m: f"zip:{z}:{n}" for m, (z, n) in mods.items()})
     return out
 
 

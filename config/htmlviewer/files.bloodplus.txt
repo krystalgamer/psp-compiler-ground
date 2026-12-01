@@ -1,0 +1,16 @@
+# Objects without DWARF: start address (vram), unit, compiler, source.
+# SDK libwave (no DWARF; a later version than htmlviewer's: encoded version string "FJDD")
+0x54BC libwave         1.8.4.internal  libwave.c
+rodata 0x1E6BC libwave
+# Sony's psp-newlib exit.o, modreent.o and memmove.o were built with -falign-loops=64:
+# *_align is the linker's alignment gap before the object, *_pad the rest of the
+# object's .text (the old assembler pads it to a multiple of 64 bytes).
+0x10960 exit_align      1.9.2  newlib/libc/sys/psp/exit_align.c
+0x10A64 exit_pad        1.9.2  newlib/libc/sys/psp/exit_pad.c
+0x11454 modreent_align  1.9.2  newlib/libc/sys/psp/modreent_align.c
+0x118F4 modreent_pad    1.9.2  newlib/libc/sys/psp/modreent_pad.c
+0x16E60 memmove_align   1.9.2  newlib/libc/sys/psp/memmove_align.c
+0x17168 memmove_pad     1.9.2  newlib/libc/sys/psp/memmove_pad.c
+# gcc 3.3.6 crtstuff.c (CRT_BEGIN / CRT_END): crtbegin.o and crtend.o .text.
+0x40    crtbegin        1.9.2  crtbegin.c
+0x1A57C crtend          1.9.2  crtend.c
