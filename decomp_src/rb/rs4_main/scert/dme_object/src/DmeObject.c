@@ -61,7 +61,7 @@ int rt_circ_buf_get_avail(void *, unsigned int *);
 int rt_circ_buf_get_start_used_ptr(void *, unsigned char **);
 int rt_circ_buf_normalize(void *, unsigned char *);
 
-M2C_UNK SendGroupedFieldUpdate(int, M2C_UNK, M2C_UNK); /* extern */
+int SendGroupedFieldUpdate(unsigned char *, unsigned char, unsigned char);
 extern void *gObjectInterfacePtr;
 typedef struct { char p0[0x120]; int maxobj; char p124[0xC]; char *streams; int p134; int p138; char p13C[0x16C - 0x13C]; char *structs; char p170[0xC]; int *objs; } DmeObjIf;
 extern DmeObjIf gObjectInterface;
@@ -768,7 +768,62 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", N
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", CheckFieldsForUpdate);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", SendGroupedFieldUpdate);
+typedef struct { unsigned int bits[8]; int base; int end; } DmeBitMaskL;
+typedef struct { int max; DmeBitMaskL mask; } DmeClientList;
+typedef struct { DmeClientList list; int id; char upd[0x28]; int one; void *arg; } DmeFilterReq;
+typedef struct { int (*fn)(); void *arg; } DmeObjFilterG;
+typedef struct { unsigned char type; unsigned char n; unsigned short id; } DmeGrpHdr;
+extern unsigned char D_001322FC[];
+int CheckFieldsForUpdate(unsigned char *, int, unsigned char, char *, unsigned char *, unsigned char *, unsigned int *);
+int NetGenerateJoinedClientList(int, DmeClientList *);
+int SendGroupedFieldUpdate(unsigned char *obj, unsigned char flags, unsigned char force)
+{
+    DmeGrpHdr h;
+    DmeSendMsg m;
+    char buf[0x30];
+    DmeFilterReq req;
+    unsigned int len = 0;
+    DmeObjFilterG *f;
+    int n;
+    int ci;
+
+    if (obj == NULL) return 0x17;
+    memset(&m, 0, 0x40);
+    memset(&req, 0, 0x60);
+    memset(&h, 0, sizeof(h));
+    h.id = *(int *)obj;
+    h.type = obj[8];
+    len = 4;
+    n = CheckFieldsForUpdate(obj + 8, *(int *)obj, force, req.upd, &m.type, D_001322FC + len, &len);
+    h.n = n;
+    { /* STAND-IN: temp gives the orig `or loaded, flags` operand order (|= puts flags first) */
+        unsigned char t = m.type;
+        m.type = t | flags;
+    }
+    *(unsigned int *)D_001322FC = *(unsigned int *)&h;
+    m.data = D_001322FC;
+    ci = gObjectInterface.p138;
+    m.c = *(int *)(ci + 0x460);
+    m.a = 3;
+    m.d = len;
+    m.dest = ci;
+    *(int *)(obj + 0x30) = 0;
+    *(int *)(obj + 0x2C) = 0;
+    if (n == 0) return 0;
+    if (obj[9] == 0) {
+        m.b = -1;
+    } else {
+        NetGenerateJoinedClientList(ci, &req.list);
+        f = (DmeObjFilterG *)(obj[9] * 8 + *(int *)((char *)&gObjectInterface + 0x164));
+        req.list.max = -1;
+        req.id = *(int *)obj;
+        req.one = 1;
+        req.arg = f->arg;
+        f->fn(&req);
+        memcpy(&m.b, &req.list, sizeof(DmeClientList));
+    }
+    return NetISendMessage(&m, buf, 0);
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetISendObjectFullUpdate);
 
