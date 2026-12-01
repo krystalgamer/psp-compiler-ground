@@ -741,7 +741,185 @@ int ScriptRole(char *s, ScrTok *tok, int *state)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptCompile);
+extern const float D_00101388;
+int ScriptRole(char *s, ScrTok *tok, int *state);
+int ScriptCompile(char *s, char *l)
+{
+	int ret = 1;
+	int sec = 0;
+	int n = *(int *)(l + 0x18);
+	ScrTok *tok = *(ScrTok **)(l + 0x14);
+	int sch = 0, ev = 0, role = 0;
+	for (; n != 0 && ret == 1; n--, tok++) {
+		int a, b;
+		int r = ScriptWordSection(tok, &a, &b);
+		if (r >= 0) {
+			sec = a;
+			ret = b;
+			sch = 0;
+			ev = 0;
+			continue;
+		}
+		switch (sec) {
+		case 0:
+		default:
+			if (r < 0) {
+				ScriptCompileError("Error !! : Syntax", tok, 0xE00);
+				ret = 0;
+			}
+			break;
+		case 1:
+			ret = ScriptSchedule(s, tok, &sch);
+			break;
+		case 2:
+			ret = ScriptEvent(s, tok, &ev);
+			break;
+	case 3:
+		switch (tok->pos) {
+		default:
+			ScriptCompileError((char *)&D_00100530, tok, 0xE18);
+			ret = 0;
+			break;
+		case 0:
+			if (*(int *)(s + 0x24) == 1) {
+				if (!ScriptEntryName(s, 1, tok, *(int *)(s + 0x6C)))
+					ret = 0;
+				*(int *)(s + 0x6C) += 1;
+			}
+			break;
+		case 1:
+			{
+			float f;
+			switch (ScriptChkSpace(s, tok, NULL, NULL, &f)) {
+			default:
+				switch (**(int **)tok) {
+				default:
+						ScriptCompileError((char *)&D_00100530, tok, 0xE2D);
+						ret = 0;
+					break;
+				case '@':
+						if (*(int *)(s + 0x24) != 1) {
+							float *p = *(float **)(s + 0x68);
+							float v = 0.0f;
+							if (p != *(float **)(s + 0x64))
+								v = p[-1] + D_00101388;
+							*p = v;
+							*(float **)(s + 0x68) = p + 1;
+						}
+					break;
+				}
+				break;
+			case 20:
+					if (*(int *)(s + 0x24) != 1) {
+						{ float *q = *(float **)(s + 0x68); *(float **)(s + 0x68) = q + 1; *q = f; }
+					}
+				break;
+			}
+			}
+			break;
+		}
+		break;
+	case 4:
+		switch (tok->pos) {
+		default:
+			ScriptCompileError((char *)&D_00100530, tok, 0xE4D);
+			ret = 0;
+			break;
+		case 0:
+			if (*(int *)(s + 0x24) == 1) {
+				if (!ScriptEntryName(s, 2, tok, *(int *)(s + 0x78)))
+					ret = 0;
+				*(int *)(s + 0x78) += 1;
+			}
+			break;
+		case 1:
+			{
+			float f;
+			switch (ScriptChkSpace(s, tok, NULL, NULL, &f)) {
+			default:
+				switch (**(int **)tok) {
+				default:
+						ScriptCompileError((char *)&D_00100530, tok, 0xE62);
+						ret = 0;
+					break;
+				case '@':
+						if (*(int *)(s + 0x24) != 1) {
+							float *p = *(float **)(s + 0x74);
+							float v = 0.0f;
+							if (p != *(float **)(s + 0x70))
+								v = p[-1] + D_00101388;
+							*p = v;
+							*(float **)(s + 0x74) = p + 1;
+						}
+					break;
+				}
+				break;
+			case 20:
+					if (*(int *)(s + 0x24) != 1) {
+						{ float *q = *(float **)(s + 0x74); *(float **)(s + 0x74) = q + 1; *q = f; }
+					}
+				break;
+			}
+			}
+			break;
+		}
+		break;
+	case 5:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 3, tok, *(int *)(s + 0x7C)))
+				ret = 0;
+			*(int *)(s + 0x7C) += 1;
+		}
+		break;
+	case 6:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 4, tok, *(int *)(s + 0x80)))
+				ret = 0;
+			*(int *)(s + 0x80) += 1;
+		}
+		break;
+	case 7:
+		ret = ScriptRole(s, tok, &role);
+		break;
+	case 8:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 6, tok, *(int *)(s + 0x84)))
+				ret = 0;
+			*(int *)(s + 0x84) += 1;
+		}
+		break;
+	case 9:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 9, tok, *(int *)(s + 0x88)))
+				ret = 0;
+			*(int *)(s + 0x88) += 1;
+		}
+		break;
+	case 10:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 10, tok, *(int *)(s + 0x8C)))
+				ret = 0;
+			*(int *)(s + 0x8C) += 1;
+		}
+		break;
+	case 11:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 11, tok, *(int *)(s + 0x90)))
+				ret = 0;
+			*(int *)(s + 0x90) += 1;
+		}
+		break;
+	case 12:
+		if (*(int *)(s + 0x24) == 1) {
+			if (!ScriptEntryName(s, 12, tok, *(int *)(s + 0x94)))
+				ret = 0;
+			*(int *)(s + 0x94) += 1;
+		}
+		break;
+	}
+	}
+	return ret;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptCompileInit);
 
