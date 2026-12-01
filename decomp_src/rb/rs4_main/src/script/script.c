@@ -801,7 +801,137 @@ void _ScriptManual(void *arg0) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptTask);
+typedef struct { int w[9]; } ScrArg;
+typedef struct { void *inst; int a, b; } LandEnt;
+typedef struct { LandEnt e[3]; } LandArg;
+typedef struct {
+	char pad[0x24];
+	unsigned char prio;
+	char pad2[3];
+	int f28;
+	int f2C;
+	char *comp;
+	int f34;
+	ScrArg *arg;
+	int f3C;
+	int state;
+	int wait;
+} ScrTask;
+int taskDefaultMsg(void *, unsigned int, int, int);
+int i3dTask_EzDraw();
+int i3dTask_Landscape();
+int ScheduleTask();
+void gameInitArg(void);
+int gameChkChange(void);
+int resGetCurrentInst(void);
+int *resGetPtrTable(int, int);
+int **resGetDatTable(int, int);
+int gameGetGameMode(void);
+int gameGetEntry(void);
+int mainGetThrBack(void);
+int resReadReferThr(int, int, int, int);
+int thrState(int);
+char *ScriptCompileInit(ScrArg *);
+#define cassert(e, l) if (!(e)) consPrintf(&D_001000F4, &D_001000E0, l, "ScriptTask", #e)
+int ScriptTask(ScrTask *Tp, unsigned int msg, int Vp, int arg)
+{
+	switch (msg) {
+	case 0:
+		{
+		ScrArg *pArg;
+		cassert(Tp, 0x1010);
+		cassert(Vp, 0x1011);
+		Tp->f2C = 0x20;
+		Tp->f28 = 0;
+		Tp->comp = NULL;
+		Tp->f3C = 0;
+		Tp->state = 0;
+		pArg = _memAlloc(sizeof(ScrArg), &D_001000E0, 0x101D);
+		cassert(pArg, 0x101E);
+		Tp->arg = pArg;
+		*pArg = *(ScrArg *)Vp;
+		taskMake(Tp, (M2C_UNK *)i3dTask_EzDraw, 0, 0);
+		gameInitArg();
+		}
+	case 4:
+		return (int)Tp;
+	case 1:
+		{
+		char *c = Tp->comp;
+		Tp->comp = NULL;
+		if (c != NULL)
+			ScriptCompileTerm(c);
+		}
+		{
+		ScrArg *p = Tp->arg;
+		Tp->arg = NULL;
+		_memFree(p, &D_001000E0, 0x103E);
+		}
+		return 0;
+	case 2:
+		switch (Tp->state) {
+		case 0:
+			{
+			int c = gameChkChange();
+			if (c == resGetCurrentInst()) {
+				Tp->state = 4;
+				break;
+			}
+			{
+				int r = Tp->arg->w[0];
+				int *p = resGetPtrTable(r, Tp->arg->w[1]);
+				int **q = resGetDatTable(r, p[1]);
+				int **d = resGetDatTable(r, p[0]);
+				if (q[1] != 0) {
+					int m = gameGetGameMode();
+					if (m != 1 || gameGetEntry() != m) {
+						int *qa = q[0];
+						int *da = d[0];
+						if (resReadReferThr(mainGetThrBack(), r, *qa, *da) != 0)
+							break;
+					}
+				}
+				_ScriptManual(Tp);
+			}
+			}
+			break;
+		case 2:
+			if (Tp->wait != 0 && --Tp->wait != 0)
+				break;
+			if (thrState(mainGetThrBack()) != 0)
+				break;
+			Tp->state = 3;
+			break;
+		case 3:
+			{
+			LandArg l = {{{(void *)resGetCurrentInst(), 0, 3}, {(void *)resGetCurrentInst(), 1, 5}, {(void *)resGetCurrentInst(), 2, 7}}};
+			taskMake(Tp, (M2C_UNK *)i3dTask_Landscape, (M2C_UNK)&l, 3);
+			}
+			if ((Tp->comp = ScriptCompileInit(Tp->arg)) != NULL) {
+				Tp->prio = Tp->comp[0x1C];
+				taskMake(Tp, (M2C_UNK *)ScheduleTask, 0, 0xFFFF0000);
+			}
+			Tp->state = 4;
+			break;
+		case 1:
+		case 4:
+			break;
+		}
+		return 0;
+	case 8:
+		if (Tp->f3C != 0 && Tp->f3C == Vp) {
+			Tp->wait = 10;
+			Tp->state = 2;
+			Tp->f3C = 0;
+		}
+		return 0;
+	case 3:
+		return 0;
+	default:
+		return taskDefaultMsg(Tp, msg, Vp, arg);
+	}
+	return 0;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00101384);
 
