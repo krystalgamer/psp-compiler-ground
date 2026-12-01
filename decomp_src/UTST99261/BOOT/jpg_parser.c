@@ -96,6 +96,22 @@ extern const double D_001326D0; /* 65536.0 */
 /* STAND-IN: gcc's own unsigned short -> double conversion; its 65536.0 pool constant must stay the
    asm rodata item D_001326D0 (the original emits it after mrkAPP0's strings, our cc1 before mrkSOF2) */
 #define JS_U16TOD(x) ({ int _t = (short)(x); double _d = _t; if (_t < 0) _d += D_001326D0; _d; })
+typedef struct JComp { u8 id; u8 dc; u8 ac; } JComp;
+typedef struct JSosCtx {
+    JBS *bs;
+    u8 pad4[0xD2];
+    u8 ns;                      /* 0xD6 */
+    u8 ss;                      /* 0xD7 */
+    u8 se;                      /* 0xD8 */
+    u8 ah;                      /* 0xD9 */
+    u8 al;                      /* 0xDA */
+    u8 padDB;
+    u8 dcOnly;                  /* 0xDC */
+    u8 padDD[0x23];
+    JComp comp[4];              /* 0x100 */
+    u8 pad10C[0x581];
+    s8 progressive;             /* 0x68D */
+} JSosCtx;
 int mrkRES(void) {
     return 1;
 }
@@ -587,7 +603,45 @@ int mrkEOI(void) {
     return 1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", mrkSOS);
+int mrkSOS(JSosCtx *ctx)
+{
+    int i;
+    int ret;
+
+    if ((unsigned int)(getWord(ctx->bs, 1) & 0xFFFF) < 8)
+        return -1;
+    ctx->ns = getByte(ctx->bs);
+    if ((ctx->ns != 1) & (ctx->ns != 3))
+        return -1;
+    for (i = 0; i < ctx->ns; i++) {
+        ret = getByte(ctx->bs);
+        ctx->comp[i].id = ret;
+        if ((unsigned int)ret >= 4 || (ret == 0 && ctx->dcOnly != 0) || (ret == 3 && ctx->dcOnly == 0))
+            return -1;
+        ret = getByte(ctx->bs);
+        ctx->comp[i].dc = (ret & 0xF0) >> 4;
+        ctx->comp[i].ac = ret & 0xF;
+        if (ctx->progressive == 0) {
+            if (ret & 0xEE)
+                return -1;
+        } else {
+            if (ctx->comp[i].dc >= 4 || ctx->comp[i].ac >= 4)
+                return -1;
+        }
+    }
+    ctx->ss = getByte(ctx->bs);
+    ctx->se = getByte(ctx->bs);
+    ret = getByte(ctx->bs);
+    ctx->ah = (ret & 0xF0) >> 4;
+    ctx->al = ret & 0xF;
+    if (ctx->progressive == 1) {
+        if (ctx->ss >= 64 || ctx->se >= 64 || ctx->ah >= 14 || ctx->al >= 14)
+            return -1;
+        if (ctx->ss > ctx->se)
+            return -1;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", mrkDQT);
 
