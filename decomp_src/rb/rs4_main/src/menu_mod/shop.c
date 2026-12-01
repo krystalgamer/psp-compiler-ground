@@ -335,7 +335,49 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _CardListPutSe
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _CardNowPutSet);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _DeckNowPutSet);
+void *localeGetCntx(void);
+int _TtrFontPutSet_3F420(int dat, int x, char *str, int y);
+int _DeckNowPutSet(char *w)
+{
+	int s[20];
+	int i, n;
+
+	memset(s, 0, 0x50);
+	for (i = 0; i < 3; i++) {
+		n = *(int *)(w + 0x7FF8 + i * 4);
+		if (n >= 100) {
+			s[0] = n / 100 + '0';
+			n -= n / 100 * 100;
+		} else {
+			s[0] = ' ';
+		}
+		if (n >= 10 || s[0] != ' ')
+			s[1] = n / 10 + '0';
+		else
+			s[1] = s[0];
+		s[2] = n % 10 + '0';
+		s[3] = 0;
+		_TtrFontPutSet_3F420(0x15C + i, (int)s, 0, 0);
+	}
+	i = *(int *)(w + 0x7FF4);
+	if (i >= 100) {
+		s[0] = i / 100 + '0';
+		i -= i / 100 * 100;
+	} else {
+		s[0] = ' ';
+	}
+	if (i >= 10 || s[0] != ' ')
+		s[1] = i / 10 + '0';
+	else
+		s[1] = s[0];
+	s[2] = i % 10 + '0';
+	s[3] = *(int *)((char *)localeGetCntx() + 0x84);
+	s[4] = '2';
+	s[5] = '0';
+	s[6] = 0;
+	_TtrFontPutSet_3F420(0x15B, (int)s, 0, 0);
+	return 0;
+}
 
 int _BarPutSet(void *arg0) {
     int temp_lo;
