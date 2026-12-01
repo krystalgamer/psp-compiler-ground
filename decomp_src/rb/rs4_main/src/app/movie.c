@@ -191,7 +191,7 @@ extern int AudioInit;
 int sceMpegRingbufferAvailableSize(void *);
 int sceMpegRingbufferPut(void *, int, int);
 int movDecodeVideo(void);
-void movDecodeAudio(void);
+int movDecodeAudio(void);
 int movProc(void)
 {
 	int n;
@@ -214,9 +214,60 @@ int movProc(void)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/movie", movDecodeVideo);
+int movDecodeVideo(void)
+{
+	int n;
+	int r;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/movie", movDecodeAudio);
+	r = sceMpegGetAvcAu(&Mpeg, pVideoStream, &VideoAu, NULL);
+	if (r != 0)
+		return 0;
+	n = 0;
+	r = sceMpegAvcDecode(&Mpeg, &VideoAu, 512, &pVideoRenderBuf[D_00119B74], &n);
+	if (r != 0)
+		return 0;
+	if (n <= 0)
+		return 0;
+	pVideoRender = pVideoRenderBuf[D_00119B74];
+	D_00119B74 ^= 1;
+	return 1;
+}
+
+extern unsigned char AudioAu;
+extern int AudioTmpSize;
+int sceMpegGetAtracAu(void *, int, void *, void *);
+int sceMpegAtracDecode(void *, void *, void *, int);
+void *_memAlloc(int, void *, int);
+int movDecodeAudio(void)
+{
+	MovBlk *b;
+
+	if (AudioBlock >= 9)
+		return 1;
+	if (sceMpegGetAtracAu(&Mpeg, pAudioStream, &AudioAu, NULL) != 0)
+		return 0;
+	if (sceMpegAtracDecode(&Mpeg, &AudioAu, pAudioTmpBuf, AudioInit) != 0)
+		return 0;
+	if (AudioInit != 0)
+		return 1;
+	b = _memAlloc(8, &D_000FDC10, 0x1DA);
+	if (b == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0x1DB, "movDecodeAudio", "pAudio");
+	b->next = NULL;
+	b->buf = _memAlloc(AudioTmpSize, &D_000FDC10, 0x1DE);
+	if (b->buf == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0x1DF, "movDecodeAudio", "pAudio->pBuf");
+	memcpy(b->buf, pAudioTmpBuf, AudioTmpSize);
+	movLock();
+	if (pHead == NULL)
+		pHead = b;
+	if ((MovBlk *)pTail != NULL)
+		((MovBlk *)pTail)->next = b;
+	pTail = (int)b;
+	AudioBlock++;
+	movUnlock();
+	return 1;
+}
 
 extern float D_00112150[8], D_00112170[8], D_00112190[4];
 void *i3dGetStage(void);
