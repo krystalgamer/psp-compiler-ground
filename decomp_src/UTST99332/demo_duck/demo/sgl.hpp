@@ -673,6 +673,8 @@ public:
     void begin(InputMode, BeginMode);
     void begin(BeginMode);
     void end();
+    void cubeDirect(bool);
+    void cubeIndexed();
     void normal(Normal);
     void normal(float, float, float);
     void color(Color);

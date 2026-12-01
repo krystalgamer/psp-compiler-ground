@@ -531,7 +531,59 @@ void sgl::MeshBuilder::arrow(float len, float head, float r, float hr)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZN3sgl11MeshBuilder10cubeDirectEb);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZN3sgl11MeshBuilder11cubeIndexedEv);
+void sgl::MeshBuilder::cubeIndexed()
+{
+    const float h = 0.5f;
+    Position p[8] = {
+        Position(-h, -h, -h, 1.0f), Position(h, -h, -h, 1.0f),
+        Position(h, h, -h, 1.0f), Position(-h, h, -h, 1.0f),
+        Position(-h, -h, h, 1.0f), Position(h, -h, h, 1.0f),
+        Position(h, h, h, 1.0f), Position(-h, h, h, 1.0f)};
+    Color c[8] = {RED, GREEN, BLUE, BLACK, WHITE, YELLOW, MAGENTA, CYAN};
+    Normal n[8] = {
+        Normal(-h, -h, -h), Normal(h, -h, -h), Normal(h, h, -h), Normal(-h, h, -h),
+        Normal(-h, -h, h), Normal(h, -h, h), Normal(h, h, h), Normal(-h, h, h)};
+    begin(InputMode(2), BeginMode(1));
+    positionAt(0, p[0]);
+    positionAt(1, p[1]);
+    positionAt(2, p[2]);
+    positionAt(3, p[3]);
+    positionAt(4, p[4]);
+    positionAt(5, p[5]);
+    positionAt(6, p[6]);
+    positionAt(7, p[7]);
+    normalAt(0, n[0]);
+    normalAt(1, n[1]);
+    normalAt(2, n[2]);
+    normalAt(3, n[3]);
+    normalAt(4, n[4]);
+    normalAt(5, n[5]);
+    normalAt(6, n[6]);
+    normalAt(7, n[7]);
+    colorAt(0, c[0]);
+    colorAt(1, c[1]);
+    colorAt(2, c[2]);
+    colorAt(3, c[3]);
+    colorAt(4, c[4]);
+    colorAt(5, c[5]);
+    colorAt(6, c[6]);
+    colorAt(7, c[7]);
+    vertexAt(0, 0, 0, 0, -1);
+    vertexAt(1, 1, 1, 1, -1);
+    vertexAt(2, 2, 2, 2, -1);
+    vertexAt(3, 3, 3, 3, -1);
+    vertexAt(4, 4, 4, 4, -1);
+    vertexAt(5, 5, 5, 5, -1);
+    vertexAt(6, 6, 6, 6, -1);
+    vertexAt(7, 7, 7, 7, -1);
+    quad_t(3, 2, 1, 0, false);
+    quad_t(0, 1, 5, 4, false);
+    quad_t(1, 2, 6, 5, false);
+    quad_t(2, 3, 7, 6, false);
+    quad_t(3, 0, 4, 7, false);
+    quad_t(4, 5, 6, 7, false);
+    end();
+}
 
 void sgl::MeshBuilder::normalAt(int i, float x, float y, float z)
 {
