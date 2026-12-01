@@ -974,7 +974,74 @@ int mes_eval_hex(void *arg0) {
     return var_a0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_decode);
+int mes_eval_decode(void *buf, unsigned short *s, int len, const char *reserved)
+{
+    int c;
+    int h;
+    int n;
+    unsigned short *start;
+
+    while (len-- > 0) {
+        c = *s++;
+        if (c == '%') {
+            start = s - 1;
+            if (len < 2)
+                goto err;
+            c = mes_eval_hex(s);
+            if (c < 0)
+                goto err;
+            s += 2;
+            len -= 2;
+            if (c & 0x80) {
+                if ((c & 0xE0) == 0xC0) {
+                    n = 1;
+                    c &= 0x1F;
+                } else if ((c & 0xF0) == 0xE0) {
+                    n = 2;
+                    c &= 0xF;
+                } else if ((c & 0xF8) == 0xF0) {
+                    n = 3;
+                    c &= 0x7;
+                } else {
+err:
+                    return 1;
+                }
+            } else {
+                n = 0;
+            }
+            while (n-- > 0) {
+                c <<= 6;
+                if (len < 3)
+                    goto ierr;
+                if (*s++ != '%')
+                    goto ierr;
+                h = mes_eval_hex(s);
+                if (h < 0)
+                    goto ierr;
+                if ((h & 0xC0) != 0x80) {
+ierr:
+                    return 1;
+                }
+                c |= h & 0x3F;
+                s += 2;
+                len -= 3;
+            }
+            if (c <= 0xFFFF) {
+                if (mes_util_char_in(c, reserved)) {
+                    for (; start < s; start++)
+                        mes_util_string_put(buf, *start);
+                    continue;
+                }
+            } else {
+                mes_util_string_put(buf, (((c - 0x10000) >> 10) | 0xD800) & 0xDBFF);
+                mes_util_string_put(buf, (c | 0xDC00) & 0xDFFF);
+                continue;
+            }
+        }
+        mes_util_string_put(buf, c);
+    }
+    return 0;
+}
 
 int mes_eval_decode_uri(EvCtx *ctx, int v)
 {
