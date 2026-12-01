@@ -280,26 +280,27 @@ term_mpeg:
 	return 1;
 }
 
-#ifdef NON_MATCHING
-/* the original shares one capacity test between the audio and video-only paths */
 static SceInt32 startCheck(t_avSyncControl *pAvSync, t_ringBuffer *pRingCtrl)
 {
+	SceInt32 ret;
+
 	if (audioFlag) {
 		if (dispbuf_getCapacity(pAvSync->pDisp) == 0 && soundbuf_getCapacity(pAvSync->pSound) == 0 && read_isFull(pRingCtrl)) {
 			avsync_playStart(pAvSync);
-			return 0;
+			ret = 0;
+		} else {
+			ret = -1;
 		}
 	} else {
 		if (dispbuf_getCapacity(pAvSync->pDisp) == 0 && read_isFull(pRingCtrl)) {
 			avsync_playStart(pAvSync);
-			return 0;
+			ret = 0;
+		} else {
+			ret = -1;
 		}
 	}
-	return -1;
+	return ret;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mpeg/main", startCheck);
-#endif
 
 #ifdef NON_MATCHING
 /* the original keeps &dispbuf in s3 across the final decode loop */
