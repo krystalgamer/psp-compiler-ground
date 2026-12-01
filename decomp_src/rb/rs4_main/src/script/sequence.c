@@ -9,7 +9,8 @@ typedef struct {
 	unsigned int f30 : 2;
 } SeqVar;
 typedef struct {
-	unsigned int f0 : 16;
+	unsigned int f0 : 8;
+	unsigned int cmp : 8;
 	unsigned int flt0 : 1;
 	unsigned int flt1 : 1;
 	unsigned int flt2 : 1;
@@ -249,14 +250,61 @@ int SequenceSetVariable(Seq *s, int self, SeqCmd *c, int n, float v)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", SequenceOperation);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", SequenceCompare);
+int SequenceCompare(Seq *s, int self, SeqCmd *c)
+{
+	float ret;
+	switch (c->op[0].v.kind) {
+	case 0: case 1: case 16: case 17: case 18: case 19:
+		break;
+	default:
+		consPrintf(D_0010144C, D_00101468, 0x4D6, "SequenceCompare", D_001014A4);
+		return 1;
+	}
+	ret = 0.0f;
+	switch (c->cmp) {
+	default:
+		consPrintf(D_0010144C, D_00101468, 0x4E4, "SequenceCompare", D_001014A4);
+		break;
+	case 0: case 1: case 2: case 3: case 4: case 5:
+		{
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		switch (c->cmp) {
+		default:
+			consPrintf(D_0010144C, D_00101468, 0x4F3, "SequenceCompare", D_001014A4);
+			break;
+		case 0: if (a == b) ret = 1.0f; break;
+		case 1: if (a != b) ret = 1.0f; break;
+		case 2: if (a >= b) ret = 1.0f; break;
+		case 3: if (a <= b) ret = 1.0f; break;
+		case 4: if (a > b) ret = 1.0f; break;
+		case 5: if (a < b) ret = 1.0f; break;
+		}
+		}
+		break;
+	case 6: case 7: case 8: case 9: case 10: case 11:
+		{
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		switch (c->cmp) {
+		default:
+			consPrintf(D_0010144C, D_00101468, 0x509, "SequenceCompare", D_001014A4);
+			break;
+		case 6: if (a == b) ret = 1.0f; break;
+		case 7: if (a != b) ret = 1.0f; break;
+		case 8: if (a >= b) ret = 1.0f; break;
+		case 9: if (a <= b) ret = 1.0f; break;
+		case 10: if (a > b) ret = 1.0f; break;
+		case 11: if (a < b) ret = 1.0f; break;
+		}
+		}
+		break;
+	}
+	SequenceSetVariable(s, self, c, 0, ret);
+	return 1;
+}
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101B84);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101B88);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101B8C);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101B90);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101B94);

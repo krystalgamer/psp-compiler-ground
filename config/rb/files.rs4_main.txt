@@ -76,6 +76,7 @@ cst4 0xFE260-0xFE2C8 src/app/particle
 0x28368 src_script_schedule 1.9.2           src/script/schedule.c
 0x288A8 src_script_script 1.9.2           src/script/script.c
 0x2DBF4 src_script_sequence 1.9.2           src/script/sequence.c
+cst4 0x101B84-0x101B98 src/script/sequence
 0x2FD1C src_script_sound 1.9.2           src/script/sound.c
 0x301C8 src_menu_mod_cardanm 1.9.2           src/menu_mod/cardanm.c
 0x30960 src_menu_mod_cardlist 1.9.2           src/menu_mod/cardlist.c
