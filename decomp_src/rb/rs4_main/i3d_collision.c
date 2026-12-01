@@ -430,7 +430,111 @@ const float D_00109B3C = 1e-4f;
 
 const float D_00109B40 = 1.0f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3dcs_GetSqrDistRayRayA);
+extern const float D_00109B44;
+extern const float D_00109B48;
+float I3dcs_GetSqrDistRayRayA(const float *p0, const float *d0, const float *p1, const float *d1, float *ps, float *pt)
+{
+	float a00, a01, a11, b0, b1, c, det, s, t, d;
+
+	__asm__ volatile(
+		"lv.q C000.q,0(%0)\n"
+		"lv.q C010.q,0(%2)\n"
+		"lv.q C020.q,0(%1)\n"
+		"lv.q C030.q,0(%3)\n"
+		"vsub.q C100.q,C010.q,C000.q\n"
+		"vdot.t S110.s,C020.t,C020.t\n"
+		"vdot.t S111.s,C020.t,C030.t\n"
+		"vdot.t S112.s,C030.t,C030.t\n"
+		"vdot.t S120.s,C100.t,C020.t\n"
+		"vdot.t S121.s,C100.t,C030.t\n"
+		"vdot.t S122.s,C100.t,C100.t\n"
+		"vneg.s S121.s,S121.s\n"
+		: : "r"(p0), "r"(d0), "r"(p1), "r"(d1) : "memory");
+	__asm__ volatile("mfv $6,S110.s\nmtc1 $6,%0\n" : "=f"(a00) : : "$6");
+	__asm__ volatile("mfv $6,S111.s\nmtc1 $6,%0\n" : "=f"(a01) : : "$6");
+	__asm__ volatile("mfv $6,S112.s\nmtc1 $6,%0\n" : "=f"(a11) : : "$6");
+	__asm__ volatile("mfv $6,S120.s\nmtc1 $6,%0\n" : "=f"(b0) : : "$6");
+	__asm__ volatile("mfv $6,S121.s\nmtc1 $6,%0\n" : "=f"(b1) : : "$6");
+	__asm__ volatile("mfv $6,S122.s\nmtc1 $6,%0\n" : "=f"(c) : : "$6");
+	det = fabsf(a00 * a11 - a01 * a01);
+	if (det >= D_00109B44) {
+		s = a11 * b0 + a01 * b1;
+		t = a01 * b0 + a00 * b1;
+		if (s >= 0.0f) {
+			if (t >= 0.0f) {
+				float inv = D_00109B48 / det;
+				s *= inv;
+				t *= inv;
+				d = s * (a00 * s - a01 * t - (b0 + b0)) + t * (a11 * t - a01 * s - (b1 + b1)) + c;
+			} else {
+				t = 0.0f;
+				if (b0 < 0.0f) {
+					s = 0.0f;
+					d = c;
+				} else {
+					s = b0 / a00;
+					d = c - b0 * s;
+				}
+			}
+		} else {
+			if (t >= 0.0f) {
+				s = 0.0f;
+				if (b1 < 0.0f) {
+					t = 0.0f;
+					d = c;
+				} else {
+					t = b1 / a11;
+					d = c - b1 * t;
+				}
+			} else {
+				if (b0 > 0.0f) {
+					s = b0 / a00;
+					t = 0.0f;
+					d = c - b0 * s;
+				} else {
+					s = 0.0f;
+					if (b1 <= 0.0f) {
+						t = 0.0f;
+						d = c;
+					} else {
+						t = b1 / a11;
+						d = c - b1 * t;
+					}
+				}
+			}
+		}
+	} else {
+		if (a01 < 0.0f) {
+			t = 0.0f;
+			if (b0 <= 0.0f) {
+				s = 0.0f;
+				d = c;
+			} else {
+				s = b0 / a00;
+				d = c - b0 * s;
+			}
+		} else {
+			if (b0 <= 0.0f) {
+				s = 0.0f;
+				t = b1 / a11;
+				d = c - b1 * t;
+			} else {
+				s = b0 / a00;
+				t = 0.0f;
+				d = c - b0 * s;
+			}
+		}
+	}
+	if (ps)
+		*ps = s;
+	if (pt)
+		*pt = t;
+	return fabsf(d);
+}
+
+const float D_00109B44 = 1e-4f;
+
+const float D_00109B48 = 1.0f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3dcs_GetSqrDistRaySegA);
 
