@@ -5,13 +5,49 @@
 #define DEMO_STATICS_MATH
 #include "../main.hpp"
 
-/* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
-   first public symbol, the deferred-asm wrapper of the (still asm) first function */
-__asm__(".globl _GLOBAL__I__ZN4math10quaternionC2ERKNS_6matrixE\n_GLOBAL__I__ZN4math10quaternionC2ERKNS_6matrixE = _GLOBAL__I__ZN4math10quaternionC2ERKNS_6matrixE__asm");
+/* the module's .ctors refer to the static constructor (keyed to the first function, quaternion(matrix)) */
+__asm__(".globl _GLOBAL__I__ZN4math10quaternionC2ERKNS_6matrixE");
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_quaternion_quaternion", _ZN4math10quaternionC2ERKNS_6matrixE);
+/* STAND-IN: the local array's initializer {1, 2, 0} stays asm data (the original emits it with the strings) */
+struct quat_nxt { int v[3]; };
+extern const quat_nxt D_00168E58;
+extern "C" const char D_00168E64[], D_00168E74[], D_00168E8C_[] __asm__("D_00168E8C"), D_00168EA8[];
+extern const char quat_matrix_name[] __asm__("_ZZN4math10quaternionC1ERKNS_6matrixEE19__PRETTY_FUNCTION__");
+math::quaternion::quaternion(const matrix &_M)
+{
+    if (!_M.isCoordSys(1.e-4f)) {
+        common::common_internal::assert_display(D_00168E64, D_00168E74, D_00168E8C_, quat_matrix_name, 42, D_00168EA8);
+        common::common_internal::on_warning();
+    }
+    float tr = _M.r[0].x + _M.r[1].y + _M.r[2].z;
+    if (tr > 0) {
+        float s = sqrtf(tr + 1.0f);
+        w = s * 0.5f;
+        s = 0.5f / s;
+        x = (_M.r[1].z - _M.r[2].y) * s;
+        y = (_M.r[2].x - _M.r[0].z) * s;
+        z = (_M.r[0].y - _M.r[1].x) * s;
+    } else {
+        const float *m = &_M.r[0].x;
+        quat_nxt n3 = D_00168E58;
+        int *nxt = n3.v;
+        int i = 0;
+        if (m[1 * 4 + 1] > m[0 * 4 + 0])
+            i = 1;
+        if (m[2 * 4 + 2] > m[i * 4 + i])
+            i = 2;
+        int j = nxt[i];
+        int k = nxt[j];
+        float s = sqrtf(m[i * 4 + i] - m[j * 4 + j] - m[k * 4 + k] + 1.0f);
+        float *q = &x;
+        q[i] = s * 0.5f;
+        s = 0.5f / s;
+        w = (m[j * 4 + k] - m[k * 4 + j]) * s;
+        q[j] = (m[i * 4 + j] + m[j * 4 + i]) * s;
+        q[k] = (m[i * 4 + k] + m[k * 4 + i]) * s;
+    }
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_quaternion_quaternion", _ZN4math10quaternionC1ERKNS_6matrixE);
 
 math::quaternion::quaternion(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_)
 {
