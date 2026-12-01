@@ -199,4 +199,25 @@ int NetTokenTableGet(char *c, void *out, int *n)
     return 0x16;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", NetTokenTablePrint);
+typedef struct { unsigned short owner; unsigned short pad; } NetTokenEntry;
+int printf(const char *, ...);
+void NetTokenTablePrint(char *o)
+{
+    NetTokenEntry tbl[0x200];
+    int n;
+    int i;
+
+    if (o == NULL || *(int *)(o + 0x4A0) == 0) return;
+    NetTokenTableSizeGet(o, (int)&n);
+    if (n > 0x200) {
+        printf("Token table size %d, only print first %d\n", n, 0x200);
+        n = 0x200;
+    }
+    NetTokenTableGet(o, tbl, &n);
+    printf("\n\nToken Table: \n\n");
+    for (i = 0; i < n; i++) {
+        if (tbl[i].owner != 0xFFFF)
+            printf("token %d, owner %d\n", i, tbl[i].owner);
+    }
+    printf("\n\n");
+}
