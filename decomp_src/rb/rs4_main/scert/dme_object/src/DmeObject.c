@@ -63,7 +63,7 @@ int rt_circ_buf_normalize(void *, unsigned char *);
 
 M2C_UNK SendGroupedFieldUpdate(int, M2C_UNK, M2C_UNK); /* extern */
 extern void *gObjectInterfacePtr;
-typedef struct { char p0[0x130]; char *streams; int p134; int p138; char p13C[0x17C - 0x13C]; int *objs; } DmeObjIf;
+typedef struct { char p0[0x120]; int maxobj; char p124[0xC]; char *streams; int p134; int p138; char p13C[0x16C - 0x13C]; char *structs; char p170[0xC]; int *objs; } DmeObjIf;
 extern DmeObjIf gObjectInterface;
 typedef struct { int dest; unsigned char type; char pad[3]; int a; int b; char pad2[0x34 - 0x10]; int c; int d; void *data; } DmeSendMsg;
 
@@ -1077,7 +1077,93 @@ int NetISetMyClientObject(int id)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetClientLeaves);
+typedef struct { int type; char *o; int ci; void *ud; } DmeLeaveEv;
+typedef enum { DME_OWN_RESULT_DUMMY } DmeOwnResult;
+typedef struct { char *ci; int owner; int id; DmeOwnResult result; void *ud; } DmeOwnEv;
+#define NOTIFY_OWNER(o, obj, i) \
+    if (*(void **)((o) + 0x478) == NULL) \
+        RemoteObjectUpdate(*(int *)((obj) + 0xC), (i), -2); \
+    else { \
+        DmeOwnEv e; \
+        memset(&e, 0, sizeof(e)); \
+        e.ci = (o); \
+        e.owner = *(int *)((obj) + 0xC); \
+        e.ud = *(void **)((o) + 0x47C); \
+        e.id = (i); \
+        e.result = 4; \
+        (*(void (**)(DmeOwnEv *))((o) + 0x478))(&e); \
+    }
+void *NetGetClientInfo();
+void NetFreeClient();
+void DmeFree();
+int NetIGetSessionMasterClientIndex();
+void NetClientLeaves(char *o, int ci)
+{
+    int sm;
+    int next = 0x100;
+    char *info;
+    char *c;
+    char *obj;
+    unsigned char *ds;
+    int i;
+    unsigned int j;
+    int cb;
+
+    if (o == NULL) return;
+    if (o != (char *)gObjectInterface.p138) return;
+    info = NetGetClientInfo(o, ci);
+    if (info == NULL) return;
+    *(int *)(info + 0xC) = 2;
+    *(int *)(info + 0x10) = 0;
+    *(int *)(info + 0x14) = 0;
+    c = NetIGetClient(o, ci);
+    if (c == NULL) return;
+    NetIGetSessionMasterClientIndex(&sm, o);
+    next = sm;
+    if (ci == sm) {
+        if (NetFindNextSessionMaster(o, ci, &next) != 0) return;
+        if (next == 0x100) return;
+    }
+    cb = *(int *)((char *)gObjectInterfacePtr + 0x148);
+    if (cb != 0) {
+        DmeLeaveEv ev;
+        ev.type = 1;
+        ev.ud = *(void **)((char *)gObjectInterfacePtr + 0x14C);
+        ev.o = o;
+        ev.ci = ci;
+        ((void (*)(DmeLeaveEv *))cb)(&ev);
+    }
+    for (i = 0; i < gObjectInterface.maxobj; i++) {
+        obj = NetIGetObject(i);
+        if (obj == NULL) continue;
+        if (*(int *)(obj + 4) != 2) continue;
+        (*(int **)(obj + 0x40))[ci] = 0;
+        if (*(int *)(obj + 0x10) == ci) {
+            if ((unsigned char)(obj[0xA] - 3) < 2) {
+                NetIGetSessionMasterClientIndex(obj + 0x10, o);
+                if (*(int *)(o + 0x404) == *(int *)(obj + 0x10)) AddToObjectUpdateList(i);
+                if (*(int *)(obj + 0xC) == ci) {
+                    *(int *)(obj + 0xC) = -1;
+                    NOTIFY_OWNER(o, obj, i);
+                }
+            } else
+                NetFreeRemoteObject(i);
+        } else if (*(int *)(obj + 0xC) == ci) {
+            *(int *)(obj + 0xC) = -1;
+            if (*(int *)(o + 0x404) == *(int *)(obj + 0x10)) AddToObjectUpdateList(i);
+            NOTIFY_OWNER(o, obj, i);
+        }
+    }
+    if (*(unsigned int *)(c + 0x10) < *(unsigned int *)((char *)gObjectInterfacePtr + 0x10C)) {
+        for (j = 0; j < *(unsigned int *)(c + 0x14); j++) {
+            ds = (unsigned char *)NetIGetDataStream(j + *(int *)(c + 0x10));
+            if (ds == NULL) continue;
+            if (ds[0] == 2 && ds[2] != 0) DmeFree(ds + 0x10);
+            ds[0] = 0;
+        }
+    }
+    NetFreeClient(o, ci);
+}
 
 typedef struct { char *ci; int idx; void *ud; } NetSessionMasterEvent;
 int NetFindNextSessionMaster(char *ci, unsigned int cur, int *out)
