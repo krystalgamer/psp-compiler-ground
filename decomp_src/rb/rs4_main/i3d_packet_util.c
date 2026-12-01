@@ -315,7 +315,14 @@ unsigned int *I3dPkDrawScissorStripA(unsigned int *p, float *m, int a, int b, vo
 	return I3dPk3dPrim__DrawTriStripQ_PSP(p, a, c, col, b, d, 0, 0);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawScissorStripFA);
+unsigned int *I3dPkDrawScissorStripFA(unsigned int *p, float *m, int a, int b, void *col, int c, int d)
+{
+	if (col != NULL) p = PkColor_(p, I3dColPackA8B8G8R8(col));
+	else p = PkColor_(p, -1);
+	if (m != NULL) p = (unsigned int *)I3dPk3dPrim__SetTransform((int)p, m);
+	else p = (unsigned int *)I3dPk3dPrim__SetTransform((int)p, I3dMatGetUnitPtr());
+	return I3dPk3dPrim__DrawTriStripQ_PSP(p, a, c, 0, b, d, 0, 0);
+}
 
 unsigned int *I3dPkDrawScissorLineStripA(unsigned int *p, int unused, float *m, int a, int b, void *col, int c, int d)
 {
@@ -325,7 +332,14 @@ unsigned int *I3dPkDrawScissorLineStripA(unsigned int *p, int unused, float *m, 
 	return I3dPk3dPrim__DrawLineStrip(p, a, c, 0, col, b, d);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawScissorLineStripFA);
+unsigned int *I3dGuColor_PSP(unsigned int *, unsigned int);
+void I3dPkDrawScissorLineStripFA(void *p, int unused, const void *m, int n, int color, float (*v)[4], const int *skip)
+{
+	if (m != NULL) p = (void *)I3dPk3dPrim__SetTransform((int)p, (float *)m);
+	else p = (void *)I3dPk3dPrim__SetTransform((int)p, I3dMatGetUnitPtr());
+	p = I3dGuColor_PSP(p, I3dColPackA8B8G8R8(color));
+	I3dPk3dPrim__DrawLineStrip(p, n, (int)v, 0, 0, 0, (int)skip);
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawArray_PSP);
 
