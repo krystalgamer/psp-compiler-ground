@@ -548,9 +548,130 @@ void KM_CreateRandomRCKey(unsigned int *k)
     for (i = 0; i < 16; i++) k[i] = randomMT();
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_Encrypt);
+int KM_Encrypt(int unused, unsigned int id, unsigned char *data, unsigned int len)
+{
+    unsigned int ret = 0;
+    char *kc = NULL;
+    char *km = GetKeyMaster();
+    unsigned int h = 0;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_Encrypt2);
+    if (len != 0 && data != NULL) {
+        KM_SHA1(data, len, &h, 4);
+        h &= 0x1FFFFFFF;
+    } else {
+        h = 0;
+        len = 0;
+    }
+    if (km == NULL) return 0;
+    if (id == 0xFFFE && !IsNullRCKey(*(unsigned char **)(km + 0x2C))) {
+        ret = (h & 0x1FFFFFFF) | 0x20000000;
+        if (len != 0) {
+            RCSaltyInitialize(*(void **)(km + 0x24), *(void **)(km + 0x2C), ret);
+            RCEncrypt(*(void **)(km + 0x24), data, len);
+        }
+    } else if (id == 0xFFFD) {
+        char pub[0x40];
+        char priv[0x40];
+        GetSoftwareKeyPair(pub, priv);
+        if (!IsNullRSAKey(pub)) {
+            ret = (h & 0x1FFFFFFF) | 0x80000000;
+            if (len != 0)
+                RSAEncrypt(pub, data, data, len);
+        }
+    } else {
+        if (id != 0xFFFF || *(unsigned int *)(km + 0x14) != id)
+            kc = GetKeyChain(km, id);
+        if (kc != NULL || id == 0xFFFF) {
+            if (kc != NULL && !IsNullRCKey(*(unsigned char **)(kc + 0x1C))) {
+                ret = (h & 0x1FFFFFFF) | 0x60000000;
+                if (len != 0) {
+                    RCSaltyInitialize(*(void **)(kc + 0x14), *(void **)(kc + 0x1C), ret);
+                    RCEncrypt(*(void **)(kc + 0x14), data, len);
+                }
+            } else if (!IsNullRCKey(*(unsigned char **)(km + 0x2C))
+                       && (id == 0xFFFF || *(int *)(km + 0x14) != 0xFFFF || kc == NULL || IsNullRSAKey(*(void **)(kc + 0x10)))) {
+                ret = (h & 0x1FFFFFFF) | 0x20000000;
+                if (len != 0) {
+                    RCSaltyInitialize(*(void **)(km + 0x24), *(void **)(km + 0x2C), ret);
+                    RCEncrypt(*(void **)(km + 0x24), data, len);
+                }
+            } else if (kc != NULL && !IsNullRSAKey(*(void **)(kc + 0x10))
+                       && (*(int *)(km + 0x14) == 0xFFFF || IsNullRCKey(*(unsigned char **)(kc + 0x1C)))) {
+                ret = (h & 0x1FFFFFFF) | 0xE0000000;
+                if (len != 0)
+                    RSAEncrypt(*(void **)(kc + 0x10), data, data, len);
+            } else if (id != 0xFFFF && !IsNullRSAKey(*(void **)(km + 0x1C))
+                       && *(int *)(km + 0x14) != 0xFFFF) {
+                /* STAND-IN: separate flags keep the unconditional nor/srl/sltiu/or (a plain || folds into one range test) */
+                int none = *(int *)(km + 0x10) == -1;
+                int valid = *(int *)(km + 0x10) >= 0;
+                if (none || valid) {
+                    char pub[0x40];
+                    char priv[0x40];
+                    GetSoftwareKeyPair(pub, priv);
+                    if (!IsNullRSAKey(pub)) {
+                        ret = (h & 0x1FFFFFFF) | 0x80000000;
+                        if (len != 0)
+                            RSAEncrypt(pub, data, data, len);
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+
+void RCEncrypt();
+void RSAEncrypt();
+int KM_Encrypt2(char *km, char *kc, unsigned char *data, unsigned int len)
+{
+    unsigned int h = 0;
+    unsigned int ret = 0;
+    char pub[0x40];
+    char priv[0x40];
+
+    if (len != 0 && data != NULL) {
+        KM_SHA1(data, len, &h, 4);
+        h &= 0x1FFFFFFF;
+    } else {
+        h = 0;
+        len = 0;
+    }
+    if (km == NULL) return 0;
+    if (kc != NULL && !IsNullRCKey(*(unsigned char **)(kc + 0x1C))) {
+        ret = (h & 0x1FFFFFFF) | 0x60000000;
+        if (len != 0) {
+            RCSaltyInitialize(*(void **)(kc + 0x14), *(void **)(kc + 0x1C), ret);
+            RCEncrypt(*(void **)(kc + 0x14), data, len);
+        }
+    } else if (!IsNullRCKey(*(unsigned char **)(km + 0x2C))
+               && (*(int *)(km + 0x14) != 0xFFFF || kc == NULL || IsNullRSAKey(*(void **)(kc + 0x10)))) {
+        ret = (h & 0x1FFFFFFF) | 0x20000000;
+        if (len != 0) {
+            RCSaltyInitialize(*(void **)(km + 0x24), *(void **)(km + 0x2C), ret);
+            RCEncrypt(*(void **)(km + 0x24), data, len);
+        }
+    } else if (kc != NULL && !IsNullRSAKey(*(void **)(kc + 0x10))
+               && (*(int *)(km + 0x14) == 0xFFFF || IsNullRCKey(*(unsigned char **)(kc + 0x1C)))) {
+        ret = (h & 0x1FFFFFFF) | 0xE0000000;
+        if (len != 0)
+            RSAEncrypt(*(void **)(kc + 0x10), data, data, len);
+    } else if (*(int *)(kc + 8) != 0xFFFF && !IsNullRSAKey(*(void **)(km + 0x1C))
+               && *(int *)(km + 0x14) != 0xFFFF) {
+        /* STAND-IN: separate flags keep the unconditional nor/srl/sltiu/or (a plain || folds into one range test) */
+        int none = *(int *)(km + 0x10) == -1;
+        int valid = *(int *)(km + 0x10) >= 0;
+        if (none || valid) {
+            GetSoftwareKeyPair(pub, priv);
+            if (!IsNullRSAKey(pub)) {
+                ret = (h & 0x1FFFFFFF) | 0x80000000;
+                if (len != 0)
+                    RSAEncrypt(pub, data, data, len);
+            }
+        }
+    }
+    return ret;
+}
 
 void RCSaltyInitialize();
 void RCDecrypt();
