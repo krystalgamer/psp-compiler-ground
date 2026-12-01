@@ -689,7 +689,60 @@ int NetIJoin(int *a, int *st)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetJoin2);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetIRequestCreateRemoteNamedObject);
+typedef struct { unsigned char ci; unsigned char st; unsigned char b2; unsigned char b3; unsigned char b4; char pad; short idx; short z; short pad2; int off; int x10; char name[0x21C]; } DmeCreateHdr;
+typedef struct { int a; int size; int count; } DmeFieldDesc;
+typedef struct { int a; int nfields; char p8[0x20]; DmeFieldDesc **fields; int *offs; char p30[0]; } DmeStructDesc;
+extern unsigned char D_001320FC[];
+extern void *gDmeGlobals;
+int NetClientIndexToClientIndexPacket(int);
+char *strcpy(char *, const char *);
+int NetIRequestCreateRemoteNamedObject(int *out, int unused, int a2, int a3, int t0, int t1, int t2, unsigned char *data,
+                                       char *name, unsigned int sidx, unsigned int ci)
+{
+    DmeCreateHdr h;
+    DmeSendMsg m;
+    char buf[0x30];
+    DmeStructDesc *sd;
+    int idx, i, len, n;
+
+    if (out == NULL) return 0x17;
+    if (data == NULL) return 0x17;
+    if (name == NULL) return 0x17;
+    if (sidx >= *(unsigned int *)((char *)gObjectInterfacePtr + 0xF8)) return 0x17;
+    if (ci >= 0x100) return 0x17;
+    if (gObjectInterface.p138 == 0) return 0x17;
+    idx = LocalObjectName2Index(name, gObjectInterface.p138, ci);
+    *out = idx;
+    if (idx != -1) return 0;
+    sd = (DmeStructDesc *)(*(char **)((char *)&gObjectInterface + 0x16C) + sidx * 0x30);
+    strcpy(h.name, name);
+    h.idx = idx;
+    h.ci = NetClientIndexToClientIndexPacket(ci);
+    h.st = sidx;
+    h.b2 = t0;
+    h.b3 = t2;
+    h.b4 = a2;
+    h.z = 0;
+    h.off = *(int *)((char *)gDmeGlobals + 0x10) + a3;
+    h.x10 = t1;
+    len = 0x24;
+    memcpy(D_001320FC, &h, len);
+    for (i = 0; i < sd->nfields; i++) {
+        n = sd->fields[i]->size * sd->fields[i]->count;
+        memcpy(D_001320FC + len, data + sd->offs[i], n);
+        len += n;
+    }
+    memset(&m, 0, 0x40);
+    m.type = 0x50;
+    m.b = ci;
+    m.data = D_001320FC;
+    m.c = *(int *)(gObjectInterface.p138 + 0x460);
+    m.a = 4;
+    m.d = len;
+    m.dest = gObjectInterface.p138;
+    NetISendMessage(&m, buf, 0);
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetICreateObject);
 
