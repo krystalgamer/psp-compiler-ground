@@ -1108,7 +1108,26 @@ static int check_mpeg_dialog_completed(void)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_main", monitor_mpeg_play_thread);
+int net_stop_server(void);
+static void monitor_mpeg_play_thread(void)
+{
+	int ret;
+
+	ret = sceKernelGetThreadExitStatus(mpeg_tid);
+	if (ret != (int)0x800201A4) {
+		if (ret < 0 && ret != (int)0x80020198) {
+			mpeg_term();
+			ret = utility_msgdialog_mpeg_fileio(error_code_837DC);
+			if (ret < 0) {
+				change_state(0x10, 0);
+			} else {
+				net_stop_server();
+				change_state(0x18, 0);
+			}
+			error_code_837DC = 0;
+		}
+	}
+}
 
 int mpeg_stop(void) {
     playInfo.playMode = 0xA;
