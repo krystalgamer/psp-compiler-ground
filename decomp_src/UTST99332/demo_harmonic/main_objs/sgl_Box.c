@@ -41,11 +41,30 @@ void sgl::Box::first(math::vector_xyzw p)
     finish();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Box", _ZN3sgl3Box3addEN4math11vector_xyzwE);
+/* componentwise vector min/max (the original helpers' names are unknown) */
+static inline math::vector_xyzw box_min(const math::vector_xyzw &a, const math::vector_xyzw &b)
+{
+    return math::vector_xyzw(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z, a.w < b.w ? a.w : b.w);
+}
+static inline math::vector_xyzw box_max(const math::vector_xyzw &a, const math::vector_xyzw &b)
+{
+    return math::vector_xyzw(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z, a.w > b.w ? a.w : b.w);
+}
+extern const char add_name[] __asm__("_ZZN3sgl3Box3addEN4math11vector_xyzwEE19__PRETTY_FUNCTION__");
+extern const float D_0016AC70;
+void sgl::Box::add(math::vector_xyzw p)
+{
+    BOX_ASSERT(p.w == D_0016AC70, D_0016ACA4, add_name, 58);
+    _c[0] = box_min(_c[0], p);
+    _c[7] = box_max(_c[7], p);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Box", _ZN3sgl3Box6finishEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Box", _ZNK3sgl3Box6volumeEv);
+float sgl::Box::volume() const
+{
+    return math::length(_c[0] - _c[4]) * math::length(_c[0] - _c[2]) * math::length(_c[0] - _c[1]);
+}
 
 void sgl::Box::draw(int c) const
 {

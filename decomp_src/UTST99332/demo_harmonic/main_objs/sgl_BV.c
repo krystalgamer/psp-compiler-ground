@@ -46,7 +46,11 @@ void sgl::BV::add(math::vector_xyzw v)
         _points.push_back(v);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_BV", _ZN3sgl2BV3addERKS0_RKN4math6matrixE);
+void sgl::BV::add(const BV &o, const math::matrix &m)
+{
+    for (int i = 0; i != 8; i++)
+        add(o._c[i] * m);
+}
 
 void sgl::BV::add(float x, float y, float z)
 {
@@ -73,7 +77,40 @@ void sgl::BV::draw(int n) const
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_BV", _ZN3sgl2BV8calc_obbEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_BV", _ZNK3sgl2BV9intersectERfRKN4math11vector_xyzwES5_);
+extern const float D_0016A724, D_0016A728, D_0016A72C, D_0016A730;
+bool sgl::BV::intersect(float &t, const math::vector_xyzw &o, const math::vector_xyzw &d) const
+{
+    /* STAND-IN: the OBB center at 0xD4 (inside the header's BV padding) */
+    const math::vector_xyzw &c = *(const math::vector_xyzw *)((const char *)this + 0xD4);
+    float tmin = D_0016A724, tmax = D_0016A728;
+    math::vector_xyzw p = c - o;
+    const math::vector_xyzw *a = _m84.r;
+    for (int i = 0; i != 3; i++) {
+        float f = math::dot(a[i], d);
+        float e = math::dot(a[i], p);
+        if (fabsf(f) > D_0016A72C) {
+            float k = D_0016A730 / f;
+            float t1 = (e + _h[i]) * k;
+            float t2 = (e - _h[i]) * k;
+            if (t1 > t2) {
+                float tt = t1;
+                t1 = t2;
+                t2 = tt;
+            }
+            if (t1 > tmin)
+                tmin = t1;
+            if (t2 < tmax)
+                tmax = t2;
+            if (tmin > tmax)
+                return false;
+            if (tmax < 0)
+                return false;
+        } else if (-e - _h[i] > 0 || -e + _h[i] < 0)
+            return false;
+    }
+    t = tmin > 0 ? tmin : tmax;
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_BV", _ZNK3sgl2BV11longestAxisEv);
 
