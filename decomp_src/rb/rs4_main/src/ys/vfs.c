@@ -66,6 +66,7 @@ class File : public Ys::Object {
 	friend class Internal::System;
 public:
 	void Init();
+	File() { Init(); }
 	~File();
 	bool Is_Open() const { return impl != 0; }
 	File *Open(const char *name, int mode);
@@ -162,7 +163,15 @@ int vfsUnmount(const char *name)
 	return Vfs::System::Unmount(name);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/ys/vfs", vfsOpen);
+Vfs::File *vfsOpen(const char *name, int mode)
+{
+	Vfs::File *f = new Vfs::File;
+	if (f->Open(name, mode) == 0) {
+		delete f;
+		f = 0;
+	}
+	return f;
+}
 
 void vfsClose(Vfs::File *f)
 {
