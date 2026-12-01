@@ -826,7 +826,37 @@ int rt_udp_send_ack(int a, int b, unsigned char *c)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_udp", rt_udp_is_duplicate_packet);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_udp", rt_udp_calculate_rto);
+int rt_time_elapsed_usecs();
+int abs(int);
+int rt_udp_calculate_rto(char *u, void *t)
+{
+    unsigned int rtt;
+    unsigned int srtt;
+    unsigned int rttvar;
+    unsigned int rto;
+    int err;
+
+    if (u == NULL) return 2;
+    rt_time_elapsed_usecs(t, &rtt);
+    srtt = *(unsigned int *)(u + 0x4C);
+    rttvar = *(unsigned int *)(u + 0x48);
+    if (rtt < *(unsigned int *)(u + 0x54)) *(unsigned int *)(u + 0x54) = rtt / 1000;
+    if (*(unsigned int *)(u + 0x50) < rtt) *(unsigned int *)(u + 0x50) = rtt / 1000;
+    if (srtt == 0) {
+        srtt = rtt;
+        rttvar = rtt >> 1;
+    } else {
+        err = abs((int)(srtt - rtt));
+        rttvar = (rttvar * 3 >> 2) + err / 4;
+        srtt = (srtt * 7 >> 3) + (rtt >> 3);
+    }
+    *(unsigned int *)(u + 0x48) = rttvar;
+    rto = rttvar * 4;
+    if (rto < 16) rto = 16;
+    *(unsigned int *)(u + 0x4C) = srtt;
+    *(unsigned int *)(u + 0x58) = (srtt + rto) / 1000;
+    return 0;
+}
 
 int rt_comm_create(); int rt_comm_get_local_ip(); int rt_comm_get_broadcast_ip();
 typedef struct { int type; int mtu; int a; int b; } RtUdpCommCfg;
