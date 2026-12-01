@@ -50,8 +50,12 @@ inline matrix operator*(const matrix &a, const matrix &b)
     return r;
 }
 }
-/* mult: m = M * m gives 0x5c8 vs 0x5bc (tmp/cxx/drafts/s31/ts_*.c) */
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_TransformStack", _ZN4math14TransformStack4multERKNS_6matrixE);
+void math::TransformStack::mult(const matrix &m)
+{
+    matrix &t = top();
+    t = m * t;
+    _dirty = true;
+}
 
 void math::TransformStack::load(const matrix &m)
 {
