@@ -343,7 +343,37 @@ sgl::BV &scene::Graph::getBV()
     return _root->_bvdata.get();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph23tag_identity_transformsEv);
+static inline bool vec_same(const math::vector_xyz &a, const math::vector_xyz &b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+void scene::Graph::tag_identity_transforms()
+{
+    {
+        common::handles_list<Transform> l;
+        getSublist(l);
+        for (common::handles_list<Transform>::iterator i = l.begin(); i != l.end(); ++i) {
+            if (hnull(*i))
+                continue;
+            if ((*i)->getRotation() != math::quaternion(0, 0, 0, 1.0f))
+                continue;
+            if (vec_same((*i)->getTranslation(), math::vector_xyz(0, 0, 0)))
+                continue;
+            if (vec_same((*i)->getScale(), math::vector_xyz(1.0f, 1.0f, 1.0f)))
+                continue;
+            (*i)->setIdentity();
+        }
+    }
+    {
+        common::handles_list<StaticTransform> l;
+        getSublist(l);
+        for (common::handles_list<StaticTransform>::iterator i = l.begin(); i != l.end(); ++i) {
+            if (hnull(*i) || !(*i)->getMatrix().equal(math::matrix::Identity(), 0.001f))
+                continue;
+            (*i)->setIdentity();
+        }
+    }
+}
 
 void scene::Graph::finish()
 {

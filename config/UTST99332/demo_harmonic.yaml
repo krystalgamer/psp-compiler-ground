@@ -446,7 +446,7 @@ segments:
       - [0x1661D8, .rodata, main_objs/scene_DefaultShader]
       - [0x166204, rodata, asm/rodata_166184]
       - [0x1662C0, .rodata, main_objs/scene_Graph]
-      - [0x1662DC, rodata, asm/rodata_16625C]
+      - [0x1662E8, rodata, asm/rodata_166268]
       - [0x166DB4, .rodata, main_objs/scene_Graph_2]
       - [0x166DD0, rodata, asm/rodata_166D50]
       - [0x167018, .rodata, main_objs/scene_GraphParser]

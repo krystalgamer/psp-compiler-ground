@@ -506,7 +506,7 @@ rodata 0x16F838 main_objs/Icosahedron_Bin
 rodata 0x16F854 -
 bss 0x18DDA8 main_objs/Icosahedron_Bin
 rodata 0x166240 main_objs/scene_Graph
-rodata 0x16625C -
+rodata 0x166268 -
 bss 0x18BC14 main_objs/scene_Graph
 bss 0x18BD18 -
 rodata 0x166F98 main_objs/scene_GraphParser
