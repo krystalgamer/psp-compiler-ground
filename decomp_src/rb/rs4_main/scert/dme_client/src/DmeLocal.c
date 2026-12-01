@@ -67,7 +67,7 @@ int NetSetPeerToPeerHostChangeCallback(int, int);
 int NetSetServerIpAddress(char *, void *);
 int NetUseDme(void);
 void ParseMessageList(void *, char *, int, int, int);
-void RemoteClientDisconnects(int);
+void RemoteClientDisconnects(char *, int);
 int RtMsgToDmeConnectionIndex(unsigned int);
 void SendMyClientStatus(char *, int);
 void p2p_broadcast_update_cb(unsigned short, int, char *);
@@ -548,9 +548,9 @@ void RemoteClientConnects(char *ci, int idx, DmeLinkAddr a, int x)
     rt_time_get_time_stamp((char *)pi + 0x198);
 }
 
-void RemoteClientDisconnects(int a)
+void RemoteClientDisconnects(char *ci, int idx)
 {
-    int *c = NetGetClientInfo(a);
+    int *c = NetGetClientInfo(ci, idx);
     if (c != NULL) memset(c, 0, 0x2C);
 }
 
@@ -800,9 +800,79 @@ void ParseMessageList(void *list, char *ctx, int a, int b, int c)
     if (ctx != NULL) gaParseErrors[*(int *)(ctx + 0x46C)] = r;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeLocal", RemoteClientDisconnectEvent);
+typedef struct { char *ci; int flags; int z; int data; } DmeConnMsgD;
+typedef struct { char *ci; unsigned int idx; char *ext; int state; int z; long data; } DmeRemoteDiscEv;
+int rt_comm_linkaddress_toext();
+#define SMIF(off) (*(int (**)())((char *)gStreamMediaInterfacePtr + (off)))
+#define OBJIF(off) (*(int (**)())((char *)gObjectInterfacePtr + (off)))
+#define DME_COUNTDOWN(ci) \
+    if (*(int *)((ci) + 0x45C) != 0) { \
+        if (--*(int *)((ci) + 0x45C) == 0) { \
+            int cnt = 0; \
+            NetIGetValidClientCount(&cnt, (char **)(ci)); \
+            if (!(*(long *)((ci) + 0x450) & 1) && *(int *)((ci) + 0x4A8) == 0) { \
+                *(int *)((ci) + 0x4A8) = 1; \
+                *(long *)((ci) + 0x450) |= 1; \
+                if (*(void **)((ci) + 0x448) != NULL) { \
+                    DmeConnMsgD cm; \
+                    cm.ci = (ci); \
+                    cm.flags = *(long *)((ci) + 0x450); \
+                    cm.data = *(long *)((ci) + 0x44C); \
+                    cm.z = 0; \
+                    (*(void (**)(DmeConnMsgD *))((ci) + 0x448))(&cm); \
+                } \
+            } \
+            if (gStreamMediaInterfacePtr != NULL && SMIF(0x18)(ci) != 0) { \
+                if (*(int *)((ci) + 0x468) != 2 && cnt == 1) \
+                    SMIF(0xC)(ci, *(int *)((ci) + 0x404)); \
+            } \
+        } \
+    }
+int RemoteClientDisconnectEvent(char *ci, unsigned int idx)
+{
+    char *info;
+    char *me;
 
-void RemoteClientConnects(char *, int, DmeLinkAddr, int); void RemoteClientDisconnectEvent(char *, int);
+    if (idx >= 0x100) return 0x17;
+    if (ci == NULL) return 0x17;
+    info = NetGetClientInfo(ci, idx);
+    me = *(char **)(ci + 0x400);
+    if (info == NULL) {
+        DME_COUNTDOWN(ci);
+    } else if (*(int *)(info + 0x20) != 0) {
+        if (gObjectInterfacePtr != NULL)
+            OBJIF(8)(ci, idx);
+        if (*(int *)(me + 0x20) != 0 && *(void **)(ci + 0x440) != NULL) {
+            char ext[0x10];
+            DmeRemoteDiscEv ev;
+            rt_comm_linkaddress_toext(ext, *(DmeLinkAddr *)info);
+            ev.state = 0;
+            ev.z = 0;
+            ev.ext = ext;
+            ev.state = *(int *)(info + 0xC);
+            ev.data = *(int *)(ci + 0x444);
+            ev.ci = ci;
+            ev.idx = idx;
+            (*(void (**)(DmeRemoteDiscEv *))(ci + 0x440))(&ev);
+        }
+        RemoteClientDisconnects(ci, idx);
+        if (gStreamMediaInterfacePtr != NULL && SMIF(0x18)(ci) != 0) {
+            int cnt = 0;
+            unsigned short host;
+            NetIGetValidClientCount(&cnt, (char **)ci);
+            SMIF(0x24)(ci, &host);
+            if (cnt == 1 && *(int *)(ci + 0x45C) == 0 && host == 0xFFFE)
+                SMIF(0xC)(ci, *(int *)(ci + 0x404));
+        }
+    } else {
+        DME_COUNTDOWN(ci);
+    }
+    if (*(int *)(me + 0xC) == 3)
+        OBJIF(0x94)(ci, 0, 0, 0);
+    return 0;
+}
+
+void RemoteClientConnects(char *, int, DmeLinkAddr, int); int RemoteClientDisconnectEvent(char *, unsigned int);
 void RemoteClientEvent(char *ci, int idx, DmeLinkAddr addr, int connected)
 {
     if (rt_comm_linkaddress_isnull(addr)) return;
