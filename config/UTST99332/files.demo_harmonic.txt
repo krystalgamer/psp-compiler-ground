@@ -528,7 +528,7 @@ rodata 0x16B0C0 main_objs/sgl_LineSet_Line_Vertex
 rodata 0x16B108 -
 bss 0x18D0A4 main_objs/sgl_LineSet_Line_Vertex
 rodata 0x16B2E8 main_objs/sgl_Mesh
-rodata 0x16B304 -
+rodata 0x16B320 -
 bss 0x18D1A8 main_objs/sgl_Mesh
 bss 0x18D2AC -
 rodata 0x15C570 main_objs/app3d_Callbacks

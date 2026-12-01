@@ -542,7 +542,7 @@ rodata 0x16DFE8 main_objs/sgl_LineSet_Line_Vertex
 rodata 0x16E030 -
 bss 0x190524 main_objs/sgl_LineSet_Line_Vertex
 rodata 0x16E210 main_objs/sgl_Mesh
-rodata 0x16E22C -
+rodata 0x16E248 -
 bss 0x190628 main_objs/sgl_Mesh
 bss 0x19072C -
 rodata 0x15EFB0 main_objs/app3d_Callbacks

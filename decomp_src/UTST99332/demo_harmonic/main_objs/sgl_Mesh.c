@@ -5,8 +5,6 @@
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_SGL
-extern const float D_0016B304;
-#define SGL_POSITION_ONE D_0016B304
 #define SGL_TEMPLATE_DEFS 1
 #include "../main.hpp"
 
@@ -14,10 +12,6 @@ extern const float D_0016B304;
 __asm__(".globl _GLOBAL__I__ZN3sgl4Mesh10use_purpleE\n_GLOBAL__I__ZN3sgl4Mesh10use_purpleE = _GLOBAL__I__ZN3sgl4Mesh7OffsetsC2Ev");
 __asm__(".globl _GLOBAL__D__ZN3sgl4Mesh10use_purpleE\n_GLOBAL__D__ZN3sgl4Mesh10use_purpleE = _GLOBAL__D__ZN3sgl4Mesh7OffsetsC2Ev");
 
-/* setAt<vector<Position>, Position> stays asm (linkonce, below): its Position() 1.0f is a pool of its own
-   (this unit's SGL_POSITION_ONE is another function's) */
-extern template void sgl::Mesh::setAt<std::vector<sgl::Position>, sgl::Position>(unsigned int, std::vector<sgl::Position> &,
-                                                                                 sgl::Position);
 /* vector<Edge>/vector<Triangle>::_M_fill_insert (and the helpers they inline) are sgl_Mesh_4's instances:
    this object must not emit them (the link keeps the first .gnu.linkonce copy) */
 namespace std {
@@ -41,9 +35,6 @@ extern const char D_0016B934[];
 extern const char D_0016B380[];
 extern const char D_0016B40C[];
 extern const char D_0016B438[];
-extern const float D_0016B304;
-extern const float D_0016B308;
-extern const float D_0016B30C;
 extern const int triangleEdgeLenght_NEXT[3] __asm__("_ZZNK3sgl4Mesh18triangleEdgeLenghtEiiE4NEXT");
 #define MESH_ASSERT(c, text, fn, line) SGL_ASSERT(c, D_0016B3C0, text, D_0016B3AC, fn, line, D_0016B320)
 #define PRETTY(n, s) extern const char n[] __asm__("_ZZNK3sgl4Mesh" s "E19__PRETTY_FUNCTION__")
@@ -370,19 +361,29 @@ void sgl::Mesh::getEdgeVertexPosition(int ei, Position &a, Position &b) const
     b = getVertexPosition(e.vertex(1));
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh", _ZNK3sgl4Mesh18calcTriangleCenterEi);
+sgl::Position sgl::Mesh::calcTriangleCenter(int t) const
+{
+    return Position((getTriangleVertexPosition(t, 0) + getTriangleVertexPosition(t, 1) + getTriangleVertexPosition(t, 2)) * (1.0f / 3));
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh", _ZN3sgl4Mesh5mergeERKS0_);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh", _ZN3sgl4Mesh28sync_positions_with_verticesEv);
+void sgl::Mesh::sync_positions_with_vertices()
+{
+    std::vector<Position> p(_vertices.size());
+    int i = 0;
+    for (std::vector<Vertex>::iterator it = _vertices.begin(); it != _vertices.end(); ++it, ++i) {
+        p[i] = getVertexPosition(i);
+        setVertexAttributeIndex(i, POS, i);
+    }
+    _positions.swap(p);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh", _ZN3sgl4Mesh21calcStencilShadowDataERNS_17StencilShadowDataERKNS_8CoreMeshE);
 
 /* inline members / instances kept as asm: .gnu.linkonce.t (splat only sees `INCLUDE_ASM(`) */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh", _ZN3sgl4Mesh5setAtISt6vectorINS_8PositionESaIS3_EES3_EEvjRT_T0_);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh", _ZN3sgl14PrimitiveIndexIiE7flattenEv);
 

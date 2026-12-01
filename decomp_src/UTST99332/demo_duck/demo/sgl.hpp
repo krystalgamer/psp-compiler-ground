@@ -505,6 +505,7 @@ public:
     void print(std::string);
     bool searchCommonPosPair(int, int, int &, int &);
     void explodeTriangleVertices();
+    void sync_positions_with_vertices();
     void calc_initial_edges();
     static void calcStencilShadowData(StencilShadowData &, const CoreMesh &);
     void draw(unsigned int) const;
