@@ -13,6 +13,7 @@ M2C_UNK GUI_Graphics_getStringSize();               /* extern */
 M2C_UNK rnd_gdrawGetStringsVisibleLength();         /* extern */
 M2C_UNK colorValue();                               /* extern */
 
+extern const u8 D_00132990[];
 ZBUF *newZBuf(u8 *data, int size) {
     ZBUF *zb;
 
@@ -517,7 +518,182 @@ int pack_tree(HCODE *t, int n) {
     return j;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/wszlib", do_dynamic);
+int do_dynamic(ZBUF *zb)
+{
+    u8 c;
+    HCODE cl[19];
+    unsigned int hlit;
+    unsigned int hdist;
+    unsigned int hclen;
+    unsigned int v;
+    int lmin;
+    int lmax;
+    int dmin;
+    int dmax;
+    unsigned int code;
+    unsigned int minl;  /* reused as the found flag of both code searches */
+    unsigned int maxl;
+    unsigned int i;
+    HCODE *lt;
+    HCODE *dt;
+    HCODE *e;
+    int nlit;
+    int ndist;
+    int r;
+    int lo;
+    int hi;
+    unsigned int m;
+    unsigned int sym;
+    int len;
+    unsigned int dist;
+    int sz;
+    int n;
+    const ZEXTRA *d;
+    u8 *src;
+
+    if ((r = readBits(zb, 5, 0, &hlit)) != 0)
+        return r;
+    hlit += 257;
+    if ((r = readBits(zb, 5, 0, &hdist)) != 0)
+        return r;
+    hdist += 1;
+    if ((r = readBits(zb, 4, 0, &hclen)) != 0)
+        return r;
+    hclen += 4;
+    memset(cl, 0, sizeof(cl));
+    minl = 7;
+    maxl = 0;
+    for (i = 0; i < hclen; i++) {
+        if ((r = readBits(zb, 3, 0, &v)) != 0)
+            return r;
+        if (v != 0 && v < minl)
+            minl = v;
+        if (maxl < v)
+            maxl = v;
+        cl[D_00132990[i]].len = v;
+    }
+    if ((r = calc_hc(cl, maxl, 19, 0)) != 0)
+        return r;
+    lt = ESP_malloc(hlit * sizeof(HCODE));
+    if (lt == NULL)
+        return -2;
+    memset(lt, 0, hlit * sizeof(HCODE));
+    if ((r = read_code_length(zb, lt, cl, minl, maxl, hlit, &lmin, &lmax)) != 0)
+        goto free_lt;
+    if ((r = calc_hc(lt, lmax, hlit, 1)) != 0)
+        goto free_lt;
+    nlit = pack_tree(lt, hlit);
+    dt = ESP_malloc(hdist * sizeof(HCODE));
+    if (dt == NULL) {
+        r = -2;
+        goto free_lt;
+    }
+    memset(dt, 0, hdist * sizeof(HCODE));
+    if ((r = read_code_length(zb, dt, cl, minl, maxl, hdist, &dmin, &dmax)) != 0)
+        goto free_dt;
+    if ((r = calc_hc(dt, dmax, hdist, 1)) != 0)
+        goto free_dt;
+    ndist = pack_tree(dt, hdist);
+    for (;;) {
+        minl = 0;
+        if ((r = peekBits(zb, lmax, 1, &code)) != 0)
+            goto free_dt;
+        lo = 0;
+        hi = nlit - 1;
+        do {
+            sym = (lo + hi) / 2;
+            e = &lt[sym];
+            m = -(1 << (lmax - e->len)) & code;
+            if (m == e->code) {
+                minl = 1;
+                break;
+            }
+            if (e->code < m)
+                lo = sym + 1;
+            else
+                hi = sym - 1;
+        } while (lo <= hi);
+        if (!minl) {
+            r = -3;
+            goto free_dt;
+        }
+        skipBits(zb, e->len);
+        sym = e->sym;
+        if (sym < 256) {
+            c = sym;
+            if ((r = writeBytes(zb, &c, 1)) != 0)
+                goto free_dt;
+            continue;
+        }
+        if (sym == 256)
+            goto done;
+        if (sym >= 0x11E)
+            goto bad;
+        len = (length_tab - 257)[sym].base;
+        if ((r = readBits(zb, (length_tab - 257)[sym].bits, 0, &v)) != 0)
+            goto free_dt;
+        len += v;
+        minl = 0;
+        if ((r = peekBits(zb, dmax, 1, &code)) != 0)
+            goto free_dt;
+        lo = 0;
+        hi = ndist - 1;
+        do {
+            dist = (lo + hi) / 2;
+            e = &dt[dist];
+            m = -(1 << (dmax - e->len)) & code;
+            if (m == e->code) {
+                minl = 1;
+                break;
+            }
+            if (e->code < m)
+                lo = dist + 1;
+            else
+                hi = dist - 1;
+        } while (lo <= hi);
+        if (!minl)
+            goto bad;
+        skipBits(zb, e->len);
+        dist = e->sym;
+        d = &distance_tab[dist];
+        dist = d->base;
+        if ((r = readBits(zb, d->bits, 0, &v)) != 0)
+            return r;
+        dist += v;
+        if (zb->outLen < dist) {
+            r = -3;
+            goto free_dt;
+        }
+        if (dist >= len) {
+            if ((r = writeBytes(zb, zb->out + zb->outLen - dist, len)) != 0)
+                goto free_dt;
+        } else {
+            n = len;
+            len = zb->outLen - dist;
+            while (n > 0) {
+                src = len + zb->out;
+                sz = n;
+                if (dist < n)
+                    sz = dist;
+                if ((r = writeBytes(zb, src, sz)) != 0)
+                    goto free_dt;
+                n -= dist;
+                dist *= 2;
+            }
+        }
+    }
+done:
+    ESP_free(dt);
+    ESP_free(lt);
+    return 0;
+bad:
+    r = -3;
+free_dt:
+    ESP_free(dt);
+free_lt:
+    ESP_free(lt);
+    return r;
+}
 
 ZBUF *zlib_new(u8 *data, int size) {
     ZBUF *zb;
