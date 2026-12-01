@@ -100,7 +100,6 @@ int I3dSorter__Construct(int *s, int a, int b, int c, int d)
 	return 0;
 }
 
-int I3dRender__ProcessSortTagCmd_Recursive();
 int I3dRender__SortTagCmdProc_Call(void *r, char *t)
 {
 	I3dRender__ProcessSortTagCmd_Recursive(r, *(void **)(t + 0x10));
@@ -153,7 +152,36 @@ int I3dRender__SortTagCmdProc_Callback(void *r, char *t)
 	return (*(int (**)(void *, void *))(t + 0x10))(*(void **)(t + 0x14), *(void **)(t + 0x18)) != 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_sorter", I3dRender__ProcessSortTagCmd_Recursive);
+int I3dRender__ProcessSortTagCmd_Recursive(char *r, int *s)
+{
+	int *st = (int *)(r + 0x1E4);
+	int *t;
+	unsigned int a;
+	if (s[6] == 1)
+		I3dSorter__SetRetCmd_ByUint32(s, -1);
+	else
+		I3dSorter__SetRetCmd_ByUint32(s, 0);
+	I3dSorter__Sort(s);
+	t = (int *)s[1];
+	for (;;) {
+		unsigned int *p = (unsigned int *)st[1];
+		while ((a = t[2]) != 0) {
+			a = __builtin_allegrex_ext(a, 0, 30);
+			p[0] = 0x10000000 | __builtin_allegrex_ext(a, 8, 20);
+			p[1] = I3D_INS(0x08000000, a, 0, 24);
+			p = (unsigned int *)t[3];
+			t = (int *)t[1];
+		}
+		st[1] = (int)p;
+		{
+			int done = ((int (*)(char *, int *))t[3])(r, t);
+			t = (int *)t[1];
+			if (done)
+				break;
+		}
+	}
+	return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_sorter", I3dRender__ProcessSortTagCmd);
 
