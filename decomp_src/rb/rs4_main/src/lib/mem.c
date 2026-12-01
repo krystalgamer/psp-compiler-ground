@@ -222,7 +222,36 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", D_000FB0D8);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", D_000FB0F0);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", memClean);
+void memClean(int Snap)
+{
+	int Sum = 0;
+	MemNd *Np = pAlloc;
+	MemNd *Bp = NULL;
+	MemNd *Cp;
+
+	if (!pRoot) consPrintf(&D_000FACF8, &D_000FAD14, 0x2F8, "memClean", &D_000FADB0);
+	for (; Np; Np = Np->More) Bp = Np;
+	Np = Bp;
+	Bp = NULL;
+	for (; Np; Bp = Np, Np = Np->Next) {
+		if (!((unsigned int)Np->More == (unsigned int)Bp)) consPrintf(&D_000FACF8, &D_000FAD14, 0x300, "memClean", &D_000FB0D8);
+		if (!(Np->Alloc == 1)) consPrintf(&D_000FACF8, &D_000FAD14, 0x301, "memClean", &D_000FB0F0);
+		if (!Np->Free) {
+			Sum ^= (int)Np;
+			Sum += (int)Np;
+			Sum ^= Np->Size;
+			Sum += Np->Size;
+		}
+		if (Sum == Snap) break;
+	}
+	for (Cp = pAlloc; Cp != Np; ) {
+		Bp = Cp;
+		if (!((unsigned int)Cp->Next == 0)) consPrintf(&D_000FACF8, &D_000FAD14, 0x313, "memClean", "ui(Cp->Less) == 0");
+		if (!(Cp->Alloc == 1)) consPrintf(&D_000FACF8, &D_000FAD14, 0x314, "memClean", "Cp->Alloc == TRUE");
+		Cp = Cp->More;
+		if (!Bp->Free) _memFree((char *)Bp + 0x40, (const char *)&D_000FAD14, 0x319);
+	}
+}
 
 void memBreak(int arg0) {
     MemBreak = arg0;
