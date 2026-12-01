@@ -121,7 +121,89 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMess
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", ReleaseOwnershipPacketHandler);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", DataStreamUpdatePacketHandler);
+typedef struct { unsigned char id, b1, b2, b3, b4, pad; unsigned short size; unsigned short p8; unsigned short len; unsigned char data[1]; } DmeStreamMsg;
+void *DMEmalloc();
+int rt_circ_buf_create();
+int rt_circ_buf_get_avail();
+int rt_circ_buf_free();
+int rt_circ_buf_store();
+int rt_circ_buf_normalize();
+void *memcpy();
+extern void *gDmeGlobals;
+int DataStreamUpdatePacketHandler(char *o, int a1, int ci, DmeStreamMsg *msg)
+{
+    int sm = 0x100;
+    unsigned int avail;
+    unsigned char *s;
+    unsigned char *data;
+    int j;
+    char *c;
+    void (*cb)(int, int, unsigned char *, int);
+
+    if (o == NULL) return -1;
+    s = (unsigned char *)NetGetStreamChannel(msg->id);
+    if (s == NULL) goto fail;
+    if (s[0] != 2) {
+        if (msg->b4 != 0) {
+            *(void **)(s + 0x10) = DMEmalloc(msg->size);
+            if (*(void **)(s + 0x10) == NULL) {
+                s[0] = 0;
+                goto fail;
+            }
+            if (rt_circ_buf_create(s + 0x2C, msg->size, *(void **)(s + 0x10)) != 0) {
+                DmeFree(s + 0x10);
+                goto fail;
+            }
+            *(unsigned char **)(s + 0x14) = *(unsigned char **)(s + 0x10) + msg->size;
+            s[3] = msg->b2;
+            s[5] = msg->b1;
+            *(unsigned char **)(s + 0x18) = *(unsigned char **)(s + 0x10);
+            *(int *)(s + 0x1C) = 0;
+            s[1] = msg->b3;
+            s[2] = msg->b4;
+            *(int *)(s + 0x20) = 90000;
+            s[4] = 0;
+            *(int *)(s + 0x28) = 0;
+        }
+        s[0] = 2;
+        NetIGetSessionMasterClientIndex(&sm, o);
+        if (ci != sm)
+            *(int *)(s + 0xC) = ci;
+        else {
+            for (j = 0; j < 256; j++) {
+                c = NetIGetClient(o, j);
+                if (c != NULL && (unsigned int)(msg->id - *(int *)(c + 0x10)) < *(unsigned int *)(c + 0x14)) {
+                    *(int *)(s + 0xC) = j;
+                    break;
+                }
+            }
+        }
+    }
+    data = msg->data;
+    if (msg->b4 != 0) {
+        unsigned char *cbuf = s + 0x2C;
+        avail = 0;
+        if (rt_circ_buf_get_avail(cbuf, &avail) == 0) {
+            if (msg->b3 != 0) {
+                if (rt_circ_buf_free(cbuf, msg->len - avail) == 0) {
+                    rt_circ_buf_store(cbuf, data, msg->len);
+                    rt_circ_buf_normalize(cbuf, 1);
+                    memcpy(*(void **)(s + 0x10), *(void **)(s + 0x3C), *(int *)(s + 0x34));
+                }
+            } else if (avail != 0) {
+                avail = msg->len < avail ? msg->len : avail;
+                rt_circ_buf_store(cbuf, data, avail);
+                memcpy(*(void **)(s + 0x10), *(void **)(s + 0x3C), *(int *)(s + 0x34));
+            }
+        }
+    }
+    cb = (*(void (***)(int, int, unsigned char *, int))((char *)gObjectInterfacePtr + 0x170))[msg->b2];
+    if (cb != NULL) cb(ci, msg->id, data, msg->len);
+    *(int *)(s + 0x28) = *(int *)((char *)gDmeGlobals + 0x10);
+    return msg->len + 0xC;
+fail:
+    return msg->len + 0xC;
+}
 
 unsigned char *NetGetStreamChannel();
 int NetIGetSessionMasterClientIndex();
