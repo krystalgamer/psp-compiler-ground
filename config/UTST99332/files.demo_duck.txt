@@ -142,9 +142,9 @@ rodata 0x172C8C -
 # sh_HDRMap: the float pools of convert01f .. eval (load's is its asm's)
 rodata 0x172500 main_objs/sh_HDRMap
 rodata 0x17255C -
-# sh_PRT: the float pools of the static initializer .. draw_averaged_normals (the asm functions' are theirs)
+# sh_PRT: the float pools of the static initializer .. calc_average_normals (the asm functions' are theirs)
 rodata 0x172C8C main_objs/sh_PRT
-rodata 0x172CF4 -
+rodata 0x172D0C -
 rodata 0x172210 main_objs/sh_DebugMap
 rodata 0x172238 -
 rodata 0x1740C0 main_objs/sh_SquareMap

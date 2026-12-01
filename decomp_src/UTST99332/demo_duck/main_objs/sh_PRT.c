@@ -165,7 +165,25 @@ void sh::PRT::draw_averaged_normals()
     glPopAttrib();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT22draw_triangles_normalsEv);
+static inline math::vector_xyzw div3(const math::vector_xyzw &v, float s)
+{
+    return math::vector_xyzw(v.x / s, v.y / s, v.z / s, v.w / s);
+}
+void sh::PRT::draw_triangles_normals()
+{
+    glPushAttrib(GL_ENABLE_BIT);
+    glDisable(GL_LIGHTING);
+    glColor3f(1, 1, 0);
+    glBegin(GL_LINES);
+    for (std::vector<sgl::RT::Triangle>::iterator it = _rt._triangles.begin(); it != _rt._triangles.end(); ++it) {
+        sgl::Position p = to_position(div3(it->_v[0] + it->_v[1] + it->_v[2], 3));
+        sgl::Position q = to_position(p + it->_n * 0.1f);
+        glVertex3fv(&p.x);
+        glVertex3fv(&q.x);
+    }
+    glEnd();
+    glPopAttrib();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT20calc_average_normalsEv);
 

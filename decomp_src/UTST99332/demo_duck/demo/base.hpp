@@ -1379,9 +1379,9 @@ public:
 const char *FormatName(Format);
 void SaveBmp(const char *, int, int, const unsigned char *, const unsigned char *, int);
 void SaveTga(const char *, int, int, const unsigned char *, int);
-bool SaveGlBuffer(const char *, int);
+int SaveGlBuffer(const char *, int);  /* STAND-IN: bool (its __PRETTY_FUNCTION__), but TgaAutoNamedSnapshot truncates its result (andi 0xff): no bool form found */
 void TgaSnapshot(const char *);
-void TgaAutoNamedSnapshot(const char *);
+unsigned char TgaAutoNamedSnapshot(const char *);
 int closestPow2(int, bool);
 }
 

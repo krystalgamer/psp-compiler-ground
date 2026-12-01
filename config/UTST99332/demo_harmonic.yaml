@@ -530,7 +530,7 @@ segments:
       - [0x16F8D4, rodata, asm/rodata_16F854]
       - [0x16FD9C, .rodata, main_objs/sh_Matrix]
       - [0x16FDE4, .rodata, main_objs/sh_PRT]
-      - [0x16FE4C, rodata, asm/rodata_16FDCC]
+      - [0x16FE64, rodata, asm/rodata_16FDE4]
       - [0x1705F8, .rodata, main_objs/sh_PolarFunction]
       - [0x170614, rodata, asm/rodata_170594]
       - [0x170638, .rodata, main_objs/sgl_RT]

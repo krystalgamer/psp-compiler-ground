@@ -115,7 +115,18 @@ void textures::TgaSnapshot(const char *name)
     SaveGlBuffer(name, 0);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Tga", _ZN8textures20TgaAutoNamedSnapshotEPKc);
+extern "C" const char D_0017744C[], D_00177460[];
+unsigned char textures::TgaAutoNamedSnapshot(const char *prefix)
+{
+    std::string name(prefix);
+    char *buf = new char[1024];
+    common::Date d;
+    sprintf(buf, D_0017744C, d.getYear(), d.getMonth(), d.getDay(), d.getHour(), d.getMinute(), d.getSecond());
+    name += buf;
+    name += D_00177460;
+    delete[] buf;
+    return SaveGlBuffer(name.c_str(), 0);
+}
 
 template<class T> void byte_array::read(unsigned int _Offset, T &_Value)
 {
