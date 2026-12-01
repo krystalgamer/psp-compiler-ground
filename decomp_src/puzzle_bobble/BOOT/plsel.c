@@ -722,6 +722,10 @@ int OptionMode(void)
 	return ret;
 }
 
+/* the doubles' .rodata.cst8 is 8-byte aligned (cc1's .align 3; BOOT_JP pads
+   the floats before it) */
+__asm__(".pushsection .rodata.cst8,\"aM\",@progbits,8\n\t.align 3\n.popsection");
+
 INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/plsel", D_0002F648);
 
 INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/plsel", D_0002F64C);

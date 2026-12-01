@@ -1,0 +1,89 @@
+# BOOT_JP (Japanese release, ULJM05011): the same objects as BOOT (the Korean
+# release, files.BOOT.txt) at the addresses of this build.
+# Objects without DWARF: start address (vram), unit, compiler, source.
+# Compilers from the .comment entries in link order (crtbegin 1.5.1, crt0
+# 1.5.1.internal, 6x 1.5.1, 1.4.0 for the map data, 8x 1.5.1: here file_sub
+# and savedata too, then 1.5.1.internal for the SDK sources; newlib and
+# libgcc 1.5.1, libgcc without DWARF).
+# gim_format.c/gim_private.c: no local symbols; the chunk helpers are put
+# in gim_format.
+# gcc 3.3.3 crtstuff.c (CRT_BEGIN): crtbegin.o .text
+0x00040 crtbegin        1.5.1           crtbegin.c
+0x003F0 main            1.5.1           main.c
+0x00E48 my_heap         1.5.1           my_heap.c
+0x00F08 wrap_sprite     1.5.1           wrap_sprite.c
+0x02A94 game_main       1.5.1           game_main.c
+0x02C5C PuzzleMain      1.5.1           PuzzleMain.c
+0x0FCD8 Title           1.5.1           Title.c
+0x10420 sound           1.5.1           sound.c
+0x109BC at3plus         1.5.1           at3plus.c
+0x11584 pzldata         1.5.1           pzldata.c
+0x117A0 file_sub        1.5.1           file_sub.c
+0x12ABC plsel           1.5.1           plsel.c
+0x14E0C savedata        1.5.1           savedata.c
+0x15754 module_load     1.5.1           module_load.c
+0x15BF4 staff           1.5.1           staff.c
+0x16040 gim_callback    1.5.1.internal  gim_callback.c
+0x16170 gim_picture     1.5.1.internal  gim_picture.c
+0x176AC load_bmp        1.5.1.internal  load_bmp.c
+0x18108 load_tga        1.5.1.internal  load_tga.c
+0x186D8 load_tm2        1.5.1.internal  load_tm2.c
+0x18BD8 gim_format      1.5.1.internal  gim_format.c
+0x18D48 libgum          1.5.1.internal  libgum.c
+0x1A418 libgu           1.5.1.internal  libgu.c
+0x1DC70 libwave         1.5.1.internal  libwave.c
+0x24350 kernel_bridge   1.5.1.internal  kernel_bridge.c
+# libgcc (no DWARF in BOOT_JP): libgcc2 _udivdi3.o/_umoddi3.o and the fp-bit/dp-bit
+# objects, one per function, as BOOT's DWARF shows them
+0x22DA4 __extendsfdf2   1.5.1           libgcc/fp-bit/__extendsfdf2.c
+0x22DF0 _fpadd_parts    1.5.1           libgcc/dp-bit/_fpadd_parts.c
+0x23214 __muldf3        1.5.1           libgcc/dp-bit/__muldf3.c
+0x2358C __divdf3        1.5.1           libgcc/dp-bit/__divdf3.c
+0x237B0 __eqdf2         1.5.1           libgcc/dp-bit/__eqdf2.c
+0x23838 __gtdf2         1.5.1           libgcc/dp-bit/__gtdf2.c
+0x238C0 __gedf2         1.5.1           libgcc/dp-bit/__gedf2.c
+0x23948 __floatsidf     1.5.1           libgcc/dp-bit/__floatsidf.c
+0x23A24 __fixdfsi       1.5.1           libgcc/dp-bit/__fixdfsi.c
+0x23AF4 __negdf2        1.5.1           libgcc/dp-bit/__negdf2.c
+0x23B38 __make_dp       1.5.1           libgcc/dp-bit/__make_dp.c
+0x23B6C __truncdfsf2    1.5.1           libgcc/dp-bit/__truncdfsf2.c
+0x23BE8 __unpack_f      1.5.1           libgcc/fp-bit/__unpack_f.c
+0x23CB4 __make_fp       1.5.1           libgcc/fp-bit/__make_fp.c
+0x23CE4 __pack_d        1.5.1           libgcc/dp-bit/__pack_d.c
+0x23F80 __unpack_d      1.5.1           libgcc/dp-bit/__unpack_d.c
+0x2409C __fpcmp_parts_d 1.5.1           libgcc/dp-bit/__fpcmp_parts_d.c
+0x241EC __pack_f        1.5.1           libgcc/fp-bit/__pack_f.c
+0x2C824 __udivdi3       1.5.1           libgcc/libgcc2/__udivdi3.c
+0x2CD74 __umoddi3       1.5.1           libgcc/libgcc2/__umoddi3.c
+0x2D2FC __nedf2         1.5.1           libgcc/dp-bit/__nedf2.c
+0x2D384 __ltdf2         1.5.1           libgcc/dp-bit/__ltdf2.c
+# crtend.o's __do_global_ctors_aux
+0x2D40C crtend          1.5.1           crtend.c
+
+# rodata ADDR UNIT: the bgm names after Title's float constants are sound.c's
+rodata 0x2EC24 sound
+# gim_picture.c's libinfo (the first rodata after staff's)
+rodata 0x302C0 gim_picture
+# _clz.o's __clz_tab (libgcc, no code) stays asm
+rodata 0x31968 -
+# PuzzleMain.c and plsel.c were built with -fmerge-constants (PuzzleMain's
+# symbol table keeps the cst8 labels $LC57/$LC58/$LC61/$LC62).  PuzzleMain:
+cst4 0x2E920-0x2EBB0 PuzzleMain
+cst8 0x2EBB0-0x2EBD0 PuzzleMain
+# plsel: its .rodata (tables, jump tables)
+# comes first, then its floats (.rodata.cst4) in function order, then its
+# doubles (.rodata.cst8) and the strings its .data points to (probably
+# .rodata.str1.4; kept with the doubles, which they follow).
+cst4 0x2F6F8-0x2F904 plsel
+cst8 0x2F908-0x2F9A8 plsel
+# bss ADDR UNIT: PuzzleMain.c's .bss (0x14EABC-0x152C1C) is its C object's: the
+# zero-initialized file variables, the function statics (name.N) in source
+# order, then the tentative definitions.
+bss 0xD6748 wrap_sprite
+bss 0x14EA28 game_main
+bss 0x14EABC PuzzleMain
+bss 0x152C1C Title
+bss 0x152C38 -
+bss 0x153CE8 file_sub
+bss 0x1542C8 plsel
+bss 0x1542FC -

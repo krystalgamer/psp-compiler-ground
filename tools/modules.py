@@ -9,7 +9,11 @@ TOP = "151_and_161/"
 
 # target -> {module name: member path}; UTST99332's BOOT.BIN is menu.prx.
 FIXED = {
-    "puzzle_bobble": {"BOOT": "puzzle_bobble/BOOT.BIN"},
+    # BOOT_JP: the Japanese release (Puzzle Bobble Pocket, game units all
+    # psp-1.5.1; BOOT's file_sub/savedata, newlib and libgcc are 1.6.1)
+    "puzzle_bobble": {"BOOT": "puzzle_bobble/BOOT.BIN",
+                      "BOOT_JP": "zip:psp_debug_binaries.zip:psp_debug_binaries/psp_redump/"
+                                 "Puzzle Bobble Pocket (Japan)/SYSDIR/BOOT.BIN"},
     "sampler": {"sampler": "sampler.prx"},
     "UTST99261": {"BOOT": "UTST99261/BOOT.BIN"},
 }
