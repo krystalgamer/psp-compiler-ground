@@ -408,7 +408,55 @@ float i3dMotTimeAdj(void *m, int mot, float t, int loop)
 	return _i3dMotTimeAdj(m, mot, t, loop, NULL);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMotUpdate);
+typedef struct { float f[12]; } I3mPose;
+extern I3mPose D_00111710;
+void I3mRoot__GetMotionA(void *, void *, int, float);
+void I3mPosture__InterPolateA(void *, void *, void *, float);
+void I3mPosture__ConvertToMatrixA(void *, void *, void *);
+int I3rRoot__ConvertLocalToModelA(void *, void *, void *);
+void i3dMotUpdate(char *m, int mot, float t, float rate, int conv)
+{
+	if (mot >= 0 && mot < *(int *)(m + 0x34)) {
+		{
+			void *root = (*(void ***)(m + 0x38))[mot];
+			int *tbl = (*(int ***)(m + 0x3C))[mot];
+			if (root != NULL) {
+				I3mPose *pose, *cur, *dst;
+				unsigned short *map, *idx;
+				unsigned int n;
+
+				I3mRoot__GetMotionA(root, *(void **)(m + 0x4C), *tbl, t);
+				pose = *(I3mPose **)(m + 0x48);
+				cur = *(I3mPose **)(m + 0x4C);
+				map = (*(unsigned short ***)(m + 0x40))[mot];
+				n = map[0];
+				for (idx = map + 1; n != 0; n--, idx++, cur++) {
+					if (*idx != 0xFFFF) {
+						dst = &pose[*idx];
+						I3mPosture__InterPolateA(cur, dst, cur, rate);
+						*dst = *cur;
+					} else {
+						I3mPosture__InterPolateA(cur, &D_00111710, cur, rate);
+					}
+				}
+				I3mPosture__ConvertToMatrixA(*(void **)(m + 0x4C), *(void **)(m + 4), map);
+			}
+			{
+				float *x = (float *)(m + 0x14);
+				x[1] = t;
+				x[2] = t;
+				x[3] = t;
+				x[4] = t;
+				x[5] = t;
+			}
+		}
+	}
+	*(int *)(m + 0xC) = conv;
+	if (conv == 1) {
+		if (I3rRoot__ConvertLocalToModelA(*(void **)(m + 0), *(void **)(m + 8), *(void **)(m + 4)) != 0)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x467, "i3dMotUpdate", &D_000FCDB0);
+	}
+}
 
 int i3dMotSetMotion(void *arg0, int arg1) {
     if (arg0 == NULL) {
