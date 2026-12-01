@@ -328,7 +328,29 @@ void innerCSSSetBorderStyle(int ident, s16 *width, s16 *style, s16 inherit) {
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", innerCSSSetBorderWidth);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", cssDStrCmp);
+#define TU(c) ((u16)((c) - 'a') < 26 ? (c) - 32 : (c))
+int cssDStrCmp(u16 *s, void *ds) {
+    unsigned int len = 0;
+    int r = 0;
+    unsigned int i;
+    u16 *p;
+    u16 *t;
+    for (p = s; *p != 0; p++) {
+        len++;
+    }
+    if (len != M2C_FIELD(ds, unsigned int *, 4)) {
+        return len < M2C_FIELD(ds, unsigned int *, 4) ? -1 : 1;
+    }
+    for (i = 0; i < M2C_FIELD(ds, unsigned int *, 4); i++) {
+        r = TU(s[i]) - TU(M2C_FIELD(ds, u16 **, 8)[i]);
+        if (r != 0) {
+            goto out;
+        }
+    }
+    return r;
+out:
+    return r;
+}
 
 int cssDStrContains(u16 *word, void *ds) {
     int found = 0;
