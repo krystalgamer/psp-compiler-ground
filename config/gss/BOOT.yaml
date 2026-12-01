@@ -237,6 +237,7 @@ segments:
       - [0x30590, .rodata, newlib/libm/common/s_matherr]
       - [0x30594, .rodata, newlib/libm/math/sf_floor]
       - [0x3059C, .rodata, newlib/libm/common/sf_scalbn]
+      - [0x305BC, rodata, asm/rodata_3053C]
       - [0x305D4, rodata, asm/rodata_30554]
       - [0x305EC, .rodata, kernel_bridge]
       - [0x30630, .rodata, newlib/libc/stdlib/malign]

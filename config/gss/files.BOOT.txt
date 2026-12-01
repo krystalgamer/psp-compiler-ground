@@ -10,3 +10,5 @@
 0x292EC memmove_align   1.9.2.internal newlib/libc/sys/psp/memmove_align.c
 0x295E8 memmove_pad     1.9.2.internal newlib/libc/sys/psp/memmove_pad.c
 0x2C940 crtend          1.9.2.internal crtend.c
+# libwave's (no DWARF) __psp_libinfo__ follows sf_scalbn's float constant
+rodata 0x3053C -

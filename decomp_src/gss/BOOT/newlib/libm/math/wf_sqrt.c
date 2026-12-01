@@ -1,7 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libm/math/wf_sqrt", sqrtf);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/newlib/libm/math/wf_sqrt", D_00030040);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/newlib/libm/math/wf_sqrt", D_00030044);
+/* upstream: newlib-1.12.0/newlib/libm/math/wf_sqrt.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libm/math/wf_sqrt.c"
