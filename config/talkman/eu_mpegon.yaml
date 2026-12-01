@@ -1,0 +1,191 @@
+name: eu_mpegon (talkman)
+sha1: 6a4a3c93e6611b1656b5045c1774e1ed39a61be8
+options:
+  basename: eu_mpegon
+  target_path: tmp/baserom/talkman/eu_mpegon.prx
+  elf_path: tmp/build/talkman/eu_mpegon.elf
+  base_path: ../..
+  platform: psp
+  compiler: GCC
+
+  asm_path: tmp/asm/talkman/eu_mpegon
+  src_path: decomp_src/talkman/eu_mpegon
+  build_path: tmp/build/talkman
+  ld_script_path: tmp/build/talkman/eu_mpegon.ld
+  cache_path: tmp/build/talkman/.splat_cache.eu_mpegon
+  symbol_addrs_path:
+    - config/talkman/symbol_addrs.eu_mpegon.txt
+    - tmp/build/talkman/prx_syms.eu_mpegon.txt
+  reloc_addrs_path: [tmp/build/talkman/reloc_addrs.eu_mpegon.txt]
+  asset_path: tmp/assets/talkman/eu_mpegon
+  extensions_path: tools/splat_ext
+  undefined_funcs_auto_path: tmp/build/talkman/undefined_funcs_auto.eu_mpegon.txt
+  undefined_syms_auto_path: tmp/build/talkman/undefined_syms_auto.eu_mpegon.txt
+
+  find_file_boundaries: false
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  migrate_rodata_to_functions: true
+  use_legacy_include_asm: false
+  generate_asm_macros_files: false
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  asm_end_label: endlabel
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  gp_value: 0x87C0
+  add_set_gp_64: false
+  named_regs_for_c_funcs: false
+  ld_bss_is_noload: true
+  emit_subalign: false
+  ld_align_segment_vram_end: false
+  ld_align_section_vram_end: false
+  disasm_unknown: true
+  global_vram_start: 0x0
+  global_vram_end: 0x1535C
+
+segments:
+  - [0x0, bin, elf_header]
+  - name: eu_mpegon
+    type: code
+    start: 0x80
+    vram: 0x0
+    subsegments:
+      - { start: 0x80, type: asm, name: init, linker_section: .init }
+      - { start: 0xA4, type: prxpad, order: .text }
+      - [0xC0, asm, asm/text_40]
+      - [0x1A8, c, crt0]
+      - [0x538, c, main]
+      - [0x1E78, c, display]
+      - [0x2678, c, fileread]
+      - [0x290C, c, sound]
+      - [0x3000, c, decode]
+      - [0x32CC, c, avsync]
+      - [0x3530, c, control]
+      - [0x375C, c, strfile]
+      - [0x3D80, c, io]
+      - [0x4BDC, c, moduleload]
+      - [0x4FAC, c, libwave]
+      - [0x6D4C, c, userinterrupt]
+      - [0x6DB4, c, kernel_bridge]
+      - [0x742C, c, newlib/libc/sys/psp/atexit]
+      - [0x7500, c, newlib/libc/sys/psp/exit]
+      - [0x75E4, c, newlib/libc/sys/psp/exit_pad]
+      - [0x7600, c, newlib/libc/sys/psp/getreent]
+      - [0x7628, c, newlib/libc/stdlib/malign]
+      - [0x7668, c, newlib/libc/stdlib/mallocr/_memalign_r]
+      - [0x77F0, c, newlib/libc/stdlib/malloc]
+      - [0x7850, c, newlib/libc/stdlib/mallocr/malloc_extend_top]
+      - [0x7FC0, c, newlib/libc/string/memcmp]
+      - [0x8044, c, newlib/libc/machine/mips/memcpy]
+      - [0x8150, c, newlib/libc/machine/mips/memset]
+      - [0x8208, c, newlib/libc/sys/psp/mlock]
+      - [0x8280, c, newlib/libc/sys/psp/modreent]
+      - [0x86F4, c, newlib/libc/sys/psp/modreent_pad]
+      - [0x8700, c, newlib/libc/stdio/printf]
+      - [0x8790, c, newlib/libc/stdio/puts]
+      - [0x8844, c, newlib/libc/reent/reent]
+      - [0x8B50, c, newlib/libc/reent/sbrkr]
+      - [0x8BAC, c, newlib/libc/string/strcat]
+      - [0x8C58, c, newlib/libc/machine/mips/strcmp]
+      - [0x8CCC, c, newlib/libc/string/strcpy]
+      - [0x8D64, c, newlib/libc/machine/mips/strlen]
+      - [0x8D7C, c, newlib/libc/string/strncmp]
+      - [0x8E98, c, newlib/libc/string/strstr]
+      - [0x8EF4, c, newlib/libc/stdio/vfprintf]
+      - [0xAD1C, c, newlib/libc/stdlib/wcrtomb]
+      - [0xADD8, c, newlib/libc/stdlib/wcsrtombs]
+      - [0xAF90, c, newlib/libc/stdlib/wctomb_r]
+      - [0xB3B0, c, newlib/libc/stdio/wsetup]
+      - [0xB4D0, c, newlib/libc/stdlib/dtoa]
+      - [0xCB64, c, newlib/libc/stdio/fflush]
+      - [0xCC60, c, newlib/libc/stdio/findfp]
+      - [0xCED8, c, newlib/libc/stdlib/mallocr/_free_r]
+      - [0xD290, c, newlib/libc/stdio/fvwrite]
+      - [0xD670, c, newlib/libc/stdio/fwalk]
+      - [0xD778, c, newlib/libc/locale/locale]
+      - [0xD888, c, newlib/libc/stdio/makebuf]
+      - [0xD9F0, c, newlib/libc/string/memchr]
+      - [0xDAD8, asm, asm/text_DA58]
+      - [0xDB00, c, newlib/libc/sys/psp/memmove]
+      - [0xDDE8, asm, asm/text_DD68]
+      - [0xDE00, c, newlib/libc/stdlib/mprec]
+      - [0xED0C, c, newlib/libc/stdlib/mallocr/_realloc_r]
+      - [0xF264, c, newlib/libm/math/s_isinf]
+      - [0xF298, c, newlib/libm/math/s_isnan]
+      - [0xF2BC, c, newlib/libc/stdio/stdio]
+      - [0xF468, c, newlib/libc/reent/writer]
+      - [0xF4D0, c, newlib/libc/stdlib/mallocr/_calloc_r]
+      - [0xF58C, c, newlib/libc/reent/closer]
+      - [0xF5E8, c, newlib/libc/reent/fstatr]
+      - [0xF64C, c, newlib/libc/reent/lseekr]
+      - [0xF6B4, c, newlib/libc/reent/readr]
+      - [0xF71C, c, libgcc/libgcc2/__udivdi3]
+      - [0xFC90, c, libgcc/libgcc2/__umoddi3]
+      - [0x1023C, c, libgcc/dp-bit/_fpadd_parts]
+      - [0x10660, c, libgcc/dp-bit/__muldf3]
+      - [0x109D8, c, libgcc/dp-bit/__divdf3]
+      - [0x10BFC, c, libgcc/dp-bit/__eqdf2]
+      - [0x10C84, c, libgcc/dp-bit/__nedf2]
+      - [0x10D0C, c, libgcc/dp-bit/__gtdf2]
+      - [0x10D94, c, libgcc/dp-bit/__gedf2]
+      - [0x10E1C, c, libgcc/dp-bit/__ltdf2]
+      - [0x10EA4, c, libgcc/dp-bit/__floatsidf]
+      - [0x10F80, c, libgcc/dp-bit/__fixdfsi]
+      - [0x11054, c, libgcc/dp-bit/__negdf2]
+      - [0x11098, c, libgcc/dp-bit/__pack_d]
+      - [0x11300, c, libgcc/dp-bit/__unpack_d]
+      - [0x11414, c, libgcc/dp-bit/__fpcmp_parts_d]
+      - [0x11578, asm, asm/text_114F8]
+      - { start: 0x115D0, type: asm, name: fini, linker_section: .fini }
+      - { start: 0x115EC, type: asm, name: sceStub, linker_section: .sceStub.text }
+      - { start: 0x11964, type: prxpad, order: .text }
+      - { start: 0x11970, type: rodata, name: lib_ent_top, linker_section: .lib.ent.top }
+      - { start: 0x11974, type: rodata, name: lib_ent, linker_section: .lib.ent }
+      - { start: 0x11984, type: rodata, name: lib_ent_btm, linker_section: .lib.ent.btm }
+      - { start: 0x11988, type: rodata, name: lib_stub_top, linker_section: .lib.stub.top }
+      - { start: 0x1198C, type: rodata, name: lib_stub, linker_section: .lib.stub }
+      - { start: 0x11AF4, type: rodata, name: lib_stub_btm, linker_section: .lib.stub.btm }
+      - { start: 0x11AF8, type: rodata, name: module_info, linker_section: .rodata.sceModuleInfo }
+      - { start: 0x11B2C, type: rodata, name: resident, linker_section: .rodata.sceResident }
+      - { start: 0x11CAC, type: rodata, name: nid, linker_section: .rodata.sceNid }
+      - { start: 0x11E68, type: rodata, name: ctors, linker_section: .ctors }
+      - { start: 0x11E70, type: rodata, name: dtors, linker_section: .dtors }
+      - { start: 0x11E78, type: rodata, name: jcr, linker_section: .jcr }
+      - { start: 0x11E7C, type: rodata, name: eh_frame, linker_section: .eh_frame }
+      - [0x11EE0, .rodata, crt0]
+      - [0x11F28, .rodata, main]
+      - [0x129D0, .rodata, display]
+      - [0x12A20, .rodata, fileread]
+      - [0x12A54, .rodata, sound]
+      - [0x12AA8, .rodata, decode]
+      - [0x12B2C, .rodata, avsync]
+      - [0x12B30, .rodata, control]
+      - [0x12B48, .rodata, strfile]
+      - [0x12BCC, .rodata, io]
+      - [0x12D98, .rodata, moduleload]
+      - [0x12F48, .rodata, libwave]
+      - [0x12F60, .rodata, kernel_bridge]
+      - [0x12FA4, .rodata, newlib/libc/stdlib/malign]
+      - [0x12FA8, .rodata, newlib/libc/sys/psp/modreent]
+      - [0x13000, .rodata, newlib/libc/stdio/puts]
+      - [0x13004, .rodata, newlib/libc/stdio/vfprintf]
+      - [0x131E4, .rodata, newlib/libc/stdlib/wctomb_r]
+      - [0x13208, .rodata, newlib/libc/stdlib/dtoa]
+      - [0x13288, .rodata, newlib/libc/locale/locale]
+      - [0x132D0, .rodata, newlib/libc/stdlib/mprec]
+      - [0x13408, .rodata, libgcc/dp-bit/__floatsidf]
+      - [0x13410, .rodata, libgcc/dp-bit/__pack_d]
+  - [0x13528, bin, seg1_align]
+  - name: eu_mpegon_seg1
+    type: code
+    start: 0x13530
+    vram: 0x134B0
+    bss_size: 0x16D0
+    subsegments:
+      - [0x13530, data, data]
+      - { start: 0x13CFC, type: bss, vram: 0x13C80 }
+  - [0x13CFC, bin, elf_trailer]
+  - [0x160FAC]
