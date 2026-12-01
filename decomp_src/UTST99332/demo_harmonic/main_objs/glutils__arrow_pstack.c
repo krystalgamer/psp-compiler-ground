@@ -1,10 +1,81 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-exceptions */
+/* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
 #define DEMO_TEMPLATE_DEFS
+#define DEMO_STATICS_MATH
 #include "../main.hpp"
 #include "UTST99332/demo_duck/gl.hpp"
+
+/* glutils.hpp's drawing parameter stacks (inline constructors emitted where needed: not under main.hpp's
+   #pragma interface) */
+namespace glutils {
+namespace Params {
+struct Point {
+    float size;                         /* 0x0 */
+    unsigned int slices, stacks;        /* 0x4 */
+    Point() : size(0.01f), slices(8), stacks(8) {}
+};
+struct Arrow {
+    float a, b, c;                      /* 0x0 */
+    int d, e;                           /* 0xC */
+    float f;                            /* 0x14 */
+    Arrow() : a(0.03f), b(0.22f), c(0.013f), d(12), e(8), f(1.0f) {}
+};
+struct UnitFrame {
+    float f0, f4, f8, fC;               /* 0x0 */
+    int i10, i14;                       /* 0x10 */
+    unsigned char c18;                  /* 0x18 */
+    math::vector_xyzw v1C, v2C, v3C;    /* 0x1C */
+    float f4C;                          /* 0x4C */
+    /* 1.0f, 0.03f, 0.22f, 0.013f, 12, 8, 7, (0, 0, 1, 0), (0, 1, 0, 0), (1, 0, 0, 0), 1.0f; never inlined (asm C1) */
+    UnitFrame();
+};
+struct CircularArrow {
+    math::vector_xyzw center;           /* 0x0 */
+    float f10, f14, f18, f1C;           /* 0x10 */
+    int i20, i24;                       /* 0x20 */
+    float f28, f2C;                     /* 0x28 */
+    int i30;                            /* 0x30 */
+    float f34;                          /* 0x34 */
+    CircularArrow()
+        : center(0, 0, 0, 1.0f), f10(0.3f), f14(0.02f), f18(0), f1C(4.712389f), i20(8), i24(32),
+          f28(0.05f), f2C(0.2f), i30(8), f34(1.0f) {}
+};
+}
+template<class T> class ParamsStack {
+public:
+    ParamsStack() { push(); }
+    ~ParamsStack() { pop(); }
+    void push() { _stack.push(_stack.empty() ? T() : _stack.top()); }
+    T &top()
+    {
+        if (!(!_stack.empty())) {
+            common::common_internal::assert_display(" *** error ", "! _stack.empty()", "../lib/glutils/glutils.cpp",
+                                                    __PRETTY_FUNCTION__, 145, " ");
+            common::common_internal::on_error();
+            common::common_internal::clash();
+        }
+        return _stack.top();
+    }
+    void pop();
+    std::stack<T> _stack;
+};
+template<class T> void ParamsStack<T>::pop()
+{
+    if (!(!_stack.empty())) {
+        common::common_internal::assert_display(" *** error ", "! _stack.empty()", "../lib/glutils/glutils.cpp",
+                                                __PRETTY_FUNCTION__, 152, " ");
+        common::common_internal::on_error();
+        common::common_internal::clash();
+    }
+    _stack.pop();
+}
+}
+
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZN7glutils13_arrow_pstackE");
+__asm__(".globl _GLOBAL__D__ZN7glutils13_arrow_pstackE");
 
 /* this object's .gnu.linkonce.t sections in the original's order */
 DEMO_LINKONCE_ORDER(
@@ -56,90 +127,6 @@ DEMO_LINKONCE_ORDER(
     DEMO_LINKONCE(_ZNSt5dequeIN7glutils6Params13CircularArrowESaIS2_EE17_M_reallocate_mapEjb)
 );
 
-/* glutils.hpp's drawing parameter stacks.  The module's .rodata stays asm (only the jump tables are
-   this unit's): the inline constructors take their float pools (the caller's) as arguments. */
-extern "C" const char D_001644D4[], D_001644E0[], D_001644F4[], D_00164510[];
-#define GLUTILS_PSTACK_FN(F, T) \
-    extern const char glutils_##F##_##T##_fn[] __asm__("_ZZN7glutils11ParamsStackINS_6Params" #T "EE" #F "EvE19__PRETTY_FUNCTION__");
-GLUTILS_PSTACK_FN(3top, 5Point)
-GLUTILS_PSTACK_FN(3top, 5Arrow)
-GLUTILS_PSTACK_FN(3top, 9UnitFrame)
-GLUTILS_PSTACK_FN(3top, 13CircularArrow)
-GLUTILS_PSTACK_FN(3pop, 5Point)
-GLUTILS_PSTACK_FN(3pop, 5Arrow)
-GLUTILS_PSTACK_FN(3pop, 9UnitFrame)
-GLUTILS_PSTACK_FN(3pop, 13CircularArrow)
-
-namespace glutils {
-namespace Params {
-struct Point {
-    float size;                         /* 0x0 */
-    unsigned int slices, stacks;        /* 0x4 */
-    Point(const float *k) : size(k[0]), slices(8), stacks(8) {}     /* 0.01f */
-    static const char *top_fn() { return glutils_3top_5Point_fn; }
-    static const char *pop_fn() { return glutils_3pop_5Point_fn; }
-};
-struct Arrow {
-    float a, b, c;                      /* 0x0 */
-    int d, e;                           /* 0xC */
-    float f;                            /* 0x14 */
-    Arrow(const float *k) : a(k[0]), b(k[1]), c(k[2]), d(12), e(8), f(k[3]) {}  /* 0.03f, 0.22f, 0.013f, 1.0f */
-    static const char *top_fn() { return glutils_3top_5Arrow_fn; }
-    static const char *pop_fn() { return glutils_3pop_5Arrow_fn; }
-};
-struct UnitFrame {
-    float f0, f4, f8, fC;               /* 0x0 */
-    int i10, i14;                       /* 0x10 */
-    unsigned char c18;                  /* 0x18 */
-    math::vector_xyzw v1C, v2C, v3C;    /* 0x1C */
-    float f4C;                          /* 0x4C */
-    /* 1.0f, 0.03f, 0.22f, 0.013f, 12, 8, 7, (0, 0, 1, 0), (0, 1, 0, 0), (1, 0, 0, 0), 1.0f; not inlined */
-    UnitFrame();
-    static const char *top_fn() { return glutils_3top_9UnitFrame_fn; }
-    static const char *pop_fn() { return glutils_3pop_9UnitFrame_fn; }
-};
-struct CircularArrow {
-    math::vector_xyzw center;           /* 0x0 */
-    float f10, f14, f18, f1C;           /* 0x10 */
-    int i20, i24;                       /* 0x20 */
-    float f28, f2C;                     /* 0x28 */
-    int i30;                            /* 0x30 */
-    float f34;                          /* 0x34 */
-    /* (0, 0, 0, 1.0f), 0.3f, 0.02f, 0, 4.712389f, 8, 32, 0.05f, 0.2f, 8, 1.0f */
-    CircularArrow(const float *k)
-        : center(0, 0, 0, k[0]), f10(k[1]), f14(k[2]), f18(0), f1C(k[3]), i20(8), i24(32),
-          f28(k[4]), f2C(k[5]), i30(8), f34(k[0]) {}
-    static const char *top_fn() { return glutils_3top_13CircularArrow_fn; }
-    static const char *pop_fn() { return glutils_3pop_13CircularArrow_fn; }
-};
-}
-template<class T> class ParamsStack {
-public:
-    void push() { _stack.push(_stack.empty() ? T() : _stack.top()); }
-    void push(const float *k) { _stack.push(_stack.empty() ? T(k) : _stack.top()); }
-    T &top()
-    {
-        if (!(!_stack.empty())) {
-            common::common_internal::assert_display(D_001644D4, D_001644E0, D_001644F4, T::top_fn(), 145, D_00164510);
-            common::common_internal::on_error();
-            common::common_internal::clash();
-        }
-        return _stack.top();
-    }
-    void pop();
-    std::stack<T> _stack;
-};
-template<class T> void ParamsStack<T>::pop()
-{
-    if (!(!_stack.empty())) {
-        common::common_internal::assert_display(D_001644D4, D_001644E0, D_001644F4, T::pop_fn(), 152, D_00164510);
-        common::common_internal::on_error();
-        common::common_internal::clash();
-    }
-    _stack.pop();
-}
-}
-
 extern "C" {
 void glBegin(GLenum);
 void glVertex3fv(const GLfloat *);
@@ -186,17 +173,70 @@ void DrawTorus(float, float, int, int, float, float, bool);
 void DrawFlatTorus(float, float, int, float, float);
 }
 
+namespace glutils {
+ParamsStack<Params::Arrow> _arrow_pstack;
+ParamsStack<Params::CircularArrow> _circular_arrow_pstack;
+ParamsStack<Params::UnitFrame> _unit_frame_pstack;
+ParamsStack<Params::Point> _point_pstack;
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _Z41__static_initialization_and_destruction_0ii_3AD98);
+/* the out-of-line copies (.gnu.linkonce.t) of the inline constructors that the static initializer calls
+   (main.hpp's #pragma interface keeps cc1plus from emitting them); a placement new without throw() has no
+   null check */
+struct glutils_ctor_tag { };
+inline void *operator new(std::size_t, void *p, glutils_ctor_tag) { return p; }
+/* STAND-IN: UnitFrame's inline constructor is too big to be inlined into push() (its callers call C1), but
+   under #pragma interface its out-of-line copy is not emitted: C1 is built from a layout twin with the same
+   (inlinable) constructor */
+namespace glutils { namespace Params {
+struct UnitFrameC1Twin {
+    float f0, f4, f8, fC;
+    int i10, i14;
+    unsigned char c18;
+    math::vector_xyzw v1C, v2C, v3C;
+    float f4C;
+    UnitFrameC1Twin()
+        : f0(1.0f), f4(0.03f), f8(0.22f), fC(0.013f), i10(12), i14(8), c18(7),
+          v1C(0, 0, 1, 0), v2C(0, 1, 0, 0), v3C(1, 0, 0, 0), f4C(1.0f) {}
+};
+} }
+extern "C" void glutils_UnitFrame_C1(glutils::Params::UnitFrame *t) __asm__("_ZN7glutils6Params9UnitFrameC1Ev")
+    __attribute__((section(".gnu.linkonce.t._ZN7glutils6Params9UnitFrameC1Ev")));
+extern "C" void glutils_UnitFrame_C1(glutils::Params::UnitFrame *t)
+{
+    new (t, glutils_ctor_tag()) glutils::Params::UnitFrameC1Twin;
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils15PushPointParamsEv);
+extern "C" void glutils_CircularArrow_C1(glutils::Params::CircularArrow *t) __asm__("_ZN7glutils6Params13CircularArrowC1Ev")
+    __attribute__((section(".gnu.linkonce.t._ZN7glutils6Params13CircularArrowC1Ev")));
+extern "C" void glutils_CircularArrow_C1(glutils::Params::CircularArrow *t)
+{
+    new (t, glutils_ctor_tag()) glutils::Params::CircularArrow;
+}
+
+/* STAND-IN: the original object has .rodata.cst4 (its float pools) before .rodata; here the explicit
+   instantiations below emit pop<T>'s __PRETTY_FUNCTION__s while parsing, before any function is output */
+__asm__(".section .rodata.cst4,\"aM\",@progbits,4\n\t.previous");
+/* pop<T>'s instances (and their __PRETTY_FUNCTION__s) are output before the unit's functions */
+template void glutils::ParamsStack<glutils::Params::Point>::pop();
+template void glutils::ParamsStack<glutils::Params::Arrow>::pop();
+template void glutils::ParamsStack<glutils::Params::UnitFrame>::pop();
+template void glutils::ParamsStack<glutils::Params::CircularArrow>::pop();
+
+void glutils::PushPointParams()
+{
+    _point_pstack.push();
+}
 
 void glutils::PopPointParams()
 {
     _point_pstack.pop();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils15PushArrowParamsEv);
+void glutils::PushArrowParams()
+{
+    _arrow_pstack.push();
+}
 
 void glutils::PopArrowParams()
 {
@@ -213,7 +253,10 @@ void glutils::PopUnitFrameParams()
     _unit_frame_pstack.pop();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils23PushCircularArrowParamsEv);
+void glutils::PushCircularArrowParams()
+{
+    _circular_arrow_pstack.push();
+}
 
 void glutils::PopCircularArrowParams()
 {
@@ -285,12 +328,103 @@ void glutils::DrawCoordinateSystem()
                          _unit_frame_pstack.top().v3C);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils20DrawCoordinateSystemEffffiihN4math11vector_xyzwES1_S1_);
+void glutils::DrawCoordinateSystem(float length, float cone_radius, float cone_height, float radius, int slices,
+                                   int cone_slices, unsigned char axes, math::vector_xyzw cx, math::vector_xyzw cy,
+                                   math::vector_xyzw cz)
+{
+    bool bx = axes & 1;
+    bool by = axes & 2;
+    bool bz = axes & 4;
+    float l = length - cone_height;
+    math::vector_xyzw o(0, 0, 0, 1);
+    glPushMatrix();
+    if (l > 0) {
+        if (radius <= 0) {
+            glPushMatrix();
+            glBegin(1);
+            if (bx) {
+                math::vector_xyzw e(length, 0, 0, 1);
+                glColor3fv(&cx.x);
+                glVertex3fv(&o.x);
+                glVertex3fv(&e.x);
+            }
+            if (by) {
+                math::vector_xyzw e(0, length, 0, 1);
+                glColor3fv(&cy.x);
+                glVertex3fv(&o.x);
+                glVertex3fv(&e.x);
+            }
+            if (bz) {
+                math::vector_xyzw e(0, 0, length, 1);
+                glColor3fv(&cz.x);
+                glVertex3fv(&o.x);
+                glVertex3fv(&e.x);
+            }
+            glEnd();
+            glPopMatrix();
+        } else {
+            if (bx) {
+                glPushMatrix();
+                glColor3fv(&cx.x);
+                glRotatef(90, 0, 1, 0);
+                SolidCylinder(radius, l, slices, false);
+                glPopMatrix();
+            }
+            if (by) {
+                glPushMatrix();
+                glColor3fv(&cy.x);
+                glRotatef(-90, 1, 0, 0);
+                SolidCylinder(radius, l, slices, false);
+                glPopMatrix();
+            }
+            if (bz) {
+                glPushMatrix();
+                glColor3fv(&cz.x);
+                SolidCylinder(radius, l, slices, false);
+                glPopMatrix();
+            }
+        }
+    }
+    if (cone_radius > 0 && cone_height > 0) {
+        if (bx) {
+            glPushMatrix();
+            glColor3fv(&cx.x);
+            glTranslatef(l, 0, 0);
+            glRotatef(90, 0, 1, 0);
+            DrawCone(cone_radius, cone_height, cone_slices, 1);
+            glPopMatrix();
+        }
+        if (by) {
+            glPushMatrix();
+            glColor3fv(&cy.x);
+            glTranslatef(0, l, 0);
+            glRotatef(-90, 1, 0, 0);
+            DrawCone(cone_radius, cone_height, cone_slices, 1);
+            glPopMatrix();
+        }
+        if (bz) {
+            glPushMatrix();
+            glColor3fv(&cz.x);
+            glTranslatef(0, 0, l);
+            DrawCone(cone_radius, cone_height, cone_slices, 1);
+            glPopMatrix();
+        }
+    }
+    glPopMatrix();
+}
 
+void glutils::DrawPoint(math::vector_xyzw p, float size, unsigned int slices, unsigned int stacks)
+{
+    glPushMatrix();
+    glTranslatef(p.x, p.y, p.z);
+    DrawSphere(size, slices, stacks, 0, 6.2831855f);
+    glPopMatrix();
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils9DrawPointEN4math11vector_xyzwEfjj);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils9DrawPointEN4math11vector_xyzwE);
+void glutils::DrawPoint(math::vector_xyzw p)
+{
+    DrawPoint(p, _point_pstack.top().size, _point_pstack.top().slices, _point_pstack.top().stacks);
+}
 
 void glutils::DrawArrow(const math::vector_xyzw &from, const math::vector_xyzw &to)
 {
@@ -299,7 +433,43 @@ void glutils::DrawArrow(const math::vector_xyzw &from, const math::vector_xyzw &
               _arrow_pstack.top().d, _arrow_pstack.top().e);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils9DrawArrowERKN4math11vector_xyzwES3_fffii);
+
+static inline math::vector_xyzw arrow_normalize(const math::vector_xyzw &v)
+{
+    float l = math::length(v);
+    float s = l == 0 ? 0 : 1.0f / l;
+    return v * s;
+}
+void glutils::DrawArrow(const math::vector_xyzw &from, const math::vector_xyzw &to, float cone_radius, float cone_height,
+                        float radius, int slices, int stacks)
+{
+    math::vector_xyzw a = from;
+    a.w = 1.0f;
+    math::vector_xyzw b = to;
+    b.w = 1.0f;
+    float len = math::length(b - a) - cone_height;
+    glPushMatrix();
+    glBegin(GL_LINES);
+    glVertex3fv(&a.x);
+    glVertex3fv(&b.x);
+    glEnd();
+    math::vector_xyzw z(0, 0, 1.0f, 0);
+    math::vector_xyzw d = math::normalize(b - a);
+    math::vector_xyzw axis = math::normalize(math::cross(d, z));
+    float angle = math::safe_acosf(math::dot(d, z));
+    glTranslatef(a.x, a.y, a.z);
+    glRotatef(-angle * 57.29578f, axis.x, axis.y, axis.z);
+    if (len > 0 && radius > 0) {
+        glPushMatrix();
+        SolidCylinder(radius, len, slices, false);
+        glPopMatrix();
+    }
+    glPushMatrix();
+    glTranslatef(0, 0, len);
+    DrawCone(cone_radius, cone_height, stacks, 1);
+    glPopMatrix();
+    glPopMatrix();
+}
 
 void glutils::DrawCircularArrow()
 {
@@ -310,8 +480,6 @@ void glutils::DrawCircularArrow()
                       _circular_arrow_pstack.top().i24, _circular_arrow_pstack.top().f28 * s,
                       _circular_arrow_pstack.top().f2C * s, _circular_arrow_pstack.top().i30);
 }
-
-extern "C" const float D_00164424; /* -90.0f */
 
 void glutils::DrawCircularArrow(math::vector_xyzw c, float radius, float width, float start, float end, int slices,
                                 int rings, float cone_radius, float cone_height, int cone_slices)
@@ -325,20 +493,18 @@ void glutils::DrawCircularArrow(math::vector_xyzw c, float radius, float width, 
     float cs = cosf(end), sn = sinf(end);
     glPushMatrix();
     glTranslatef(cs * radius, sn * radius, 0);
-    glRotatef(D_00164424, cs, sn, 0);
+    glRotatef(-90, cs, sn, 0);
     DrawCone(cone_radius, cone_height, cone_slices, 1);
     glPopMatrix();
     glPopMatrix();
 }
-
-extern "C" const float D_00164428, D_0016442C; /* 1.0f, 180 / pi */
 
 void glutils::DrawCircularArrow2d(math::vector_xyzw c, float radius, float width, float start, float end, int slices,
                                   float w, float h)
 {
     glPushMatrix();
     gl::Translatefv(c);
-    glNormal3f(0, 0, D_00164428);
+    glNormal3f(0, 0, 1);
     if (width == 0)
         DrawCircle(radius, slices, start, end);
     else
@@ -348,7 +514,7 @@ void glutils::DrawCircularArrow2d(math::vector_xyzw c, float radius, float width
     float x = cs * radius;
     float y = sn * radius;
     glTranslatef(x, y, 0);
-    glRotatef(end * D_0016442C, 0, 0, D_00164428);
+    glRotatef(end * 57.29578f, 0, 0, 1);
     glBegin(4);
     glVertex3f(-w, 0, 0);
     glVertex3f(w, 0, 0);
@@ -377,15 +543,47 @@ void glutils::DrawVector(const math::vector_xyzw &from, const math::vector_xyzw 
     DrawArrow(from, from + v, a, b, c, d, e);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils19DrawMayaGroundPlaneEb);
-
-extern "C" const float D_00164448, D_0016444C, D_00164450; /* 2 pi, 1, -1 */
+void glutils::DrawMayaGroundPlane(bool yup)
+{
+    const float s = 12;
+    glPushAttrib(0x2000);
+    glDisable(GL_LIGHTING);
+    glPushMatrix();
+    if (yup)
+        glRotatef(90, 1, 0, 0);
+    glLineWidth(2);
+    glBegin(1);
+    glColor3f(0, 0, 0);
+    glVertex3f(0, s, 0);
+    glVertex3f(0, -s, 0);
+    glVertex3f(s, 0, 0);
+    glVertex3f(-s, 0, 0);
+    glEnd();
+    glLineWidth(1);
+    glBegin(1);
+    glColor3f(0.5019608f, 0.5019608f, 0.5019608f);
+    for (int i = -12; i <= 12; i++) {
+        if (i == 0)
+            continue;
+        glVertex3f(i, s, 0);
+        glVertex3f(i, -s, 0);
+    }
+    for (int i = -12; i <= 12; i++) {
+        if (i == 0)
+            continue;
+        glVertex3f(s, i, 0);
+        glVertex3f(-s, i, 0);
+    }
+    glEnd();
+    glPopMatrix();
+    glPopAttrib();
+}
 
 void glutils::SolidCylinder(float radius, float height, int slices, bool caps)
 {
     if (slices < 2)
         slices = 16;
-    float step = D_00164448 / slices;
+    float step = 6.2831855f / slices;
     glBegin(5);
     for (int i = 0; i < slices + 1; i++) {
         int j = (i == slices) ? 0 : i;
@@ -405,7 +603,7 @@ void glutils::SolidCylinder(float radius, float height, int slices, bool caps)
             int j = (i == slices) ? 0 : i;
         float a = j * step;
             float x = radius * cosf(a), y = radius * sinf(a);
-            glNormal3f(0, 0, D_0016444C);
+            glNormal3f(0, 0, 1);
             glVertex3f(x, y, height);
             glVertex3f(x, y, height);
         }
@@ -415,7 +613,7 @@ void glutils::SolidCylinder(float radius, float height, int slices, bool caps)
             int j = (i == slices - 1) ? 0 : i;
         float a = j * step;
             float x = radius * cosf(a), y = radius * sinf(a);
-            glNormal3f(0, 0, D_00164450);
+            glNormal3f(0, 0, -1);
             glVertex3f(x, y, 0);
             glVertex3f(x, y, 0);
         }
@@ -423,78 +621,40 @@ void glutils::SolidCylinder(float radius, float height, int slices, bool caps)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils13DrawRectangleEfffffb);
-
-extern "C" const float D_00164458; /* 0.5f */
+void glutils::DrawRectangle(float x, float y, float z, float w, float h, bool fill)
+{
+    if (h < 0) {
+        y += h;
+        h = -h;
+    }
+    math::vector_xyzw v[4];
+    v[0] = math::vector_xyzw(x, y, z, 1.0f);
+    v[1] = math::vector_xyzw(x, y + h, z, 1.0f);
+    v[2] = math::vector_xyzw(x + w, y + h, z, 1.0f);
+    v[3] = math::vector_xyzw(x + w, y, z, 1.0f);
+    glNormal3f(0, 0, 1.0f);
+    if (!fill) {
+        glBegin(3);
+        glVertex3fv(&v[0].x);
+        glVertex3fv(&v[1].x);
+        glVertex3fv(&v[2].x);
+        glVertex3fv(&v[3].x);
+        glVertex3fv(&v[0].x);
+    } else {
+        glBegin(7);
+        glVertex3fv(&v[0].x);
+        glVertex3fv(&v[1].x);
+        glVertex3fv(&v[2].x);
+        glVertex3fv(&v[3].x);
+    }
+    glEnd();
+}
 
 void glutils::DrawRectangleC(float x, float y, float z, float w, float h, bool fill)
 {
-    DrawRectangle(x - w * D_00164458, y - h * D_00164458, z, w, h, fill);
+    DrawRectangle(x - w * 0.5f, y - h * 0.5f, z, w, h, fill);
 }
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils12PreTransformERN4math6matrixES1_S1_S1_b);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils21DrawLocalRotateWidgetEfbb);
-
-extern "C" {
-void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_3AD98");
-void _GLOBAL__I__ZN7glutils13_arrow_pstackE(void);
-void _GLOBAL__D__ZN7glutils13_arrow_pstackE(void);
-}
-
-void _GLOBAL__I__ZN7glutils13_arrow_pstackE(void)
-{
-    static_init(1, 0xFFFF);
-}
-
-void _GLOBAL__D__ZN7glutils13_arrow_pstackE(void)
-{
-    static_init(0, 0xFFFF);
-}
-
-/* out-of-line inline members / instances that stay asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils6Params9UnitFrameC1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils__arrow_pstack", _ZN7glutils6Params13CircularArrowC1Ev);
-
-/* deque<T>::back/push_back: the static initializer (asm) calls them (its size keeps them from being
-   inlined there) */
-
-/* the other deque instances that only the (asm) static initializer uses: referenced from here (a discarded function)
-   so that cc1plus emits them (their order is DEMO_LINKONCE_ORDER's) */
-extern "C" void glutils__arrow_pstack_instance_refs(std::deque<glutils::Params::Point> &p,
-                                                    std::deque<glutils::Params::Arrow> &a,
-                                                    std::deque<glutils::Params::UnitFrame> &u,
-                                                    std::deque<glutils::Params::CircularArrow> &c)
-    __attribute__((section(".discard.asm")));
-extern "C" void glutils__arrow_pstack_instance_refs(std::deque<glutils::Params::Point> &p,
-                                                    std::deque<glutils::Params::Arrow> &a,
-                                                    std::deque<glutils::Params::UnitFrame> &u,
-                                                    std::deque<glutils::Params::CircularArrow> &c)
-{
-    std::deque<glutils::Params::Point> p2(p);
-    std::deque<glutils::Params::Arrow> a2(a);
-    std::deque<glutils::Params::UnitFrame> u2(u);
-    std::deque<glutils::Params::CircularArrow> c2(c);
-    p.push_back(p.back());
-    a.push_back(a.back());
-    u.push_back(u.back());
-    c.push_back(c.back());
-    /* pointers to deque<T>::back/push_back (static, in a discarded section: no .rodata constants) make
-       cc1plus emit their out-of-line copies; taken here, after their callers were compiled */
-    static std::deque<glutils::Params::Point>::reference (std::deque<glutils::Params::Point>::*back_Point)() __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::Point>::back;
-    static void (std::deque<glutils::Params::Point>::*push_back_Point)(const glutils::Params::Point &) __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::Point>::push_back;
-    __asm__ volatile("" : : "m"(back_Point), "m"(push_back_Point));
-    static std::deque<glutils::Params::Arrow>::reference (std::deque<glutils::Params::Arrow>::*back_Arrow)() __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::Arrow>::back;
-    static void (std::deque<glutils::Params::Arrow>::*push_back_Arrow)(const glutils::Params::Arrow &) __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::Arrow>::push_back;
-    __asm__ volatile("" : : "m"(back_Arrow), "m"(push_back_Arrow));
-    static std::deque<glutils::Params::UnitFrame>::reference (std::deque<glutils::Params::UnitFrame>::*back_UnitFrame)() __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::UnitFrame>::back;
-    static void (std::deque<glutils::Params::UnitFrame>::*push_back_UnitFrame)(const glutils::Params::UnitFrame &) __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::UnitFrame>::push_back;
-    __asm__ volatile("" : : "m"(back_UnitFrame), "m"(push_back_UnitFrame));
-    static std::deque<glutils::Params::CircularArrow>::reference (std::deque<glutils::Params::CircularArrow>::*back_CircularArrow)() __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::CircularArrow>::back;
-    static void (std::deque<glutils::Params::CircularArrow>::*push_back_CircularArrow)(const glutils::Params::CircularArrow &) __attribute__((section(".discard.data"))) = &std::deque<glutils::Params::CircularArrow>::push_back;
-    __asm__ volatile("" : : "m"(back_CircularArrow), "m"(push_back_CircularArrow));
-}

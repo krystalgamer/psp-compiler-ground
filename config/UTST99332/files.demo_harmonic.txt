@@ -154,9 +154,13 @@ rodata 0x16A6DC -
 # sys_timer_GetDeltaTime: the double pools (1000000.0) of GetDeltaTime and GetTime
 rodata 0x172F40 main_objs/sys_timer_GetDeltaTime
 rodata 0x172F50 -
-# glutils__arrow_pstack: the jump tables of SetParam(FloatParams) and SetParam(IntParams)
-rodata 0x164714 main_objs/glutils__arrow_pstack
+# glutils__arrow_pstack: whole .rodata (float pools in .rodata.cst4 first, then pop<T>'s __PRETTY_FUNCTION__s, the assert strings,
+# top<T>'s, SetParam's jump tables) and .bss (header statics + the four ParamsStacks)
+rodata 0x164388 main_objs/glutils__arrow_pstack
+cst4 0x164388-0x16448C main_objs/glutils__arrow_pstack
 rodata 0x16477C -
+bss 0x18B3F4 main_objs/glutils__arrow_pstack
+bss 0x18B514 -
 # glutils_PickingBase: vector<unsigned>::reserve()'s "vector::reserve" (after PickingBase's typeinfo name)
 rodata 0x1626E8 main_objs/glutils_PickingBase
 rodata 0x1626F8 -
