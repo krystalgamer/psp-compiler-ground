@@ -743,6 +743,7 @@ public:
     void sphere(float, int, int, float, float);
     void cylinder(float, float, int, int);
     void cone(float, float, int, int);
+    void grid(unsigned int, unsigned int, float, float, float, float, bool);
     void arrow(float, float, float, float);
     int _fAC;
     Mesh &_mesh;                /* 0xB0 */
