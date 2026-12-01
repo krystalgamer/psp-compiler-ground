@@ -298,7 +298,48 @@ int rt_comm_platform_send_echo(int s, int a, RtLinkAddr addr, int d)
     return (r != 0 && r != 0xCF0E) ? r : 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_comm/src/rt_socket/rt_comm_platform", rt_comm_platform_receive);
+int rt_socket_read_data_tcp(int, void *, int, int *);
+int rt_socket_accept_connection_tcp(int, int *);
+int rt_comm_platform_receive(int s, void *buf, int len, int *out)
+{
+    int sock = s;
+    int n = 0;
+    int r;
+    int ret;
+    unsigned int idx;
+    RtListenSocket *l;
+    int addr[3]; /* never read; the zero stores remain */
+
+    if (gbInitialized_1313FC != 1) return 5;
+    if ((unsigned int)(s + 1) < 2) return 2;
+    if (buf == NULL) return 2;
+    if (out == NULL) return 2;
+    if (s < 0) {
+        ret = rt_comm_platform_get_listen_socket(&sock);
+        idx = s + 0x101;
+        if (ret != 0) return ret;
+        s = sock;
+        if (s == -0x101) {
+            l = &gaListenSocket[idx];
+            addr[0] = 0;
+            addr[1] = 0;
+            addr[2] = 0;
+            rt_socket_accept_connection_tcp(gaListenSocket[0].sock, &l->sock);
+            if (l->sock == -1) {
+                l->sock = s;
+                *out = 0;
+                return 0;
+            }
+            sock = l->sock;
+            s = sock;
+        }
+    }
+    r = rt_socket_read_data_tcp(s, buf, len, &n);
+    if (r != 0 && r != 0xCF0E) return r;
+    if (r == 0 && n == 0) return 0xC356;
+    *out = n;
+    return 0;
+}
 
 int rt_socket_read_data_udp();
 int rt_comm_platform_receive_from(int s, int flags, int *len, void *buf, int size, int *from)
