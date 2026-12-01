@@ -1233,8 +1233,6 @@ void i3dDrawSprt(int a, int b, int c)
 	i3dDrawSprtN(a, b, c, 0, 0);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawSprtN);
-
 extern unsigned char D_000FD400, D_000FD410;
 extern int I3dBlendTbl[];
 void *I3dRenderStage__GetCurrentPacketEntry(int);
@@ -1252,6 +1250,81 @@ void *I3dPk3dSprite__SetTransformMatrix(void *, float *);
 void *I3dPk3dSprite__Draw(void *, void *, void *);
 void *I3dPk3dSprite__Term(void *);
 void I3dRenderStage__ClosePacket(int, void *);
+
+/* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
+__asm__(".section .rodata\n.align 2\n.globl D_000FD510\nD_000FD510: .float 1\n.previous");
+extern const float D_000FD510;
+extern unsigned char D_000FD3E4;
+
+typedef struct { float x, y, z, w; } I3dVec4;
+extern int D_00111780, D_00111740;
+void *I3dViewStatus__GetViewToWorldMatrixA(int);
+void *I3dPkDrawScissorStripFA(void *, float *, int, void *, void *, void *, int);
+
+int i3dDrawSprtN(char *tex, char *mat, float *prm, char *arr, int n)
+{
+	char *gim;
+	char *pos;
+	void *ent, *pk;
+	int vs;
+	float fw, fh;
+	float mtx[16];
+	float vmtx[16];
+
+	if (tex == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x8E2, &D_000FD3E4, &D_000FD060);
+	if (mat == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x8E3, &D_000FD3E4, &D_000FD3D4);
+	if (prm == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x8E4, &D_000FD3E4, &D_000FD3DC);
+	if (*(unsigned char *)(tex + 0x19) != 2)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x8E6, &D_000FD3E4, &D_000FCDF4);
+	gim = (char *)((*(int *)(tex + 0x10) + 0xF) & ~0xF);
+	fw = (unsigned int)I3dPicture__Get_wPixel(gim + 0x10, 0);
+	fh = (unsigned int)I3dPicture__Get_hPixel(gim + 0x10, 0);
+	i3dSetTex(gim, 1);
+	pos = mat + 0x30;
+	ent = I3dRenderStage__GetCurrentPacketEntry(pI3dStage);
+	vs = I3dRenderStage__GetCurrentViewStatus(pI3dStage);
+	pk = I3dRenderStage__OpenPacket(pI3dStage, I3dViewStatus__CreateSortKeyA(vs, pos));
+	pk = I3dPkSelectTex(pk, ent, 0);
+	pk = I3dPkSetPixelBlend(pk, I3dBlendTbl[(*(unsigned int *)((char *)prm + 0x24) >> 8) & 3]);
+	pk = xuDisable(pk, 5);
+	pk = xuTexFilter(pk, 1, 1);
+	pk = xuTexWrap(pk, 1, 1);
+	pk = xuAlphaFunc(pk, 3, 0, 0xFF);
+	{
+		void *m = I3dViewStatus__GetViewToWorldMatrixA(vs);
+		I3dVec4 s = { fw, fh, D_000FD510, D_000FD510 };
+		copSclMat3((int)m, (int)&s, (int)vmtx);
+	}
+	if (arr != NULL && n != 0) {
+		for (; n != 0; n--) {
+			I3dVec4 s;
+			s.x = *(float *)(arr + 0x10);
+			s.y = *(float *)(arr + 0x14);
+			s.z = D_000FD510;
+			s.w = D_000FD510;
+			copSclMat3((int)vmtx, (int)&s, (int)mtx);
+			copRotTraVec(mat, arr, &mtx[12]);
+			pk = I3dPkDrawScissorStripFA(pk, mtx, 4, &D_00111780, arr + 0x20, &D_00111740, 0);
+			arr += 0x30;
+		}
+	} else {
+		I3dVec4 s, t;
+		t.x = prm[0];
+		t.y = prm[1];
+		t.z = D_000FD510;
+		t.w = D_000FD510;
+		s = t;
+		copSclMat3((int)vmtx, (int)&s, (int)mtx);
+		copLetVec((int)pos, (int)&mtx[12]);
+		pk = I3dPkDrawScissorStripFA(pk, mtx, 4, &D_00111780, prm + 4, &D_00111740, 0);
+	}
+	I3dRenderStage__ClosePacket(pI3dStage, pk);
+	return 1;
+}
+
 
 /* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
 __asm__(".section .rodata\n.align 2\n.globl D_000FD514\nD_000FD514: .float 1\n.previous");
