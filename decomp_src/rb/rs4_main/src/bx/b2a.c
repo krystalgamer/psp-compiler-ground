@@ -179,6 +179,32 @@ template <class N> struct List {
 	}
 };
 
+struct LOOP;
+struct PTN;
+struct FLT;
+struct FXY;
+struct RGBA {
+	unsigned char r, g, b, a;
+} __attribute__((aligned(4)));
+template <class T> struct KeyArray {
+	unsigned short obj;
+	unsigned short n;
+	T *key;
+};
+struct AnmEnt {
+	int nPtn;
+	KeyArray<PTN> *ptn;
+	int nScale;
+	KeyArray<FXY> *scale;
+	int nRot;
+	KeyArray<FLT> *rot;
+	int nTrans;
+	KeyArray<FXY> *trans;
+	int nCol;
+	KeyArray<RGBA> *col;
+	KeyArray<LOOP> loop;
+	int end;
+};
 struct Manager {
 	B2aFile *file;
 	Scene *scene;
@@ -211,6 +237,11 @@ struct Manager {
 	int DeletePlayer(Player *p);
 	void DrawOne(int n);
 	void draw(int n, ScePspFMatrix4 *a, ScePspFMatrix4 *b, unsigned int col);
+	void getValue(float &v, KeyArray<LOOP> &k, float t);
+	void getValue(int &v, KeyArray<PTN> &k, float t);
+	void getValue(float &v, KeyArray<FLT> &k, float t);
+	void getValue(FVEC &v, KeyArray<FXY> &k, float t);
+	void getValue(RGBA &v, KeyArray<RGBA> &k, float t);
 };
 
 void DeletePlayer(Player *);
@@ -673,7 +704,79 @@ void B2A::Manager::Draw()
 			DrawOne(i);
 	}
 }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager4playEif); }
+static inline unsigned char ColMul(unsigned char a, unsigned char b) { return a * b >> 7; }
+namespace B2A { struct BCol { unsigned int r:8, g:8, b:8, a:8; }; }
+namespace B2A {
+extern FVEC initTrans;
+extern FVEC initScale;
+}
+extern "C" const float D_00108F18, D_00108F1C, D_00108F20, D_00108F24, D_00108F28;
+void B2A::Manager::play(int sc, float frame)
+{
+	AnmEnt *e = (AnmEnt *)&file->hdr->ent[sc];
+	FVEC v;
+	float t = D_00108F18;
+	float r;
+	RGBA c;
+	int i;
+	Object *o;
+	getValue(t, e->loop, frame + D_00108F1C);
+	{
+		KeyArray<FXY> *k = e->trans;
+		int n = e->nTrans;
+		for (i = 0; i < n; i++, k++) {
+			o = &scene[k->obj];
+			v = initTrans;
+			getValue(v, *k, t);
+			o->prev.pos.x += v.x;
+			o->prev.pos.y += v.y;
+		}
+	}
+	{
+		KeyArray<FLT> *k = e->rot;
+		int n = e->nRot;
+		for (i = 0; i < n; i++, k++) {
+			o = &scene[k->obj];
+			getValue(r, *k, t);
+			while (r > D_00108F20)
+				r -= D_00108F24;
+			while (r < D_00108F28)
+				r += D_00108F24;
+			o->prev.rot += r;
+		}
+	}
+	{
+		KeyArray<FXY> *k = e->scale;
+		int n = e->nScale;
+		for (i = 0; i < n; i++, k++) {
+			o = &scene[k->obj];
+			v = initScale;
+			getValue(v, *k, t);
+			o->prev.scale.x *= v.x;
+			o->prev.scale.y *= v.y;
+		}
+	}
+	{
+		KeyArray<PTN> *k = e->ptn;
+		int n = e->nPtn;
+		for (i = 0; i < n; i++, k++) {
+			o = &scene[k->obj];
+			getValue(o->prev._8, *k, t);
+		}
+	}
+	{
+		KeyArray<RGBA> *k = e->col;
+		int n = e->nCol;
+		for (i = 0; i < n; i++, k++) {
+			o = &scene[k->obj];
+			getValue(c, *k, t);
+			((RGBA *)&o->prev.col)->r = ColMul(((RGBA *)&o->prev.col)->r, c.r);
+			((RGBA *)&o->prev.col)->g = ColMul(((RGBA *)&o->prev.col)->g, c.g);
+			((RGBA *)&o->prev.col)->b = ColMul(((RGBA *)&o->prev.col)->b, c.b);
+			((RGBA *)&o->prev.col)->a = ColMul(((RGBA *)&o->prev.col)->a, c.a);
+		}
+	}
+}
 
 extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager4drawEiP14ScePspFMatrix4S2_j); }
 
