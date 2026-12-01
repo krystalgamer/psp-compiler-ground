@@ -106,6 +106,7 @@ public:
         math::vector_xyzw _col;         /* 0x18 */
     };
     VertexColorEnv(bool, int);
+    ~VertexColorEnv() {}
     void eval(const sh::SphericalRGBFn *);
     void draw(float);
     int _n;                             /* 0x0 */
@@ -154,9 +155,19 @@ private:
     char _pad103c[0x1041 - 0x103C];
     bool _vertex_color_env;                             /* 0x1041 */
     math::Trackball _trackball;                         /* 0x1044 */
-    char _pad10d8[0x14E4 - 0x1044 - sizeof(math::Trackball)];
+    glutils::TrackballInterface _tbi;                   /* 0x10D8 */
+    char _pad131c[0x143C - 0x131C];
+    textures::Texture _tex143C;                         /* 0x143C */
+    char _pad148c[4];                                   /* (sizeof(textures::Texture) is 0x54 in the original) */
+    textures::Texture _tex1490;                         /* 0x1490 */
+    char _pad14e0[4];
     VertexColorEnv _vce;                                /* 0x14E4 */
-    char _pad14f4[0x1538 - 0x14F4];
+    char _pad14f4[0x14FC - 0x14F4];
+    std::string _s14FC;                                 /* 0x14FC */
+    char _pad1500[0x151C - 0x1500];
+    std::string _s151C;                                 /* 0x151C */
+    char _pad1520[0x1534 - 0x1520];
+    std::string _s1534;                                 /* 0x1534 */
     float _f1538;                                       /* 0x1538 */
     bool _f153C;                                        /* 0x153C */
     bool _f153D;                                        /* 0x153D: sh projection envmap */

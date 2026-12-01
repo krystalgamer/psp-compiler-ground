@@ -421,9 +421,11 @@ extern "C" void main_instance_refs(common::handle<scene::Node> &n, common::handl
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestAppD0Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestAppD1Ev);
+SGL_LINKONCE_BEGIN
+inline TestApp::~TestApp()
+{
+}
+SGL_LINKONCE_END
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN5scene5Group6searchIS0_EEN6common6handleIT_EERKSsb);
 

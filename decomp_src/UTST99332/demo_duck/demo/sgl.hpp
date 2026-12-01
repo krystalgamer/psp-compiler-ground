@@ -1306,6 +1306,7 @@ public:
         bool _loaded;           /* 0x550 */
     };
     TestEnvSet(Args::Env, EnvEnum);
+    ~TestEnvSet() {}
     void load();
     void next();
     void draw(bool);
