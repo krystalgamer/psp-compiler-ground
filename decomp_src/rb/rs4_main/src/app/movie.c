@@ -87,7 +87,91 @@ void movUnlock(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/movie", movPrepare);
+extern int MpegHdl;
+extern unsigned char Ring;
+extern int StreamOfs;
+extern void *pAudioDecBuf;
+extern int pAudioStream;
+extern void *pAudioTmpBuf;
+extern void *pRingBuf;
+extern void *pVideoDecBuf;
+extern int AudioInit;
+extern unsigned char AudioAu;
+extern int AudioTmpSize;
+int movPutCB(void *buf, int n);
+void *_memAlloc(int, void *, int);
+int sceMpegRingbufferQueryMemSize(int);
+int sceMpegRingbufferConstruct(void *, int, void *, int, void *, void *);
+int sceMpegQueryMemSize(int);
+int sceMpegCreate(void *, void *, int, void *, int, int, int);
+void *sceMpegRegistStream(void *, int, int);
+int sceMpegMallocAvcEsBuf(void *);
+int sceMpegInitAu(void *, int, void *);
+int sceMpegQueryAtracEsSize(void *, int *, int *);
+int sceMpegQueryStreamOffset(void *, char *, int *);
+int sceMpegQueryStreamSize(char *, int *);
+char *sceGeEdramGetAddr(void);
+int sceWaveAudioSetSample(int, int);
+int sceWaveAudioSetVolume(int, int, int);
+int sceWaveAudioSetFormat(int, int);
+int movPrepare(char **pdata)
+{
+	int ringSize, mpegSize, esSize;
+	char *vram;
+
+	ringSize = sceMpegRingbufferQueryMemSize(0x400);
+	if (ringSize <= 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0x99, "movPrepare", "RingSize > 0");
+	pRingBuf = _memAlloc(ringSize, &D_000FDC10, 0x9B);
+	if (pRingBuf == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0x9C, "movPrepare", "pRingBuf");
+	if (sceMpegRingbufferConstruct(&Ring, 0x400, pRingBuf, ringSize, (void *)movPutCB, NULL) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xA6, "movPrepare", &D_000FDBFC);
+	mpegSize = sceMpegQueryMemSize(0);
+	if (mpegSize <= 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xAB, "movPrepare", "MpegSize > 0");
+	pVideoDecBuf = _memAlloc(mpegSize, &D_000FDC10, 0xAE);
+	if (pVideoDecBuf == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xAF, "movPrepare", "pVideoDecBuf");
+	if (sceMpegCreate(&Mpeg, pVideoDecBuf, mpegSize, &Ring, 0x200, 0, 0) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xBA, "movPrepare", &D_000FDBFC);
+	pVideoStream = sceMpegRegistStream(&Mpeg, 0, 0);
+	if (pVideoStream == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xBF, "movPrepare", "pVideoStream != SCE_NULL");
+	pAudioStream = (int)sceMpegRegistStream(&Mpeg, 1, 0);
+	if (pAudioStream == 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xC4, "movPrepare", "pAudioStream != SCE_NULL");
+	MpegHdl = sceMpegMallocAvcEsBuf(&Mpeg);
+	if (MpegHdl == 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xC9, "movPrepare", "MpegHdl != SCE_NULL");
+	if (sceMpegInitAu(&Mpeg, MpegHdl, &VideoAu) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xCC, "movPrepare", &D_000FDBFC);
+	esSize = 0;
+	if (sceMpegQueryAtracEsSize(&Mpeg, &esSize, &AudioTmpSize) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xD3, "movPrepare", &D_000FDBFC);
+	pAudioTmpBuf = _memAlloc(AudioTmpSize, &D_000FDC10, 0xD5);
+	if (pAudioTmpBuf == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xD6, "movPrepare", "pAudioTmpBuf");
+	pAudioDecBuf = _memAlloc(esSize, &D_000FDC10, 0xD9);
+	if (pAudioDecBuf == NULL)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xDA, "movPrepare", "pAudioDecBuf");
+	if (sceMpegInitAu(&Mpeg, (int)pAudioDecBuf, &AudioAu) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xDD, "movPrepare", &D_000FDBFC);
+	AudioInit = 1;
+	if (sceMpegQueryStreamOffset(&Mpeg, *pdata, &StreamOfs) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xE5, "movPrepare", &D_000FDBFC);
+	if (sceMpegQueryStreamSize(*pdata, &StreamSize) != 0)
+		consPrintf(&D_000FDC20, &D_000FDC10, 0xE8, "movPrepare", &D_000FDBFC);
+	StreamPtr = *pdata + StreamOfs;
+	vram = sceGeEdramGetAddr() + 0xCC000;
+	pVideoRenderBuf[1] = vram + 0x88000;
+	pVideoRenderBuf[0] = vram;
+	pVideoRender = NULL;
+	sceWaveAudioSetSample(1, 0x800);
+	sceWaveAudioSetVolume(1, 0x8000, 0x8000);
+	sceWaveAudioSetFormat(1, 0);
+	return 1;
+}
 
 int sceMpegAvcDecodeFlush(void *);
 int sceMpegDelete(void *);
