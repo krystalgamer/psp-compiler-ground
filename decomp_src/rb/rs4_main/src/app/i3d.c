@@ -1121,7 +1121,44 @@ int i3dGetPos2D(void *mat, char *out)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawMdl);
+extern unsigned char D_000FD3C8, D_000FD3D4, D_000FD3DC;
+typedef struct { float x, y, z, w; } I3dQuat;
+I3dQuat *I3dRenderStage__GetCurrentLightStatus(void *);
+void copMltQuat(void *, void *, void *);
+void I3dRenderStage__RenderI3rA(void *, void *, void *, void *, void *);
+/* STAND-IN: the call arguments go through locals to get the original load order */
+int i3dDrawMdl(char *m, void *mat, char *rot)
+{
+	I3dQuat save;
+	float mtx[16];
+	I3dQuat *l;
+	void *st, *a, *b;
+
+	if (m == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x859, &D_000FD3C8, &D_000FCFE4);
+	if (mat == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x85A, &D_000FD3C8, &D_000FD3D4);
+	if (rot == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x85B, &D_000FD3C8, &D_000FD3DC);
+	if (*(int *)(m + 0x30) != 0)
+		i3dSetTex(*(int *)(m + 0x30), *(int *)(m + 0x2C));
+	if (*(int *)(m + 0xC) == 0) {
+		void *a = *(void **)(m + 0), *b = *(void **)(m + 8), *c = *(void **)(m + 4);
+		*(int *)(m + 0xC) = 1;
+		if (I3rRoot__ConvertLocalToModelA(a, b, c) != 0)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x867, &D_000FD3C8, &D_000FCDB0);
+	}
+	l = I3dRenderStage__GetCurrentLightStatus(pI3dStage);
+	save = *l;
+	copMltQuat(l, rot + 0x10, l);
+	copSclMat3((int)mat, (int)rot, (int)mtx);
+	st = (void *)pI3dStage;
+	a = *(void **)(m + 0);
+	b = *(void **)(m + 8);
+	I3dRenderStage__RenderI3rA(st, a, b, mtx, m + 0x14);
+	*l = save;
+	return 1;
+}
 
 void i3dDrawSprt(int a, int b, int c)
 {
