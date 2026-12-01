@@ -67,6 +67,7 @@ class File : public Ys::Object {
 public:
 	void Init();
 	~File();
+	bool Is_Open() const { return impl != 0; }
 	File *Open(const char *name, int mode);
 	void Close();
 	int Seek(int offset, int whence);
@@ -116,7 +117,12 @@ File *File::Open(const char *name, int mode)
 	return System::Create_InternalFile(*this, name, mode) < 0 ? 0 : this;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/ys/vfs", _ZN3Vfs4File5CloseEv);
+void File::Close()
+{
+	if (Is_Open())
+		delete impl;
+	impl = 0;
+}
 
 int File::Seek(int offset, int whence)
 {
