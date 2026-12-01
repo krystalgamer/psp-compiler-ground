@@ -110,7 +110,16 @@ void CubeMap::face_setup_debug(FaceEnum f)
     case 5: glColor3f(0, 1, 1); break;
     }
 }
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/CubeMap_Face_Texture", _ZN7CubeMap10face_setupENS_8FaceEnumE);
+
+void CubeMap::face_setup(FaceEnum f)
+{
+    Face &face = faces[f];
+    if (!textures) {
+        if (!face.tex.t.setupGl(face.tex._id, false))
+            face_setup_debug(f);
+    } else
+        face_setup_debug(f);
+}
 
 void CubeMap::draw_face(FaceEnum f)
 {
