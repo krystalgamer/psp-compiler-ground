@@ -59,7 +59,26 @@ void sgl::Box::add(math::vector_xyzw p)
     _c[7] = box_max(_c[7], p);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Box", _ZN3sgl3Box6finishEv);
+/* STAND-IN: float pointer view (the original's vector_xyzw sets its components through accessors) */
+static inline void box_set(math::vector_xyzw &v, float x, float y, float z, float w)
+{
+    float *p = &v.x;
+    p[0] = x;
+    p[1] = y;
+    p[2] = z;
+    p[3] = w;
+}
+void sgl::Box::finish()
+{
+    box_set(_c[0], _c[0].x, _c[0].y, _c[0].z, D_0016AC74);
+    box_set(_c[1], _c[0].x, _c[0].y, _c[7].z, D_0016AC74);
+    box_set(_c[2], _c[0].x, _c[7].y, _c[0].z, D_0016AC74);
+    box_set(_c[3], _c[0].x, _c[7].y, _c[7].z, D_0016AC74);
+    box_set(_c[4], _c[7].x, _c[0].y, _c[0].z, D_0016AC74);
+    box_set(_c[5], _c[7].x, _c[0].y, _c[7].z, D_0016AC74);
+    box_set(_c[6], _c[7].x, _c[7].y, _c[0].z, D_0016AC74);
+    box_set(_c[7], _c[7].x, _c[7].y, _c[7].z, D_0016AC74);
+}
 
 float sgl::Box::volume() const
 {
