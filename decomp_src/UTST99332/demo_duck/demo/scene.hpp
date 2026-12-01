@@ -584,6 +584,7 @@ public:
     void extractFrom(const MeshData &, std::vector<short>);
     void calcShlColors(const sh::VectorRGB &, const sgl::TransferVectorVector &);
     void calcDefaultShlAlpha(const sgl::TransferVectorVector &);
+    void calcRefmapTexcoords(const TraversalVarStack &);
     bool _f0;
     sgl::Color _c4;                         /* 0x4 */
     sgl::Color _c14;                        /* 0x14 */

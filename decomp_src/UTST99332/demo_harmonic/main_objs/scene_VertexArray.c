@@ -40,7 +40,29 @@ void scene::VertexArray::extractFrom(const MeshData &md)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArray11extractFromERKNS_8MeshDataESt6vectorIsSaIsEE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArray19calcRefmapTexcoordsERKNS_17TraversalVarStackE);
+extern "C" const char D_0016A548[], D_0016A560[];
+extern const char crt_name[] __asm__("_ZZN5scene11VertexArray19calcRefmapTexcoordsERKNS_17TraversalVarStackEE19__PRETTY_FUNCTION__");
+
+void scene::VertexArray::calcRefmapTexcoords(const TraversalVarStack &s)
+{
+    SGL_ASSERT(_f34, D_0016A4B4, D_0016A560, D_0016A4D8, crt_name, 0x6F, D_0016A4C0);
+    SGL_ASSERT(_v_ptr == &_v44, D_0016A4B4, D_0016A548, D_0016A4D8, crt_name, 0x73, D_0016A4C0);
+    const math::vector_xyzw &eye = s._stack.top().v130;
+    const math::matrix &m = s._stack.top().mF0;
+    for (std::vector<vertex_formats::T2F_C4UB_N3F_V3F>::iterator v = _v_ptr->begin(); v != _v_ptr->end(); ++v) {
+        sgl::Position P(v->v[0], v->v[1], v->v[2], 1.0f);
+        sgl::Normal N(v->n[0], v->n[1], v->n[2]);
+        math::vector_xyzw e = eye - P;
+        float zero = 0;
+        e[3] = zero;
+        e.normalize();
+        math::vector_xyzw R = (N * 2.0f * math::dot(N, e) - e) * m;
+        float a = acosf(R.z) * 0.31830987f;
+        float k = a / sqrtf(R.x * R.x + R.y * R.y);
+        v->t[0] = (R.x * k + 1.0f) * 0.5f;
+        v->t[1] = (R.y * k + 1.0f) * 0.5f;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArray13calcShlColorsERKN2sh9VectorRGBERKN3sgl20TransferVectorVectorE);
 
