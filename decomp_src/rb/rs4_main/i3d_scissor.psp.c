@@ -11,6 +11,9 @@ typedef union {
 extern int g_I3dGuEmuWork[];
 unsigned int *I3dGuDepthRange_PSP(unsigned int *, int, int);
 #define INS __builtin_allegrex_ins
+/* STAND-IN: where the original's ins acts as a scheduling barrier (no delay-slot fill, no hoisting; see
+   i3d_gu_emu.psp.c), a volatile asm reproduces it */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 extern const unsigned int D_00109620[];
 extern const unsigned int D_00109630[];
@@ -237,7 +240,30 @@ unsigned int *I3dGuEnableLight_PSP(unsigned int *p, int light, int flag)
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuEnableScissor_PSP);
+unsigned int *I3dGuEnableScissor_PSP(unsigned int *p, unsigned char flag)
+{
+    unsigned int c0 = 0xD4000000;
+    unsigned int c1 = 0xD5000000;
+    unsigned int v, u;
+    int sx, sy, ex, ey;
+    *(unsigned char *)g_I3dGuEmuWork = flag;
+    if (flag) {
+        sx = g_I3dGuEmuWork[1];
+        sy = g_I3dGuEmuWork[2];
+        ex = g_I3dGuEmuWork[3];
+        ey = g_I3dGuEmuWork[4];
+        v = I3D_INS(c0 | sx, sy, 10, 10);
+        p[0] = v;
+        u = I3D_INS(c1 | ex, ey, 10, 10);
+        p[1] = u;
+    } else {
+        p[0] = c0;
+        u = I3D_INS(c1 | g_I3dGuEmuWork[3], (g_I3dGuEmuWork[4] - 1) << 10, 10, 10);
+        p[1] = u;
+    }
+    p += 2;
+    return p;
+}
 
 unsigned int *I3dGuEnableTexture_PSP(unsigned int *p, int flag)
 {

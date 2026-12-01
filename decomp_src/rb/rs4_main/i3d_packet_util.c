@@ -4,7 +4,7 @@
 M2C_UNK I3dPk3dSprite__SetTransformMatrix(int, int); /* extern */
 int I3dRenderStage__GetCurrentViewStatus(int);      /* extern */
 int I3dViewStatus__GetViewToWorldMatrixA(int);      /* extern */
-M2C_UNK iI3dGuDrawSpline_PSP_61A38();               /* extern */
+unsigned int *iI3dGuDrawSpline_PSP_61A38(unsigned int *p, int vtype, int ucount, int vcount, int uedge, int vedge, unsigned int indices, unsigned int vertices);
 M2C_UNK I3dGuSetMatrix_PSP();                       /* extern */
 
 
@@ -308,8 +308,9 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawBezier_
 #define NULL ((void *)0)
 #endif
 
-void I3dPkDrawSpline_PSP(void) {
-    iI3dGuDrawSpline_PSP_61A38();
+unsigned int *I3dPkDrawSpline_PSP(unsigned int *p, int vtype, int ucount, int vcount, int uedge, int vedge, unsigned int indices, unsigned int vertices)
+{
+    return iI3dGuDrawSpline_PSP_61A38(p, vtype, ucount, vcount, uedge, vedge, indices, vertices);
 }
 
 typedef struct { unsigned s:8; unsigned t:7; unsigned pad:9; unsigned cmd:8; } PdCmd;
@@ -402,7 +403,27 @@ void I3dPkDrawObbMarkerA(void *pk, int a1, const float *mat, const float *obb, i
 const float D_00109168 = 1.0f;
 const float D_0010916C = 0.0f; /* padding before the 16-aligned D_00109170 */
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", iI3dGuDrawSpline_PSP_61A38);
+/* STAND-IN: the original's ins behaves as a volatile asm (see i3d_gu_emu.psp.c) */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
+
+unsigned int *iI3dGuDrawSpline_PSP_61A38(unsigned int *p, int vtype, int ucount, int vcount, int uedge, int vedge, unsigned int indices, unsigned int vertices)
+{
+    unsigned int v;
+    p[0] = 0x12000000 | vtype;
+    p[1] = 0x10000000 | __builtin_allegrex_ext(vertices, 8, 20);
+    p += 2;
+    if (indices) {
+        v = I3D_INS(0x02000000, indices, 0, 24);
+        *p++ = v;
+    }
+    v = I3D_INS(0x01000000, vertices, 0, 24);
+    p[0] = v;
+    v = I3D_INS(0x06000000 | ucount, vcount, 8, 8);
+    v = I3D_INS(v, uedge, 16, 2);
+    v = I3D_INS(v, vedge, 18, 2);
+    p[1] = v;
+    return p + 2;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
