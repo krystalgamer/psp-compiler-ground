@@ -243,7 +243,42 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _WinPutSetWork
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _WinPutSetWorkCardPack);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _TtrFontPutSet_3F420);
+extern unsigned char D_00104170, D_0010418C, D_001044BC;
+int **ttrFontInit(int, int, void *, int, void *);
+int ttrFontTerm(int **);
+int _TtrFontPutSet_3F420(int dat, int x, char *str, int y)
+{
+	int prm[4];
+	int fid = 0x53;
+	int b = 0;
+	int t;
+	int **f;
+	memset(prm, 0, 0x10);
+	if (str == 0) {
+		str = "MENU_TEXT_56";
+		fid = 5;
+		b = 1;
+		prm[0] = x;
+	} else if (x == 0) {
+		if (str[0] == 'M')
+			fid = 5;
+	} else {
+		if (str[0] == 'M')
+			fid = 5;
+		prm[0] = x;
+		b = 1;
+		if (y != 0) {
+			prm[1] = y;
+			b = 2;
+		}
+	}
+	t = resGetDatLocal(1, dat);
+	f = ttrFontInit(t, resGetDatLocal(1, fid), str, b, prm);
+	if (f == 0)
+		consPrintf(&D_00104170, &D_0010418C, 0xAD3, "_TtrFontPutSet", &D_001044BC);
+	ttrFontTerm(f);
+	return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _Salbum2CardListSet);
 
