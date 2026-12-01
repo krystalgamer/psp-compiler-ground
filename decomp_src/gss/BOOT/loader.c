@@ -12,6 +12,8 @@ INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/loader", load_logfile_thread);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/loader", load_boot_binary_thread);
 
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/loader", D_0002E024);
+
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/loader", start_load);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/loader", check_load_completed);

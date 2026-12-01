@@ -1,5 +1,7 @@
-/* upstream: libgcc dp-bit.c (_fpcmp_parts_df.o), tree: 1.6.1 */
-/* cflags: -O2 */
-#define FINE_GRAINED_LIBRARIES
-#define L_fpcmp_parts_df
-#include "dp-bit.c"
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libgcc/dp-bit/__fpcmp_parts_d", __fpcmp_parts_d);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgcc/dp-bit/__fpcmp_parts_d", __thenan_df);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgcc/dp-bit/__fpcmp_parts_d", __clz_tab);

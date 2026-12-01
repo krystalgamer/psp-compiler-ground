@@ -1,6 +1,22 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", __psp_libinfo___2F840);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", initList);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", g_ListOptImmediate);
+
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libgu", sceGuInit);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", D_0002FBF0);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", D_0002FC30);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", D_0002FC44);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", D_0002FC58);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgu", D_0002FCB0);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libgu", sceGuStart);
 

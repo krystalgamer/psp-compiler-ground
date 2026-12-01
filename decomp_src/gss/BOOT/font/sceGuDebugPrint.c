@@ -11,3 +11,5 @@ INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/font/sceGuDebugPrint", _sceGuDebugSwa
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/font/sceGuDebugPrint", _sceGuDebugDispBuffer);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/font/sceGuDebugPrint", _sceGuDebugDrawBuffer);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/font/sceGuDebugPrint", fonttex);

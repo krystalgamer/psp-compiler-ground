@@ -1,3 +1,5 @@
-/* upstream: newlib-1.12.0/newlib/libm/common/s_matherr.c (unmodified) */
-/* cflags: -O2 -fno-builtin */
-#include "libm/common/s_matherr.c"
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libm/common/s_matherr", matherr);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/newlib/libm/common/s_matherr", __fdlib_version);

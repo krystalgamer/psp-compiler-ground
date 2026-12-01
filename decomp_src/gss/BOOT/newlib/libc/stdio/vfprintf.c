@@ -6,6 +6,10 @@ INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdio/vfprintf", __sbprin
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdio/vfprintf", vfprintf);
 
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdio/vfprintf", D_00030610);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdio/vfprintf", D_00030620);
+
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdio/vfprintf", _vfprintf_r);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdio/vfprintf", cvt);

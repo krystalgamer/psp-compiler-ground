@@ -6,6 +6,8 @@ INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/kernel_bridge", _lseek);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/kernel_bridge", _exit);
 
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/kernel_bridge", sce_newlib_stop_func);
+
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/kernel_bridge", _sbrk);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/kernel_bridge", _read);

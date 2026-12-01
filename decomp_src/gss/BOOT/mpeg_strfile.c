@@ -25,3 +25,9 @@ INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_strfile", strFileGetStat);
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_strfile", strFileGetStatCB);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_strfile", strFileUmdReadBreak);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/mpeg_strfile", D_0002F448);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/mpeg_strfile", D_0002F450);
+
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/mpeg_strfile", D_0002F458);

@@ -1,3 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libm/math/ef_rem_pio2", __ieee754_rem_pio2f);
+/* upstream: newlib-1.12.0/newlib/libm/math/ef_rem_pio2.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libm/math/ef_rem_pio2.c"

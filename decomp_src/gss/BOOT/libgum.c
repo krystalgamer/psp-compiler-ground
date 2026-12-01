@@ -2,6 +2,8 @@
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libgum", sceGumSetMatrixStack);
 
+INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/libgum", __psp_libinfo___2FFDC);
+
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libgum", sceGumLoadIdentity);
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libgum", sceGumRotateXYZ);
