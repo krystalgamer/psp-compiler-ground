@@ -1619,9 +1619,18 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK7glutils
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6common7CmdLine5TokenERSt6vectorISsSaISsEESs);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp3CarD1Ev);
+/* STAND-IN: the original expanded handle<Transform>'s linkonce dtor (emitted earlier in this object) before Car's,
+   which therefore calls it; an explicit instantiation expands it here */
+template common::handle<scene::Transform>::~handle();
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp3CarD0Ev);
+/* Car's inline dtor, then shared_object_base's (its D1/D0 copies: vtable users; defined after its callers) */
+SGL_LINKONCE_BEGIN
+inline CityApp::Car::~Car()
+{
+}
+
+DEMO_SHARED_OBJECT_BASE_DTOR
+SGL_LINKONCE_END
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
 CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_0000CD14, _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
@@ -1640,8 +1649,3 @@ CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_00
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp8KeyFrameIN4math10quaternionEEC1EfS2_b);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN5scene5Graph7newNodeINS_9TransformEEEN6common6handleIT_EESsb);
-
-/* shared_object_base's inline dtor: its D1/D0 copies (vtable users) */
-SGL_LINKONCE_BEGIN
-DEMO_SHARED_OBJECT_BASE_DTOR
-SGL_LINKONCE_END
