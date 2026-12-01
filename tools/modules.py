@@ -81,6 +81,11 @@ NAMED = {
         ("shiki_mpegon", "TalkMan-shiki Shabelingual Eikaiwa (Japan)/USRDIR/mpegon.prx"),
         ("eu_mpegon", "TalkMan (Europe, Australia) (En,Ja,Fr,De,Es,It)/USRDIR/mpegon.prx"),
         ("eu_mpegstr", "TalkMan (Europe, Australia) (En,Ja,Fr,De,Es,It)/USRDIR/mpegstr.prx")]},
+    # Game Sharing Server Disc (Europe): Sony's game-sharing server, psp-gcc
+    # 1.9.2.internal (SDK 1.8.4.internal units) with symbols and DWARF
+    "gss": {
+        "BOOT": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Game Sharing Server Disc (Europe)/SYSDIR/BOOT.BIN"),
+    },
 }
 
 
