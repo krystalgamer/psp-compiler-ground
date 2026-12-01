@@ -120,6 +120,9 @@ typedef struct {
 extern HTMLENT htmlEntitiesTable[];
 extern PChar charEntTable[];
 long strtol(const char *s, char **end, int base);
+void *URL_new(char *s);
+void URL_free(void *u);
+int URL_checkFileStrage(void *u);
 void parseReleaseResource(void) {
     parseDeleteMultiBuffer();
     parseHST_deleteHistoryNode(0, 0);
@@ -1091,7 +1094,30 @@ void parseScriptAttribute(PCtx *c, PDStr *name, PDStr *val) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/parser", checkFileStrage);
+int checkFileStrage(char *a, char *b) {
+    void *u1;
+    void *u2;
+    int k;
+
+    u1 = URL_new(a);
+    if (u1 == NULL) {
+        return 0;
+    }
+    u2 = URL_new(b);
+    if (u2 == NULL) {
+        URL_free(u1);
+        return 0;
+    }
+    if (URL_checkFileStrage(u1) == (k = 1) && URL_checkFileStrage(u2) != k) {
+        URL_free(u1);
+        URL_free(u2);
+        return 0;
+    }
+    URL_free(u1);
+    URL_free(u2);
+    /* STAND-IN: one pseudo holds 1 for both tests ((k = 1) in the first), literal 1 returned */
+    return k = 1;
+}
 
 void parseScriptExternal(PCtx *c) {
     char *u;
