@@ -30,8 +30,8 @@
 1.8.4.internal  1.8.4   mixed:-fno-merge-constants as:-mulsw
 1.9.2           1.9.2   -mext newlib:locfix as:-mulsw
 1.9.2.internal  1.9.2   -mext as:-mulsw
-# 1.11.0 (gcc-3.3.6, navi's libraries): 1.9.2 with the VFPU vector registers
-# no longer fixed (FINDINGS.md); its newlib libm is a locfix build too.  The
+# 1.11.0 (gcc-3.3.6, navi's libraries): the 1.9.2 tree (VFPU vector registers
+# not fixed, FINDINGS.md) with its version strings; its newlib libm is a locfix build too.  The
 # newer internal compilers are unreconstructed: nearest is 1.11.0.
 1.11.0          1.11.0  -mext newlib:locfix as:-mulsw
 1.12.1.internal 1.11.0  -mext as:-mulsw

@@ -25,9 +25,9 @@ original machine code.
 - `gcc1.9.2_src/` – psp-gcc 1.9.2: pristine GCC 3.3.6 plus the gcc-3.3.3 →
   `gcc1.8.4_src` patch set, plus what the 1.9.2-built module rb/rs4_main
   proves (FINDINGS.md); `tools/build_gcc.sh VERSION --cxx` also builds cc1plus
-- `gcc1.11.0_src/` – psp-gcc 1.11.0: the 1.9.2 tree with the VFPU vector
-  registers no longer fixed, as navi's zlib, libpng and libjpeg (built from
-  their upstream sources) require (FINDINGS.md)
+- `gcc1.11.0_src/` – psp-gcc 1.11.0: the 1.9.2 tree (whose VFPU vector
+  registers are not fixed, as navi's zlib, libpng and libjpeg and
+  rs4_main's libwave require) with 1.11.0's version strings (FINDINGS.md)
 - `tools/` – helper scripts
 - `tmp/` – everything generated (toolchains, splat output, builds); **not
   committed**

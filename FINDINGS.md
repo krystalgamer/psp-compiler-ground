@@ -1139,13 +1139,19 @@ the exact matches and lists the module code that nothing covers
   - Why the registers were unfixed: VFPU code generation (the 1.8
     builtins) needs allocatable VFPU registers, so this is presumably part
     of Sony's VFPU work.  The navi libraries contain no VFPU instruction.
-  - 1.9.2 is unchanged.  No module built by 1.8.3, 1.8.4 or 1.9.2 tells
-    the two thresholds apart: rs4_main's 302 C units (and its 85 C++
-    units with `cc1plus-1.11.0`) and UCJS90007's, mpegon's and mpegstr's
-    units compile to the same assembly with `cc1-1.9.2` and `cc1-1.11.0`,
-    apart from the version strings in `-g` units.  Their loops are too small for the threshold to matter.
-    So the change could be as old as 1.8.3, but there is no evidence for
-    it before 1.11.0.
+  - 1.9.2 already has it (corrected; this note used to say 1.9.2 kept
+    them fixed, which nothing showed).  rs4_main's SDK libwave object,
+    whose `.comment` is the 1.9.2 release, keeps two loop invariants
+    (`base+48` and `0x100000`) in s-registers in two mixer functions
+    (func_0009B950, func_0009C48C); only the larger threshold reproduces
+    that, from the same source that matches jp_BOOT's libwave.  Every
+    other 1.9.2 and 1.9.2.internal unit of rs4_main (C and C++) compiles
+    the same either way, so nothing needs them fixed.  `gcc1.9.2_src` now
+    clears the same 32 `FIXED_REGISTERS` entries, and 1.11.0's tree
+    differs from it only in the version strings.  1.8.3 and 1.8.4 have no
+    evidence either way (their loops are too small) and keep them fixed.
+    Confidence: medium-high (one object, two functions, but the only
+    explanation found; the opposite has no evidence at all).
   - Confidence: high that the threshold is 32 or 33 registers higher (23
     functions, three libraries, every one of them fixed by the same knob
     value with no losses).  Medium-high that it is the vector registers
