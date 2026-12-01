@@ -506,6 +506,7 @@ public:
     bool searchCommonPosPair(int, int, int &, int &);
     void explodeTriangleVertices();
     void check_duplicate_pos_index();
+    void check_connections();
     enum LocalAttr { };
     void calcHardNormals(std::vector<Normal> &);
     void setHardNormals(LocalAttr);

@@ -35,6 +35,7 @@ void glDepthFunc(GLenum);
 void glColor3ub(unsigned char, unsigned char, unsigned char);
 void glColor4f(GLfloat, GLfloat, GLfloat, GLfloat);
 void glNormal3fv(const GLfloat *);
+void glTexCoord2fv(const GLfloat *);
 }
 #define GL_LINES 0x0001
 #define GL_LINE_LOOP 0x0002

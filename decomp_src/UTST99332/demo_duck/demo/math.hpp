@@ -102,7 +102,7 @@ struct matrix {
     static const matrix Perspective(float fovy, float aspect, float n, float f);
     static matrix Frustum(float l, float r, float b, float t, float n, float f);
     static const matrix ShadowMatrix(vector_xyzw plane, vector_xyzw light);
-    static matrix trackball(float, float, bool, bool, float, float, vector_xyzw &);
+    bool trackball(float, float, bool, bool, float, float, vector_xyzw &);
     static matrix EulerRotation(float a, float b, float c, RotationOrder o);
     static matrix EulerRotation(vector_xyz v, RotationOrder o);
     matrix inverse3() const;

@@ -13,6 +13,18 @@ __asm__(".globl _GLOBAL__D__ZN4math6matrixC2ERKNS_10quaternionE");
 /* -fmerge-constants: all the floats (also the asm functions', files.MODULE.txt `cst4`) precede
    the strings; trackball's unreferenced TRACKBALL_THRES goes with its asm (function_owner) */
 
+namespace math {
+inline matrix operator*(const matrix &a, const matrix &b)
+{
+    matrix r;
+    r.r[0] = b.r[0] * a.r[0].x + b.r[1] * a.r[0].y + b.r[2] * a.r[0].z + b.r[3] * a.r[0].w;
+    r.r[1] = b.r[0] * a.r[1].x + b.r[1] * a.r[1].y + b.r[2] * a.r[1].z + b.r[3] * a.r[1].w;
+    r.r[2] = b.r[0] * a.r[2].x + b.r[1] * a.r[2].y + b.r[2] * a.r[2].z + b.r[3] * a.r[2].w;
+    r.r[3] = b.r[0] * a.r[3].x + b.r[1] * a.r[3].y + b.r[2] * a.r[3].z + b.r[3] * a.r[3].w;
+    return r;
+}
+}
+
 math::matrix::matrix(const quaternion &q)
 {
     *this = q.toMatrix();
@@ -164,18 +176,6 @@ math::matrix math::matrix::inverse3() const
                   vector_xyzw(((*this)[1][0] * (*this)[2][1] - (*this)[2][0] * (*this)[1][1]) * det, -((*this)[0][0] * (*this)[2][1] - (*this)[2][0] * (*this)[0][1]) * det,
                               ((*this)[0][0] * (*this)[1][1] - (*this)[1][0] * (*this)[0][1]) * det, 0),
                   vector_xyzw(0, 0, 0, 1.0f));
-}
-
-namespace math {
-inline matrix operator*(const matrix &a, const matrix &b)
-{
-    matrix r;
-    r.r[0] = b.r[0] * a.r[0].x + b.r[1] * a.r[0].y + b.r[2] * a.r[0].z + b.r[3] * a.r[0].w;
-    r.r[1] = b.r[0] * a.r[1].x + b.r[1] * a.r[1].y + b.r[2] * a.r[1].z + b.r[3] * a.r[1].w;
-    r.r[2] = b.r[0] * a.r[2].x + b.r[1] * a.r[2].y + b.r[2] * a.r[2].z + b.r[3] * a.r[2].w;
-    r.r[3] = b.r[0] * a.r[3].x + b.r[1] * a.r[3].y + b.r[2] * a.r[3].z + b.r[3] * a.r[3].w;
-    return r;
-}
 }
 
 math::matrix math::matrix::inverseON() const
