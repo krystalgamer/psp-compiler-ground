@@ -1,6 +1,7 @@
 /* SDK libgu (libgu.o, 1.11.0.internal -O4 (= -O3) -mext): SDK 6.6.0 libgu.c (libgu.h/libgup.h inlines),
    preprocessed (-D__psp_gcc__=0x010B00); its variables stay in the module's .bss (extern). */
 /* cflags: -O3 -std=iso9899:1999 */
+/* data-align: 16 */
 #include "common.h"
 typedef int SceUID;
 typedef unsigned int SceSize;
