@@ -256,7 +256,21 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4",
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh14setHardNormalsENS0_9LocalAttrE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh23explodeTriangleVerticesEv);
+extern "C" const char D_0016C23C[];     /* "_finish" */
+extern const char pf_explodeTriangleVertices[] __asm__("_ZZN3sgl4Mesh23explodeTriangleVerticesEvE19__PRETTY_FUNCTION__");
+void sgl::Mesh::explodeTriangleVertices()
+{
+    FINISH_ASSERT(_finish, D_0016C23C, pf_explodeTriangleVertices, 387);
+    std::vector<Vertex> v(_triangles.size() * 3);
+    int k = 0;
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t)
+        for (int j = 0; j != 3; j++) {
+            v[k] = _vertices[t->v[j & 3]];     /* STAND-IN: Triangle::operator[] written out (address add operand order) */
+            t->v[j & 3] = k;
+            k++;
+        }
+    _vertices.swap(v);
+}
 
 math::vector_xyzw sgl::ProjectOnPlane(const math::vector_xyzw &p, const math::vector_xyzw &q, const math::vector_xyzw &n)
 {
@@ -310,7 +324,30 @@ int sgl::Mesh::findTriangleEdge(int ti, int p0, int p1) const
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh17check_connectionsEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh25check_duplicate_pos_indexEv);
+extern "C" const char D_0016C700[], D_0016C72C[], D_0016C730[], D_0016C748[], D_0016C768[];
+extern const char pf_check_duplicate_pos_index[] __asm__("_ZZN3sgl4Mesh25check_duplicate_pos_indexEvE19__PRETTY_FUNCTION__");
+void sgl::Mesh::check_duplicate_pos_index()
+{
+    int a, b, c;
+    unsigned int count = 0;
+    int i = 0;
+    for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++i) {
+        getTriangleVertexAttributeIndex(i, POS, a, b, c);
+        if (a == b || b == c || c == a) {
+            std::cout << D_0016C700 << i << D_0016C1E4;
+            std::cout << a << D_0016C72C << b << D_0016C72C << c << D_0016C1E4;
+            count++;
+        }
+    }
+    if (count)
+        std::cout << D_0016C748 << count << D_0016C768;
+    i = 0;
+    for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++i) {
+        getTriangleVertexAttributeIndex(i, POS, a, b, c);
+        bool duplicate_pos_index = a == b || b == c || c == a;
+        FINISH_ASSERT(! duplicate_pos_index, D_0016C730, pf_check_duplicate_pos_index, 918);
+    }
+}
 
 bool sgl::Mesh::searchCommonPosPair(int ti, int tj, int &a, int &b)
 {
