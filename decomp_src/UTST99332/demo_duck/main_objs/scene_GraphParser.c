@@ -276,7 +276,55 @@ void GraphParser::parse_new_static_transform(FieldParser::Field &f, const std::s
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser14parse_new_meshERN11FieldParser5FieldERKSsb);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser18parse_new_materialERN11FieldParser5FieldERKSsb);
+extern const char gl_ambient[] __asm__("D_0016A478");
+extern const char gl_diffuse[] __asm__("D_0016A480");
+extern const char gl_specular[] __asm__("D_0016A488");
+extern const char gl_emission[] __asm__("D_0016A494");
+extern const char gl_shininess[] __asm__("D_0016A4A0");
+extern const char gl_transparency[] __asm__("D_0016A4AC");
+extern const char pf_parse_new_material[] __asm__("_ZZN5scene11GraphParser18parse_new_materialERN11FieldParser5FieldERKSsbE19__PRETTY_FUNCTION__");
+namespace scene {
+void GraphParser::parse_new_material(FieldParser::Field &f, const std::string &name, bool mapped)
+{
+    common::handle<Material> m = _graph.newNode<Material>(name.c_str(), mapped);
+    step_assert(gl_lbrace);
+    while (step_field(f)) {
+        if (is_equal(gl_ambient)) {
+            float *p = &m->getMaterial().ambient.x;
+            for (int i = 0; i != 4; i++) {
+                step();
+                p[i] = get<float>();
+            }
+        } else if (is_equal(gl_diffuse)) {
+            float *p = &m->getMaterial().diffuse.x;
+            for (int i = 0; i != 4; i++) {
+                step();
+                p[i] = get<float>();
+            }
+        } else if (is_equal(gl_specular)) {
+            float *p = &m->getMaterial().specular.x;
+            for (int i = 0; i != 4; i++) {
+                step();
+                p[i] = get<float>();
+            }
+        } else if (is_equal(gl_emission)) {
+            float *p = &m->getMaterial().emission.x;
+            for (int i = 0; i != 4; i++) {
+                step();
+                p[i] = get<float>();
+            }
+        } else if (is_equal(gl_shininess)) {
+            step();
+            m->getMaterial().shininess = get<float>();
+        } else if (is_equal(gl_transparency)) {
+            step();
+            m->getMaterial().f44 = get<float>();
+        } else
+            skip(f);
+    }
+    SCENE_ASSERT(is_equal(gl_rbrace), scene_graph_h_err, gl_braces_expr, gl_file, pf_parse_new_material, 561, scene_graph_h_sp);
+}
+}
 
 namespace scene {
 void GraphParser::parse_new_unknown(FieldParser::Field &f, const std::string &name, bool mapped, const std::string &type)
