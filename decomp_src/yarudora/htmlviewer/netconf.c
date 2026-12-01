@@ -140,7 +140,25 @@ void apctl_handler(int prev_state, int new_state, int event, int error_code, voi
     }
 }
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/netconf", utility_init_netconf);
+int utility_init_netconf(SceUtilityNetconfType type)
+{
+    int ret;
+
+    memset(&netconfParam, 0, sizeof(netconfParam));
+    netconfParam.base.size = sizeof(netconfParam);
+    netconfParam.base.message_lang = GetMessageLang();
+    netconfParam.base.ctrl_assign = GetAssign();
+    netconfParam.base.main_thread_priority = 17;
+    netconfParam.base.sub_thread_priority = 19;
+    netconfParam.base.font_thread_priority = 18;
+    netconfParam.base.sound_thread_priority = 16;
+    netconfParam.type = type;
+    memset(netconfAdhocParam.group_name, 0, sizeof(netconfAdhocParam.group_name));
+    netconfParam.adhoc_param = &netconfAdhocParam;
+    netconfParam.browser_available = 0;
+    ret = sceUtilityNetconfInitStart(&netconfParam);
+    return ret;
+}
 
 int utility_update_netconf(void)
 {
