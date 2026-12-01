@@ -1233,6 +1233,8 @@ public:
     void draw_with_sh(DrawFlag, const math::matrix &, int);
     void draw_averaged_normals();
     void draw_triangles_normals();
+    void make_adj_tri_lists();
+    void calc_average_normals();
     void process();
     void process(VertexData &);
     void save_if_doesnt_exit();
@@ -1245,7 +1247,8 @@ public:
     SphereSampling _sampling;           /* 0x2FC */
     bool _processed;                    /* 0x334 */
     VertexData _vdata;                  /* 0x338 */
-    char _p370[0x3C8 - 0x370];
+    sgl::VarlenListsList _adj_tri_lists;   /* 0x370: per-position adjacent triangles (make_adj_tri_lists) */
+    char _p38C[0x3C8 - 0x38C];
     std::string _name;                  /* 0x3C8 */
 };
 #if SGL_LINKONCE_PerVertexData

@@ -146,7 +146,25 @@ void sh::PRT::saveVertexSHAsCubeMap(const char *name, unsigned int _Index, unsig
     f.saveCubeMap(name, 0, size, 0, 1.0f);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT18make_adj_tri_listsEv);
+extern "C" const char D_00170210[], D_00170230[];
+extern const char PRT_VLL_incrSize_name[] __asm__("_ZZN3sgl15VarlenListsList8incrSizeEjjE19__PRETTY_FUNCTION___1701D0");
+inline void sgl::VarlenListsList::incrSize(unsigned int _List, unsigned int n)
+{
+    SGL_ASSERT(_List < _n, D_0016FFC8, D_00170230, D_00170210, PRT_VLL_incrSize_name, 76, D_0016FFC4);
+    _lists[_List]._size += n;
+}
+void sh::PRT::make_adj_tri_lists()
+{
+    _adj_tri_lists.setSize(_rt.getMesh()->getPositions().size());
+    for (std::vector<sgl::Triangle>::const_iterator it = _rt.getMesh()->getTriangles().begin(); it != _rt.getMesh()->getTriangles().end(); ++it)
+        for (int i = 0; i != 3; i++)
+            _adj_tri_lists.incrSize(_rt.getMesh()->getVertices()[(*it)[i]]._attr[sgl::POS], 1);
+    _adj_tri_lists.freeze();
+    int t = 0;
+    for (std::vector<sgl::Triangle>::const_iterator it = _rt.getMesh()->getTriangles().begin(); it != _rt.getMesh()->getTriangles().end(); ++it, ++t)
+        for (int i = 0; i != 3; i++)
+            _adj_tri_lists.add(_rt.getMesh()->getVertices()[(*it)[i]]._attr[sgl::POS], t);
+}
 
 static inline sgl::Position to_position(const math::vector_xyzw &v)
 {
