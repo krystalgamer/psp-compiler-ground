@@ -72,7 +72,25 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Group", _Z
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Group", _ZN5scene5Group8addChildEN6common6handleIS0_EES3_NS2_INS_4NodeEEE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Group", _ZN5scene5Group11removeChildEN6common6handleINS_4NodeEEE);
+/* STAND-IN: std::find's input-iterator loop with the handle passed by value (the copy's refcount++/invalidate
+   around the loop and the iterator kept in memory reproduce the original) */
+static inline std::list<common::handle<scene::Node> >::iterator find_child(std::list<common::handle<scene::Node> > &l, common::handle<scene::Node> h)
+{
+    std::list<common::handle<scene::Node> >::iterator it = l.begin();
+    while (it != l.end() && !(*it == h))
+        ++it;
+    return it;
+}
+void scene::Group::removeChild(common::handle<Node> n)
+{
+    if (hnull(n))
+        return;
+    std::list<common::handle<Node> >::iterator it = find_child(_children, n);
+    if (it == _children.end())
+        return;
+    n->decrParentCount();
+    _children.erase(it);
+}
 
 void scene::Group::clearChildren(bool decr)
 {

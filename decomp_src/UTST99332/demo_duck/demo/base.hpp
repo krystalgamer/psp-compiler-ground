@@ -218,6 +218,7 @@ public:
     virtual ~handle() { invalidate(); }
     void invalidate();
     handle &operator=(const handle &o);
+    bool operator==(const handle &o) const { return d == o.d; }
     template<class U> handle &operator=(const handle<U> &o);
     T *get() const { return d ? dynamic_cast<T *>(d->obj) : 0; }
     T *operator->() const { return dynamic_cast<T *>(d->obj); }
