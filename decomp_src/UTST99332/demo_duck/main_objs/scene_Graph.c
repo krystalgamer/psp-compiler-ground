@@ -226,7 +226,12 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _Z
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph10cloneGroupESsSs);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph11cloneObjectESsSs);
+common::handle<scene::Node> scene::Graph::cloneObject(std::string from, std::string to)
+{
+    common::handle<Object> o = getObject(from);
+    SCENE_ASSERT(o.valid(), D_00169304, D_001692DC, D_001692EC, Graph_cloneObject_name, 204, from.c_str());
+    return cloneBranch(o, to);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph9newObjectESs);
 
