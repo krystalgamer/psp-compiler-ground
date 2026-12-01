@@ -43,7 +43,48 @@ extern unsigned char D_000FBF80;
 
 int strcmp(const char *, const char *);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", resInit);
+extern int ResBufSize;
+extern void *pResBuf;
+extern void *pSystemRes;
+extern unsigned char D_000FBA24, D_000FBA2C, D_000FBA38, D_000FBA40;
+void *memset(void *, int, unsigned int);
+unsigned int strlen(const char *);
+char *strcpy(char *, const char *);
+void *_memAlloc(int, void *, int);
+void _memFree(void *, const void *, int);
+int memGetCntxSize(void);
+int memGetAlignSize(void);
+int resInit(int size, char *name)
+{
+	char *a;
+	int n;
+	void *b;
+
+	memset(&InstBuf, 0, 0xA0);
+	ResBufSize = size;
+	if (name == NULL)
+		name = "system.res";
+	pSystemRes = _memAlloc(strlen(name) + 1, &D_000FB9F8, 0x48);
+	if (pSystemRes == NULL)
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x49, &D_000FBA24, &D_000FBA2C);
+	strcpy(pSystemRes, name);
+	a = _memAlloc(1, &D_000FB9F8, 0x4E);
+	n = (((int)a + 0xFFFFFF) & ~0xFFFFFF) - (int)a;
+	n -= memGetCntxSize() * 2;
+	n -= memGetAlignSize();
+	b = _memAlloc(n, &D_000FB9F8, 0x50);
+	pResBuf = _memAlloc(size, &D_000FB9F8, 0x53);
+	if (pResBuf == NULL)
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x54, &D_000FBA24, &D_000FBA38);
+	consPrintf(&D_000FBA40, &D_000FBA24, pResBuf, size);
+	memset(pResBuf, 0, size);
+	*(void **)&InstBuf = pResBuf;
+	pResTerm = (int)pResBuf;
+	_memFree(a, &D_000FB9F8, 0x5E);
+	_memFree(b, &D_000FB9F8, 0x5F);
+	pReadInst = NULL;
+	return 1;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FB9F8);
 
