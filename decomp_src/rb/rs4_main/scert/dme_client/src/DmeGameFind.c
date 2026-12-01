@@ -82,7 +82,56 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeGameFind",
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeGameFind", LANFindPacketHandler);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeGameFind", LANFindResultsPacketHandler);
+typedef struct { int flags; int id; void (*cb)(void *); void *ud; } LFFinder;
+int rt_msg_get_u2byte(unsigned char *, unsigned short *);
+void OnReceivedLANFindReply();
+void *memcpy();
+int LANFindResultsPacketHandler(int a0, int a1, int a2, unsigned short *msg)
+{
+    unsigned char ext[0x130];
+    int res[0x2E];
+    unsigned short type;
+    unsigned short len;
+    unsigned char reply[0xA0];
+    unsigned char *p;
+    int n;
+    LFFinder *f;
+
+    memset(res, 0, sizeof(res));
+    if (gLANFinder[2] == 0) return *msg;
+    p = (unsigned char *)msg + 2;
+    while (p - (unsigned char *)msg < *msg) {
+        rt_msg_get_u2byte(p, &type);
+        p += 2;
+        rt_msg_get_u2byte(p, &len);
+        p += 2;
+        if (type == 0x8001) {
+            memset(reply, 0, 0xA0);
+            n = len < 0xA0 ? len : 0xA0;
+            memcpy(reply, p, n);
+            p += n;
+            if (len > n) p += len - n;
+            OnReceivedLANFindReply(res, reply);
+        } else if (type == 0x8002) {
+            memcpy(ext, p, len);
+            res[0x2C] = (int)ext;
+            res[0x2B] = len;
+            p += len;
+        } else
+            p += len;
+    }
+    if (gLANFinder[0] & 1) {
+        if (res[8] != *(int *)gDmeGlobals) return *msg;
+    }
+    if (gLANFinder[0] & 2) {
+        if (res[7] != 2) return *msg;
+    }
+    f = (LFFinder *)gLANFinder;
+    if (f->id != res[1]) return *msg;
+    res[0x2D] = (int)f->ud;
+    f->cb(res);
+    return *msg;
+}
 
 int SendLANFindResultsOnExchange(int *res, int *flag, int c)
 {
