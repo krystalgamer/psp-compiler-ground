@@ -14,7 +14,77 @@ int DeleteNetObjectPacketHandler(int a, int b, int c, unsigned short *msg)
     return 2;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", ElectSessionMaster);
+extern void *gObjectInterfacePtr;
+void *NetGetClientInfo();
+void *NetIGetClient();
+void SendMyClientStatus();
+void AcceptClientIntoGame();
+typedef struct { int code; void *ud; } DmeSmEvent;
+#define EGOI(off) (*(int *)((char *)gObjectInterfacePtr + (off)))
+void ElectSessionMaster(char *o)
+{
+    unsigned int sm = 0x100;
+    int n4 = 0;
+    unsigned int i;
+    char *ci;
+    char *me;
+    DmeSmEvent ev;
+
+    if (o == NULL) return;
+    if (*(int *)(o + 0x45C) != 0) return;
+    if ((unsigned int)(EGOI(0x13C) - 1) >= 2) return;
+    for (i = 0; i < 256; i++) {
+        ci = NetGetClientInfo(o, i);
+        if (ci == NULL) continue;
+        if (*(int *)(ci + 0x20) == 0) continue;
+        if (*(int *)(ci + 0xC) == 0) return;
+        if (*(int *)(ci + 0xC) == 5) return;
+        if (*(int *)(ci + 0xC) == 3 && sm == 0x100) sm = i;
+        if (*(int *)(ci + 0xC) == 4) n4++;
+    }
+    if (n4 != 0) return;
+    if (sm != *(unsigned int *)(o + 0x404)) return;
+    me = NetIGetClient(o, sm);
+    if (me == NULL) {
+        *(int *)(((char **)o)[sm] + 0xC) = 2;
+        SendMyClientStatus(o, -1);
+        int cb = EGOI(0x140);
+        if (cb != 0) {
+            ev.ud = (void *)EGOI(0x144);
+            ev.code = 0x16;
+            ((void (*)(DmeSmEvent *))cb)(&ev);
+            EGOI(0x140) = 0;
+            EGOI(0x144) = 0;
+            return;
+        }
+    }
+    *(int *)(((char **)o)[sm] + 0xC) = 5;
+    *(int *)(((char **)o)[sm] + 0x1C) = 1;
+    NetSetSessionMasterClientIndex(o, sm);
+    SendMyClientStatus(o, -1);
+    *(int *)(me + 8) = 0;
+    *(int *)(me + 0x10) = 0;
+    EGOI(0x124) = 1;
+    NetISetMyClientReceiveBroadcast(o, 1);
+    MyClientJoins(o, sm);
+    {
+    int cb = EGOI(0x140);
+    if (cb != 0) {
+        ev.ud = (void *)EGOI(0x144);
+        ev.code = 0;
+        ((void (*)(DmeSmEvent *))cb)(&ev);
+        EGOI(0x140) = 0;
+        EGOI(0x144) = 0;
+    }
+    }
+    for (i = 0; i < 256; i++) {
+        ci = NetGetClientInfo(o, i);
+        if (ci == NULL) continue;
+        if (*(int *)(ci + 0x20) == 0) continue;
+        if (*(int *)(ci + 0xC) == 3 && sm != i)
+            AcceptClientIntoGame(o, i, *(int *)(ci + 0x10), *(int *)(ci + 0x14));
+    }
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", NetObjectFullUpdatePacketHandler);
 
