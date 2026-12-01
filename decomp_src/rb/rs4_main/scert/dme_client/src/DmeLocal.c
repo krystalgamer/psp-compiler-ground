@@ -447,7 +447,106 @@ int NetIGetClientIpAddress(void *arg0, int arg1, int arg2) {
     return var_v1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeLocal", RemoteClientConnects);
+typedef struct { char *ci; int flags; int z; int data; } DmeConnMsgR;
+typedef struct { char *ci; unsigned int idx; char *ext; int state; int z; long data; /* long: own alias set (enum-like field?) */ } DmeRemoteConnEv;
+typedef struct { unsigned char b0, b1; char pad[2]; int w4; int w8; unsigned char key[0x40]; } DmeKeyMsg;
+void KM_GetLocalPublicKey(int, void *);
+void *NetGetClientInfo();
+void *NetGetClientPingInfo(unsigned int);
+int NetISendMessage();
+int rt_time_get_time_stamp();
+extern void *gObjectInterfacePtr;
+void RemoteClientConnects(char *ci, int idx, DmeLinkAddr a, int x)
+{
+    DmeKeyMsg pk;
+    DmeMsgSend2 m;
+    char buf[0x30];
+    DmeConnMsgR cm;
+    char ext[0x10];
+    DmeRemoteConnEv ev;
+    char *info;
+    unsigned int sm;
+    int r;
+    void *pi;
+    int p;
+
+    sm = 0x100;
+    info = NULL;
+    if ((unsigned int)idx >= 0x100) return;
+    if (ci == NULL) return;
+    r = NetCreateClientInfo((void **)ci, idx, (void **)&info);
+    if (r != 0) return;
+    if (info == NULL) return;
+    if (*(int *)(info + 0x20) != 0) {
+        if (*(int *)(ci + 0x468) == 4) return;
+        SendMyClientStatus(ci, idx);
+        return;
+    }
+    if (*(int *)(ci + 0x45C) != 0) {
+        if (--*(int *)(ci + 0x45C) == 0 && !(*(int *)(ci + 0x450) & 1) && *(int *)(ci + 0x4A8) == 0) {
+            *(int *)(ci + 0x4A8) = 1;
+            *(int *)(ci + 0x450) |= 1;
+            if (*(void **)(ci + 0x448) != NULL) {
+                cm.ci = ci;
+                cm.flags = *(long *)(ci + 0x450);
+                cm.data = *(long *)(ci + 0x44C);
+                cm.z = 0;
+                (*(void (**)(DmeConnMsgR *))(ci + 0x448))(&cm);
+            }
+        }
+    }
+    *(DmeLinkAddr *)info = a;
+    *(int *)(info + 8) = x;
+    *(int *)(info + 0x20) = 1;
+    info = *(char **)(ci + 0x400);
+    if (info == NULL) return;
+    if (*(int *)(info + 0x20) != 0 && *(int *)(ci + 0x468) == 4) {
+        info = NetGetClientInfo(ci, idx);
+        if (r != 0) return;
+        if (info == NULL) return;
+        *(int *)(info + 0xC) = 2;
+        *(int *)(info + 0x10) = 0;
+        *(int *)(info + 0x14) = 0;
+        *(int *)(info + 0x1C) = 0;
+        rt_comm_linkaddress_toext(ext, *(DmeLinkAddr *)info);
+        ev.state = 0;
+        ev.ext = ext;
+        ev.state = *(int *)(info + 0xC);
+        ev.data = *(int *)(ci + 0x43C);
+        ev.ci = ci;
+        ev.idx = idx;
+        ev.z = 0;
+        (*(void (**)(DmeRemoteConnEv *))(ci + 0x438))(&ev);
+        *(int *)(info + 0x28) = 1;
+    }
+    if (*(int *)(ci + 0x454) != 1) return;
+    if (*(int *)(ci + 0x468) == 4) return;
+    p = NetClientIndexToClientIndexPacket(*(int *)(ci + 0x404));
+    pk.b1 = p;
+    info = NetGetClientInfo(ci, p);
+    if (info == NULL) return;
+    pk.w4 = *(int *)info;
+    pk.w8 = *(int *)(info + 4);
+    pk.b0 = ci[0x46C];
+    KM_GetLocalPublicKey(0, pk.key);
+    memset(&m, 0, 0x40);
+    m.type = 0x50;
+    m.c = *(int *)(ci + 0x460);
+    m.a = 0x10;
+    m.d = 0x4C;
+    m.data = &pk;
+    m.dest = ci;
+    m.b = idx;
+    NetISendMessage(&m, buf, 0);
+    SendMyClientStatus(ci, idx);
+    if (gObjectInterfacePtr != NULL)
+        (*(void (**)(unsigned int *, char *))((char *)gObjectInterfacePtr + 0x30))(&sm, ci);
+    if (*(int *)(ci + 0x468) != 2) return;
+    if (*(unsigned int *)(ci + 0x404) != sm) return;
+    pi = NetGetClientPingInfo(idx);
+    if (pi == NULL) return;
+    rt_time_get_time_stamp((char *)pi + 0x198);
+}
 
 void RemoteClientDisconnects(int a)
 {
