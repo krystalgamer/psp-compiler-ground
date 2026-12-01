@@ -412,7 +412,47 @@ int rt_comm_resend_lookup_query(RtLookup *ld)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_comm/src/rt_comm", rt_comm_check_for_query_response);
+#define QR_DONE(ld) { (ld)->cb(&D_00135684); rt_comm_destroy((void *)(ld)->comm); memset((ld), 0, 0x224); return 0; }
+typedef struct { unsigned char b[8]; } RtRaw8Q;
+typedef struct { RtRaw8Q e[16]; unsigned int count; int err; } RtDnsRes;
+extern unsigned char D_00135484[];
+extern RtDnsRes D_00135684;
+int rt_comm_process_response_header(char *, unsigned char *, unsigned int, unsigned int *, unsigned int *);
+int rt_comm_process_rr();
+int rt_comm_check_for_query_response(RtLookup *ld)
+{
+    RtLinkAddr from;
+    int port;
+    unsigned int len = 0;
+    unsigned int off = 0;
+    unsigned int n = 0;
+    int r;
+    unsigned int i;
+
+    if (ld->cb == NULL) return 0;
+    COMMIF(0x50)(&from);
+    port = 0;
+    rt_comm_receive_from((char *)ld->comm, (int)&from, (int)&port, D_00135484, 0x200, (int *)&len);
+    if (len == 0) return 0;
+    memset(&D_00135684, 0, sizeof(D_00135684));
+    if (COMMIF(0x58)(from, ld->addr) == 0) return 0;
+    if (port != 0x35) return 0;
+    if (len < 0xC) return 0;
+    r = rt_comm_process_response_header((char *)ld, D_00135484, len, &off, &n);
+    if (r != 0) {
+        D_00135684.err = r;
+        QR_DONE(ld);
+    }
+    for (i = 0; i < n; i++) {
+        r = rt_comm_process_rr(ld, D_00135484, len, &off, &D_00135684.e[D_00135684.count], &D_00135684.count);
+        if (r != 0) {
+            D_00135684.err = r;
+            QR_DONE(ld);
+        }
+    }
+    D_00135684.err = r;
+    QR_DONE(ld);
+}
 
 int rt_msg_get_u2byte_be();
 int rt_comm_skip_query_section();
