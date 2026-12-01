@@ -1,4 +1,4 @@
-/* cflags: -O2 -frename-registers -fno-merge-constants */
+/* cflags: -O2 -frename-registers */
 #include "common.h"
 
 /* --- declarations --- */
@@ -89,4 +89,31 @@ int func_000013AC(AuList2 *l, int start, int count, SceMpegAuInfo *dst, int *out
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/mpeg/nonmatchings/mpeg_stream", func_00001474);
+int func_00001474(AuList2 *l, int count, int *out)
+{
+	AuNode2 *node;
+	AuNode2 *next;
+	int n, i;
+
+	*out = 0;
+	if (l->head == (AuNode2 *)-1)
+		return SCE_MPEG_ERROR_INVALID_VALUE;
+	node = l->head;
+	n = l->num;
+	if (count < n)
+		n = count;
+	for (i = 0; i < n; i++) {
+		next = node->next;
+		node->prev = (AuNode2 *)-1;
+		node->next = (AuNode2 *)-1;
+		l->num--;
+		node = next;
+	}
+	*out = n;
+	l->head = node;
+	if (l->num == 0) {
+		l->tail = (AuNode2 *)-1;
+		l->head = (AuNode2 *)-1;
+	}
+	return 0;
+}
