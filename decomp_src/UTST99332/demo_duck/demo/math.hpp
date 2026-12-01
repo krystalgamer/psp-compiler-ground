@@ -389,7 +389,7 @@ public:
 /* accessors (generated from the asm; members named by offset) */
 namespace math {
 struct Frame {
-    Frame() {}
+    Frame() : rot(0, 0, 0, MATH_QUAT_ONE) {}
     Frame(const vector_xyz &p, const quaternion &q) : pos(p), rot(q) {}
     vector_xyz pos;
     quaternion rot;

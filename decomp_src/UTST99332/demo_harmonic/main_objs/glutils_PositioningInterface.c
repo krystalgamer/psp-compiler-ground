@@ -36,9 +36,27 @@ const math::matrix &glutils::PositioningInterface::get_inverse_transform() const
     return _inverse;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterface13set_transformEN4math6matrixE);
+void glutils::PositioningInterface::set_transform(math::matrix m)
+{
+    _transform = m;
+    _inverse = _transform.inverseON();
+    math::Frame f;
+    const math::vector_xyzw &t = _transform.r[3];
+    f.pos.x = t.x; f.pos.y = t.y; f.pos.z = t.z;
+    f.rot = math::quaternion(_transform);
+    _frame = f;
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterface21set_inverse_transformEN4math6matrixE);
+void glutils::PositioningInterface::set_inverse_transform(math::matrix m)
+{
+    _inverse = m;
+    _transform = _inverse.inverseON();
+    math::Frame f;
+    const math::vector_xyzw &t = _transform.r[3];
+    f.pos.x = t.x; f.pos.y = t.y; f.pos.z = t.z;
+    f.rot = math::quaternion(_transform);
+    _frame = f;
+}
 
 void glutils::PositioningInterface::set_callback() {
 }
