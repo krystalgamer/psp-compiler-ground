@@ -158,7 +158,34 @@ void sh::PRT::draw(int flags, DrawFlag f, const math::matrix &m, int k)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT12draw_with_shENS0_8DrawFlagERKN4math6matrixEi);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT10check_meshEv);
+extern const char D_0016FFB0[];
+extern "C" const char D_001700C8[], D_001700DC[], D_001700F0[], D_00170104[], D_00170118[];
+extern const char check_mesh_name[] __asm__("_ZZN2sh3PRT10check_meshEvE19__PRETTY_FUNCTION__");
+void sh::PRT::check_mesh()
+{
+    int n_max = _rt.getMesh()->getNormals().size();
+    int c_max = _rt.getMesh()->getColors().size();
+    int u_max = _rt.getMesh()->getTexCoords().size();
+    int p_max = _rt.getMesh()->getPositions().size();
+    int v_max = _rt.getMesh()->getVertices().size();
+    for (std::vector<sgl::Triangle>::const_iterator t = _rt.getMesh()->getTriangles().begin(); t != _rt.getMesh()->getTriangles().end(); ++t) {
+        for (int i = 0; i != 3; i++) {
+            int v = (*t)[i];
+            SGL_ASSERT(v >= 0 && v < v_max, D_0016FFC8, D_001700C8, D_0016FFB0, check_mesh_name, 1212, D_0016FFC4);
+            int n = _rt.getMesh()->getVertices()[v]._attr[sgl::NOR];
+            if (n != -1)
+                SGL_ASSERT(n < n_max && n >= 0, D_0016FFC8, D_001700DC, D_0016FFB0, check_mesh_name, 1218, D_0016FFC4);
+            int c = _rt.getMesh()->getVertices()[v]._attr[sgl::COL];
+            if (c != -1)
+                SGL_ASSERT(c < c_max && c >= 0, D_0016FFC8, D_001700F0, D_0016FFB0, check_mesh_name, 1225, D_0016FFC4);
+            int u = _rt.getMesh()->getVertices()[v]._attr[sgl::TEX];
+            if (u != -1)
+                SGL_ASSERT(u < u_max && u >= 0, D_0016FFC8, D_00170104, D_0016FFB0, check_mesh_name, 1232, D_0016FFC4);
+            int p = _rt.getMesh()->getVertices()[v]._attr[sgl::POS];
+            SGL_ASSERT(p < p_max && p >= 0, D_0016FFC8, D_00170118, D_0016FFB0, check_mesh_name, 1237, D_0016FFC4);
+        }
+    }
+}
 
 extern const char D_0016FFB0[];     /* "../lib/sh/PRT.cpp" */
 extern const char D_0017017C[];
