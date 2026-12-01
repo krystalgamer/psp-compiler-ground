@@ -58,6 +58,13 @@ extern const double D_0013B7B0;
 extern const double D_0013B798;
 extern const double D_0013B7A0;
 void mes_gc_register(void *, int objsize, int perpage, int threshold);
+int mes_util_is_blank(int c);
+int mes_util_hex(int c);
+int mes_util_digit(int c);
+int mes_util_streq2(const unsigned short *a, const char *b, int n);
+extern const double D_0013B768;
+extern const double D_0013B770;
+extern const double D_0013B778;
 MesValue mes_number_alloc_int32(MesContext *ctx, int n)
 {
     MesValue v = MES_INT(n);
@@ -338,7 +345,139 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/mes_number", D_0013B7B0);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/mes_number", D_0013B7B4);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_number", mes_number_from_string);
+MesValue mes_number_from_string(MesContext *ctx, MesValue s, int a, int b)
+{
+    unsigned short *p;
+    unsigned short *end;
+    int neg;
+    int nodigits;
+    double d;
+    int v;
+    unsigned int exp;
+    unsigned int frac;
+    int expneg;
+    int *str;
+
+    if ((s & 3) != 3) {
+        if (b)
+            return 0x1C;
+        return 1;
+    }
+    str = (int *)(s & ~3);
+    p = (unsigned short *)str[0];
+    if (p == NULL) {
+        if (a)
+            return 0x1C;
+        return 1;
+    }
+    end = p + str[1];
+    while (p < end && mes_util_is_blank(*p))
+        p++;
+    if (b) {
+        while (p < end && mes_util_is_blank(end[-1]))
+            end--;
+    }
+    if (p == end) {
+        if (a)
+            return 0x1C;
+        return 1;
+    }
+    neg = 0;
+    d = 0;
+    nodigits = 1;
+    if (p < end && *p == '+') {
+        p++;
+    } else if (p < end && *p == '-') {
+        p++;
+        neg = 1;
+    }
+    if (a == 0 && p + 1 < end && p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
+        p += 2;
+        while (p < end && (v = mes_util_hex(*p)) >= 0) {
+            d = d * D_0013B768 + v;
+            p++;
+        }
+        if (b && p < end)
+            return 0x1C;
+        if (neg)
+            d = -d;
+        return mes_number_alloc(ctx, d);
+    }
+    if (p + 8 <= end && mes_util_streq2(p, "Infinity", 8)) {
+        if (b && p + 8 < end)
+            return 0x1C;
+        if (neg)
+            return 0x18;
+        return 0x14;
+    }
+    while (p < end && (v = mes_util_digit(*p)) >= 0) {
+        nodigits = 0;
+        d = d * D_0013B770 + v;
+        p++;
+    }
+    exp = 0;
+    frac = 0;
+    expneg = 0;
+    if (p < end && *p == '.') {
+        p++;
+        while (p < end && (v = mes_util_digit(*p)) >= 0) {
+            nodigits = 0;
+            d = d * D_0013B770 + v;
+            frac++;
+            p++;
+        }
+        d = floor(d + D_0013B778);
+    }
+    if (!nodigits && p < end && (*p == 'e' || *p == 'E')) {
+        p++;
+        nodigits = 1;
+        if (p < end && *p == '+') {
+            p++;
+        } else if (p < end && *p == '-') {
+            expneg = 1;
+            p++;
+        }
+        while (p < end && (v = mes_util_digit(*p)) >= 0) {
+            nodigits = 0;
+            exp = exp * 10 + v;
+            p++;
+        }
+    }
+    if (frac != 0) {
+        if (exp != 0) {
+            if (expneg) {
+                exp += frac;
+            } else if (exp >= frac) {
+                exp -= frac;
+            } else {
+                exp = frac - exp;
+                expneg = 1;
+            }
+        } else {
+            exp = frac;
+            expneg = 1;
+        }
+    }
+    if (exp != 0) {
+        if (expneg)
+            d = d / mes_util_expt(D_0013B770, exp);
+        else if (exp > 500)
+            d = d * mes_util_expt(D_0013B770, exp);
+        else
+            while (exp-- > 0)
+                d *= D_0013B770;
+    }
+    if (nodigits || (b && p < end))
+        return 0x1C;
+    if (d == 0) {
+        if (neg)
+            return 0x10;
+        return 1;
+    }
+    if (neg)
+        d = -d;
+    return mes_number_alloc(ctx, d);
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
