@@ -191,6 +191,12 @@ int NetTokenTableSizeGet(char *c, int a)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", NetTokenTableGet);
+int rt_token_get_table();
+int NetTokenTableGet(char *c, void *out, int *n)
+{
+    if (*(int *)(c + 0x4A0) == 0) return 0x21;
+    if (rt_token_get_table(out, n, *(void **)(c + 0x40C)) == 0) return 0;
+    return 0x16;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", NetTokenTablePrint);
