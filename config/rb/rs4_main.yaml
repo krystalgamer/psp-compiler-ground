@@ -518,7 +518,7 @@ segments:
       - { start: 0xF9CA8, type: prxpad, order: .rodata }
       - [0xF9CB0, .rodata, src/dev/cop]
       - [0xF9CF8, .rodata, src/dev/ctrl]
-      - [0xF9EF8, .rodata, src/dev/file]
+      - [0xF9EF0, .rodata, src/dev/file]
       - [0xFA2D0, .rodata, src/dev/home]
       - [0xFA450, .rodata, src/dev/mod]
       - [0xFA5D4, .rodata, src/dev/ms]

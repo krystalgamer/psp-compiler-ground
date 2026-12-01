@@ -21,12 +21,8 @@ void consPrintf(const char *, ...);
 extern unsigned char CtrlInfo;
 extern unsigned char D_000F9C50;
 extern unsigned char D_000F9C6C;
-extern unsigned char D_000F9DDC;
-extern unsigned char D_000F9DE8;
 extern unsigned char CtrlInfoV;
 extern unsigned char D_000F9D0C;
-extern unsigned char D_000F9DF0;
-extern unsigned char D_000F9DFC;
                             /* extern */
 
 typedef struct {
@@ -288,25 +284,92 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D2C);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D34);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D6C);
+int powerState(void);
+int sceKernelPowerTick(int);
+void ctrlTrgProc(CtrlTrg *c);
+typedef struct {
+	unsigned int TimeStamp;
+	unsigned int Buttons;
+	unsigned char Lx, Ly;
+	unsigned char Rsrv[6];
+} CtrlRaw;
+typedef struct {
+	CtrlTrg trg;
+	float btn[16];
+	float ax, ay;
+	float f68[6];
+	char pad[0x10];
+	CtrlRaw raw;
+} CtrlMk;
+static inline float ctrlAnalog(int v)
+{
+	float c, d, f, r, s;
+	if (powerState() & 0x40000000)
+		return 0;
+	c = 127.5f;
+	d = 48.0f;
+	f = (float)v - c;
+	r = c - d;
+	s = 1.0f / r;
+	if (f > 0) {
+		f -= d;
+		f = f > 0 ? f : 0;
+		f = f < r ? f : r;
+	} else {
+		f += d;
+		f = f < 0 ? f : 0;
+		f = f > -r ? f : -r;
+	}
+	return f * s;
+}
+void ctrlMake(CtrlMk *c)
+{
+	CtrlRaw *r = &c->raw;
+	unsigned int b = r->Buttons;
+	unsigned int now;
+	int x, y;
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D78);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D80);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9DAC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9DDC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9DE8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9DF0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9DFC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9E14);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", ctrlMake);
+	{
+		unsigned int raw = b & 0xF9;
+		raw |= ((b >> 8) & 1) << 10;
+		raw |= ((b >> 9) & 1) << 11;
+		raw |= b & 0x1000;
+		raw |= b & 0x2000;
+		raw |= b & 0x4000;
+		raw |= b & 0x8000;
+		raw |= ((b & CtrlEnter) != 0) << 16;
+		raw |= ((b & CtrlCancel) != 0) << 17;
+		c->trg.raw = raw;
+	}
+	ctrlTrgProc(&c->trg);
+	now = c->trg.now;
+	c->ax = ctrlAnalog(r->Lx);
+	c->ay = ctrlAnalog(r->Ly);
+	c->f68[0] = 0;
+	c->f68[1] = 0;
+	c->f68[2] = 0;
+	c->f68[3] = 0;
+	c->f68[4] = 0;
+	c->f68[5] = 0;
+	c->btn[0] = (now & 0x1) ? 1.0f : 0.0f;
+	c->btn[1] = 0;
+	c->btn[2] = 0;
+	c->btn[3] = (now & 0x8) ? 1.0f : 0.0f;
+	c->btn[4] = (now & 0x10) ? 1.0f : (c->ay < 0 ? -c->ay : 0);
+	c->btn[5] = (now & 0x20) ? 1.0f : (c->ax > 0 ? c->ax : 0);
+	c->btn[6] = (now & 0x40) ? 1.0f : (c->ay > 0 ? c->ay : 0);
+	c->btn[7] = (now & 0x80) ? 1.0f : (c->ax < 0 ? -c->ax : 0);
+	c->btn[8] = 0;
+	c->btn[9] = 0;
+	c->btn[10] = (now & 0x400) ? 1.0f : 0.0f;
+	c->btn[11] = (now & 0x800) ? 1.0f : 0.0f;
+	c->btn[12] = (now & 0x1000) ? 1.0f : 0.0f;
+	c->btn[13] = (now & 0x2000) ? 1.0f : 0.0f;
+	c->btn[14] = (now & 0x4000) ? 1.0f : 0.0f;
+	c->btn[15] = (now & 0x8000) ? 1.0f : 0.0f;
+	if (c->ax + c->ay != 0)
+		sceKernelPowerTick(6);
+}
 
 void ctrlMake();
 void ctrlMakeV(void *c)
@@ -318,24 +381,30 @@ void ctrlMakeV(void *c)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", ctrlUpdate);
 
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D78);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9D80);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9DAC);
+
 void *ctrlState(int arg0) {
     if (arg0 != 0) {
-        consPrintf(&D_000F9C50, &D_000F9C6C, 0x2C0, &D_000F9DDC, &D_000F9DE8);
+        consPrintf(&D_000F9C50, &D_000F9C6C, 0x2C0, "ctrlState", "ID == 0");
     }
     return (arg0 * 0xA0) + &CtrlInfo;
 }
 
 void *ctrlStateV(int arg0) {
     if (arg0 < 0) {
-        consPrintf(&D_000F9C50, &D_000F9C6C, 0x2CA, &D_000F9DF0, &D_000F9D0C);
+        consPrintf(&D_000F9C50, &D_000F9C6C, 0x2CA, "ctrlStateV", &D_000F9D0C);
     }
     if ((unsigned int) arg0 >= 2U) {
-        consPrintf(&D_000F9C50, &D_000F9C6C, 0x2CB, &D_000F9DF0, &D_000F9DFC);
+        consPrintf(&D_000F9C50, &D_000F9C6C, 0x2CB, "ctrlStateV", "ID < numof(CtrlInfoV)");
     }
     return (arg0 * 0xA0) + &CtrlInfoV;
 }
 
-extern unsigned char D_000F9E14, D_000F9D78;
+extern unsigned char D_000F9D78;
 void _ctrlSetTrg(unsigned int key, unsigned int *trg)
 {
 	switch (key) {
@@ -343,7 +412,7 @@ void _ctrlSetTrg(unsigned int key, unsigned int *trg)
 		*trg = 0x100;
 		break;
 	default:
-		consPrintf(&D_000F9C50, &D_000F9C6C, 0x2D8, &D_000F9E14, &D_000F9D78);
+		consPrintf(&D_000F9C50, &D_000F9C6C, 0x2D8, "_ctrlSetTrg", &D_000F9D78);
 		break;
 	case 0x800:
 		*trg = 0x200;
@@ -374,5 +443,3 @@ int ctrlSetCancel(int key)
 	_ctrlSetTrg(key, &CtrlCancel);
 	return 1;
 }
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/ctrl", D_000F9E30);

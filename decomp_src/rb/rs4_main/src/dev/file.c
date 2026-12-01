@@ -9,6 +9,8 @@ M2C_UNK semaLock(int);                              /* extern */
 extern int FileSema;
 M2C_UNK semaUnlock(int);
 
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/file", D_000F9E30);
+
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/file", D_000F9E38);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/dev/file", D_000F9E3C);
