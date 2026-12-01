@@ -221,7 +221,77 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FBBC0);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FBBCC);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", resReleaseInst);
+typedef struct {
+	int p0;
+	int f4;
+	int p8;
+	int fC;
+	int f10;
+	void *hdr;
+	unsigned int inst : 4;
+	unsigned int owner : 4;
+	unsigned int sect : 8;
+	unsigned int idx : 16;
+	unsigned int size : 31;
+	unsigned int used : 1;
+} ResEntR;
+typedef struct { int *d; int f4; ResStrFn *tbl; int mod; int f10; int diag; int pad[2]; } ResInstR;
+extern unsigned char D_000FBAEC, D_000FBBCC;
+int modUnload(int);
+void *memList(int);
+void memDiag(int);
+void memBreak(int);
+void _memFree(void *, const void *, int);
+void resReleaseInst(void)
+{
+	ResInstR *in;
+	char *hdr;
+	ResEntR *e;
+	unsigned int j;
+	ResStrFn *cb;
+	int i;
+	void *p;
+
+	consPrintf(&D_000FBAEC, "resReleaseInst", CurrentInst);
+	if (CurrentInst < 0)
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x193, "resReleaseInst", "CurrentInst >= Inst_System");
+	for (i = CurrentInst; i >= 0; i--) {
+		ResInstR *n = &((ResInstR *)&InstBuf)[i];
+		char *r = (char *)n->d[1];
+		cb = n->tbl;
+		e = *(ResEntR **)(r + 0x10);
+		for (j = 0; j < *(unsigned int *)(r + 0x14); j++, e++) {
+			if (e->used && e->owner == CurrentInst) {
+				if (cb != NULL)
+					cb[0](7, e, NULL);
+				e->fC = 0;
+				e->used = 0;
+				e->owner = 0xF;
+				e->p8 = 0;
+			}
+		}
+	}
+	in = &((ResInstR *)&InstBuf)[CurrentInst];
+	hdr = (char *)in->d[1];
+	cb = in->tbl;
+	e = *(ResEntR **)(hdr + 0x10);
+	for (j = 0; j < *(unsigned int *)(hdr + 0x14); j++, e++) {
+		if (cb != NULL)
+			cb[0](5, e, NULL);
+	}
+	if (in->mod > 0) {
+		modUnload(in->mod);
+		in->mod = 0;
+	}
+	while ((p = memList(CurrentInst)) != NULL) {
+		consPrintf("%s : Inst %d MEMORY LEAK!!!! %p force FREE!!!!!!\n", "resReleaseInst", CurrentInst, p);
+		_memFree(p, &D_000FB9F8, 0x1D1);
+	}
+	memDiag(in->diag);
+	CurrentInst--;
+	memBreak(CurrentInst);
+	consPrintf(&D_000FBBCC);
+}
 
 int resGetCurrentInst(void) {
     return CurrentInst;
