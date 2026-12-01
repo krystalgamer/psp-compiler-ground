@@ -359,7 +359,46 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxsnd", D_0010A7DC);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxsnd", sgxSndTickProc);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxsnd", sgxSndTickProcPost);
+typedef struct { char pad[0x24]; char *slots; int num; } SndWorkS2;
+typedef struct { void *a, *b, *c; void (*post)(void *); } SndCb2;
+void sgxSndTickProcPost(float dt)
+{
+	int n;
+	sgxDI();
+	{
+		char **list = __builtin_alloca(((SndWorkS2 *)&gWork_11FC84)->num * 4);
+		int i;
+		n = MakeSlotList((void **)list);
+		sgxEI();
+		for (i = 0; i < n; i++) {
+			char *s = list[i];
+			int f;
+			short k;
+			int on = ((signed char *)s)[0x8B];
+			if (!(on & 1))
+				continue;
+			if ((*(SndCb2 **)(s + 0x8C))->post)
+				(*(SndCb2 **)(s + 0x8C))->post(s);
+			f = *(int *)(s + 0xC);
+			if (f & 0x100) {
+				*(float *)(s + 0xEC) = 0;
+				(*(int *)(s + 0xE8))++;
+			}
+			k = *(short *)(s + 0xE6);
+			if (k >= 0 && *(int *)(s + 0xE8) < *(int *)(((SndWorkS2 *)&gWork_11FC84)->slots + k * 0xFC + 0xE8))
+				*(float *)(s + 0xEC) += dt;
+			if ((f & 0x10) && !(s[0x11] & 1))
+				SlotFree(s, 0);
+			else if (((signed char *)s)[0xE5] && *(float *)(s + 0x30) <= *(float *)(s + 0x2C))
+				SlotFree(s, 0);
+			else {
+				*(short *)(s + 0x6C) = 0;
+				s[0x8A] = 0;
+				*(int *)(s + 0xF8) = 0;
+			}
+		}
+	}
+}
 
 extern const char D_0010A44C[];
 typedef struct { char pad[0x134]; int sysreg[32]; } SndWorkSR;
