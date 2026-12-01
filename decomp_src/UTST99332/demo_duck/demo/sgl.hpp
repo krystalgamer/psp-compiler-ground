@@ -875,6 +875,7 @@ public:
     virtual void eval(float theta, float phi, float &r, float &g, float &b) const = 0;
     virtual ~SphericalRGBFn();
     void saveCubeMap(const char *, textures::Texture **, unsigned int, int, float) const;
+    void eval_b(float, float, float &, float &, float &, int, float) const;
 };
 /* sh_DebugMap holds the out-of-line copies, after DebugMap's own: defined there below */
 #if !SGL_LINKONCE_SphericalRGBFn
