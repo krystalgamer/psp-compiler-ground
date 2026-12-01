@@ -1041,6 +1041,7 @@ public:
     void add(float, float, float);
     void add(const BV &);
     void finish();
+    void calc_obb();
     void draw() const;
     void draw(int) const;
     short longestAxis() const;

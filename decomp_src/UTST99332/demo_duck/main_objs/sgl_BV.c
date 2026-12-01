@@ -63,7 +63,31 @@ void sgl::BV::add(const BV &o)
         add(o._c[i]);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_BV", _ZN3sgl2BV6finishEv);
+static inline math::vector_xyzw bv_div(const math::vector_xyzw &v, float s)
+{
+    return math::vector_xyzw(v.x / s, v.y / s, v.z / s, v.w / s);
+}
+void sgl::BV::finish()
+{
+    Box::finish();
+    float v = volume();
+    if (_type == 1) {
+        calc_obb();
+        if (v <= volume()) {
+            Box::first(_points[0]);
+            for (std::vector<math::vector_xyzw>::iterator i = _points.begin(); i != _points.end(); ++i)
+                Box::add(*i);
+            Box::finish();
+            _m84 = math::matrix::Identity();
+        }
+    }
+    _h[0] = math::length((_c[4] - _c[0]) * 0.5f);
+    _h[1] = math::length((_c[2] - _c[0]) * 0.5f);
+    _h[2] = math::length((_c[1] - _c[0]) * 0.5f);
+    /* STAND-IN: the OBB center at 0xD4 (inside the header's BV padding) */
+    *(math::vector_xyzw *)((char *)this + 0xD4) = bv_div(_c[0] + _c[7], 2.0f);
+    _points.clear();
+}
 
 void sgl::BV::draw() const
 {
