@@ -34,7 +34,10 @@
 # not fixed, FINDINGS.md) with its version strings; its newlib libm is a locfix build too.  The
 # newer internal compilers are unreconstructed: nearest is 1.11.0.
 1.11.0          1.11.0  -mext newlib:locfix as:-mulsw
-1.11.0.internal 1.11.0  -mext as:-mulsw
+# 1.11.0.internal (wipeout SHARE, full DWARF): the same as 1.11.0.  Its newlib's line tables have a
+# DW_LNE_set_address per row (locfix assembler); its libgcc's advance the address, and libgcc's
+# __muldf3 matches only without locfix.
+1.11.0.internal 1.11.0  -mext newlib:locfix as:-mulsw
 1.12.1.internal 1.11.0  -mext as:-mulsw
 1.13.0.internal 1.11.0  -mext as:-mulsw
 # Per-module additions (the game's own build, not the compiler's):
