@@ -1150,8 +1150,11 @@ the exact matches and lists the module code that nothing covers
     clears the same 32 `FIXED_REGISTERS` entries, and 1.11.0's tree
     differs from it only in the version strings.  1.8.3 and 1.8.4 have no
     evidence either way (their loops are too small) and keep them fixed.
-    Confidence: medium-high (one object, two functions, but the only
-    explanation found; the opposite has no evidence at all).
+    The sgx library is a second, independent case: sgxpsp.c (64
+    functions, `-O2 -fno-strict-aliasing`) matches completely with the
+    unfixed tree, while the old fixed one gives `FreqMain` 0x1fc instead
+    of 0x208 bytes and `sgxVoFree` one instruction off.
+    Confidence: high (two libraries; the opposite has no evidence).
   - Confidence: high that the threshold is 32 or 33 registers higher (23
     functions, three libraries, every one of them fixed by the same knob
     value with no losses).  Medium-high that it is the vector registers
