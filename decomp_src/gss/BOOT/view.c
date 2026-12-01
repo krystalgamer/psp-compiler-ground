@@ -45,37 +45,3 @@ INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/view", DrawTitleLine);
 INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F1C4);
 
 INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F1D4);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F1E0);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F1E8);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F204);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F230);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F240);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F24C);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F260);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F26C);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F298);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F2B8);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F2E0);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F304);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F334);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F354);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F374);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F39C);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/view", D_0002F3BC);

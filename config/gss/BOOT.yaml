@@ -226,6 +226,7 @@ segments:
       - [0x2F144, .rodata, binlist]
       - [0x2F1B4, .rodata, paramsfo]
       - [0x2F1DC, .rodata, view]
+      - [0x2F260, .rodata, mpeg_main]
       - [0x2F474, .rodata, mpeg_display]
       - [0x2F49C, .rodata, mpeg_sound]
       - [0x2F4AC, .rodata, mpeg_avsync]

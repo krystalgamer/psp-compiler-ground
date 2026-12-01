@@ -26,3 +26,5 @@ rodata 0x3053C libwave
 0x1635C load_tm2        1.8.4.internal  load_tm2.c
 0x16858 gim_format      1.8.4.internal  gim_format.c
 0x169D4 gim_realloc     1.8.4.internal  gim_realloc.c
+# mpeg_main.o .rodata (gen_config sees it out of order and would give it to view)
+rodata 0x2F1E0 mpeg_main
