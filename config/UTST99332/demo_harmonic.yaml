@@ -440,7 +440,7 @@ segments:
       - [0x165BB4, rodata, asm/rodata_165B34]
       - [0x165CDC, .rodata, main_objs/math_matrix_matrix]
       - [0x165F10, .rodata, main_objs/math_quaternion_quaternion]
-      - [0x165F50, rodata, asm/rodata_165ED0]
+      - [0x165F5C, rodata, asm/rodata_165EDC]
       - [0x16612C, .rodata, main_objs/scene_HasBVdata]
       - [0x166198, rodata, asm/rodata_166118]
       - [0x1661D8, .rodata, main_objs/scene_DefaultShader]

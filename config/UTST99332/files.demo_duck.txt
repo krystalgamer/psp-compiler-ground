@@ -193,7 +193,7 @@ bss 0x18EDF0 main_objs/math_safe_acosf
 bss 0x18EE74 -
 # math_quaternion_quaternion: the float pools of the static initializer, quaternion(matrix) (asm), operator*, -=, *=; .bss: the header statics
 rodata 0x168DB0 main_objs/math_quaternion_quaternion
-rodata 0x168DF0 -
+rodata 0x168DFC -
 # interp_KeyFrameSequence: the header statics' float pool, the float pools of KeyFrameSequence<quaternion>::calc_tangent, evaluate, op_identity
 rodata 0x167860 main_objs/interp_KeyFrameSequence
 rodata 0x16788C -

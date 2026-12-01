@@ -115,16 +115,23 @@ math::quaternion math::quaternion::FromEulerAngles(vector_xyz v, RotationOrder o
     return FromEulerAngles(v.x, v.y, v.z, o);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_quaternion_quaternion", _ZN4math10quaternion15FromEulerAnglesEfffNS_13RotationOrderE);
+extern "C" const char D_00168E8C[], D_00168F18[], D_00168F30[], D_00168F3C[];
+extern const char FromEulerAngles_name[] __asm__("_ZZN4math10quaternion15FromEulerAnglesEfffNS_13RotationOrderEE19__PRETTY_FUNCTION__");
+math::quaternion math::quaternion::FromEulerAngles(float x, float y, float z, RotationOrder o)
+{
+    SGL_ASSERT(o == 0, D_00168F30, D_00168F18, D_00168E8C, FromEulerAngles_name, 0x101, D_00168F3C);
+    quaternion qx = FromAxisAngle(vector_xyz(1.0f, 0, 0), x);
+    quaternion qy = FromAxisAngle(vector_xyz(0, 1.0f, 0), y);
+    quaternion qz = FromAxisAngle(vector_xyz(0, 0, 1.0f), z);
+    return qx * qy * qz;
+}
 
-extern const float D_00168DF4;  /* 0.5f */
 math::quaternion math::quaternion::FromAxisAngle(vector_xyz axis, float angle)
 {
-    float h = angle * D_00168DF4;
+    float h = angle * 0.5f;
     return quaternion(axis * sinf(h), cosf(h));
 }
 
-extern const float D_00168DF8;  /* 1.0f */
 void math::quaternion::toAxisAngle(vector_xyz &axis, float &angle)
 {
     vector_xyz v(x, y, z);
@@ -134,7 +141,7 @@ void math::quaternion::toAxisAngle(vector_xyz &axis, float &angle)
         axis = vector_xyz(v.x / l, v.y / l, v.z / l);
     } else {
         angle = 0;
-        axis = vector_xyz(D_00168DF8, 0, 0);
+        axis = vector_xyz(1.0f, 0, 0);
     }
 }
 
