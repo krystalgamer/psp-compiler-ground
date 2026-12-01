@@ -41,7 +41,7 @@ class byte_array {
 public:
     byte_array(unsigned char *_Data, unsigned int _Size) : _data(_Data), _size(_Size) {}
     template<class T> void read(unsigned int _Offset, T &_Value);
-    template<class T> void write(unsigned int _Offset, T _Value);
+    template<class T> void write(unsigned int _Offset, const T _Value);
     unsigned char *_data;
     unsigned int _size;
 };
@@ -135,15 +135,11 @@ template<class T> void byte_array::read(unsigned int _Offset, T &_Value)
     __builtin_memcpy(&_Value, _data + _Offset, sizeof(T));
 }
 
-template<class T> void byte_array::write(unsigned int _Offset, T _Value)
+template<class T> void byte_array::write(unsigned int _Offset, const T _Value)
 {
     TGA_ASSERT(_size == 0 || _Offset + sizeof(T) <= _size, D_001774AC, D_001774CC, ByteArrayNames<T>::write, 30);
     __builtin_memcpy(_data + _Offset, &_Value, sizeof(T));
 }
 
-/* out-of-line instances that stay asm: write<unsigned char> is a near-miss (the original zero-extends
-   the parameter (andi 0xff) before spilling it for the memcpy) */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Tga", _ZN10byte_array5writeIhEEvjT_);
+/* SaveTga (asm) uses it (a const parameter: the original zero-extends it before spilling it for the memcpy) */
+template void byte_array::write<unsigned char>(unsigned int, const unsigned char);

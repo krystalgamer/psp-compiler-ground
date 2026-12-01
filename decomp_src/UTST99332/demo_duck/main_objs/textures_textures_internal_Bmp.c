@@ -55,7 +55,7 @@ class byte_array {
 public:
     byte_array(unsigned char *_Data, unsigned int _Size) : _data(_Data), _size(_Size) {}
     template<class T> void read(unsigned int _Offset, T &_Value);
-    template<class T> void write(unsigned int _Offset, T _Value);
+    template<class T> void write(unsigned int _Offset, const T _Value);
     unsigned char *_data;
     unsigned int _size;
 };
@@ -103,28 +103,22 @@ template<class T> void byte_array::read(unsigned int _Offset, T &_Value)
     __builtin_memcpy(&_Value, _data + _Offset, sizeof(T));
 }
 
-template<class T> void byte_array::write(unsigned int _Offset, T _Value)
+template<class T> void byte_array::write(unsigned int _Offset, const T _Value)
 {
     BMP_ASSERT(_size == 0 || _Offset + sizeof(T) <= _size, D_00175FD8, D_00175FF8, ByteArrayNames<T>::write, 30);
     __builtin_memcpy(_data + _Offset, &_Value, sizeof(T));
 }
 
-/* SaveBmp (asm) uses these instances; write<char>/write<short> stay asm (near-miss: the original
-   sign-extends the char/short parameter (seb/seh) before spilling it for the memcpy) */
+/* SaveBmp (asm) uses these instances (a const parameter: the original sign-extends the char/short
+   before spilling it for the memcpy) */
 void textures_internal_Bmp_uses() __attribute__((section(".discard.instances")));
 void textures_internal_Bmp_uses()
 {
     byte_array b(0, 0);
+    b.write(0, (char)0);
     b.write(0, (int)0);
+    b.write(0, (short)0);
 }
-
-/* out-of-line instances that stay asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
 /* common::t_array<unsigned char>'s default ctor (SaveBmp, still asm, is its user) */
 template common::t_array<unsigned char>::t_array();
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Bmp", _ZN10byte_array5writeIcEEvjT_);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Bmp", _ZN10byte_array5writeIsEEvjT_);
