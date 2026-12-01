@@ -148,6 +148,8 @@ int countRequestedLLIST(LLIST *list, int doc);
 void putLLIST(LLIST *list, LNODE *n);
 extern void *D_00584CB0;
 int imageDecodeSuccess(IMGENT *e, void *img, int f);
+void GUI_Toolkit_mutexLock(void);
+void GUI_Toolkit_mutexUnlock(void);
 int getRestImageTotalSquareSize(IMGLIST *list) {
     return -1;
 }
@@ -975,7 +977,139 @@ void msgBranch(LOMSG *msg) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_image", proc_msg_IL1);
+typedef struct {
+    u8 unk0[0x30];
+} LJSEVENT;
+void initJSEvent(LJSEVENT *ev, int type, int node, int a, int b);
+void sendJSEvent(int obj, LJSEVENT *ev);
+int Node_getJSObj(int node);
+int isLoadedAllChild(HISTNODE *h);
+int GUI_ScrollPane_setScrollPosition(int w, int x, int y);
+LNODE *make_msg_LP4(int sid, int w, int h);
+LNODE *make_msg_LP21(int sid, BOX *body);
+int drawPaint(BOX *b);
+int drawObject(BOX *b);
+
+void proc_msg_IL1(LOMSG *msg, int done)
+{
+    LNODE *n;
+    HISTNODE *h;
+    BOX *box;
+    BOX *body;
+    IMGENT *e;
+    LISTNODE *l;
+    LJSEVENT ev;
+    HISTNODE *p;
+    BOX *pb;
+    char *data;
+    int len;
+    int hs;
+    int r;
+
+    n = searchLLISTBySESSION(&REQUEST_LLIST, msg->session);
+    if (n == NULL)
+        {
+        MEM_free(NULL, msg->data);
+        return;
+    }
+    h = HST_searchSessionIDHistoryNode(n->doc);
+    if (h == NULL || h->body == NULL || !checkBoxValidity(h->body))
+        {
+        MEM_free(NULL, msg->data);
+        return;
+    }
+    box = (BOX *)n->unk18;
+    body = getBodyBox(box);
+    if (body == NULL)
+        {
+        MEM_free(NULL, msg->data);
+        return;
+    }
+    if (lo_global.flags & 8)
+        {
+        MEM_free(NULL, msg->data);
+        return;
+    }
+    if (box == NULL) {
+        delLLIST(&REQUEST_LLIST, n);
+        if (n->data != NULL)
+            MEM_free(NULL, n->data);
+        MEM_free(NULL, n);
+        MEM_free(NULL, msg->data);
+        return;
+    }
+    n->unk14 = 1;
+    data = msg->data;
+    len = msg->len;
+    hs = calcHttpHeaderSize(data, len);
+    data += hs;
+    len -= hs;
+    GUI_Toolkit_mutexLock();
+    r = setImageData(n, box, data, len, done != 0);
+    GUI_Toolkit_mutexUnlock();
+    MEM_free(NULL, msg->data);
+    e = checkImageList((IMGLIST *)((u8 *)body->geom + 0x54), n->data);
+    if (r == 0) {
+        if (e != NULL)
+        for (l = e->boxes.head; l != NULL; l = l->next) {
+            if (((BOX *)l->data)->content == 10) {
+                if (((int *)((BOX *)l->data)->geom)[5] == 1) {
+                    initJSEvent(&ev, 0xC, ((int *)l->data)[0xA], 0, 0);
+                    sendJSEvent(Node_getJSObj(((int *)l->data)[0xA]), &ev);
+                } else if (((int *)((BOX *)l->data)->geom)[5] == 2) {
+                    initJSEvent(&ev, 7, ((int *)l->data)[0xA], 0, 0);
+                    sendJSEvent(Node_getJSObj(((int *)l->data)[0xA]), &ev);
+                }
+            }
+        }
+    }
+    if (done == 0)
+        return;
+    if (r != 0) {
+        done = 2;
+        if (e != NULL) {
+            for (l = e->boxes.head; l != NULL; l = l->next) {
+                if (((BOX *)l->data)->content == 10 && ((int *)((BOX *)l->data)->geom)[5] == 1) {
+                    initJSEvent(&ev, 0xC, ((int *)l->data)[0xA], 0, 0);
+                    sendJSEvent(Node_getJSObj(((int *)l->data)[0xA]), &ev);
+                }
+            }
+        }
+    }
+    if (((int *)body->geom)[0x10] == 2) {
+        if (checkNoReceiveLLIST(&REQUEST_LLIST, ((int *)body->geom)[0xE]) == 0) {
+            for (p = h; p != NULL; p = (HISTNODE *)HST_getParentHistoryNode((LHIST *)p)) {
+                if (!isLoadedAllChild(p))
+                    break;
+                pb = p->body;
+                initJSEvent(&ev, 0xC, ((int *)pb)[0xA], 0, 0);
+                sendJSEvent(Node_getJSObj(((int *)pb)[0xA]), &ev);
+            }
+            if (((int *)body->geom)[6] != 0 || ((int *)body->geom)[7] != 0)
+                GUI_ScrollPane_setScrollPosition(((int *)body)[0xB], ((int *)body->geom)[6], ((int *)body->geom)[7]);
+            lo_global.flags &= ~8;
+            putLLIST(&REQUEST_LLIST, make_msg_LP4(n->doc, ((int *)body->geom)[2], ((int *)body->geom)[3]));
+            putLLIST(&REQUEST_LLIST, make_msg_LP21(n->doc, body));
+            ((int *)body->geom)[0x10] = 3;
+        } else if (done == 1) {
+            if (e != NULL)
+                for (l = e->boxes.head; l != NULL; l = l->next)
+                    drawObject(l->data);
+            goto del;
+        }
+    } else if (done == 1) {
+        if (e != NULL)
+            for (l = e->boxes.head; l != NULL; l = l->next)
+                drawObject(l->data);
+        goto del;
+    }
+    drawPaint(body);
+del:
+    delLLIST(&REQUEST_LLIST, n);
+    if (n->data != NULL)
+        MEM_free(NULL, n->data);
+    MEM_free(NULL, n);
+}
 
 void proc_msg_IL2(void) {
 }
@@ -993,19 +1127,6 @@ void proc_msg_IL3(LOMSG *msg) {
         MEM_free(NULL, msg->data);
     }
 }
-
-typedef struct {
-    u8 unk0[0x30];
-} LJSEVENT;
-void initJSEvent(LJSEVENT *ev, int type, int node, int a, int b);
-void sendJSEvent(int obj, LJSEVENT *ev);
-int Node_getJSObj(int node);
-int isLoadedAllChild(HISTNODE *h);
-int GUI_ScrollPane_setScrollPosition(int w, int x, int y);
-LNODE *make_msg_LP4(int sid, int w, int h);
-LNODE *make_msg_LP21(int sid, BOX *body);
-int drawPaint(BOX *b);
-int drawObject(BOX *b);
 
 void proc_msg_IL4(LOMSG *msg) {
     LNODE *n;
