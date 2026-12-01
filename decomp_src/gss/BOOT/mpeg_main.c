@@ -892,7 +892,48 @@ error:
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_main", readHeader);
+extern SceInt32 D_0008D708;
+SceInt32 sceMpegQueryStreamOffset(SceMpeg *mpeg, void *buf, SceInt32 *offset);
+SceInt32 sceMpegQueryStreamSize(void *buf, SceInt32 *size);
+static SceInt32 readHeader(SceMpeg *pMpeg, StrFile *pStrFile, SceInt32 *pFilesize, SceInt32 *strOffset)
+{
+	SceInt32 iReadSize;
+	SceInt32 ret;
+	SceChar8 stream_buf[2048];
+
+	ret = strFileLseek(pStrFile, 0, 0);
+	if (ret < 0)
+		goto term;
+
+	iReadSize = strFileReadCB(pStrFile, stream_buf, 2048);
+	ret = iReadSize;
+	if (ret < 0)
+		goto term;
+	if (iReadSize < 2048) {
+		D_0008D708 = ret;
+		ret = 0x80410C84;
+		goto term;
+	}
+
+	ret = sceMpegQueryStreamOffset(pMpeg, stream_buf, strOffset);
+	if (ret != 0) {
+		D_0008D708 = ret;
+		ret = 0x80410C84;
+		goto term;
+	}
+
+	ret = sceMpegQueryStreamSize(stream_buf, pFilesize);
+	if (ret != 0) {
+		D_0008D708 = ret;
+		ret = 0x80410C84;
+		goto term;
+	}
+
+	ret = strFileLseek(pStrFile, 0, 0);
+	ret = (ret < 0) ? ret : 0;
+term:
+	return ret;
+}
 
 static SceInt32 copyHeader(const SceChar8 *filename, StrFile *pStrFile, SceUChar8 **pHeader)
 {
