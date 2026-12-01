@@ -109,7 +109,22 @@ void CubeMap::load_face_texture(FaceEnum f)
     face.tc_max = 1.0f - face.tc_min;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/CubeMap_Face_Texture", _ZN7CubeMap16face_setup_debugENS_8FaceEnumE);
+void CubeMap::face_setup_debug(FaceEnum f)
+{
+    glDisable(GL_TEXTURE_2D);
+    /* STAND-IN: the switch's jump table stays in the module's .rodata (asm data D_00163900) */
+    static void *const cases[] __attribute__((section(".discard.jtbl"))) = { &&c0, &&c1, &&c2, &&c3, &&c4, &&c5 };
+    extern void *const D_00163900[];
+    if ((unsigned int)f >= 6)
+        return;
+    goto *D_00163900[f];
+    c0: glColor3f(0, 0, 1); return;
+    c1: glColor3f(1, 1, 0); return;
+    c2: glColor3f(0, 1, 0); return;
+    c3: glColor3f(1, 0, 1); return;
+    c4: glColor3f(1, 0, 0); return;
+    c5: glColor3f(0, 1, 1); return;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/CubeMap_Face_Texture", _ZN7CubeMap10face_setupENS_8FaceEnumE);
 
