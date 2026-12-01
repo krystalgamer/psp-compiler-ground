@@ -198,7 +198,29 @@ int Clip(float *t0, float *t1, float d, float n)
 	return n <= 0.0f;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3dcs_obb", BoxClipCheckA);
+int BoxClipCheckA(const float *o, const float *d, const float *e, float *t0, float *t1)
+{
+	int r, a = 0, b = 0;
+	if (!(r = Clip(t0, t1, -d[0], o[0] - e[0]))) return 0;
+	if (r & 1) b = 1;
+	if (r & 0x10) a = 0x10;
+	if (!(r = Clip(t0, t1, d[0], -o[0] - e[0]))) return 0;
+	if (r & 1) b = 2;
+	if (r & 0x10) a = 0x20;
+	if (!(r = Clip(t0, t1, -d[1], o[1] - e[1]))) return 0;
+	if (r & 1) b = 3;
+	if (r & 0x10) a = 0x30;
+	if (!(r = Clip(t0, t1, d[1], -o[1] - e[1]))) return 0;
+	if (r & 1) b = 4;
+	if (r & 0x10) a = 0x40;
+	if (!(r = Clip(t0, t1, -d[2], o[2] - e[2]))) return 0;
+	if (r & 1) b = 5;
+	if (r & 0x10) a = 0x50;
+	if (!(r = Clip(t0, t1, d[2], -o[2] - e[2]))) return 0;
+	if (r & 1) b = 6;
+	if (r & 0x10) a = 0x60;
+	return b | a | 0x100;
+}
 
 int BoxClipCheckA();
 int GetIntersectOBBSubA(const float *o, const float *d, const float *e, const float *b, float *t0, float *t1)
