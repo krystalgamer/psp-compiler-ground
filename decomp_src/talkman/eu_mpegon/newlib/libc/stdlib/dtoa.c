@@ -1,47 +1,5 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", quorem);
-
-INCLUDE_ASM("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", _dtoa_r);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131A0);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131A4);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131A8);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131AC);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131B0);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131B4);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131B8);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131BC);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131C0);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131C4);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131C8);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131CC);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131D0);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131D4);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131D8);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131DC);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131E0);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131E4);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131E8);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131EC);
-
-INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/stdlib/dtoa", D_000131F0);
+/* upstream: newlib-1.12.0/newlib/libc/stdlib/dtoa.c (Sony's 1.8.x psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin -fno-merge-constants */
+/* data-align: 8 */
+#define __DYNAMIC_REENT__
+#include "libc/stdlib/dtoa.c"

@@ -1,3 +1,2 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/talkman/eu_mpegon/nonmatchings/newlib/libc/sys/psp/modreent_pad", func_00008674);
+/* The rest of modreent.o's .text: its alignment padding to 64 bytes (-falign-loops=64),
+   which the old assembler adds to the C object itself. */
