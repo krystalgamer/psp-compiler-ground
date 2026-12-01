@@ -545,7 +545,46 @@ int i3dDetach(int arg0, void *arg1) {
     return var_v1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dAttachProc);
+void copMulMat(void *, void *, void *);
+void copMulMat3(void *, void *, void *);
+void copRotTraVec(void *, void *, void *);
+int rsvKeyState(void *, int);
+int i3dAttachProc(char *o, int *a)
+{
+	float t0[16], t1[16];
+	char *p;
+	int n;
+	char *q;
+	char *m;
+
+	if (a == NULL) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x5E0, "i3dAttachProc", &D_000FCFE4);
+	}
+	p = (char *)a[0];
+	if (p != NULL) {
+		if (rsvKeyState(p, a[1]) != 2) {
+			copLetMat(o + 0xD0, o + 0x90);
+			a[0] = 0;
+			a[1] = 0;
+		} else {
+			n = a[2];
+			if (n < 0) {
+				copMulMat(p + 0xD0, o + 0x90, o + 0xD0);
+				return 1;
+			}
+			q = (unsigned int)n < 4 ? *(char **)(p + 0x30 + n * 4) : (char *)n;
+			m = *(char **)(q + 8) + a[3] * 64;
+			copSclMat3((int)(p + 0xD0), (int)(p + 0x60), (int)t0);
+			copMulMat(t0, m, t0);
+			copMulMat(p + 0xD0, m, t1);
+			copMulMat3(t1, o + 0x90, o + 0xD0);
+			copRotTraVec(t0, o + 0xC0, o + 0x100);
+			return 1;
+		}
+	}
+	copLetMat(o + 0x90, o + 0xD0);
+	return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeHitAssignTbl);
 
