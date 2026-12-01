@@ -521,7 +521,24 @@ int parseDStrEqual(char *a, PDStr *s) {
     return 1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/parseStrings", parseDStrnEqual);
+int parseDStrnEqual(char *a, PDStr *s, int n) {
+    int i;
+
+    if (a == NULL || s == NULL)
+        goto ng;
+    if (s->data == NULL)
+        return 0;
+    if (s->len < n) {
+ng:
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        if (((char)s->data[i] >= 'A' && (char)s->data[i] <= 'Z') ? a[i] != (char)s->data[i] + 0x20 : a[i] != (char)s->data[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void parseDStrTrace(PDStr *s) {
     int i;
