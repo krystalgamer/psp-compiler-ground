@@ -432,7 +432,32 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN5scene5Group6sea
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZNSsC1IPcEET_S1_RKSaIcE);
 CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", func_0000AB74, _ZNSsC1IPcEET_S1_RKSaIcE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN6common7CmdLine5TokenERSt6vectorISsSaISsEESs);
+SGL_LINKONCE_BEGIN
+inline void common::CmdLine::Token(std::vector<std::string> &v, std::string s)
+{
+    /* STAND-IN: the function-local `static char tmp[1024]` stays in the module's .bss (asm) */
+    extern char tmp[1024] __asm__("_ZZN6common7CmdLine5TokenERSt6vectorISsSaISsEESsE3tmp");
+    unsigned int i = 0;
+    while (i < s.size()) {
+        unsigned int start = i;
+        while (i < s.size()) {
+            if (s.data()[i] == ';')
+                break;
+            if (i - start < 1024)
+                tmp[i - start] = s.data()[i];
+            i++;
+        }
+        if (i - start < 1024)
+            tmp[i - start] = 0;
+        tmp[1023] = 0;
+        v.push_back(std::string(tmp));
+        if (i == s.size())
+            break;
+        if (s.data()[i] == ';')
+            i++;
+    }
+}
+SGL_LINKONCE_END
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestAppC1EN2sh4Args6CommonE);
 

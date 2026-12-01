@@ -1617,7 +1617,32 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7glutils1
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK7glutils17AnimableTrackball3getEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6common7CmdLine5TokenERSt6vectorISsSaISsEESs);
+SGL_LINKONCE_BEGIN
+inline void common::CmdLine::Token(std::vector<std::string> &v, std::string s)
+{
+    /* STAND-IN: the function-local `static char tmp[1024]` stays in the module's .bss (asm) */
+    extern char tmp[1024] __asm__("_ZZN6common7CmdLine5TokenERSt6vectorISsSaISsEESsE3tmp");
+    unsigned int i = 0;
+    while (i < s.size()) {
+        unsigned int start = i;
+        while (i < s.size()) {
+            if (s.data()[i] == ';')
+                break;
+            if (i - start < 1024)
+                tmp[i - start] = s.data()[i];
+            i++;
+        }
+        if (i - start < 1024)
+            tmp[i - start] = 0;
+        tmp[1023] = 0;
+        v.push_back(std::string(tmp));
+        if (i == s.size())
+            break;
+        if (s.data()[i] == ';')
+            i++;
+    }
+}
+SGL_LINKONCE_END
 
 /* STAND-IN: the original expanded handle<Transform>'s linkonce dtor (emitted earlier in this object) before Car's,
    which therefore calls it; an explicit instantiation expands it here */
