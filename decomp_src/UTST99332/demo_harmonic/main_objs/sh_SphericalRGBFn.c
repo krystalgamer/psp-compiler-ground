@@ -6,12 +6,39 @@
 #define DEMO_STATICS_IOSTREAM
 #include "../main.hpp"
 
-/* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
-   first public symbol, the deferred-asm wrapper of the (still asm) first function */
-__asm__(".globl _GLOBAL__I__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if\n_GLOBAL__I__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if = _GLOBAL__I__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if__asm");
-__asm__(".globl _GLOBAL__D__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if\n_GLOBAL__D__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if = _GLOBAL__D__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if__asm");
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if");
+__asm__(".globl _GLOBAL__D__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if");
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sh_SphericalRGBFn", _ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if);
+void sh::SphericalRGBFn::eval_b(float theta, float phi, float &r, float &g, float &b, int n, float sigma) const
+{
+    if (n == 0) {
+        eval(theta, phi, r, g, b);
+        return;
+    }
+    r = g = b = 0;
+    float sum = r;
+    float deg = 0.4f;
+    float step = deg * 0.017453292f;
+    for (int i = -n; i <= n; i++) {
+        for (int j = -n; j <= n; j++) {
+            float dy = step * i;
+            float dx = step * j;
+            float d = sqrtf(dx * dx + dy * dy);
+            float w = FloatImage::gaussian2(d, sigma);
+            float rr = 0, gg = 0, bb = 0;
+            sum += w;
+            eval(theta + dx, phi + dy, rr, gg, bb);
+            r += w * rr;
+            g += w * gg;
+            b += w * bb;
+        }
+    }
+    sum = 1 / sum;
+    r *= sum;
+    g *= sum;
+    b *= sum;
+}
 
 extern const char D_00171014[], D_00171020[], D_00171058[], D_00171034[], D_00171054[];
 extern const char write_image_cube_face_PF[] __asm__("_ZZNK2sh14SphericalRGBFn21write_image_cube_faceER10FloatImageijifE19__PRETTY_FUNCTION__");
