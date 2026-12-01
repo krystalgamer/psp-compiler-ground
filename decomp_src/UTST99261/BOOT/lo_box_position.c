@@ -551,7 +551,77 @@ int lineFeedProc(void *ctx, BOX *box) {
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_box_position", turnupContent);
+void turnupContent(void *ctx, BOX *box) {
+    LIST list;
+    int x, y, left, right;
+    int rem;
+    BOX *grp;
+    LISTNODE *n;
+    int w;
+    int ny;
+    int lf;
+    int lp;
+
+    getBaseBlockPosition(ctx, &x, &y);
+    if (getBoxByHTML(box->parent, 0x3C) == NULL) {
+        lfm_getHorizontalArea(M2C_FIELD(ctx, void **, 0x10), M2C_FIELD(ctx, void **, 4), getPrevLineHeight(ctx), &left, &right);
+        rem = right - (box->x - x - left + box->width);
+        if (M2C_FIELD(box->style, s8 *, 0x74) != 0) {
+            if (M2C_FIELD(box->style, s8 *, 0x74) == 2 && rem < 0) {
+                grp = getBoxByHTML(box, 0x3F);
+                for (n = M2C_FIELD(ctx, LIST **, 0xC)->head; n != NULL; n = n->next) {
+                    if (M2C_FIELD(((BOX *)n->data)->style, s8 *, 0x74) == 2 && grp == getBoxByHTML(n->data, 0x3F))
+                        break;
+                }
+                divideBoxList(M2C_FIELD(ctx, LIST **, 0xC), &list, n->data);
+                lf = lineFeedProc(ctx, M2C_FIELD(ctx, void **, 4));
+                M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) += lf;
+                delSpaceText(list.head->data);
+                w = 0;
+                for (n = list.head; n != NULL; n = n->next)
+                    w += ((BOX *)n->data)->width;
+                ny = lfm_getVerticalPosition(M2C_FIELD(ctx, void **, 0x10), M2C_FIELD(ctx, void **, 4), M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34), 1, w);
+                if (M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) < ny)
+                    M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) = ny;
+                lfm_getHorizontalArea(M2C_FIELD(ctx, void **, 0x10), M2C_FIELD(ctx, void **, 4), ny, &left, &right);
+                w = 0;
+                for (n = list.head; n != NULL; n = n->next) {
+                    ((BOX *)n->data)->x = x + left + w;
+                    ((BOX *)n->data)->y = ny + y;
+                    addBoxList(M2C_FIELD(ctx, LIST **, 0xC), n->data);
+                    adjustInlineBoxDimension(((BOX *)n->data)->parent);
+                    w += ((BOX *)n->data)->width;
+                }
+                initBoxList(&list);
+            }
+            {
+                int r = box->x + box->width;
+                if (M2C_FIELD((*(BOX **)ctx)->geom, int *, 0x10) < r)
+                    M2C_FIELD((*(BOX **)ctx)->geom, int *, 0x10) = r + (*(BOX **)ctx)->style->unk2A + (*(BOX **)ctx)->style->unk32 + (*(BOX **)ctx)->style->unk22;
+            }
+            setLinePosition(box, box->x - x + box->width);
+            goto end;
+        }
+        if (box->content == 0x11)
+            lp = getLineWidth(M2C_FIELD(ctx, void **, 0xC)) - box->width;
+        else
+            lp = getLinePosition(box);
+        if (left < lp && rem < 0) {
+            delBoxLastList(M2C_FIELD(ctx, LIST **, 0xC));
+            lf = lineFeedProc(ctx, box->parent);
+            addBoxList(M2C_FIELD(ctx, LIST **, 0xC), box);
+            M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) += lf;
+            ny = lfm_getVerticalPosition(M2C_FIELD(ctx, void **, 0x10), M2C_FIELD(ctx, void **, 4), M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34), 1, box->width);
+            if (M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) < ny)
+                M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) = ny;
+            lfm_getHorizontalArea(M2C_FIELD(ctx, void **, 0x10), M2C_FIELD(ctx, void **, 4), ny, &left, &right);
+            moveBoxPosition(box, x + left - box->x, ny + y - box->y);
+        }
+    }
+    setLinePosition(box->parent, box->x - x + box->width);
+end:
+    ;
+}
 
 void moveBoxPositionChild(BOX *box, int dx, int dy) {
     BOX *c = box->child;
