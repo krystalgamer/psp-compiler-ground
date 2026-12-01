@@ -125,7 +125,8 @@ unsigned char textures::TgaAutoNamedSnapshot(const char *prefix)
     name += buf;
     name += D_00174538;
     delete[] buf;
-    return SaveGlBuffer(name.c_str(), 0);
+    int ok = SaveGlBuffer(name.c_str(), 0);  /* int: the original truncates the bool (andi 0xff) for the unsigned char return */
+    return ok;
 }
 
 template<class T> void byte_array::read(unsigned int _Offset, T &_Value)
