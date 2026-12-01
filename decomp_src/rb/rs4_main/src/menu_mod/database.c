@@ -50,7 +50,51 @@ int databaseAssortNameRefresh(void)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", D_00102638);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", databaseInit);
+typedef struct { int ids[4]; int n; } AssortTest;
+typedef struct { AssortTest t[9]; } AssortTestTbl;
+extern AssortTestTbl D_00102638;
+extern char D_00102704, D_00102730, D_0010273C, D_00102740, D_00102744, D_00102748;
+void *_memAllocZero(int, void *, int);
+void cardlistCpyTtr2Ascii(char *, int, int);
+char *strtok(char *, const char *);
+int atoi(const char *);
+int databaseChkAssort(int *ids, int n, int *name);
+int databaseInit(void)
+{
+	char buf[0x80];
+	AssortTestTbl test;
+	int i, j;
+	char *tok;
+
+	consPrintf(&D_001026FC, "databaseInit");
+	if (l_patAssortDB != NULL)
+		consPrintf(&D_001025CC, &D_001025E8, 0x4A, "databaseInit", &D_00102704);
+	databaseFameRefresh();
+	l_nAssortNum = ttrGetIndexNum(resGetDatLocal(1, 0x4D));
+	l_patAssortDB = _memAllocZero(l_nAssortNum * sizeof(AssortDB), &D_001025E8, 0x53);
+	if (l_patAssortDB == NULL)
+		consPrintf(&D_001025CC, &D_001025E8, 0x54, "databaseInit", &D_00102718);
+	databaseAssortNameRefresh();
+	for (i = 0; i < l_nAssortNum; i++) {
+		cardlistCpyTtr2Ascii(buf, resGetDatLocal(1, 0x4C), i + 1);
+		consPrintf(&D_00102730, "databaseInit", i, buf);
+		tok = strtok(buf, &D_0010273C);
+		if (tok != NULL) {
+			l_patAssortDB[i].id[0] = atoi(tok);
+			consPrintf(&D_00102740, l_patAssortDB[i].id[0]);
+			for (j = 1; (tok = strtok(NULL, &D_0010273C)) != NULL; j++) {
+				l_patAssortDB[i].id[j] = atoi(tok);
+				consPrintf(&D_00102740, l_patAssortDB[i].id[j]);
+			}
+			consPrintf(&D_00102744);
+		}
+	}
+	consPrintf(&D_00102728, "databaseInit");
+	test = D_00102638;
+	for (i = 0; i < sizeof(test.t) / sizeof(test.t[0]); i++)
+		consPrintf(&D_00102748, i, databaseChkAssort(test.t[i].ids, test.t[i].n, NULL));
+	return 1;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", D_001026FC);
 
