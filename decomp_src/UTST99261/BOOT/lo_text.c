@@ -523,7 +523,22 @@ int initJSEnv(void) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_text", destroyJSEnv);
+void destroyJSEnv(void) {
+    int *n = gJSI_NAVIGATOR_REC;
+    int *s;
+
+    freeDOMString(n[0]);
+    freeDOMString(n[1]);
+    freeDOMString(n[2]);
+    freeDOMString(n[3]);
+    freeDOMString(n[4]);
+    freeDOMString(n[5]);
+    MEM_free(0, n);
+    gJSI_NAVIGATOR_REC = NULL;
+    s = gJSI_SCREEN_REC;
+    MEM_free(0, s);
+    gJSI_SCREEN_REC = NULL;
+}
 
 void initJSEvent(JSEVENT *ev, int type, int node, int x, int y) {
     void *body;
