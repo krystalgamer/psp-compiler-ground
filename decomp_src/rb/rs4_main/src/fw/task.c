@@ -240,7 +240,29 @@ void taskKillReflexive(void *arg0, int arg1, int arg2) {
     taskKill(arg0, arg1, arg2);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/task", taskKillChild);
+int taskKillChild(int *t, int a, int b)
+{
+	int *c, *next;
+	int n, st;
+	st = t[1];
+	if (st == 0) {
+		consPrintf(&D_000FC070, &D_000FC058, 0x126, "taskKillChild", &D_000FC0C4);
+	}
+	n = 0;
+	c = (int *)t[7];
+	if (c != NULL) {
+		do {
+			next = (int *)c[5];
+			st = c[1];
+			if (st > 0) {
+				n++;
+				taskKillReflexive(c, a, b);
+			}
+			c = next;
+		} while (next != NULL);
+	}
+	return n;
+}
 
 int taskDefaultMsg(int task, unsigned int msg, int p1, int p2)
 {
