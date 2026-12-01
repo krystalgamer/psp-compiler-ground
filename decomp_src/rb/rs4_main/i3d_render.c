@@ -1,6 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 #include "m2c_macros.h"
+/* STAND-IN: the middleware's ins acts as a volatile asm (scheduling barrier, never hoisted or put in a delay slot);
+   __builtin_allegrex_ins doesn't with our cc1 (tmp/mw3/NOTES.md) */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 extern int D_00109480;
 M2C_UNK I3dRender__ProcessSortTagCmd(void *);       /* extern */
@@ -136,7 +139,48 @@ int I3dRender__InitTexCache(char *r)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render", I3dRender__JoinPacketEntry);
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+void I3dTexEnv__SetParam(void *, int, int, int);
+void I3dTexEnv__SetErrorTex(void *);
+int I3dRender__ProcessSortTagCmd_Recursive(char *, void *);
+int I3dRender__JoinPacketEntry(char *r, char *e)
+{
+	unsigned int **st = (unsigned int **)(r + 0x1E4);
+	int q;
+	unsigned int a;
+	unsigned int *pk;
+	char *m;
+	q = I3dRender__OpenTrashUca(r);
+	a = __builtin_allegrex_ext(q, 0, 30);
+	pk = st[1];
+	pk[0] = 0x10000000 | __builtin_allegrex_ext(a, 8, 20);
+	pk[1] = I3D_INS(0x08000000, a, 0, 24);
+	q = I3dRender__EndScene_PkAllocTex(r, q);
+	st[1] = (unsigned int *)q;
+	I3dRender__CloseTrashUca(r, q + 8);
+	for (m = *(char **)(r + 0x1AC); m != NULL; m = *(char **)(m + 0x1C)) {
+		unsigned int n = *(unsigned int *)(m + 0x28);
+		unsigned int *idx = *(unsigned int **)(m + 0x24);
+		unsigned int i;
+		for (i = 0; i < n; i++) {
+			if ((*(void ***)(m + 0x14))[i] != NULL) {
+				void *env = (*(void ***)(m + 0x10))[i];
+				unsigned int k = idx[i];
+				if (k < *(unsigned int *)(r + 0x100)) {
+					int *t = (int *)(*(char **)(r + 0xFC) + k * 16);
+					I3dTexEnv__SetParam(env, t[1], t[2], t[3]);
+				} else {
+					I3dTexEnv__SetErrorTex(env);
+				}
+			}
+		}
+	}
+	*(int *)(r + 0x1AC) = 0;
+	I3dRender__ProcessSortTagCmd_Recursive(r, *(void **)(e + 0xC));
+	return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render", I3dRenderStage__CallPacketEntry);
 
@@ -222,7 +266,52 @@ int I3dRender__Construct(void *arg0, int arg1, int arg2, int arg3) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render", I3dRender__EndScene_RequestAllocTex);
+int I3dCacheManager__Request(void *, void **, int);
+int I3dRender__EndScene_RequestAllocTex(char *r, char *m)
+{
+	void *rt, *rc;
+	int n0 = 0, n1 = 0, any = 0;
+	unsigned int n = *(unsigned int *)(m + 0x28);
+	unsigned int *idx = *(unsigned int **)(m + 0x24);
+	unsigned int i;
+	for (i = 0; i < n; i++) {
+		if ((*(void ***)(m + 0x14))[i] != NULL) {
+			unsigned int k = idx[i];
+			if (k < *(unsigned int *)(r + 0x100)) {
+				char **t = (char **)(*(char **)(r + 0xFC) + k * 16);
+				char *tex = t[1];
+				char *clut = t[2];
+				if (tex != NULL) {
+					if (*(int *)(tex + 0x14) == 0) {
+						if (n0)
+							return 15;
+						rt = tex;
+						n0 = 1;
+					}
+					any = 1;
+				}
+				if (clut != NULL) {
+					if (*(int *)(clut + 0x14) == 0) {
+						if (n1)
+							return 15;
+						rc = clut;
+						n1 = 1;
+					}
+					any = 1;
+				}
+			}
+		}
+	}
+	if (n0 && I3dCacheManager__Request(r, &rt, n0) == 15)
+		return 15;
+	if (n1 && I3dCacheManager__Request(r + 0x70, &rc, n1) == 15)
+		return 15;
+	if (any) {
+		*(char **)(m + 0x1C) = *(char **)(r + 0x1AC);
+		*(char **)(r + 0x1AC) = m;
+	}
+	return 0;
+}
 
 void I3dVertexAnimParam__Clear(int *p)
 {
