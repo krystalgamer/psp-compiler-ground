@@ -39,6 +39,26 @@ extern rxStateMachine g_MoveState_27BDF4;
 extern SceUtilityNetconfParam *g_Param_27BDC8;
 #define g_Param g_Param_27BDC8
 
+extern TMenuMgr rootMenu_27BDCC;
+#define rootMenu rootMenu_27BDCC
+extern char *CfgTable_1F83B8[];
+#define CfgTable CfgTable_1F83B8
+extern char *Cfg2Table_1F83D0[];
+#define Cfg2Table Cfg2Table_1F83D0
+extern char *CfgDoneTable_1F83DC[];
+#define CfgDoneTable CfgDoneTable_1F83DC
+extern char *CfgFailTable_1F83EC[];
+#define CfgFailTable CfgFailTable_1F83EC
+extern char *cnfname_1F83FC;
+#define cnfname cnfname_1F83FC
+extern char utf8name_1F8400[];
+#define utf8name utf8name_1F8400
+INT AOSS_PSP_GetStatus(void);
+int CnfSaveInitStart(char *cnfname, char *utf8name, char *ssid, char *wep, int authproto);
+int CnfSaveGetStatus(void);
+int CnfSaveUpdate(int animation_speed);
+int CnfSaveShutdownStart(void);
+
 /* the asm of AossNetconfUpdate calls these by splat's unique names */
 #define DrawMenu DrawMenu_E5968
 #define DumpChar DumpChar_E59B8
@@ -181,4 +201,56 @@ int AossNetconfShutdownStart(void)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/aosspspmgr", AossNetconfUpdate);
+int AossNetconfUpdate(int animation_speed)
+{
+	int ret;
+
+	if (g_State != 2)
+		return 0;
+	RX_BEGIN(&g_MoveState);
+	puts("start");
+	if (AossThreadInit() >= 0) {
+#line 278
+		RX_YIELD();
+		curMenu = MenuMgrCreate(&rootMenu, CfgTable, 0, 40);
+		while (g_AossIsBusy) {
+			if (AOSS_PSP_GetStatus() > 0 && curMenu->Table == CfgTable) {
+				MenuMgrDestroy(curMenu);
+				curMenu = MenuMgrCreate(&rootMenu, Cfg2Table, 0, 40);
+			}
+			MenuMgrMove(curMenu);
+#line 289
+			RX_YIELD();
+		}
+		MenuMgrDestroy(curMenu);
+		curMenu = NULL;
+		AossThreadTerm();
+	}
+	curMenu = MenuMgrCreate(&rootMenu, aoss_info.aossResult == 0 ? CfgDoneTable : CfgFailTable, 0, 40);
+#line 303
+	while (curMenu->ExitCode == 0) { MenuMgrMove(curMenu); RX_YIELD(); }
+	MenuMgrDestroy(curMenu);
+	curMenu = NULL;
+	if (aoss_info.aossResult != 0)
+		goto finish;
+	puts("cnfsave");
+	CnfSaveInitStart(cnfname, utf8name, aoss_info.secureInfo.WEP40_SSID, aoss_info.secureInfo.WEP40Key1, 1);
+#line 316
+	RX_MARK();
+	ret = CnfSaveGetStatus();
+	if (ret == 2) {
+		CnfSaveUpdate(animation_speed);
+		RX_LEAVE();
+	}
+	if (ret != 3)
+		RX_LEAVE();
+	CnfSaveShutdownStart();
+finish:
+	puts("finish");
+	g_State = 3;
+#line 337
+	RX_YIELD();
+	RX_END();
+	DrawMenu();
+	return 0;
+}

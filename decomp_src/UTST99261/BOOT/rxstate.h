@@ -25,14 +25,17 @@ static __inline__ void rxStateInit(rxStateMachine *self)
 	self->nest = sizeof(self->stack) / sizeof(self->stack[0]);
 }
 
+/* the status test is a goto: its prediction shapes the block frequencies
+   (AossNetconfUpdate's register choice depends on it) */
 #define RX_BEGIN(sm) \
 	{ \
 		rxStateMachine *_jp = (sm); \
 		short *_stack = &_jp->stack[_jp->nest]; \
 		int _adrs = _jp->adrs; \
-		if ((char)_jp->status >= 0) \
-			switch (_adrs) { \
-			case 0:
+		if ((char)_jp->status < 0) \
+			goto rx_end; \
+		switch (_adrs) { \
+		case 0:
 
 /* return to the caller; the next call resumes here */
 #define RX_YIELD() \
@@ -51,7 +54,7 @@ static __inline__ void rxStateInit(rxStateMachine *self)
 #define RX_LEAVE()	goto rx_end
 
 #define RX_END() \
-			} \
+		} \
 	rx_end: \
 		_jp->nest = _stack - _jp->stack; \
 	}
