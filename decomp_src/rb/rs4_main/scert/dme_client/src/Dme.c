@@ -567,7 +567,24 @@ int NetPingIP(void *addr, int cb)
     return e;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", NetPingNetAddress);
+int NetAddressToBinaryAddress();
+typedef struct { int ip, port; } DmePingLA;
+int NetPingNetAddress(int addr, int cb)
+{
+    int r, e;
+    unsigned short port, x;
+    int bin[4];
+    int type;
+
+    r = NetMapRtError(NetMutexLock());
+    if (r != 0) return r;
+    e = NetAddressToBinaryAddress(addr, &type, bin, &port, &x);
+    if (e == 0)
+        e = NetIPingIP(bin, cb);
+    r = NetMapRtError(NetMutexUnlock());
+    if (r != 0) return r;
+    return e;
+}
 
 int NetOpenDataStream(a, b, c, d, e, f, g, h, i)
 {
