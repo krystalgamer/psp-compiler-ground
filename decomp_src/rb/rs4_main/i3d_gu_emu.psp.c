@@ -1,8 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 
-/* STAND-IN: the original's ins behaves as a volatile asm (never hoisted into a predecessor block, never put in a
-   jump's delay slot, scheduling barrier); __builtin_allegrex_ins doesn't do that with our cc1 */
+/* The middleware's own ins helper, a volatile inline asm (scheduling barrier, never hoisted or put in a delay
+   slot), like libxu's DWARF-attested xuSetD0/xuSetC0 asm helpers in this module; the SDK's sceAllegrexIns
+   (__builtin_allegrex_ins) compiles differently (tmp/insext/NOTES.md).  The original spelling is unknown. */
 #define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 unsigned int *iI3dGuDrawSpline_PSP_6ADC0(unsigned int *p, int vtype, int ucount, int vcount, int uedge, int vedge, unsigned int indices, unsigned int vertices)

@@ -1,7 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 #include "m2c_macros.h"
-/* STAND-IN: the original's ins behaves as a volatile asm (see i3d_gu_emu.psp.c) */
+/* The middleware's own ins helper, a volatile inline asm (scheduling barrier, never hoisted or put in a delay
+   slot), like libxu's DWARF-attested xuSetD0/xuSetC0 asm helpers in this module; the SDK's sceAllegrexIns
+   (__builtin_allegrex_ins) compiles differently (tmp/insext/NOTES.md).  The original spelling is unknown. */
 #define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 M2C_UNK I3dPk3dSprite__SetTransformMatrix(int, int); /* extern */
 int I3dRenderStage__GetCurrentViewStatus(int);      /* extern */

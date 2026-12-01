@@ -9,9 +9,9 @@ typedef union {
 
 
 extern int g_I3dGuEmuWork[];
-#define INS __builtin_allegrex_ins
-/* STAND-IN: where the original's ins acts as a scheduling barrier (no delay-slot fill, no hoisting; see
-   i3d_gu_emu.psp.c), a volatile asm reproduces it */
+/* The middleware's own ins helper, a volatile inline asm (scheduling barrier, never hoisted or put in a delay
+   slot), like libxu's DWARF-attested xuSetD0/xuSetC0 asm helpers in this module; the SDK's sceAllegrexIns
+   (__builtin_allegrex_ins) compiles differently (tmp/insext/NOTES.md).  The original spelling is unknown. */
 #define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 extern const unsigned int D_00109620[];
@@ -178,7 +178,7 @@ unsigned int *I3dGuColor_PSP(unsigned int *p, unsigned int color)
 {
     unsigned int a = 0x55000000;
     unsigned int b;
-    a = __builtin_allegrex_ins(a, color, 0, 24);
+    a = I3D_INS(a, color, 0, 24);
     b = a + 0x01000000;
     p[1] = 0x58000000 | (color >> 24);
     p[2] = b;
@@ -191,9 +191,9 @@ unsigned int *I3dGuColor_PSP(unsigned int *p, unsigned int color)
 unsigned int *I3dGuClutMode_PSP(unsigned int *p, int cpsm, int shift, int mask, int a3)
 {
     unsigned int v = 0xC5000000 | cpsm;
-    v = __builtin_allegrex_ins(v, shift, 2, 5);
-    v = __builtin_allegrex_ins(v, mask, 8, 8);
-    v = __builtin_allegrex_ins(v, a3, 16, 5);
+    v = I3D_INS(v, shift, 2, 5);
+    v = I3D_INS(v, mask, 8, 8);
+    v = I3D_INS(v, a3, 16, 5);
     *p = v;
     return p + 1;
 }
@@ -212,8 +212,8 @@ unsigned int *I3dGuClutLoad_PSP(unsigned int *p, int n, unsigned int addr)
 unsigned int *I3dGuAlphaFunc_PSP(unsigned int *p, int func, int value, int mask)
 {
     unsigned int v = 0xDB000000 | func;
-    v = __builtin_allegrex_ins(v, value, 8, 8);
-    v = __builtin_allegrex_ins(v, mask, 16, 8);
+    v = I3D_INS(v, value, 8, 8);
+    v = I3D_INS(v, mask, 16, 8);
     *p = v;
     return p + 1;
 }
@@ -221,7 +221,7 @@ unsigned int *I3dGuAlphaFunc_PSP(unsigned int *p, int func, int value, int mask)
 unsigned int *I3dGuAmbient_PSP(unsigned int *p, unsigned int color)
 {
     unsigned int v = 0x5C000000;
-    v = __builtin_allegrex_ins(v, color, 0, 24);
+    v = I3D_INS(v, color, 0, 24);
     color >>= 24;
     p[0] = v;
     p[1] = 0x5D000000 | color;
@@ -316,8 +316,8 @@ unsigned int *I3dGuTexFlush_PSP(unsigned int *p)
 unsigned int *I3dGuTexMode_PSP(unsigned int *p, int tpsm, int maxmips, int a2, int swizzle)
 {
     unsigned int v = 0xC2000000 | swizzle;
-    v = __builtin_allegrex_ins(v, a2, 8, 1);
-    v = __builtin_allegrex_ins(v, maxmips, 16, 3);
+    v = I3D_INS(v, a2, 8, 1);
+    v = I3D_INS(v, maxmips, 16, 3);
     p[0] = v;
     p[1] = 0xC3000000 | tpsm;
     p[2] = 0xCB000000;
@@ -327,7 +327,7 @@ unsigned int *I3dGuTexMode_PSP(unsigned int *p, int tpsm, int maxmips, int a2, i
 unsigned int *I3dGuTexFilter_PSP(unsigned int *p, int x, int y)
 {
     unsigned int v = 0xC6000000 | x;
-    v = __builtin_allegrex_ins(v, y, 8, 1);
+    v = I3D_INS(v, y, 8, 1);
     *p = v;
     return p + 1;
 }
@@ -335,8 +335,8 @@ unsigned int *I3dGuTexFilter_PSP(unsigned int *p, int x, int y)
 unsigned int *I3dGuTexFunc_PSP(unsigned int *p, int x, int y, int z)
 {
     unsigned int v = 0xC9000000 | x;
-    v = __builtin_allegrex_ins(v, y, 8, 1);
-    v = __builtin_allegrex_ins(v, z, 16, 1);
+    v = I3D_INS(v, y, 8, 1);
+    v = I3D_INS(v, z, 16, 1);
     *p = v;
     return p + 1;
 }
@@ -344,7 +344,7 @@ unsigned int *I3dGuTexFunc_PSP(unsigned int *p, int x, int y, int z)
 unsigned int *I3dGuTexWrap_PSP(unsigned int *p, int x, int y)
 {
     unsigned int v = 0xC7000000 | x;
-    v = __builtin_allegrex_ins(v, y, 8, 1);
+    v = I3D_INS(v, y, 8, 1);
     *p = v;
     return p + 1;
 }
@@ -352,7 +352,7 @@ unsigned int *I3dGuTexWrap_PSP(unsigned int *p, int x, int y)
 unsigned int *I3dGuTexEnvColor_PSP(unsigned int *p, unsigned int color)
 {
     unsigned int v = 0xCA000000;
-    v = __builtin_allegrex_ins(v, color, 0, 24);
+    v = I3D_INS(v, color, 0, 24);
     *p = v;
     return p + 1;
 }
@@ -396,7 +396,7 @@ unsigned int *I3dGuTexProjMapMode_PSP(unsigned int *p, int mode)
     unsigned int v;
     g_I3dGuEmuWork[0x28 / 4] = mode;
     v = g_I3dGuEmuWork[0x24 / 4] | 0xC0000000;
-    v = INS(v, mode, 8, 2);
+    v = I3D_INS(v, mode, 8, 2);
     *p = v;
     return p + 1;
 }
@@ -490,7 +490,7 @@ unsigned int *I3dGuDrawArray_PSP(unsigned int *p, int prim, int vtype, int count
 unsigned int *I3dGuPatchDivide_PSP(unsigned int *p, int x, int y)
 {
     unsigned int v = 0x36000000 | x;
-    v = __builtin_allegrex_ins(v, y, 8, 7);
+    v = I3D_INS(v, y, 8, 7);
     *p = v;
     return p + 1;
 }
@@ -671,7 +671,7 @@ unsigned int *I3dGuEnd_PSP(unsigned int *p)
 unsigned int *I3dGuSignal_PSP(unsigned int *p, int behavior, int signal)
 {
     unsigned int v = 0x0E000000 | (signal & 0xFFFF);
-    v = __builtin_allegrex_ins(v, behavior, 16, 8);
+    v = I3D_INS(v, behavior, 16, 8);
     p[0] = v;
     p[1] = 0x0C000000;
     return p + 2;
@@ -715,7 +715,7 @@ unsigned int *I3dGuGetMemory_PSP(unsigned int *p, int size)
 unsigned int *I3dGuPixelMask_PSP(unsigned int *p, unsigned int mask)
 {
     unsigned int v = 0xE8000000;
-    v = __builtin_allegrex_ins(v, mask, 0, 24);
+    v = I3D_INS(v, mask, 0, 24);
     mask >>= 24;
     p[0] = v;
     p[1] = 0xE9000000 | mask;
@@ -725,8 +725,8 @@ unsigned int *I3dGuPixelMask_PSP(unsigned int *p, unsigned int mask)
 unsigned int *I3dGuStencilOp_PSP(unsigned int *p, int x, int y, int z)
 {
     unsigned int v = 0xDD000000 | x;
-    v = __builtin_allegrex_ins(v, y, 8, 3);
-    v = __builtin_allegrex_ins(v, z, 16, 3);
+    v = I3D_INS(v, y, 8, 3);
+    v = I3D_INS(v, z, 16, 3);
     *p = v;
     return p + 1;
 }

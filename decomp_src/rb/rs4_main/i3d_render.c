@@ -1,8 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 #include "m2c_macros.h"
-/* STAND-IN: the middleware's ins acts as a volatile asm (scheduling barrier, never hoisted or put in a delay slot);
-   __builtin_allegrex_ins doesn't with our cc1 (tmp/mw3/NOTES.md) */
+/* The middleware's own ins helper, a volatile inline asm (scheduling barrier, never hoisted or put in a delay
+   slot), like libxu's DWARF-attested xuSetD0/xuSetC0 asm helpers in this module; the SDK's sceAllegrexIns
+   (__builtin_allegrex_ins) compiles differently (tmp/insext/NOTES.md).  The original spelling is unknown. */
 #define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 
 extern int D_00109480;
