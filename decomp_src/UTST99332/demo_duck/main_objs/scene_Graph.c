@@ -187,11 +187,13 @@ extern const char gmn_Group_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_5
 extern const char gmn_Object_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_6ObjectEEEN6common6handleIT_EERKSsE19__PRETTY_FUNCTION__");
 extern const char gmn_Mesh_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_4MeshEEEN6common6handleIT_EERKSsE19__PRETTY_FUNCTION___1698D0");
 extern const char gmn_DefaultShader_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_13DefaultShaderEEEN6common6handleIT_EERKSsE19__PRETTY_FUNCTION___169A08");
+extern const char gmn_Texture_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_7TextureEEEN6common6handleIT_EERKSsE19__PRETTY_FUNCTION___1699A8");
 namespace scene {
 inline const char *scene_pf_getMappedNode(Group *) { return gmn_Group_name; }
 inline const char *scene_pf_getMappedNode(Object *) { return gmn_Object_name; }
 inline const char *scene_pf_getMappedNode(Mesh *) { return gmn_Mesh_name; }
 inline const char *scene_pf_getMappedNode(DefaultShader *) { return gmn_DefaultShader_name; }
+inline const char *scene_pf_getMappedNode(Texture *) { return gmn_Texture_name; }
 }
 extern const char D_001691C8[];     /* "" */
 
@@ -281,7 +283,26 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _Z
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph16flattenMaterialsEb);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph16attachPass1ToAllEv);
+extern "C" const char D_0016952C[], D_00169544[], D_00169560[], D_0016957C[];
+extern template common::handle<scene::Texture> scene::Graph::newNode<scene::Texture>(std::string, bool);
+extern template common::handle<scene::DefaultShader> scene::Graph::newNode<scene::DefaultShader>(std::string, bool);
+void scene::Graph::attachPass1ToAll()
+{
+    pushNamespace(D_001691C8);
+    common::handle<DefaultShader> shader = newNode<DefaultShader>(D_0016952C, true);
+    common::handle<Texture> tex = newNode<Texture>(D_00169544, true);
+    tex->setPath(D_00169560);
+    tex->setHint(D_0016957C);
+    tex->setOverrideAlpha(true, 0x80);
+    shader->attachTexture(tex);
+    {
+        common::handles_list<Shape> l;
+        getSublist(l);
+        for (common::handles_list<Shape>::iterator i = l.begin(); i != l.end(); ++i)
+            (*i)->attachSetup(common::handle<Setup>(shader), (Pass)1);
+    }
+    popNamespace();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph10assertFlatEv);
 
