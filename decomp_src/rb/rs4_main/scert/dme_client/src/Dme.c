@@ -1100,7 +1100,36 @@ int NetLANSetUserName(const char *name, int len)
     return NetMapRtError(NetMutexUnlock());
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", NetAddressToStringAddress);
+typedef struct { char b[18]; } DmeRaw18;
+int NetIAddressToStringAddress();
+int NetAddressToStringAddress(void *addr, int *type, char *str, unsigned int len, unsigned short *p1, unsigned short *p2)
+{
+    char buf[0x20];
+    unsigned short a, b;
+    int t;
+    int r, e;
+
+    if (addr == NULL) return 0x17;
+    if (type != NULL) *type = 0;
+    if (p1 != NULL) *p1 = 0;
+    if (p2 != NULL) *p2 = 0;
+    if (str != NULL) {
+        *str = 0;
+        if (len < 0x12) return 0x17;
+    }
+    r = NetMapRtError(NetMutexLock());
+    if (r != 0) return r;
+    e = NetIAddressToStringAddress(addr, &t, buf, 0x12, &a, &b);
+    r = NetMapRtError(NetMutexUnlock());
+    if (r != 0) return r;
+    if (e == 0) {
+        if (type != NULL) *type = t;
+        if (p1 != NULL) *p1 = a;
+        if (p2 != NULL) *p2 = b;
+        if (str != NULL) *(DmeRaw18 *)str = *(DmeRaw18 *)buf;
+    }
+    return e;
+}
 
 int NetSetDefaultNetUsePeerToPeerInParams(void *arg0) {
     int var_v0;
@@ -1193,4 +1222,48 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", StringA
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", NetAddressToBinaryAddress);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", NetIAddressToStringAddress);
+typedef struct { int ip, port; } DmeIpS;
+typedef struct { unsigned char b[16]; } DmeRaw16S;
+typedef struct { int type; DmeIpS ip; int c, d; unsigned short p1, p2; } DmeNetAddrS;
+char *rt_comm_linkaddress_tostr();
+int NetIAddressToStringAddress(DmeNetAddrS *addr, int *type, char *str, unsigned int len, unsigned short *p1, unsigned short *p2)
+{
+    int ret = 0;
+    int t;
+    DmeIpS ip;
+
+    if (addr == NULL) return 0x17;
+    if (type == NULL) return 0x17;
+    if (str == NULL) return 0x17;
+    if (p1 == NULL) return 0x17;
+    if (p2 == NULL) return 0x17;
+    if (len < 0x10) return 0x17;
+    t = addr->type;
+    *p1 = addr->p1;
+    *type = t;
+    *p2 = 0;
+    switch (t) {
+    case 1:
+    case 2:
+    case 3:
+        *(DmeRaw16S *)str = *(DmeRaw16S *)&addr->ip;
+        break;
+    case 4:
+    case 5:
+        ip = addr->ip;
+        rt_comm_linkaddress_tostr(str, ip);
+        break;
+    case 6:
+    case 7:
+        ip = addr->ip;
+        rt_comm_linkaddress_tostr(str, ip);
+        *p2 = addr->p2;
+        break;
+    case 0:
+    case 8:
+    default:
+        ret = 0x17;
+        break;
+    }
+    return ret;
+}
