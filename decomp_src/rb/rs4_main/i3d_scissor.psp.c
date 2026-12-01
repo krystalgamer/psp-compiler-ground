@@ -104,7 +104,15 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", ConvertToFloat);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", ConvertColor);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", ConvertToScissorVertex);
+void ConvertToScissorVertex(float *v, unsigned int src, unsigned int vtype, int align)
+{
+	align--;
+	src = ConvertToFloat(v + 8, src, 2, vtype & 3, 1);
+	src = (src + align) & ~align;
+	src = ConvertColor(v + 12, src, (vtype >> 2) & 7);
+	src = (src + align) & ~align;
+	ConvertToFloat(v + 4, src, 3, (vtype >> 5) & 3, 0);
+}
 
 void PreCheck()
 {
@@ -625,7 +633,7 @@ unsigned int *I3dGuFog_PSP(unsigned int *p, unsigned int color, float n, float f
 {
     float d;
     float one;
-    /* STAND-IN: 1.0f built with lui+mtc1 as in the original (ConvertColor in the same unit loads 1.0f from .rodata) */
+    /* STAND-IN: 1.0f built with lui+mtc1 as in the original (ConvertColor in this unit loads 1.0f from .rodata) */
     __asm__ volatile ("mtc1 %1, %0" : "=f"(one) : "r"(0x3F800000));
     d = one / (f - n);
     p[0] = I3D_INS(0xCF000000, color, 0, 24);
