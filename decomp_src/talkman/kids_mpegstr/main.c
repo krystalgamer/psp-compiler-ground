@@ -24,44 +24,17 @@ struct SceMpeg { /* size 0x4 */
 };
 typedef struct SceMpegRingbuffer SceMpegRingbuffer;
 struct SceMpegRingbuffer;
-typedef SceInt32 (*SceMpegRBCallback)(void *, SceInt32, void *);
-struct SceMpegRingbuffer { /* size 0x2c */
-    SceInt32 m_iBufsize;
-    SceInt32 m_iRpos;
-    SceInt32 m_iWpos;
-    SceInt32 m_iInlen;
-    SceInt32 m_iTypeSize;
-    void *m_pBuf;
-    SceMpegRBCallback callback;
-    void *m_CallbackData;
-    void *pPack;
-    SceInt32 iSemaRB;
-    void *mp;
+typedef unsigned int SceUInt32;
+struct SceMpegRingbuffer { /* size 0x80 */
+    SceUInt32 reserved[32];
 };
 typedef struct SceMpegStream SceMpegStream;
 struct SceMpegStream;
-typedef unsigned int SceUInt32;
 typedef SceUInt32 SceMpegStreamId;
 typedef unsigned char SceUChar8;
 typedef short int SceShort16;
-struct SceMpegStream { /* size 0x40 */
-    SceMpegStreamId qStreamId;
-    SceMpegStreamId qStreamIdMask;
-    void *m_pRAPICtrlStream;
-    SceUChar8 *m_pRAPI;
-    SceInt32 m_iAuNum;
-    SceInt32 m_iPesPacketForwardSize;
-    SceInt32 m_iPesPacketForwardFlag;
-    SceShort16 m_iPesPacketAULocator;
-    SceShort16 reserved;
-    SceInt32 m_iPesPacketNum;
-    SceInt32 m_iAuSize;
-    SceInt32 m_iBoundarySize;
-    SceInt32 m_iAuSizeOfProceed;
-    SceUInt32 m_iGetAuMode;
-    SceInt32 m_iPayloadHeaderRemainderFlag;
-    SceInt32 m_iPayloadHeaderRemainderSize;
-    SceChar8 m_cPayloadHeaderBuf[4];
+struct SceMpegStream { /* size 0x80 */
+    SceUInt32 reserved[32];
 };
 typedef struct SceMpegAu SceMpegAu;
 struct SceMpegAu;
@@ -71,11 +44,12 @@ struct SceMpegTimeStamp { /* size 0x8 */
     SceUInt32 MSB_ts;
     SceUInt32 ts;
 };
-struct SceMpegAu { /* size 0x18 */
+struct SceMpegAu { /* size 0x40 */
     SceMpegTimeStamp pts;
     SceMpegTimeStamp dts;
     SceUChar8 *pEsBuf;
     SceInt32 iEsSize;
+    SceUChar8 reserved[40];
 };
 typedef struct t_displayBuffer t_displayBuffer;
 struct t_displayBuffer;
@@ -176,17 +150,15 @@ struct t_playInfo { /* size 0x8 */
     SceUInt32 timestamp;
 };
 
-extern int returnflag;
-extern int saveflag;
 extern char local_host[128];
+extern SceChar8 ret_exec_com[256];
 extern int _gp[];
 extern const int __begin_of_section_lib_ent[1];
 extern const int __end_of_section_lib_ent[1];
 extern const int __begin_of_section_lib_stub[1];
 extern const int __end_of_section_lib_stub[1];
 extern const struct _scemoduleinfo __psp_moduleinfo;
-extern unsigned int __PSPEXP__module_info[2];
-extern unsigned int __PSPREN__module_info___psp_moduleinfo[2];
+extern unsigned int __psp_module_sdk_version;
 extern SceInt32 sce_newlib_heap_kb_size;
 extern SceInt32 audioFlag;
 extern SceUID dispThread;
@@ -308,109 +280,399 @@ int sceKernelCreateThread(const char *name, void *entry, int prio, int stacksize
 int sceKernelStartThread(int thid, unsigned int arglen, void *argp);
 int sceKernelDeleteThread(int thid);
 int sceKernelLoadExec(const char *file, SceKernelLoadExecParam *param);
-INCLUDE_ASM("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", main);
+int sceKernelWaitThreadEndCB(SceUID thid, SceUInt32 *timeout);
+int sceKernelCheckCallback(void);
+int main(int argc, const char *const *argv)
+{
+	SceMpeg mpeg;
+	SceMpegRingbuffer ringbuf;
+	SceMpegStream *pStream[2];
+	SceMpegAu avcAu;
+	SceMpegAu atracAu;
+	SceChar8 filename[256];
+	StrFile strFile;
+	SceInt32 bufferSize, workSize, fileSize;
+	SceInt32 audioEsSize, audioOutSize;
+	SceInt32 streamOffset;
+	SceInt32 ret;
+	t_displayBuffer *pDisp = NULL;
+	t_ringBuffer *pRing = NULL;
+	t_soundBuffer *pSound = NULL;
+	t_avSyncControl *pAvSync = NULL;
+	t_conditionCtrl *pCtrl = NULL;
+	t_mpegStreamData *pStreamData;
+	SceMpegHandle avcEsBuf = NULL;
+	SceChar8 *pPSPStream = NULL;
+	SceChar8 *pWorkBuf = NULL;
+	SceChar8 *pAudioBuf = NULL;
+	SceUID exit_cb;
+	int i;
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011920);
+	pStream[0] = NULL; pStream[1] = NULL;
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011948);
+	exit_cb = sceKernelCreateCallback("ExitGame", exit_func, &pCtrl);
+	if (exit_cb <= 0) {
+		printf("fatal error: sceKernelCreateCallback() 0x%x\n", exit_cb);
+		goto term4;
+	}
+	sceKernelRegisterExitCallback(exit_cb);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011954);
+	if (strstr(argv[0], "host0:") == NULL) {
+		strcpy(local_host, "disc0:/PSP_GAME/USRDIR/");
+		strcpy(filename, "disc0:/PSP_GAME/USRDIR/ppttm/demo01.pmf");
+	} else {
+		strcpy(local_host, "host0:");
+		strcpy(filename, "host0:ppttm/demo01.pmf");
+	}
+	printf("mode %s\n", local_host);
+	puts(filename);
+	sceKernelPowerTick(6);
+	audioFlag = 1;
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_0001195C);
+	for (i = 0; i < argc; i++) {
+		if (strcmp("-off", argv[i]) == 0)
+			audioFlag = 0;
+		else if (strstr(argv[i], ".pmf") != NULL || strstr(argv[i], ".PMF") != NULL)
+			strcpy(filename, argv[i]);
+		printf("arg %s\n", argv[i]);
+	}
+	printf("check: %s\n", filename);
+	/* LoadExec argument lists: double-NUL terminated */
+	if (strstr(filename, "op") != NULL)
+		strcpy(ret_exec_com, "op\0\0");
+	if (strstr(filename, "ed") != NULL)
+		strcpy(ret_exec_com, "ed\0\0");
+	if (strstr(filename, "staff") != NULL)
+		strcpy(ret_exec_com, "staff\0");
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011964);
+	if (strFileAssign(&strFile, filename) < 0) {
+		puts("fatal error : strFileAssign()");
+		goto term4;
+	}
+	ret = loadModuleVideo();
+	if (ret != 0) {
+		printf("fatal error : loadModuleVideo() 0x%x\n", ret);
+		goto term4;
+	}
+	ret = sceMpegInit();
+	if (ret != 0) {
+		printf("fatal error : sceMpegInit() 0x%x\n", ret);
+		goto term3;
+	}
+	bufferSize = sceMpegRingbufferQueryMemSize(960);
+	if (bufferSize < 0) {
+		printf("fatal error : sceMpegRingbufferQueryMemSize 0x%x\n", bufferSize);
+		goto term3;
+	}
+	workSize = sceMpegQueryMemSize(0);
+	if (workSize < 0) {
+		printf("fatal error : sceMpegQueryMemSize 0x%x\n", workSize);
+		goto term3;
+	}
+	pPSPStream = malloc(bufferSize);
+	if (pPSPStream == NULL) {
+		puts("fatal error : malloc pPSPStream");
+		goto term3;
+	}
+	pWorkBuf = malloc(workSize);
+	if (pWorkBuf == NULL) {
+		printf("fatal error : malloc pWorkBuf\n;");
+		goto term3;
+	}
+	ret = sceMpegRingbufferConstruct(&ringbuf, 960, pPSPStream, bufferSize, ringbufferCallBack, &strFile);
+	if (ret != 0) {
+		printf("fatal error : sceMpegRingbufferConstruct() 0x%x\n", ret);
+		goto term3;
+	}
+	ret = sceMpegCreate(&mpeg, pWorkBuf, workSize, &ringbuf, 512, 0, 0);
+	if (ret != 0) {
+		printf("fatal error : sceMpegCreate() 0x%x\n", ret);
+		goto term3;
+	}
+	if (strFileOpenCB(&strFile, filename, 1) < 0) {
+		puts("fatal error : strFileOpen()");
+		goto term3;
+	}
+	if (readHeader(&mpeg, &strFile, &fileSize, &streamOffset) != 0) {
+		puts("fatal error : readHeader");
+		goto term3;
+	}
+	pStream[0] = sceMpegRegistStream(&mpeg, 0, 0);
+	if (pStream[0] == NULL) {
+		puts("fatal error : sceMpegRegistStream() AVC");
+		goto term3;
+	}
+	if (audioFlag == 1) {
+		pStream[1] = sceMpegRegistStream(&mpeg, 1, 0);
+		if (pStream[1] == NULL) {
+			puts("fatal error : sceMpegRegistStream() ATRAC");
+			goto term3;
+		}
+	}
+	avcEsBuf = sceMpegMallocAvcEsBuf(&mpeg);
+	if (avcEsBuf == NULL) {
+		puts("fatal error : sceMpegMallocAvcEsBuf()");
+		goto term3;
+	}
+	ret = sceMpegInitAu(&mpeg, avcEsBuf, &avcAu);
+	if (ret != 0) {
+		printf("fatal error : sceMpegInitAu() AVC 0x%x\n", ret);
+		goto term3;
+	}
+	if (audioFlag == 1) {
+		ret = sceMpegQueryAtracEsSize(&mpeg, &audioEsSize, &audioOutSize);
+		if (ret != 0) {
+			printf("fatal error : sceMpegQueryAtracEsSize() 0x%x\n", ret);
+			goto term3;
+		}
+		pAudioBuf = memalign(64, audioEsSize);
+		if (pAudioBuf == NULL) {
+			puts("fatal error : memalign audioEsSize");
+			goto term3;
+		}
+		ret = sceMpegInitAu(&mpeg, pAudioBuf, &atracAu);
+		if (ret != 0) {
+			printf("fatal error : sceMpegInitAu() 0x%x\n", ret);
+			goto term3;
+		}
+	}
+	sceCtrlSetSamplingMode(0);
+	pStreamData = malloc(sizeof(t_mpegStreamData));
+	if (pStreamData == NULL)
+		goto term2;
+	decode_setStreamData(pStreamData, pStream[0], &avcAu, pStream[1], &atracAu);
+	pCtrl = malloc(sizeof(t_conditionCtrl));
+	if (pCtrl == NULL)
+		goto term2;
+	if (control_create(pCtrl) < 0) {
+		puts("fatal error : control_create() ");
+		goto term2;
+	}
+	pDisp = malloc(sizeof(t_displayBuffer));
+	if (pDisp == NULL)
+		goto term2;
+	if (dispbuf_create(pDisp, 0x88000, 4, pCtrl) < 0) {
+		puts("fatal error : displayCreate()");
+		goto term2;
+	}
+	if (audioFlag == 1) {
+		pSound = malloc(sizeof(t_soundBuffer));
+		if (pSound == NULL)
+			goto term2;
+		if (soundbuf_create(pSound, audioOutSize, 4, pCtrl) < 0) {
+			puts("fatal error soundbuf_create()");
+			goto term2;
+		}
+	}
+	pRing = malloc(sizeof(t_ringBuffer));
+	if (pRing == NULL)
+		goto term2;
+	if (read_create(pRing, &ringbuf, pCtrl) < 0) {
+		puts("fatal error read_create()");
+		goto term2;
+	}
+	pAvSync = malloc(sizeof(t_avSyncControl));
+	if (pAvSync == NULL)
+		goto term2;
+	if (avsync_create(pAvSync, pDisp, pSound, 6) < 0) {
+		puts("fatal error avsync_create()");
+		goto term2;
+	}
+	sceKernelChangeThreadPriority(sceKernelGetThreadId(), 0x3F);
+	dispThread = sceKernelCreateThread("displayThread", dispbuf_func, 0x3E, 0x800, 0, NULL);
+	readThread = sceKernelCreateThread("readThread", read_func, 0x40, 0x800, 0, NULL);
+	if (audioFlag == 1)
+		soundThread = sceKernelCreateThread("soundThread", soundbuf_func, 0x3D, 0x800, 0, NULL);
+	playInfo.playMode = 0;
+	for (;;) {
+		{
+			extern SceInt32 count __asm__("D_000132C8");  /* static SceInt32 count (the module's .bss is asm) */
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_0001196C);
+			if (count != 0) {
+				puts("END.....");
+				goto term1;
+			}
+			printf("********** PlayMovie (%d) **********\n", count++);
+		}
+		if (strFileLseek(&strFile, streamOffset, 0) < 0) {
+			puts("fatal error : strFileLseek()");
+			goto term1;
+		}
+		if (audioFlag == 1)
+			soundbuf_reset(pSound);
+		dispbuf_reset(pDisp);
+		read_reset(pRing, fileSize);
+		avsync_reset(pAvSync);
+		control_reset(pCtrl);
+		if (audioFlag == 1)
+			sceKernelStartThread(soundThread, 4, &pAvSync);
+		sceKernelStartThread(dispThread, 4, &pAvSync);
+		sceKernelStartThread(readThread, 4, &pRing);
+		ret = playMovie(&mpeg, &ringbuf, pStreamData, pRing, pAvSync, pCtrl);
+		if (ret == 0) {
+			if (audioFlag == 1)
+				sceKernelWaitThreadEnd(soundThread, NULL);
+			sceKernelWaitThreadEnd(dispThread, NULL);
+			sceKernelWaitThreadEnd(readThread, NULL);
+		} else if (ret < 0) {
+			puts("fatal error: playMovie()");
+			goto term1;
+		} else if (playInfo.playMode == 1) {
+			if (audioFlag == 1)
+				sceKernelWaitThreadEnd(soundThread, NULL);
+			sceKernelWaitThreadEnd(dispThread, NULL);
+			sceKernelWaitThreadEnd(readThread, NULL);
+			if (sceMpegFlushAllStream(&mpeg) != 0) {
+				puts("fatal error : sceMpegFlushAllStream()");
+				goto term1;
+			}
+			playInfo.playMode = 0;
+		} else if (playInfo.playMode == 10) {
+			goto term1;
+		}
+	}
+term1:
+	puts("term1");
+	sceKernelPowerTick(0);
+	if (audioFlag == 1)
+		sceKernelWaitThreadEnd(soundThread, NULL);
+	sceKernelWaitThreadEnd(dispThread, NULL);
+	sceKernelWaitThreadEndCB(readThread, NULL);
+	if (audioFlag == 1)
+		sceKernelDeleteThread(soundThread);
+	sceKernelDeleteThread(dispThread);
+	sceKernelDeleteThread(readThread);
+term2:
+	puts("term2");
+	if (pRing != NULL) {
+		read_delete(pRing);
+		free(pRing);
+		pRing = NULL;
+	}
+	if (pAvSync != NULL) {
+		avsync_delete(pAvSync);
+		free(pAvSync);
+		pAvSync = NULL;
+	}
+	if (pSound != NULL) {
+		soundbuf_delete(pSound);
+		free(pSound);
+	}
+	if (pDisp != NULL) {
+		dispbuf_delete(pDisp);
+		free(pDisp);
+	}
+	if (pCtrl != NULL) {
+		control_delete(pCtrl);
+		free(pCtrl);
+		pCtrl = NULL;
+	}
+	if (pStreamData != NULL)
+		free(pStreamData);
+term3:
+	puts("term3");
+	if (audioFlag == 1) {
+		if (pAudioBuf != NULL)
+			free(pAudioBuf);
+	}
+	if (avcEsBuf != NULL)
+		sceMpegFreeAvcEsBuf(&mpeg, avcEsBuf);
+	if (pStream[0] != NULL) {
+		sceMpegUnRegistStream(&mpeg, pStream[0]);
+		pStream[0] = NULL;
+	}
+	if (audioFlag == 1) {
+		if (pStream[1] != NULL) {
+			sceMpegUnRegistStream(&mpeg, pStream[1]);
+			pStream[1] = NULL;
+		}
+	}
+	strFileClose(&strFile);
+	sceMpegDelete(&mpeg);
+	sceMpegRingbufferDestruct(&ringbuf);
+	sceMpegFinish();
+	if (pWorkBuf != NULL)
+		free(pWorkBuf);
+	if (pPSPStream != NULL)
+		free(pPSPStream);
+	unloadModuleVideo();
+term4:
+	puts("term4");
+	strFileUnassign(&strFile);
+	sceKernelCheckCallback();
+	if (exit_cb > 0)
+		sceKernelDeleteCallback(exit_cb);
+	puts("program end");
+	{
+		int i;
+		char *g_data;
+		SceKernelLoadExecParam execParam;
+		char retprxname[256];
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011974);
+		g_data = ret_exec_com;
+		for (i = 0; g_data[i] != '\0' || g_data[i + 1] != '\0'; i++)
+			;
+		execParam.size = sizeof(execParam);
+		execParam.args = i + 1;
+		execParam.argp = g_data;
+		execParam.key = NULL;
+		strcpy(retprxname, local_host);
+		strcat(retprxname, "lin2.psp.prx");
+		sceKernelLoadExec(retprxname, &execParam);
+	}
+	return 0;
+}
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011980);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011984);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011988);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011990);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011998);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_000119A0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_000119A8);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_000119D0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_000119F4);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011A28);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011A50);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011A70);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011AA4);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011AC8);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011AE4);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011B00);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011B28);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011B50);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011B78);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011B98);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011BB8);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011BD4);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011BF0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C00);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C0C);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C18);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C40);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C48);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C50);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C58);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C60);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C6C);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011C7C);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011CA4);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011CC0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011CE0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011CEC);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011D0C);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011D3C);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011D60);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011D84);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011DB0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011DD0);
 
-INCLUDE_RODATA("tmp/asm/talkman/kids_mpegstr/nonmatchings/main", D_00011DF0);
+
+
+
+
+
+
+
 
 int startCheck(t_avSyncControl *pAvSync, t_ringBuffer *pRingCtrl, t_conditionCtrl *pCtrl) {
     int var_a0;
@@ -553,7 +815,6 @@ error:
 
 long long strFileLseek(StrFile *file, long long offset, SceInt32 whence);
 SceInt32 strFileReadCB(StrFile *file, void *buff, SceSize size);
-extern const char D_00011CC0[];
 
 const char D_00011EEC[] = "fatal error : sceMpegQueryStreamOffset()";
 const char D_00011F18[] = "fatal error : sceMpegQueryStreamSize()";
@@ -589,7 +850,7 @@ static SceInt32 readHeader(SceMpeg *pMpeg, StrFile *pStrFile, SceInt32 *pFilesiz
 	}
 
 	if (strFileLseek(pStrFile, 0, 0) < 0) {
-		puts(D_00011CC0);
+		puts("fatal error : strFileLseek()");
 		ret = -1;
 		goto term;
 	}
