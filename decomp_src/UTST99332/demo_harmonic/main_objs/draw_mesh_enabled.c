@@ -80,13 +80,18 @@ void scene::DrawFuncNonIndex::draw(vertex_formats::T2F_C4UB_N3F_V3F *v, const sg
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved10VertexDataD1Ev);
+SGL_LINKONCE_BEGIN
+inline scene::MeshDataInterleaved::VertexData::~VertexData()
+{
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved10VertexDataD0Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved10SharedDataD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved10SharedDataD0Ev);
+inline scene::MeshDataInterleaved::SharedData::~SharedData()
+{
+    if (_p6C)
+        delete _p6C;
+    _p6C = 0;
+}
+SGL_LINKONCE_END
 
 /* the original's .gnu.linkonce.t order */
 DEMO_LINKONCE_ORDER(DEMO_LINKONCE(_ZN3sgl14PrimitiveIndexIsEC1Ev)

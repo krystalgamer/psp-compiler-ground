@@ -585,6 +585,7 @@ public:
 class VertexArray {
 public:
     VertexArray();
+    ~VertexArray() {}
     void use(Pass);
     void extractFrom(const MeshData &);
     void extractFrom(const MeshData &, std::vector<short>);
@@ -639,15 +640,17 @@ struct MeshDataInterleaved::SharedData : common::shared_object_base {
         int _f0, _f4, _f8, _fC;
     };
     SharedData() : _f14(false), _f64(false), _f65(false), _f66(false), _f67(false), _p6C(0) {}
+    virtual ~SharedData();
     std::vector<sh::VectorRGB> _radiance;   /* 0x8 */
     bool _f14;                              /* 0x14 */
     Block _b18, _b28, _b38;                 /* 0x18 */
     sgl::PrimitiveIndex<short> _index;      /* 0x48 */
     bool _f64, _f65, _f66, _f67;            /* 0x64 */
     int _f68;
-    void *_p6C;                             /* 0x6C (deleted by the dtor) */
+    DrawFunc *_p6C;                         /* 0x6C */
 };
 struct MeshDataInterleaved::VertexData : common::shared_object_base {
+    virtual ~VertexData();
     VertexArray _va;                        /* 0x8 */
 };
 
