@@ -294,7 +294,47 @@ void resInitInst(int inst, ResHdrI *h)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FBC4C);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", resReadLocal);
+extern unsigned char D_000FBCA0, D_000FBCB8;
+void *resArg(int *r, unsigned int i);
+char *resReadLocal(int *d, char *p)
+{
+	int *h = (int *)d[0];
+	ResStrFn *tbl = (ResStrFn *)d[2];
+	char *hdr = (char *)h[1];
+	int *e = *(int **)(hdr + 0x10);
+	unsigned int i;
+	char *old;
+
+	for (i = 0; i < *(unsigned int *)(hdr + 0x14); i++) {
+		if (sceKernelGetGPI() & 1)
+			consPrintf(&D_000FBC4C, i);
+		if (e[2] == 0) {
+			if (sceKernelGetGPI() & 1)
+				consPrintf("0x%08x : 0x%08x : - Reserve -\n", p, e[1]);
+			e[0] = (int)p;
+			p = (char *)(((int)(p + e[1]) + 15) & ~15);
+		} else if (h[3] & 3) {
+			if (sceKernelGetGPI() & 1)
+				consPrintf("0x%08x : 0x%08x : %s.%s\n", e[0], e[1], resArg(e, 0), resArg(e, 1));
+		} else {
+			e[1] = fileReadPath(e[0], (int)p);
+			e[0] = (int)p;
+			p = (char *)(((int)(p + e[1]) + 15) & ~15);
+		}
+		if (tbl != NULL) {
+			old = p;
+			p = (char *)(((int)tbl[0](0, e, old) + 15) & ~15);
+			if (p == NULL)
+				p = old;
+			if (p < old)
+				consPrintf(&D_000FBA08, &D_000FB9F8, 0x259, "resReadLocal", &D_000FBCA0);
+		}
+		e += 8;
+	}
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FBCB8);
+	return p;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FBCA0);
 
