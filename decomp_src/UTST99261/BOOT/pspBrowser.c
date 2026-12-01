@@ -128,6 +128,24 @@ int OS_thread_mutex_init(int m, int a);
 int sprintf(char *buf, const char *fmt, ...);
 extern char D_00130210[];
 int pspBrowserEventCallback();
+typedef struct PSPDLGREQ {
+    struct PSPDLGREQ *next;
+    int type;               /* 0x4 */
+    u8 msg[0x28];           /* 0x8 */
+    int ok;                 /* 0x30 */
+    char *s1;               /* 0x34 */
+    char *s2;               /* 0x38 */
+} PSPDLGREQ;
+int ESP_terminateCore(void);
+int ESP_loadPage(char *url, int a, int b, int c);
+int ESP_abortLoading(void);
+int zWindImageSet(void *image);
+int zWindUpdate(void);
+int zWindLocateSet(int x, int y);
+int ESP_setInputData(void *data);
+int ESP_setModelessDialogReply(void *msg, void *reply);
+int ESP_downloadURL(char *url, char *path);
+int ESP_submitForm(char *a, char *b, char *c);
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", D_00130210);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", D_00130214);
@@ -715,7 +733,309 @@ int pspBrowserExec(PSPBROWSER_INPUT *in) {
     return pspBrowserInstance.unk8;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", pspBrowserSetState);
+int pspBrowserSetState(int state, void *param)
+{
+    int rgb[4];
+    char **arg;
+    PSPDLGREQ *d;
+    char *p1;
+    char *p2;
+    char *q1;
+    char *q2;
+    int r;
+    char *url;
+    char *s;
+    PSPBROWSER_INSTANCE *b;
+    PSPDLGREQ *next;
+    char *color;
+    char **a19;
+    char **a20;
+
+    if (pspBrowserInstance.unk0 == 0)
+        return -5;
+    switch (state) {
+    case 0x18:
+        url = param;
+        if (url == NULL)
+            return -1;
+        if (pspBrowserInstance.unk0 == 1) {
+            if (pspBrowserInstance.unk10 != NULL)
+                ESP_free(pspBrowserInstance.unk10);
+            pspBrowserInstance.unk10 = ESP_malloc(strlen(url) + 1);
+            if (pspBrowserInstance.unk10 == NULL)
+                return -1;
+            strcpy(pspBrowserInstance.unk10, url);
+            break;
+        }
+        r = ESP_loadPage(url, 0, 0, 0);
+        goto check;
+    case 2:
+        if (ESP_hasPreviousHistory() == 0)
+            return -1;
+        r = ESP_moveHistory(-1);
+        goto check;
+    case 3:
+        if (ESP_hasNextHistory() == 0)
+            return -1;
+        r = ESP_moveHistory(1);
+        goto check;
+    case 4:
+        r = ESP_reloadPage(0);
+        goto check;
+    case 1:
+        if (pspBrowserInstance.flags & 0x400000) {
+            pspBrowserInstance.flags = (pspBrowserInstance.flags | 0x1000000) & ~0x400000;
+            goto ok;
+        }
+        if (pspBrowserInstance.flags & 0x800000) {
+            if (pspBrowserInstance.flags & 4)
+                pspBrowserInstance.flags |= 0x1000000;
+            pspBrowserInstance.flags &= ~0x800000;
+        }
+        r = ESP_abortLoading();
+        goto done;
+    case -1:
+        if (pspBrowserInstance.unk0 == 1) {
+            pspBrowserInstance.unk0 = 5;
+            break;
+        }
+        r = ESP_terminateCore();
+check:
+        if (r != 0)
+            return -1;
+        pspBrowserInstance.flags &= ~8;
+        break;
+    case 9:
+        d = param;
+        if (d == NULL)
+            return -1;
+        if (ESP_setBgColor((char *)d) != 0)
+            return -1;
+        esp_colorValueToRGB(rgb, esp_colorNameToValue((char *)d));
+        if (GUI_Component_setColor((GUIWIDGET *)pspBrowserInstance.widget, rgb, rgb) < 0)
+            return -1;
+        r = ESP_reloadPage(1);
+        goto done;
+    case 11:
+        s = param;
+        if (s == NULL)
+            return -1;
+        r = ESP_setUnitId(s);
+        goto done;
+    case 12:
+        s = param;
+        if (s == NULL)
+            return -1;
+        r = zWindImageSet(s);
+        goto done;
+    case 23:
+        if (zWindUpdate() != 0)
+            return -1;
+        pspBrowserInstance.flags &= ~0x200;
+        break;
+    case 16:
+        s = param;
+        if (!(pspBrowserInstance.flags & 0x100))
+            return -1;
+        if (ESP_setInputData(s) != 0)
+            return -1;
+        pspBrowserInstance.flags &= ~0x100;
+        break;
+    case 17:
+        d = (PSPDLGREQ *)pspBrowserInstance.unkA8;
+        if (d == NULL)
+            return -1;
+        if (d->type != 0x400)
+            return -1;
+        if (!(pspBrowserInstance.flags & 0x400))
+            return -1;
+        d->ok = 1;
+        goto reply;
+    case 18:
+        s = param;
+        if (s == NULL)
+            return -1;
+        d = (PSPDLGREQ *)pspBrowserInstance.unkA8;
+        if (d == NULL)
+            return -1;
+        if (d->type != 0x800)
+            return -1;
+        if (!(pspBrowserInstance.flags & 0x800))
+            return -1;
+        d->ok = *(int *)s == 0;
+        goto reply;
+    case 19:
+        a19 = param;
+        if (a19 == NULL)
+            return -1;
+        d = (PSPDLGREQ *)pspBrowserInstance.unkA8;
+        if (d == NULL)
+            return -1;
+        if (d->type != 0x1000)
+            return -1;
+        if (!(pspBrowserInstance.flags & 0x1000))
+            return -1;
+        d->ok = a19[1] == NULL;
+        if (d->ok == 1) {
+            p1 = (char *)ESP_malloc(a19[0] != NULL ? strlen(a19[0]) + 1 : 1);
+            if (p1 != NULL) {
+                strcpy(p1, a19[0] != NULL ? a19[0] : D_00130210);
+                d->s1 = p1;
+            }
+        }
+        goto reply;
+    case 20:
+        a20 = param;
+        if (a20 == NULL)
+            return -1;
+        d = (PSPDLGREQ *)pspBrowserInstance.unkA8;
+        if (d == NULL)
+            return -1;
+        if (d->type != 0x2000)
+            return -1;
+        if (!(pspBrowserInstance.flags & 0x2000))
+            return -1;
+        d->ok = a20[2] == NULL;
+        if (d->ok == 1) {
+            q1 = (char *)ESP_malloc(a20[0] != NULL ? strlen(a20[0]) + 1 : 1);
+            q2 = (char *)ESP_malloc(a20[1] != NULL ? strlen(a20[1]) + 1 : 1);
+            if (q1 != NULL) {
+                strcpy(q1, a20[0] != NULL ? a20[0] : D_00130210);
+                d->s1 = q1;
+            }
+            if (q2 != NULL) {
+                strcpy(q2, a20[1] != NULL ? a20[1] : D_00130210);
+                d->s2 = q2;
+            }
+        }
+        goto reply;
+    case 21:
+        d = (PSPDLGREQ *)pspBrowserInstance.unkA8;
+        if (d == NULL)
+            return -1;
+        if (d->type != 0x4000)
+            return -1;
+        if (!(pspBrowserInstance.flags & 0x4000))
+            return -1;
+        d->ok = 1;
+        goto reply;
+    case 22:
+        s = param;
+        if (s == NULL)
+            return -1;
+        d = (PSPDLGREQ *)pspBrowserInstance.unkA8;
+        if (d == NULL)
+            return -1;
+        if (d->type != 0x8000)
+            return -1;
+        if (!(pspBrowserInstance.flags & 0x8000))
+            return -1;
+        d->ok = *(int *)s == 0;
+reply:
+        pspBrowserInstance.unkA8 = (int)d->next;
+        if (pspBrowserInstance.unkA8 != 0)
+            pspBrowserInstance.flags |= ((PSPDLGREQ *)pspBrowserInstance.unkA8)->type;
+        pspBrowserInstance.flags &= ~d->type;
+        r = ESP_setModelessDialogReply(d->msg, &d->ok);
+        ESP_free((signed char *)d);
+        goto done;
+    case 32:
+        if (!(pspBrowserInstance.flags & 0x10000))
+            return -1;
+        pspBrowserInstance.flags = (pspBrowserInstance.flags | 0x20000) & ~0x10000;
+        break;
+    case 33:
+        arg = param;
+        if (arg == NULL)
+            return -1;
+        if (pspBrowserInstance.flags & 4)
+            return -1;
+        if (pspBrowserInstance.flags & 0x3C0000)
+            return -1;
+        if (ESP_downloadURL(arg[0], arg[1]) != 0)
+            return -1;
+        pspBrowserInstance.flags = (pspBrowserInstance.flags | 0x40000) & ~0x30000;
+        pspBrowserInstance.flags &= ~8;
+        break;
+    case 34:
+        if (!(pspBrowserInstance.flags & 0x70000))
+            return -1;
+        pspBrowserInstance.flags &= ~0x30000;
+        if (pspBrowserInstance.flags & 0x40000) {
+            if (ESP_abortLoading() != 0)
+                return -1;
+            pspBrowserInstance.flags = (pspBrowserInstance.flags | 0x80000) & ~0x40000;
+            break;
+        }
+        if (pspBrowserInstance.unkD0 == NULL)
+            break;
+        ESP_free(pspBrowserInstance.unkD0[0]);
+        ESP_free(pspBrowserInstance.unkD0[1]);
+        ESP_free((signed char *)pspBrowserInstance.unkD0);
+        pspBrowserInstance.unkD0 = NULL;
+        break;
+    case 35:
+        if (!(pspBrowserInstance.flags & 0x300000))
+            return -1;
+        pspBrowserInstance.flags &= ~0x3F0000;
+        if (pspBrowserInstance.unkD0 == NULL)
+            break;
+        ESP_free(pspBrowserInstance.unkD0[0]);
+        ESP_free(pspBrowserInstance.unkD0[1]);
+        ESP_free((signed char *)pspBrowserInstance.unkD0);
+        pspBrowserInstance.unkD0 = NULL;
+        break;
+    case 36:
+        if (!(pspBrowserInstance.flags & 0x200000))
+            return -1;
+        pspBrowserInstance.flags &= ~0x3F0000;
+        if (pspBrowserInstance.unkD0 == NULL)
+            break;
+        ESP_free(pspBrowserInstance.unkD0[0]);
+        ESP_free(pspBrowserInstance.unkD0[1]);
+        ESP_free((signed char *)pspBrowserInstance.unkD0);
+        pspBrowserInstance.unkD0 = NULL;
+        break;
+    case 30:
+        arg = param;
+        if (arg == NULL)
+            return -1;
+        if (pspBrowserInstance.flags & 4)
+            return -1;
+        if (pspBrowserInstance.flags & 0x3C00000)
+            return -1;
+        if (ESP_submitForm(arg[0], arg[1], arg[2]) != 0)
+            return -1;
+        pspBrowserInstance.flags = (pspBrowserInstance.flags | 0x400000) & ~8;
+        break;
+    case 31:
+        if (!(pspBrowserInstance.flags & 0x2000000))
+            return -1;
+        pspBrowserInstance.flags &= ~0x3C00000;
+        break;
+    case 10:
+        arg = param;
+        if (arg == NULL)
+            return -1;
+        r = zWindLocateSet((int)arg[0], (int)arg[1]);
+done:
+        if (r != 0)
+            return -1;
+        break;
+    case 25:
+        if (!(pspBrowserInstance.flags & 0x4000000))
+            return -1;
+        if (ESP_terminateCore() != 0)
+            return -1;
+        pspBrowserInstance.unk0 = 3;
+        pspBrowserInstance.flags &= ~0x4000000;
+        break;
+    default:
+        return -1;
+    }
+ok:
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", pspBrowserGetState);
 
