@@ -24,7 +24,40 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegi
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", RegisterChildStructure);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", NetIRegisterStructure);
+void RegisterChildStructure();
+int NetIRegisterStructure(int *out, char *name, int sz)
+{
+    char *st;
+    char *f;
+    unsigned int i = 0, j;
+
+    if (out == NULL) return 0x17;
+    if (name == NULL) return 0x17;
+    if (sz <= 0) return 0x17;
+    if (*(unsigned int *)(gObjectInterfacePtr + 0x110) >= *(unsigned int *)(gObjectInterfacePtr + 0xF8)) return 8;
+    st = *(char **)(gObjectInterfacePtr + 0x16C) + *(unsigned int *)(gObjectInterfacePtr + 0x110) * 0x30;
+    if (st == NULL) return 10;
+    *(int *)(st + 0) = sz;
+    *(int *)(st + 4) = 0;
+    strncpy(st + 8, name, 0x20);
+    for (; i < GlobalObjectFieldCount; i++) {
+        if (*(unsigned int *)(st + 4) >= *(unsigned int *)(gObjectInterfacePtr + 0xFC)) return 8;
+        f = *(char **)(gObjectInterfacePtr + 0x168) + ((int *)GlobalObjectFieldList)[i] * 32;
+        if (f == NULL) continue;
+        if (*(int *)(f + 0xC) >= 16) {
+            for (j = 0; j < *(unsigned int *)(f + 8); j++)
+                RegisterChildStructure(st, *(char **)(gObjectInterfacePtr + 0x16C) + (*(int *)(f + 0xC) - 16) * 0x30, *(int *)f);
+        } else {
+            (*(int **)(st + 0x2C))[*(unsigned int *)(st + 4)] = *(int *)f;
+            (*(char ***)(st + 0x28))[*(unsigned int *)(st + 4)] = f;
+            (*(unsigned int *)(st + 4))++;
+        }
+    }
+    *out = *(int *)(gObjectInterfacePtr + 0x110);
+    (*(int *)(gObjectInterfacePtr + 0x110))++;
+    rt_memory_free(&GlobalObjectFieldList);
+    return 0;
+}
 
 typedef struct { unsigned int id; long x; } DmeObjFilterId;
 typedef struct { int (*fn)(); void *arg; } DmeObjFilter;
