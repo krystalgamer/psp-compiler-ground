@@ -337,7 +337,39 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD03C);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD048);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeMdl);
+extern unsigned char D_000FD068, D_000FCFD0;
+int _i3dMakeMdl(int *, int);
+int i3dMakeMdl(char *r)
+{
+	int n, res, i, ret;
+	int *tbl, *p;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCDE0, "i3dMakeMdl");
+	}
+	if (r == NULL) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x355, "i3dMakeMdl", &D_000FD060);
+	}
+	if (M2C_FIELD(r, unsigned char *, 0x19) != 5) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x356, "i3dMakeMdl", &D_000FD068);
+	}
+	n = M2C_FIELD(r, int *, 4);
+	res = M2C_FIELD(r, unsigned char *, 0x18) & 0xF;
+	tbl = M2C_FIELD(r, int **, 0);
+	p = (int *)_memAlloc(n * 4, &D_000FCCA8, 0x35F);
+	i = 0;
+	if (p == NULL) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x362, "i3dMakeMdl", &D_000FCFD0);
+	}
+	for (; i < n; i++)
+		p[i] = resGetDatLocal(res, tbl[i]);
+	ret = _i3dMakeMdl(p, n);
+	_memFree((int)p, &D_000FCCA8, 0x36A);
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCE38);
+	}
+	return ret;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD060);
 
