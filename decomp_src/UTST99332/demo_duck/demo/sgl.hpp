@@ -583,7 +583,7 @@ public:
         bool zero_length() const;
         Vertex a;
         Vertex b;                   /* 0x30 */
-        math::vector_xyzw c;        /* 0x60 */
+        Normal c;                   /* 0x60 */
     };
     LineSet();
     void begin(LineMode);
@@ -1167,6 +1167,7 @@ public:
     void bvtree_trace(BVH::Node *, Ray &);
     void dumb_trace(Ray &);
     void trace(Ray &);
+    Color shade(Ray &);
     Mesh _mesh;
     math::vector_xyzw _testLight;   /* 0xA0 */
     std::vector<Triangle> _triangles;   /* 0xB0 */
@@ -1256,13 +1257,15 @@ public:
     void load();
     void saveVertexSHAsCubeMap(const char *, unsigned int, unsigned int);
     sgl::RT _rt;
-    char _p22C[0x2FC - 0x22C];
+    VectorRGB _light;                   /* 0x22C: the light's SH coefficients (draw_with_sh) */
+    char _p25C[0x2FC - 0x25C];
     SphereSampling _sampling;           /* 0x2FC */
     bool _processed;                    /* 0x334 */
     VertexData _vdata;                  /* 0x338 */
     sgl::VarlenListsList _adj_tri_lists;   /* 0x370: per-position adjacent triangles (make_adj_tri_lists) */
     char _p38C[0x3C8 - 0x38C];
     std::string _name;                  /* 0x3C8 */
+    float _sh_scale;                    /* 0x3CC */
 };
 #if SGL_LINKONCE_PerVertexData
 SGL_LINKONCE_BEGIN

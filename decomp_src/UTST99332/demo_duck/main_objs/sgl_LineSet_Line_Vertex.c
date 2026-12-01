@@ -46,7 +46,63 @@ void sgl::LineSet::invert_normal_vectors()
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_LineSet_Line_Vertex", _ZN3sgl7LineSet19calc_normal_vectorsEf);
+extern const char D_0016E060[], D_0016E088[], D_0016E08C[], D_0016E0A4[], D_0016E0BC[], D_0016E0C8[];
+extern const char calc_normal_vectors_name[] __asm__("_ZZN3sgl7LineSet19calc_normal_vectorsEfE19__PRETTY_FUNCTION__");
+#define LS_WARN(c, text, line) \
+    do if (!(c)) { \
+        common::common_internal::assert_display(D_0016E060, text, D_0016E070, calc_normal_vectors_name, line, D_0016E088); \
+        common::common_internal::on_warning(); \
+    } while (0)
+static inline float ls_y(const math::vector_xyzw &v) { return v.y; }
+static inline bool ls_same(const math::vector_xyzw &a, const math::vector_xyzw &b)
+{
+    return fabsf(a.x - b.x) < 0.00001f && fabsf(a.y - b.y) < 0.00001f && fabsf(a.z - b.z) < 0.00001f;
+}
+
+void sgl::LineSet::calc_normal_vectors(float crease)
+{
+    std::vector<Line> &lines = _lines;
+    int n = lines.size();
+    int k = 0;
+    for (int i = 0; i != n; i++) {
+        if (!_lines[i].zero_length()) {
+            _lines[k] = _lines[i];
+            k++;
+        } else
+            std::cout << D_0016E0BC << i << D_0016E0C8 << std::endl;
+    }
+    if (k != n)
+        lines.resize(k);
+    if (_lines.empty())
+        return;
+    _f74 = ls_same(_lines.front().a.p, _lines.back().b.p);
+    const math::vector_xyzw up(0, 1.0f, 0, 0);
+    for (std::vector<Line>::iterator i = _lines.begin(); i != _lines.end(); ++i) {
+        LS_WARN(ls_y(i->a.p) == 0.f, D_0016E08C, 75);
+        LS_WARN(ls_y(i->b.p) == 0.f, D_0016E0A4, 76);
+        math::vector_xyzw d = math::normalize(i->b.p - i->a.p);
+        i->c = Normal(math::normalize(math::cross(d, up)));
+    }
+    for (std::vector<Line>::iterator i = _lines.begin(); i != _lines.end(); ++i)
+        i->a.m = i->b.m = i->c;
+    if (_negate_normals)
+        invert_normal_vectors();
+    for (std::vector<Line>::iterator i = _lines.begin(); i != _lines.end(); ++i) {
+        std::vector<Line>::iterator j = i + 1;
+        if (j == _lines.end()) {
+            if (!_f74)
+                break;
+            j = _lines.begin();
+        }
+        if (math::length(i->b.m) == 0 || math::length(j->a.m) == 0)
+            continue;
+        if (math::dot(i->b.m, j->a.m) > cosf(crease)) {
+            Normal n(math::normalize(i->b.m + j->a.m));
+            i->b.m = n;
+            j->a.m = n;
+        }
+    }
+}
 
 sgl::LineSet::LineSet() : _f0(0), _color(0, 0, 0, 0)
 {
