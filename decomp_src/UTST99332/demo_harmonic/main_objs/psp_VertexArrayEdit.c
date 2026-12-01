@@ -350,7 +350,47 @@ void VertexArrayEdit::Descriptor::on_format_change()
     _bytesize = offset;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/psp_VertexArrayEdit", _ZN3psp15VertexArrayEdit10Descriptor12set_bit_typeENS0_12BitGroupEnumENS0_7BitTypeE);
+extern const char D_0015EB20[], D_0015EB60[], D_0015EBA4[], D_0015EC0C[];
+extern const char PF_set_bit_type[] __asm__("_ZZN3psp15VertexArrayEdit10Descriptor12set_bit_typeENS0_12BitGroupEnumENS0_7BitTypeEE19__PRETTY_FUNCTION__");
+void VertexArrayEdit::Descriptor::set_bit_type(BitGroupEnum _Group, BitType _Type)
+{
+    /* STAND-IN: the switch's jump table stays in the module's .rodata (asm data D_0015EC3C) */
+    static void *const cases[] __attribute__((section(".discard.jtbl"))) = { &&weight, &&texcoord, &&color, &&normal, &&position };
+    extern void *const D_0015EC3C[];
+    if ((unsigned int)_Group >= 5)
+        return;
+    goto *D_0015EC3C[_Group];
+    {
+    weight:
+        VA_ASSERT(_Type == NONE ||_Type == BYTE ||_Type == SHORT ||_Type == FLOAT, D_0015EB20, VA_CPP, PF_set_bit_type, 409, D_0015EA04);
+        _bits[WA]._type = _Type;
+        _bits[WB]._type = _Type;
+        _bits[WC]._type = _Type;
+        _bits[WD]._type = _Type;
+        return;
+    texcoord:
+        VA_ASSERT(_Type == NONE ||_Type == UBYTE ||_Type == USHORT ||_Type == FLOAT, D_0015EB60, VA_CPP, PF_set_bit_type, 419, D_0015EA04);
+        _bits[S]._type = _Type;
+        _bits[T]._type = _Type;
+        return;
+    color:
+        VA_ASSERT(_Type == NONE ||_Type == USHORT_5650 ||_Type == USHORT_5551 ||_Type == USHORT_4444 ||_Type == UINT_8888, D_0015EBA4, VA_CPP, PF_set_bit_type, 428, D_0015EA04);
+        _bits[C]._type = _Type;
+        return;
+    normal:
+        VA_ASSERT(_Type == NONE ||_Type == BYTE ||_Type == SHORT ||_Type == FLOAT, D_0015EB20, VA_CPP, PF_set_bit_type, 435, D_0015EA04);
+        _bits[NX]._type = _Type;
+        _bits[NY]._type = _Type;
+        _bits[NZ]._type = _Type;
+        return;
+    position:
+        VA_ASSERT(_Type == BYTE ||_Type == SHORT ||_Type == FLOAT, D_0015EC0C, VA_CPP, PF_set_bit_type, 443, D_0015EA04);
+        _bits[PX]._type = _Type;
+        _bits[PY]._type = _Type;
+        _bits[PZ]._type = _Type;
+        return;
+    }
+}
 
 const VertexArrayEdit::Bit &VertexArrayEdit::Descriptor::getBit(BitEnum _Enum) const
 {
