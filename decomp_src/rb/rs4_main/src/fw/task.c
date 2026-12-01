@@ -316,26 +316,53 @@ int taskSendProc(int *t, int proc, int a, void *b, int c)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/task", D_000FC1C0);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/task", taskSendTag);
+int taskSendTag(int *t, int tag, int *p, int off, int a, void *b, int c)
+{
+	int *next;
+	int st, r, n;
+	if (t != NULL && t[1] == 0) {
+		consPrintf(&D_000FC070, &D_000FC058, 0x19C, "taskSendTag", &D_000FC1C0);
+		return -1;
+	}
+	n = 0;
+	if (p != NULL) {
+		do {
+			next = NULL;
+			if (off >= 0)
+				next = *(int **)((char *)p + off);
+			st = p[1];
+			if (st == 0)
+				consPrintf(&D_000FC070, &D_000FC058, 0x1A8, "taskSendTag", &D_000FC0C4);
+			if (st > 0) {
+				r = taskProc(p, a, b, c);
+				if (t != NULL)
+					taskProc(t, tag, p, r);
+				n++;
+			}
+			p = next;
+		} while (next != NULL);
+	}
+	return n;
+}
 
 int taskSendParent(int *t, int a, int b, int c)
 {
-	return taskSendTag(t, 0xA, t[4], -1, a, b, c);
+	return taskSendTag(t, 0xA, (int *)t[4], -1, a, (void *)b, c);
 }
 
 int taskSendElder(int *t, int a, int b, int c)
 {
-	return taskSendTag(t, 0xB, t[5], 0x14, a, b, c);
+	return taskSendTag(t, 0xB, (int *)t[5], 0x14, a, (void *)b, c);
 }
 
 int taskSendYoung(int *t, int a, int b, int c)
 {
-	return taskSendTag(t, 0xC, t[6], 0x18, a, b, c);
+	return taskSendTag(t, 0xC, (int *)t[6], 0x18, a, (void *)b, c);
 }
 
 int taskSendChild(int *t, int a, int b, int c)
 {
-	return taskSendTag(t, 0xD, t[7], 0x14, a, b, c);
+	return taskSendTag(t, 0xD, (int *)t[7], 0x14, a, (void *)b, c);
 }
 
 void taskSendReflexive(void *task, int a, int b, int c)
