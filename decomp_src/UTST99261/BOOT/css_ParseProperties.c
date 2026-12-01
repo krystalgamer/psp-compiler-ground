@@ -174,7 +174,105 @@ u16 *ParseURL(s16 *out, u16 *p) {
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_ParseProperties", ParseCOLOR);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_ParseProperties", ParseRECT);
+u16 *ParseRECT(s16 *out, u16 *p) {
+    u16 *r;
+    s16 *top;
+    s16 *right;
+    s16 *bottom;
+    s16 *left;
+    r = ParseIDENT(out, p, 0x86);
+    if (r == NULL) {
+        return NULL;
+    }
+    top = newCSSPrimitiveValue(1);
+    if (top == NULL) {
+        return NULL;
+    }
+    right = newCSSPrimitiveValue(1);
+    if (right == NULL) {
+        MEM_free(0, top);
+        return NULL;
+    }
+    bottom = newCSSPrimitiveValue(1);
+    if (bottom == NULL) {
+        MEM_free(0, top);
+        MEM_free(0, right);
+        return NULL;
+    }
+    left = newCSSPrimitiveValue(1);
+    if (left == NULL) {
+        MEM_free(0, top);
+        MEM_free(0, right);
+        MEM_free(0, bottom);
+        return NULL;
+    }
+    p = CSS_SkipBlanksAndComments(r);
+    if (*p == '(') {
+        p++;
+        p = CSS_SkipBlanksAndComments(p);
+    }
+    if ((r = ParseUNIT(top, p)) != NULL) {
+        p = r;
+    } else if ((p = ParseIDENT(top, p, 0xE)) == NULL) {
+        MEM_free(0, top);
+        MEM_free(0, right);
+        MEM_free(0, bottom);
+        MEM_free(0, left);
+        return NULL;
+    }
+    p = CSS_SkipBlanksAndComments(p);
+    if (*p == ',') {
+        p++;
+        p = CSS_SkipBlanksAndComments(p);
+    }
+    if ((r = ParseUNIT(right, p)) != NULL) {
+        p = r;
+    } else if ((p = ParseIDENT(right, p, 0xE)) == NULL) {
+        MEM_free(0, top);
+        MEM_free(0, right);
+        MEM_free(0, bottom);
+        MEM_free(0, left);
+        return NULL;
+    }
+    p = CSS_SkipBlanksAndComments(p);
+    if (*p == ',') {
+        p++;
+        p = CSS_SkipBlanksAndComments(p);
+    }
+    if ((r = ParseUNIT(bottom, p)) != NULL) {
+        p = r;
+    } else if ((p = ParseIDENT(bottom, p, 0xE)) == NULL) {
+        MEM_free(0, top);
+        MEM_free(0, right);
+        MEM_free(0, bottom);
+        MEM_free(0, left);
+        return NULL;
+    }
+    p = CSS_SkipBlanksAndComments(p);
+    if (*p == ',') {
+        p++;
+        p = CSS_SkipBlanksAndComments(p);
+    }
+    if ((r = ParseUNIT(left, p)) != NULL) {
+        p = r;
+    } else if ((p = ParseIDENT(left, p, 0xE)) == NULL) {
+        MEM_free(0, top);
+        MEM_free(0, right);
+        MEM_free(0, bottom);
+        MEM_free(0, left);
+        return NULL;
+    }
+    p = CSS_SkipBlanksAndComments(p);
+    if (*p == ')') {
+        p++;
+    }
+    out[0] = 0x18;
+    *(s16 **)(out + 4) = top;
+    *(s16 **)(out + 6) = right;
+    *(s16 **)(out + 8) = bottom;
+    *(s16 **)(out + 10) = left;
+    return p;
+}
 
 u16 *ParseCOUNTER(s16 *out, u16 *p) {
     u16 *r;

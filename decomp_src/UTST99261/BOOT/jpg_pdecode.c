@@ -66,6 +66,7 @@ int getBits(void *bs, int n);
 
 
 int decodeHuffmanBlock_AC_first();
+void nextByte(void *bs);
 int current_dct(JPCTX *ctx, int c, int mx, int my, int bx, int by) {
     int *coef = ctx->coef[c];
     u8 h = ctx->ci[c].h;
@@ -210,7 +211,115 @@ err:
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_pdecode", decodeHuffmanBlock_AC_subsequent);
+int decodeHuffmanBlock_AC_subsequent(JPCTX *ctx, int c, int tbl)
+{
+    int v;
+    s16 *blk = ctx->block;
+    int ss = ctx->ss;
+    int k;
+    int se = ctx->se;
+    short p1 = 1 << ctx->al;
+    short m1 = -1 << ctx->al;
+    int r;
+    int s;
+    int pos;
+    int b;
+
+    if (ctx->eobrun != 0) {
+        for (k = ss; k <= se; k++) {
+            pos = natural_order[k];
+            if (blk[pos] != 0) {
+                b = getBits(ctx->bs, 1);
+                if (b < 0) {
+                    if (b != -0xFF)
+                        goto err;
+                    nextByte(ctx->bs);
+                    ctx->marker = 1;
+                    return 1;
+                }
+                if (b != 0) {
+                    if (blk[pos] >= 0)
+                        blk[pos] += p1;
+                    else
+                        blk[pos] += m1;
+                }
+            }
+        }
+        ctx->eobrun--;
+        return 1;
+    }
+    for (k = ss; k <= se; k++) {
+        s = decodeHuffmanCode_307A4((JDCTX *)ctx, 1, tbl);
+        if (s < 0)
+            goto err;
+        r = s >> 4;
+        s &= 0xF;
+        v = 0;
+        if (s != 0) {
+            if (s != 1)
+                goto err;
+            v = getBits(ctx->bs, 1);
+            if (v < 0)
+                goto err;
+            if (v != 0)
+                v = p1;
+            else
+                v = m1;
+        } else if (r != 15) {
+            if (r != 0) {
+                v = getBits(ctx->bs, r);
+                if (v < 0) {
+                    if (v != -0xFF)
+                        goto err;
+                    nextByte(ctx->bs);
+                    ctx->marker = 1;
+                    return 1;
+                }
+            }
+            r = (1 << r) + v;
+            for (; k <= se; k++) {
+                pos = natural_order[k];
+                if (blk[pos] != 0) {
+                    b = getBits(ctx->bs, 1);
+                    if (b < 0)
+                        goto err;
+                    if (b != 0) {
+                        if (blk[pos] >= 0)
+                            blk[pos] += p1;
+                        else
+                            blk[pos] += m1;
+                    }
+                }
+            }
+            ctx->eobrun = r - 1;
+            return 1;
+        }
+        if (r + k >= 64)
+            goto err;
+        for (; k <= se; k++) {
+            pos = natural_order[k];
+            if (blk[pos] != 0) {
+                b = getBits(ctx->bs, 1);
+                if (b < 0)
+                    goto err;
+                if (b != 0) {
+                    if (blk[pos] >= 0)
+                        blk[pos] += p1;
+                    else
+                        blk[pos] += m1;
+                }
+            } else if (--r < 0)
+                break;
+        }
+        if (k >= 64)
+            goto err;
+        if (s != 0)
+            blk[natural_order[k]] = v;
+    }
+    return 1;
+err:
+    return -1;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
