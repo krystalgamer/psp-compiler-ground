@@ -17,12 +17,29 @@ std::string ReplaceExtension(std::string, std::string);
 void FilePathTest(std::string);
 }
 
-/* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
-   first public symbol, the deferred-asm wrapper of the (still asm) first function */
-__asm__(".globl _GLOBAL__I__ZN6common16GetFileExtensionESsb\n_GLOBAL__I__ZN6common16GetFileExtensionESsb = _GLOBAL__I__ZN6common16GetFileExtensionESsb__asm");
-__asm__(".globl _GLOBAL__D__ZN6common16GetFileExtensionESsb\n_GLOBAL__D__ZN6common16GetFileExtensionESsb = _GLOBAL__D__ZN6common16GetFileExtensionESsb__asm");
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZN6common16GetFileExtensionESsb");
+__asm__(".globl _GLOBAL__D__ZN6common16GetFileExtensionESsb");
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZN6common16GetFileExtensionESsb);
+std::string common::GetFileExtension(std::string s, bool)
+{
+    std::string::size_type p = s.find_last_of(D_0015C83C);
+    if (p == std::string::npos)
+        return s;
+    unsigned int n = s.size() - p + 2;
+    char *buf = new char[n];
+    const std::string &cs = s;
+    unsigned int i;
+    for (i = p; i < cs.size(); i++)
+        if (i - p < n)
+            buf[i - p] = cs[i];
+    if (i - p < n)
+        buf[i - p] = 0;
+    buf[n - 1] = 0;
+    std::string r(buf);
+    delete[] buf;
+    return r;
+}
 
 std::string common::GetPathLessSuffix(std::string s)
 {
@@ -57,7 +74,13 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFi
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZN6common15GetFileLessPathESs);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZN6common16ReplaceExtensionESsSs);
+/* operator+'s instance stays asm (the object's tail) */
+extern template std::string std::operator+<char, std::char_traits<char>, std::allocator<char> >(const std::string &, const std::string &);
+
+std::string common::ReplaceExtension(std::string s, std::string ext)
+{
+    return GetPathLessSuffix(s) + ext;
+}
 
 void common::FilePathTest(std::string f)
 {
