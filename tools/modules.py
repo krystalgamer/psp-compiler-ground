@@ -62,6 +62,14 @@ NAMED = {
         "SHARE": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/WipEout Pulse (Europe) (En,Fr,De,Es,It) "
                   "(Beta) (v0.02) (2007-05-31)/USRDIR/UCET00713/GSHARE/SHARE.BIN"),
     },
+    # later builds of TalkMan's movie players (psp184's mpegon/mpegstr, the
+    # same sources): kids_mpegstr psp-gcc 1.11.0, shiki_mpegon 1.9.2, eu_* 1.9.2
+    "talkman": {m: ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/" + f) for m, f in [
+        ("kids_mpegstr", "TalkMan-shiki Shabelingual Eikaiwa for Kids! (Japan) (En,Ja) "
+                         "(Microphone Doukonban)/USRDIR/mpegstr.prx"),
+        ("shiki_mpegon", "TalkMan-shiki Shabelingual Eikaiwa (Japan)/USRDIR/mpegon.prx"),
+        ("eu_mpegon", "TalkMan (Europe, Australia) (En,Ja,Fr,De,Es,It)/USRDIR/mpegon.prx"),
+        ("eu_mpegstr", "TalkMan (Europe, Australia) (En,Ja,Fr,De,Es,It)/USRDIR/mpegstr.prx")]},
 }
 
 
