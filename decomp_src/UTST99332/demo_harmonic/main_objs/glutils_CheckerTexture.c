@@ -13,7 +13,6 @@ __asm__(".globl _GLOBAL__D__ZN7glutils14CheckerTexture16_checker_textureE");
 
 textures::Texture glutils::CheckerTexture::_checker_texture;
 /* textures::Texture is 0x54 bytes (demo/base.hpp declares 0x50) */
-__asm__(".section .bss\n\t.space 4\n\t.previous");
 unsigned int glutils::CheckerTexture::_name;
 bool glutils::CheckerTexture::_init;
 

@@ -32,17 +32,14 @@ void textures::Texture::initGl(int)
     TGL_ASSERT(width() <= 512, "width() <= 512", 85, "512x512 limit on psp");
     TGL_ASSERT(height() <= 512, "height() <= 512", 86, "512x512 limit on psp");
     unsigned int image_addr = (unsigned int)imagedata();
-    /* STAND-IN: textures::Texture's last word (0x50, the VRAM copy's address) is not declared: the class is
-       0x50 bytes in demo/base.hpp (CubeMap::Face::Texture declares it as its own _f50) */
-    unsigned int &vaddr = *(unsigned int *)((char *)this + 0x50);
     psp::Vram &v = psp::vram;
-    vaddr = v.a18.load((void *)imagedata(), image.bytesize());
+    vram_addr = v.a18.load((void *)imagedata(), image.bytesize());
     common::Log() << "transferred texture to vram+";
     common::Log().useHexa(true);
-    common::Log() << (vaddr - (unsigned int)sceGeEdramGetAddr());
+    common::Log() << (vram_addr - (unsigned int)sceGeEdramGetAddr());
     common::Log().useHexa(false);
     common::Log() << " ";
-    common::Log() << (int)((vaddr - (unsigned int)sceGeEdramGetAddr()) * 100.0f / 2097152.0f) << "%";
+    common::Log() << (int)((vram_addr - (unsigned int)sceGeEdramGetAddr()) * 100.0f / 2097152.0f) << "%";
     common::Log() << " (size=" << image.bytesize() << "," << (int)(image.bytesize() * 100.0f / 2097152.0f) << "%)\n";
     TGL_ASSERT(image_addr % 16 == 0, "image_addr % 16 == 0", 114, "IMAGE DATA NOT 128 ALIGNED");
     unsigned int clut_addr = (unsigned int)clutdata();
@@ -121,8 +118,7 @@ bool textures::Texture::setupGl(int name, bool alpha)
             glAlphaFunc(0x204, 0);
         }
     }
-    /* STAND-IN: textures::Texture's undeclared last word (0x50), see initGl */
-    void *vaddr = *(void **)((char *)this + 0x50);
+    void *vaddr = (void *)vram_addr;
     switch (m.format) {
     case 0:
         return false;

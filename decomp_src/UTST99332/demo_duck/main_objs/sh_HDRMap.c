@@ -94,8 +94,6 @@ void sh::HDRMap::save(const char *name)
     if (_img.empty())
         return;
     textures::Texture t;
-    int unused[4];      /* textures::Texture is 0x54 bytes (base.hpp: 0x50) */
-    (void)unused;
     _img.copy(t);
     t.flipVertical();
     t.save(name);

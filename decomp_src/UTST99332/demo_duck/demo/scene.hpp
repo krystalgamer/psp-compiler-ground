@@ -414,17 +414,7 @@ public:
     void setHint(std::string);
     void setOverrideAlpha(bool, unsigned char);
     static bool debug_output;
-    /* textures::Texture is 0x54 bytes (its operator= copies 0x50; demo/base.hpp declares 0x50) */
-    struct Tex {
-        Tex &operator=(const Tex &o)
-        {
-            t = o.t;
-            return *this;
-        }
-        textures::Texture t;
-        int _f50;
-    };
-    Tex _tex;                       /* 0x28 */
+    textures::Texture _tex;         /* 0x28 */
     unsigned int _texid;            /* 0x7C: GL texture name */
     std::string _path;              /* 0x80 */
     std::string _hint;              /* 0x84 */

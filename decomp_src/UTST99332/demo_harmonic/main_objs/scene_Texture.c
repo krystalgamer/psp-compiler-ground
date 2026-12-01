@@ -78,23 +78,23 @@ void scene::Texture::load()
     } else
         textures::Texture::OverrideAlpha(-1);
     common::Log() << _path.c_str() << "\n";
-    _invalid = textures_Texture_load(_tex.t, _path.c_str()) < 0;
+    _invalid = textures_Texture_load(_tex, _path.c_str()) < 0;
     textures::Texture::OverrideAlpha(-1);
     if (_invalid) {
         common::Log() << "load failed\n";
         return;
     }
     common::Log() << "load ok! \n";
-    if (!_tex.t.is32())
-        common::Log() << _path.c_str() << "'s format is " << textures::FormatName(_tex.t.format()) << "\n";
+    if (!_tex.is32())
+        common::Log() << _path.c_str() << "'s format is " << textures::FormatName(_tex.format()) << "\n";
     if (!_texid)
         gl_GenTextures(1, &_texid);
-    _tex.t.setFiltering((textures::Filtering)0);
-    _tex.t.setTextureFunc(_hint == "pass1" ? (textures::TextureFunction)0 : (textures::TextureFunction)0);
-    textures_Texture_resizePow2(_tex.t, false, false, true);
-    _tex.t.setWrapS((textures::Wrapping)1);
-    _tex.t.setWrapT((textures::Wrapping)1);
-    textures_Texture_initGl(_tex.t, _texid);
+    _tex.setFiltering((textures::Filtering)0);
+    _tex.setTextureFunc(_hint == "pass1" ? (textures::TextureFunction)0 : (textures::TextureFunction)0);
+    textures_Texture_resizePow2(_tex, false, false, true);
+    _tex.setWrapS((textures::Wrapping)1);
+    _tex.setWrapT((textures::Wrapping)1);
+    textures_Texture_initGl(_tex, _texid);
 }
 
 void scene::Texture::enter()
@@ -104,7 +104,7 @@ void scene::Texture::enter()
     if (_invalid)
         glDisable(GL_TEXTURE_2D);
     else {
-        textures_Texture_setupGl(_tex.t, _texid, false);
+        textures_Texture_setupGl(_tex, _texid, false);
         if (_hint == "add_alpha")
             sceGuTexFunc(4, 1);
     }

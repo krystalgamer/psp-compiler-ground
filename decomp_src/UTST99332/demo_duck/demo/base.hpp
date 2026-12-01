@@ -1374,6 +1374,7 @@ public:
     CopiableMembers m;              /* 0x00 */
     common::t_array<unsigned char> image;   /* 0x28 */
     common::t_array<unsigned char> clut;    /* 0x3C */
+    unsigned int vram_addr;         /* 0x50: the image's VRAM copy (initGl) */
 };
 const char *FormatName(Format);
 void SaveBmp(const char *, int, int, const unsigned char *, const unsigned char *, int);
@@ -1394,7 +1395,6 @@ public:
             Texture();
             ~Texture();
             ::textures::Texture t;  /* 0x00 */
-            int _f50;           /* 0x50: textures::Texture's own last word (initGl), see textures_Texture.c */
             unsigned int _id;   /* 0x54: GL texture name */
         };
         Face() : tc_min(0), tc_max(1) {}

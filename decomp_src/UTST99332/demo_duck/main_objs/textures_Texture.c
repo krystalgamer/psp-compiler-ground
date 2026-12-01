@@ -375,8 +375,6 @@ void textures::psp::SwizzleBitmap(unsigned char *dst, unsigned char *src, Format
 void textures::Texture::psp_reorder()
 {
     Texture copy(*this);
-    int unused[4];      /* the original's frame has 16 more bytes after copy */
-    (void)unused;
     common::Log() << __PRETTY_FUNCTION__ << " " << m.path << D_0017693C;
     psp::SwizzleBitmap(image.addr(), copy.image.addr(), m.format, m.width, m.height);
     m.loaded = true;
@@ -455,8 +453,6 @@ void textures::Texture::resize_nearest(int w, int h)
         return;
     TEX_ASSERT(m.format == FORMAT_1 || m.format == FORMAT_2, "_m._format == ABGR32 || _m._format == BGR24", __PRETTY_FUNCTION__, 1295);
     Texture tmp(w, h, *this);
-    int unused[4];      /* the original's frame has 16 more bytes after tmp */
-    (void)unused;
     unsigned int *src = (unsigned int *)image.addr();
     unsigned int *d = (unsigned int *)tmp.image.addr();
     int sw = m.width;
@@ -479,8 +475,6 @@ void textures::Texture::resize_bicubic(int w, int h)
         return;
     TEX_ASSERT(m.format == FORMAT_1 || m.format == FORMAT_2, "_m._format == ABGR32 || _m._format == BGR24", __PRETTY_FUNCTION__, 1336);
     Texture tmp(w, h, *this);
-    int unused[4];      /* the original's frame has 16 more bytes after tmp */
-    (void)unused;
     common::t_array2d<math::vector_xyzw> net(w, h);
     math::bspline::surface s(m.width, m.height, 0);
     s.setNet(&net);
@@ -620,8 +614,6 @@ int textures::Texture::saveChannel(Channel c, const char *filename) const
 {
     TEX_ASSERT(m.format == FORMAT_1 || m.format == FORMAT_2, "_m._format == ABGR32 || _m._format == BGR24", __PRETTY_FUNCTION__, 1578);
     Texture tmp(*this);
-    int unused[4];      /* the original's frame has 16 more bytes after tmp */
-    (void)unused;
     tmp.copyChannel((Channel)0, c);
     tmp.copyChannel((Channel)1, c);
     tmp.copyChannel((Channel)2, c);
@@ -671,8 +663,6 @@ int textures::Texture::saveTga(const std::string &path) const
 {
     TEX_ASSERT(valid(), D_00176940, __PRETTY_FUNCTION__, 1648);
     Texture tmp(*this);
-    int unused[4];      /* the original's frame has 16 more bytes after tmp */
-    (void)unused;
     if (!(tmp.m.format == FORMAT_1 || tmp.m.format == FORMAT_2 || tmp.m.format == FORMAT_3))
         tmp.convert32();
     int bitsize = 0;
@@ -691,8 +681,6 @@ int textures::Texture::saveBmp(const std::string &path) const
 {
     TEX_ASSERT(valid(), D_00176940, __PRETTY_FUNCTION__, 1682);
     Texture tmp(*this);
-    int unused[4];      /* the original's frame has 16 more bytes after tmp */
-    (void)unused;
     if (!(tmp.m.format == FORMAT_1 || tmp.m.format == FORMAT_2 || tmp.m.format == FORMAT_3 ||
           tmp.m.format == FORMAT_4 || tmp.m.format == FORMAT_5))
         tmp.convert32();

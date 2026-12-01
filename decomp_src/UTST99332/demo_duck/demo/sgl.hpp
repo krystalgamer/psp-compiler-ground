@@ -884,7 +884,6 @@ public:
     virtual ~SquareMap();
     void load(const char *);
     mutable textures::Texture _tex;     /* 0x04 */
-    char _p54[4];
     float _exposure;                    /* 0x58 */
 };
 #if SGL_LINKONCE_SquareMap

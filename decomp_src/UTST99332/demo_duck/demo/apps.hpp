@@ -158,9 +158,7 @@ private:
     glutils::TrackballInterface _tbi;                   /* 0x10D8 */
     char _pad131c[0x143C - 0x131C];
     textures::Texture _tex143C;                         /* 0x143C */
-    char _pad148c[4];                                   /* (sizeof(textures::Texture) is 0x54 in the original) */
     textures::Texture _tex1490;                         /* 0x1490 */
-    char _pad14e0[4];
     VertexColorEnv _vce;                                /* 0x14E4 */
     char _pad14f4[0x14FC - 0x14F4];
     std::string _s14FC;                                 /* 0x14FC */
