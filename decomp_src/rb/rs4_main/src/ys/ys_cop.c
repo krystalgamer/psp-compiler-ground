@@ -70,6 +70,36 @@ const Matrix4x4 &Matrix4x4::Set_Matrix(const Matrix4x4 &m)
 }
 }
 
-extern "C" {
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/ys/ys_cop", _ZN2Ys3Cop13DrawAttribute5ResetEv);
+/* STAND-IN: the 1.0f constant sits in .rodata (no .rodata.cst4 in this object) */
+__asm__(".section .rodata\n.align 2\n.globl D_00104C14\nD_00104C14: .float 1\n.previous");
+extern "C" const float D_00104C14;
+namespace Ys {
+namespace Cop {
+struct Color4 {
+	float r, g, b, a;
+	void Set_One()
+	{
+		r = g = b = a = D_00104C14;
+	}
+};
+class DrawAttribute {
+public:
+	Color4 c0;
+	Color4 c1;
+	float f20;
+	unsigned int b0 : 4;
+	unsigned int b1 : 4;
+	unsigned int b2 : 4;
+	void Reset();
+};
+void DrawAttribute::Reset()
+{
+	c0.Set_One();
+	c1.Set_One();
+	f20 = 0;
+	b0 = 0;
+	b1 = 0;
+	b2 = 0;
+}
+}
 }
