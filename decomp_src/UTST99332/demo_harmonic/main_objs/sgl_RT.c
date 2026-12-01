@@ -39,9 +39,23 @@ void sgl::RT::add(const Mesh &m, unsigned int)
         _triangles.push_back(Triangle(m.getTriangleVertexPosition(i, 0), m.getTriangleVertexPosition(i, 1), m.getTriangleVertexPosition(i, 2)));
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_RT", _ZN3sgl2RT3RayC2EN4math11vector_xyzwES3_NS1_4TypeE);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_RT", _ZN3sgl2RT3RayC1EN4math11vector_xyzwES3_NS1_4TypeE);
+/* STAND-IN: float pointer view of the array-based original vector (the w store goes through &_dir, the length reads
+   w as the stored zero) */
+static inline void ray_normalize(math::vector_xyzw &v)
+{
+    float zero = 0;
+    float *p = &v.x;
+    p[3] = zero;
+    float l = sqrtf(p[0] * p[0] + p[1] * p[1] + p[2] * p[2] + p[3] * p[3]);
+    float s = l == zero ? zero : 1.0f / l;
+    v = v * s;
+}
+sgl::RT::Ray::Ray(math::vector_xyzw o, math::vector_xyzw d, Type t)
+    : _origin(o), _dir(d), _type(t), _triangle(-1), _f3C(true), _any(t == 1)
+{
+    _origin.w = 1.0f;
+    ray_normalize(_dir);
+}
 
 
 void sgl::RT::barycentricCoords(const Ray &r, float &u, float &v, float &w) const
