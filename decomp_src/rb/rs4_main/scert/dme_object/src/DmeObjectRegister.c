@@ -20,7 +20,46 @@ int NetIRegisterObjectStart(void)
     return 8;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", NetIObjectField);
+int NetIObjectField(int *out, int off, int size, int type, int count, int *extra)
+{
+    unsigned int total = 0;
+    unsigned int i;
+    char *f;
+    char *p;
+
+    if (out == NULL) return 0x17;
+    if (off < 0) return 0x17;
+    if (size <= 0) return 0x17;
+    if (count <= 0) return 0x17;
+    if (GlobalObjectFieldCount >= *(unsigned int *)(gObjectInterfacePtr + 0xFC)) return 8;
+    if (*(unsigned int *)(gObjectInterfacePtr + 0x114) >= *(unsigned int *)(gObjectInterfacePtr + 0xF8) * *(unsigned int *)(gObjectInterfacePtr + 0xFC)) return 8;
+    for (i = 0; i < GlobalObjectFieldCount; i++) {
+        p = *(char **)(gObjectInterfacePtr + 0x168) + (*(unsigned int *)(gObjectInterfacePtr + 0x114) - GlobalObjectFieldCount + i) * 32;
+        total += *(int *)(p + 4) * *(int *)(p + 8);
+    }
+    total += size * count;
+    if (total >= 0x1DB) return 0x1F;
+    f = *(char **)(gObjectInterfacePtr + 0x168) + *(unsigned int *)(gObjectInterfacePtr + 0x114) * 32;
+    if (f == NULL) return 10;
+    *(int *)(f + 0) = off;
+    *(int *)(f + 4) = size;
+    *(int *)(f + 0xC) = type;
+    *(int *)(f + 8) = count;
+    if (extra != NULL) {
+        *(int *)(f + 0x10) = extra[0];
+        *(int *)(f + 0x14) = extra[1];
+        *(int *)(f + 0x18) = extra[2];
+        *(int *)(f + 0x1C) = extra[3];
+    }
+    ((int *)GlobalObjectFieldList)[GlobalObjectFieldCount] = *(int *)(gObjectInterfacePtr + 0x114);
+    *out = GlobalObjectFieldCount;
+    {
+        unsigned int c = GlobalObjectFieldCount, n = *(unsigned int *)(gObjectInterfacePtr + 0x114);
+        GlobalObjectFieldCount = c + 1;
+        *(unsigned int *)(gObjectInterfacePtr + 0x114) = n + 1;
+    }
+    return 0;
+}
 
 void RegisterChildStructure(char *st, char *child, int off)
 {
