@@ -40,7 +40,16 @@ float Lerp(float fparg0, float fparg1, float fparg2) {
     return fparg0 + ((fparg1 - fparg0) * fparg2);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", Extrapolation);
+extern const float D_001094B0;
+void Extrapolation(float *o0, float *o1, float x, float x0, float x1, float y, float a, float b)
+{
+	float r = D_001094B0 / (x1 - x0);
+	float pa = x1 - x, pb = x - x0;
+	float qa = x1 - y, qb = y - x0;
+	*o0 = (pb * b + pa * a) * r;
+	*o1 = (qb * b + qa * a) * r;
+}
+const float D_001094B0 = 1.0f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", I3dViewWindow__Modify);
 
