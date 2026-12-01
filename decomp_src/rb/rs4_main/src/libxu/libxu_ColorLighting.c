@@ -131,7 +131,21 @@ void *xuShadeModel(void *pkt, int model)
 	return pCmd.vp;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/libxu/libxu_ColorLighting", xuLight);
+void *xuLight(void *pkt, int n, int type, int comp, const ScePspFVector3 *vec)
+{
+	xuPtr pCmd;
+	int x = f2i(vec->x);
+	int y = f2i(vec->y);
+	int z = f2i(vec->z);
+	pCmd.vp = pkt;
+	n <<= 24;
+	pCmd.ip[0] = xuSetC1(xuSetC0(0x5F000000 + n, comp), type);
+	pCmd.ip[1] = xuSetF0(0x63000000 + n * 3, x);
+	pCmd.ip[2] = xuSetF0(0x64000000 + n * 3, y);
+	pCmd.ip[3] = xuSetF0(0x65000000 + n * 3, z);
+	pCmd.ip++;
+	return pCmd.vp;
+}
 
 void *xuLightMode(void *pkt, int ssc)
 {
