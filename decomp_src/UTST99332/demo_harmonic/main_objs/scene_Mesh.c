@@ -51,11 +51,11 @@ scene::Mesh::Mesh(std::string name, bool b) : Node(name, b), _mesh(new MeshData)
     _bvdata.create(sgl::BV::Type(0));
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Mesh", _ZN5scene4MeshD2Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Mesh", _ZN5scene4MeshD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Mesh", _ZN5scene4MeshD0Ev);
+scene::Mesh::~Mesh()
+{
+    destroy_mesh_data();
+    delete _stencil;
+}
 
 /* inline in the class (weak copies emitted with the vtable, in the object's tail) */
 SGL_LINKONCE_BEGIN
@@ -105,11 +105,8 @@ void scene::Mesh::format(unsigned int f)
 /* instances used by the (asm) methods above */
 template void common::handle<scene::MeshDataInterleaved::SharedData>::invalidate();
 template void common::handle<scene::MeshDataInterleaved::VertexData>::invalidate();
-template void std::__destroy_aux<sgl::Position *>(sgl::Position *, sgl::Position *, __false_type);
 template void std::_Bvector_alloc_base<std::allocator<bool>, true>::_M_deallocate();
 template std::vector<int>::~vector();
-template common::handle<scene::MeshDataInterleaved::SharedData>::~handle();
-template common::handle<scene::MeshDataInterleaved::VertexData>::~handle();
 
 /* from here on INCLUDE_ASM puts the asm in its own .gnu.linkonce.t section (written as
    INCLUDE_ASM so that splat keeps these functions as asm) */
