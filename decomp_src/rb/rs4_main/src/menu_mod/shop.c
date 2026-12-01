@@ -71,9 +71,75 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopCursorSet
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopNowCardSet);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopSaruCardCheck);
+int salbumGetCardDupBySaveID(int, unsigned int, int, int *, int *);
+#define SCC_CARD ((SortCard *)(w + 0x40))
+int _ShopSaruCardCheck(char *w)
+{
+	SortCard *src;
+	int a, b;
+	int i;
+	int dup = 0, flag = 0;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopSaruCardCheck2);
+	src = (SortCard *)(w + ((*(int *)(w + 0x28) + *(int *)(w + 0x18)) % 8) * 0xB74 + 0x44);
+	b = 0;
+	a = 0;
+	((SortCard *)(w + 0x40))->id = cardlistGetCardIDFromSaveID(src[4].id);
+	((SortCard *)(w + 0x40))->kind = src[4].kind;
+	if (*(int *)(w + 8) == 2 && ((SortCard *)(w + 0x40))->kind != 0) {
+		if (SCC_CARD->kind == 4)
+			SCC_CARD->kind = 3;
+		else if (SCC_CARD->kind == 3)
+			SCC_CARD->kind = 4;
+		if (SCC_CARD->kind & 1)
+			SCC_CARD->kind = 0;
+		else if (SCC_CARD->kind & 2)
+			SCC_CARD->kind = 1;
+		else if (SCC_CARD->kind & 4)
+			SCC_CARD->kind = 2;
+	}
+	for (i = 0; i < 3; i++) {
+		dup += salbumGetCardDupBySaveID(*(int *)(w + 0x8010), src[4].id, i, &a, &b);
+		flag |= a;
+	}
+	return (dup | flag) != 0;
+}
+#undef SCC_CARD
+
+float _ShopSaruCardCheck2(char *w, SortCard *src)
+{
+	SortCard c;
+	int a, b;
+	int i;
+	int flag = 0, dup = 0;
+
+	b = 0;
+	a = 0;
+	c.id = cardlistGetCardIDFromSaveID(src->id);
+	c.kind = src->kind;
+	if (*(int *)(w + 8) == 2 && c.kind != 0) {
+		if (c.kind == 4)
+			c.kind = 3;
+		else if (c.kind == 3)
+			c.kind = 4;
+		if (c.kind & 1)
+			c.kind = 0;
+		else if (c.kind & 2)
+			c.kind = 1;
+		else if (c.kind & 4)
+			c.kind = 2;
+	}
+	for (i = 0; i < 3; i++) {
+		dup += salbumGetCardDupBySaveID(*(int *)(w + 0x8010), src->id, i, &a, &b);
+		flag |= a;
+	}
+	/* STAND-IN: one element through &a[0] keeps cse from sharing the array base between the returns */
+	if (dup == 0) {
+		if (flag == 0)
+			return (&D_0010470C[0])[3];
+		return D_0010470C[4];
+	}
+	return D_0010470C[2];
+}
 
 typedef struct { unsigned char kind; unsigned char pad; unsigned short id; } ShopCard;
 int _ShopDeckCheck(char *w, ShopCard *c)
