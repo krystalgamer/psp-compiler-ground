@@ -13,7 +13,7 @@ extern int l_nAssortNum;
 
 M2C_UNK _memFree(int, M2C_UNK *, M2C_UNK);          /* extern */
 extern unsigned char D_001025E8;
-typedef struct { char pad[0x40]; char name[0x20]; char rest[0x60]; } AssortDB;
+typedef struct { int id[16]; char name[0x20]; char rest[0x60]; } AssortDB;
 extern AssortDB *l_patAssortDB;
 void *memset(void *s, int c, unsigned int n);
 
@@ -116,7 +116,44 @@ int databaseChkRankingBattle(void *p)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", databaseCalcRanking);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", databaseChkAssort);
+/* hit is pointer-typed: the != NULL branch prediction picks the delay-slot fill */
+int databaseChkAssort(int *ids, int n, int *name)
+{
+	int tmp[4];
+	int found[4];
+	int k, i, j, m, cnt;
+	int *hit;
+	int ret = 0;
+
+	for (k = 0; k < l_nAssortNum; k++) {
+		if (l_patAssortDB[k].id[0] == 0)
+			continue;
+		cnt = 0;
+		for (i = 0; i < n; i++) {
+			hit = NULL;
+			for (j = 0; j < 16; j++) {
+				if (ids[i] == l_patAssortDB[k].id[j])
+					hit = (int *)ids[i];
+			}
+			if (hit != NULL)
+				found[cnt++] = (int)hit;
+		}
+		if (cnt >= 3) {
+			if (name != NULL) {
+				memset(name, 0, 0x80);
+				textCpy(name, l_patAssortDB[k].name);
+			}
+			ret = k + 1;
+			consPrintf("assort kouho id=%d {", ret);
+			for (m = 0; m < cnt; m++)
+				consPrintf("[%d:%d]", ids[m], tmp[m] = found[m]);
+			consPrintf("}\n");
+		}
+	}
+	if (ret > 0)
+		consPrintf("Assort Ok ID=%d\n", ret);
+	return ret;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", D_001027E0);
 
