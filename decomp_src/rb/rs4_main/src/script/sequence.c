@@ -248,7 +248,195 @@ int SequenceSetVariable(Seq *s, int self, SeqCmd *c, int n, float v)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", SequenceOperation);
+/* STAND-IN: abs.s/sqrt.s (and 1/sqrt as one sqrt.s+div.s) are non-volatile inline asm here: the original never puts them
+   in a delay slot and loads the 1.0f before the abs.s; builtins and C division do both. Exact original spelling unknown. */
+static __inline__ float srsqrt(float x) { float r; __asm__ ("sqrt.s %0, %1\n\tdiv.s %0, %2, %0" : "=f"(r) : "f"(x), "f"(1.0f)); return r; }
+static __inline__ float sabs(float x) { float r; __asm__ ("abs.s %0, %1" : "=f"(r) : "f"(x)); return r; }
+static __inline__ float ssqrt(float x) { float r; __asm__ ("sqrt.s %0, %1" : "=f"(r) : "f"(x)); return r; }
+float randU(int, float);
+float randS(int, float);
+void *memset(void *, int, unsigned int);
+float copLenVec(void *);
+void copCosSin(float *, float);
+float copAsin(float);
+float copAcos(float);
+float copAtan(float, float);
+int SequenceOperation(Seq *s, int self, SeqCmd *c)
+{
+	float ret;
+	switch (c->op[0].v.kind) {
+	case 0: case 1: case 16: case 17: case 18: case 19:
+		break;
+	default:
+		consPrintf(D_0010144C, D_00101468, 0x417, "SequenceOperation", D_001014A4);
+		return 1;
+	}
+	ret = 0.0f;
+	switch (c->cmp) {
+	default:
+		consPrintf(D_0010144C, D_00101468, 0x425, "SequenceOperation", D_001014A4);
+		break;
+	case 0:
+		ret = SequenceGetVariableFlt(s, self, c, 2);
+		break;
+	case 1:
+		ret = sabs(SequenceGetVariableFlt(s, self, c, 2));
+		break;
+	case 2:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		ret = a + b;
+		}
+		break;
+	case 3:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		ret = a - b;
+		}
+		break;
+	case 4:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		ret = a * b;
+		}
+		break;
+	case 5:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		if (b == 0.0f) ret = 0.0f; else ret = a / b;
+		}
+		break;
+	case 6:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		if (b == 0) ret = 0.0f; else ret = a % b;
+		}
+		break;
+	case 7:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = a | b;
+		}
+		break;
+	case 8:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = a & b;
+		}
+		break;
+	case 9:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = a ^ b;
+		}
+		break;
+	case 10:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = (unsigned int)a << b;
+		}
+		break;
+	case 11:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = (unsigned int)a >> b;
+		}
+		break;
+	case 12:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = a << b;
+		}
+		break;
+	case 13:
+		{
+		int b = SequenceGetVariableInt(s, self, c, 2);
+		int a = SequenceGetVariableInt(s, self, c, 1);
+		ret = a >> b;
+		}
+		break;
+	case 14:
+		ret = randU(4, SequenceGetVariableFlt(s, self, c, 2));
+		break;
+	case 15:
+		ret = randS(4, SequenceGetVariableFlt(s, self, c, 2));
+		break;
+	case 16:
+		ret = SequenceGetVariableInt(s, self, c, 2);
+		break;
+	case 17:
+		ret = ssqrt(sabs(SequenceGetVariableFlt(s, self, c, 2)));
+		break;
+	case 18:
+		ret = srsqrt(sabs(SequenceGetVariableFlt(s, self, c, 2)));
+		break;
+	case 19:
+		{
+		float v[4];
+		float x = SequenceGetVariableFlt(s, self, c, 2);
+		float y = SequenceGetVariableFlt(s, self, c, 1);
+		memset(v, 0, sizeof(v));
+		v[0] = x;
+		v[1] = y;
+		ret = copLenVec(v);
+		}
+		break;
+	case 20:
+		{
+		float cs[2];
+		copCosSin(cs, SequenceGetVariableFlt(s, self, c, 2) * 0.017453292f);
+		ret = cs[0];
+		}
+		break;
+	case 21:
+		{
+		float cs[2];
+		copCosSin(cs, SequenceGetVariableFlt(s, self, c, 2) * 0.017453292f);
+		ret = cs[1];
+		}
+		break;
+	case 22:
+		ret = copAsin(SequenceGetVariableFlt(s, self, c, 2));
+		break;
+	case 23:
+		ret = copAcos(SequenceGetVariableFlt(s, self, c, 2));
+		break;
+	case 24:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		ret = copAtan(a, b) * 57.29578f;
+		}
+		break;
+	case 25:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		if (!(a < b)) a = b; ret = a;
+		}
+		break;
+	case 26:
+		{
+		float b = SequenceGetVariableFlt(s, self, c, 2);
+		float a = SequenceGetVariableFlt(s, self, c, 1);
+		if (!(b < a)) a = b; ret = a;
+		}
+		break;
+	}
+	SequenceSetVariable(s, self, c, 0, ret);
+	return 1;
+}
 
 int SequenceCompare(Seq *s, int self, SeqCmd *c)
 {
