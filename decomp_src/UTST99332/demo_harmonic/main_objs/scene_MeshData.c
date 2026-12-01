@@ -63,7 +63,38 @@ void scene::MeshData::copy(const sgl::Mesh &m)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData14recoverShldataERKN2sh14VerticesVectorERN3sgl6KdTreeINS5_8PositionEEE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData28calc_vertex_refmap_texcoordsERKNS_17TraversalVarStackE);
+extern const char cvr_err[] __asm__("D_00168EB4");
+extern const char cvr_sp[] __asm__("D_00168F0C");
+extern const char cvr_file[] __asm__("D_00168EF0");
+extern "C" const char D_001690FC[], D_00169128[], D_00169150[];
+extern const char cvr_name[] __asm__("_ZZN5scene8MeshData28calc_vertex_refmap_texcoordsERKNS_17TraversalVarStackEE19__PRETTY_FUNCTION__");
+
+void scene::MeshData::calc_vertex_refmap_texcoords(const TraversalVarStack &s)
+{
+    if (_normals.empty())
+        return;
+    SCENE_ASSERT(_vertices.size() == _t9C.size(), cvr_err, D_001690FC, cvr_file, cvr_name, 272, cvr_sp);
+    std::vector<sgl::TexCoord>::iterator t = _t9C.begin();
+    const math::vector_xyzw &eye = s._stack.top().v130;
+    const math::matrix &m = s._stack.top().mF0;
+    for (std::vector<sgl::Vertex>::iterator v = _vertices.begin(); v != _vertices.end(); ++v, ++t) {
+        int p = v->_attr[sgl::POS];
+        int n = v->_attr[sgl::NOR];
+        SCENE_ASSERT(p >= 0 && p < (int)_positions.size(), cvr_err, D_00169128, cvr_file, cvr_name, 288, cvr_sp);
+        SCENE_ASSERT(n >= 0 && n < (int)_normals.size(), cvr_err, D_00169150, cvr_file, cvr_name, 291, cvr_sp);
+        const sgl::Position &P = _positions[p];
+        const sgl::Normal &N = _normals[n];
+        math::vector_xyzw e = eye - P;
+        float zero = 0;
+        e[3] = zero;
+        e.normalize();
+        math::vector_xyzw R = (N * 2.0f * math::dot(N, e) - e) * m;
+        float a = acosf(R.z) * 0.31830987f;
+        float k = a / sqrtf(R.x * R.x + R.y * R.y);
+        t->x = (R.x * k + 1.0f) * 0.5f;
+        t->y = (R.y * k + 1.0f) * 0.5f;
+    }
+}
 
 /* lib/sh: the dot product of two SH coefficient vectors */
 static inline float shl_dot(const sh::Vector &a, const sh::Vector &b)
