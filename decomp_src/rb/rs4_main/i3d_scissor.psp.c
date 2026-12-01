@@ -350,7 +350,26 @@ unsigned int *I3dGuTexEnvColor_PSP(unsigned int *p, unsigned int color)
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuTexImage_PSP);
+/* STAND-IN: clz as volatile asm like the middleware ins (I3D_INS) */
+static __inline__ int i3dClz5(int x)
+{
+    int r;
+    __asm__ volatile("clz %0, %1" : "=r"(r) : "r"(x));
+    return r;
+}
+unsigned int *I3dGuTexImage_PSP(unsigned int *p, int level, int width, int height, int tbw, const void *tbp)
+{
+    union { unsigned int w; struct { unsigned int lo:8, a:20, hi:4; } f; } u;
+    unsigned int l0 = level + 0xA0, l1 = level + 0xA8, l2 = level + 0xB8;
+    unsigned int sz;
+    u.w = (unsigned int)tbp;
+    p[0] = I3D_INS(l0 << 24, (unsigned int)tbp, 0, 24);
+    p[1] = (l1 << 24) | (u.f.a & 0xFF0000) | tbw;
+    sz = (31 - i3dClz5(width)) | ((31 - i3dClz5(height)) << 8);
+    p[2] = (l2 << 24) | sz;
+    p[3] = 0xCB000000;
+    return p + 4;
+}
 
 unsigned int *I3dGuTexMapMode_PSP(unsigned int *p, int mode, int a, int b)
 {
