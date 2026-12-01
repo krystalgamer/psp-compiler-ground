@@ -48,6 +48,8 @@ extern void *esp_context;
 void ESP_free(void *p);
 void *memcpy(void *d, const void *s, unsigned int n);
 int esp_postMessage(int q, ESPDLGMSG *m);
+int sprintf(char *buf, const char *fmt, ...);
+char *strncpy(char *d, const char *s, unsigned int n);
 int do_bool(int *cfg, int id, char *str) {
     int val;
 
@@ -782,49 +784,117 @@ int CLIB_mktime(int *tm)
     return t - timezone;
 }
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_0013428C);
+int CLIB_strftime(char *s, int maxsize, const char *format, const ClibTm *t)
+{
+    char *month[12] = { "January", "February", "March", "April", "May", "June",
+                        "July", "August", "September", "October", "November", "December" };
+    char *day[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    char buf[32];
+    int r;
+    int n;
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134294);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342A0);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342A8);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342B0);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342B4);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342BC);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342C4);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342CC);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342D8);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342E0);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342EC);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001342F8);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134328);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134330);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134338);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134340);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_0013434C);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134358);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_00134360);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_0013436C);
-
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", CLIB_strftime);
+    r = maxsize;
+    while (r > 0) {
+        if (*format == '\0') {
+            *s = '\0';
+            return maxsize - r;
+        }
+        if (*format == '%') {
+            switch (*++format) {
+            case 'a':
+                sprintf(buf, "%.3s", day[t->wday]);
+                break;
+            case 'A':
+                sprintf(buf, "%s", day[t->wday]);
+                break;
+            case 'b':
+                sprintf(buf, "%.3s", month[t->mon]);
+                break;
+            case 'B':
+                sprintf(buf, "%s", month[t->mon]);
+                break;
+            case 'c':
+                sprintf(buf, "%02d/%02d/%02d %02d:%02d:%02d", t->mon + 1, t->mday, t->year % 100,
+                        t->hour, t->min, t->sec);
+                break;
+            case 'd':
+                sprintf(buf, "%02d", t->mday);
+                break;
+            case 'H':
+                sprintf(buf, "%02d", t->hour);
+                break;
+            case 'I':
+                n = t->hour % 12;
+                if (n == 0)
+                    n = 12;
+                sprintf(buf, "%02d", n);
+                break;
+            case 'j':
+                sprintf(buf, "%03d", t->yday + 1);
+                break;
+            case 'm':
+                sprintf(buf, "%02d", t->mon + 1);
+                break;
+            case 'M':
+                sprintf(buf, "%02d", t->min);
+                break;
+            case 'p':
+                if (t->hour < 12)
+                    strcpy(buf, "AM");
+                else
+                    strcpy(buf, "PM");
+                break;
+            case 'S':
+                sprintf(buf, "%02d", t->sec);
+                break;
+            case 'U':
+                n = (t->yday - t->wday + 8) % 7;
+                sprintf(buf, "%02d", (n + t->yday) / 7);
+                break;
+            case 'w':
+                sprintf(buf, "%d", t->wday);
+                break;
+            case 'W':
+                n = (t->yday - t->wday + 8) % 7;
+                sprintf(buf, "%02d", (n + t->yday - 1) / 7);
+                break;
+            case 'x':
+                sprintf(buf, "%02d/%02d/%02d", t->mon + 1, t->mday, t->year % 100);
+                break;
+            case 'X':
+                sprintf(buf, "%02d:%02d:%02d", t->hour, t->min, t->sec);
+                break;
+            case 'y':
+                sprintf(buf, "%02d", t->year % 100);
+                break;
+            case 'Y':
+                sprintf(buf, "%04d", t->year + 1900);
+                break;
+            case 'Z':
+                buf[0] = '\0';
+                break;
+            case '%':
+                buf[0] = '%';
+                buf[1] = '\0';
+                break;
+            case '\0':
+            default:
+                return 0;
+            }
+            n = strlen(buf);
+            if (n > r)
+                n = r;
+            strncpy(s, buf, n);
+            s += n;
+            r -= n;
+        } else {
+            *s++ = *format;
+            r--;
+        }
+        format++;
+    }
+    return 0;
+}
 
 int CLIB_gettimeofday(int *tv, int *tz) {
     ClibClock clk;
@@ -845,16 +915,3 @@ int CLIB_gettimeofday(int *tv, int *tz) {
     return 0;
 }
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343C4);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343C8);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343CC);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343D0);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343E0);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343F0);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", D_001343F8);
