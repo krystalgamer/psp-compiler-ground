@@ -45,7 +45,7 @@ void cssTextAlign(void *ctx, BOX *box, CSSVALUE *val, int n);
 void cssVisibility(void *ctx, BOX *box, CSSVALUE *val, int n);
 void innerCSSCallFunc(void *ctx, BOX *box, CSSVALUE *val, int n, int kind);
 void innerCSSSetBorder(void *ctx, BOX *box, CSSVALUE *val, int n, int side);
-void innerCSSSetShortIntParam(CSSVALUE *val, s16 *out, BOX *parent, int fontSize, int inherit);
+void innerCSSSetShortIntParam(CSSVALUE *val, s16 *out, BOX *parent, int fontSize, s16 inherit);
 void innerCSSSetBorderColor(CSSVALUE *val, s16 *width, int *color, int inherit);
 void innerCSSSetBorderStyle(int ident, s16 *width, s16 *style, s16 inherit);
 void innerCSSSetBorderWidth(BOX *parent, CSSVALUE *val, s16 *out, int fontSize, int inherit);

@@ -88,13 +88,115 @@ typedef struct BGSTYLE { int color; u8 x4[0xC]; u8 set; } BGSTYLE;
 int UCS_strlen(void *);
 void *UCS_strncpy(void *, void *, int n);
 void *UCS_strstr(void *, void *);
+extern char D_00139910[];
+extern char D_00139914[];
+extern const double D_00139AE8;
+extern const double D_00139AF0;
+extern const double D_00139AF8;
+extern const double D_00139B00;
+extern const double D_00139B08;
+extern const double D_00139B10;
+extern const double D_00139B18;
+extern const double D_00139B20;
+extern const double D_00139B28;
+extern const double D_00139B30;
+extern const double D_00139B38;
+extern const double D_00139B40;
+typedef struct CSSNVAL { u8 x0[0x20]; s16 unit; s16 x22; int x24; double d; } CSSNVAL;
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", D_00139910);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", D_00139914);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", innerCSSSetShortIntParam);
+void innerCSSSetShortIntParam(CSSVALUE *val, s16 *out, BOX *parent, int fontSize, s16 inherit) {
+    int w;
+    int h;
+    int w2;
+    int h2;
+    switch (val->unit) {
+    case 2:
+        if (parent != NULL)
+            *out = parent->width * D_00139AE8 * ((CSSNVAL *)val)->d;
+        break;
+    case 3:
+        if (parent == NULL) {
+            *out = (fontSize * 4 + 4) * D_00139AF0 * ((CSSNVAL *)val)->d;
+        } else {
+            GUI_Graphics_getStringSize(parent->style->unk64, D_00139910, 1, &w, &h);
+            *out = h * ((CSSNVAL *)val)->d;
+        }
+        break;
+    case 4:
+        if (parent == NULL) {
+            *out = (fontSize * 4 + 4) * D_00139AF8 * ((CSSNVAL *)val)->d;
+        } else {
+            GUI_Graphics_getStringSize(parent->style->unk64, D_00139914, 1, &w2, &h2);
+            *out = h2 / 2 * ((CSSNVAL *)val)->d;
+        }
+        break;
+    case 1:
+    case 5:
+        *out = ((CSSNVAL *)val)->d;
+        break;
+    case 6:
+        *out = ((CSSNVAL *)val)->d * D_00139B00;
+        break;
+    case 7:
+        *out = ((CSSNVAL *)val)->d * D_00139B08;
+        break;
+    case 8:
+        *out = ((CSSNVAL *)val)->d * D_00139B10;
+        break;
+    case 9:
+        *out = ((CSSNVAL *)val)->d * D_00139AF0;
+        break;
+    case 10:
+        *out = ((CSSNVAL *)val)->d * D_00139B18;
+        break;
+    case 21:
+        if (val->ident == 0x4D)
+            *out = inherit;
+        break;
+    }
+}
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", innerCSSSetIntParam);
+void innerCSSSetIntParam(CSSVALUE *val, int *out, BOX *parent, int fontSize, int inherit) {
+    int w;
+    int h;
+    switch (val->unit) {
+    case 3:
+        GUI_Graphics_getStringSize(parent->style->unk64, D_00139910, 1, &w, &h);
+        *out = h * ((CSSNVAL *)val)->d;
+        break;
+    case 4:
+        GUI_Graphics_getStringSize(parent->style->unk64, D_00139914, 1, &w, &h);
+        *out = h / 2 * ((CSSNVAL *)val)->d;
+        break;
+    case 1:
+    case 2:
+    case 5:
+        *out = ((CSSNVAL *)val)->d;
+        break;
+    case 6:
+        *out = ((CSSNVAL *)val)->d * D_00139B20;
+        break;
+    case 7:
+        *out = ((CSSNVAL *)val)->d * D_00139B28;
+        break;
+    case 8:
+        *out = ((CSSNVAL *)val)->d * D_00139B30;
+        break;
+    case 9:
+        *out = ((CSSNVAL *)val)->d * D_00139B38;
+        break;
+    case 10:
+        *out = ((CSSNVAL *)val)->d * D_00139B40;
+        break;
+    case 21:
+        if (val->ident == 0x4D)
+            *out = inherit;
+        break;
+    }
+}
 
 void innerCSSCallFunc(void *ctx, BOX *box, CSSVALUE *val, int n, int kind) {
     CSSVALUE *v = val;
