@@ -49,6 +49,7 @@ struct vector_xyzw {
     vector_xyzw operator*(const float &s) const { return vector_xyzw(x * s, y * s, z * s, w * s); }
     vector_xyzw operator*(const vector_xyzw &b) const { return vector_xyzw(x * b.x, y * b.y, z * b.z, w * b.w); }
     vector_xyzw operator/(vector_xyzw b) const { return vector_xyzw(x / b.x, y / b.y, z / b.z, w / b.w); }
+    inline void normalize();
     void print(std::string, std::string, std::string) const;
 };
 inline float dot(const vector_xyzw &a, const vector_xyzw &b)
@@ -70,6 +71,12 @@ inline vector_xyzw normalize(const vector_xyzw &v)
     float l = length(v);
     float s = l == 0 ? 0 : 1.0f / l;
     return v * s;
+}
+inline void vector_xyzw::normalize()
+{
+    float l = length(*this);
+    float s = l == 0 ? 0 : 1.0f / l;
+    *this = *this * s;
 }
 /* 16 bytes (RectanglePicking::setStart(vector_xy) copies 4 words) */
 struct vector_xy {
@@ -215,6 +222,7 @@ float safe_acosf(float x);
 float safe_asinf(float x);
 namespace angle {
 float BetweenTwoVectors(const vector_xy &a, const vector_xy &b);
+float BetweenTwoVectors(vector_xyzw a, const vector_xyzw &b);
 float BetweenTwoVectors2(const vector_xyzw &a, const vector_xyzw &b);
 float SmartUpdate(float a, float b);
 float Relative(float a, float b);

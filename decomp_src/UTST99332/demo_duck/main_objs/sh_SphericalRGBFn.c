@@ -13,7 +13,45 @@ __asm__(".globl _GLOBAL__D__ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if\n_GLOBAL_
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_SphericalRGBFn", _ZNK2sh14SphericalRGBFn6eval_bEffRfS1_S1_if);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_SphericalRGBFn", _ZNK2sh14SphericalRGBFn21write_image_cube_faceER10FloatImageijif);
+extern const char D_00173F3C[], D_00173F48[], D_00173F80[], D_00173F5C[], D_00173F7C[];
+extern const char write_image_cube_face_PF[] __asm__("_ZZNK2sh14SphericalRGBFn21write_image_cube_faceER10FloatImageijifE19__PRETTY_FUNCTION__");
+#define WCF_ASSERT(c, s, line) \
+    do if (!(c)) { \
+        common::common_internal::assert_display(D_00173F3C, s, D_00173F5C, write_image_cube_face_PF, line, D_00173F7C); \
+        common::common_internal::on_error(); \
+        common::common_internal::clash(); \
+    } while (0)
+
+void sh::SphericalRGBFn::write_image_cube_face(FloatImage &_Im, int face, unsigned int _Size, int n, float sigma) const
+{
+    const math::matrix &M = *(const math::matrix *)CubeMap::GetFaceTransform(face);
+    _Im.resize(_Size, _Size);
+    const math::vector_xyzw X(1.0f, 0, 0, 0);
+    const math::vector_xyzw Z(0, 0, 1.0f, 0);
+    float d = 1.0f / _Size;
+    WCF_ASSERT(_Size == _Im.nx(), D_00173F48, 87);
+    WCF_ASSERT(_Size == _Im.ny(), D_00173F80, 88);
+    ABGR_FLOAT *p = _Im.addr();
+    for (unsigned int j = 0; j != _Size; j++) {
+        float v = d * 0.5f + j * d;
+        for (unsigned int i = 0; i != _Size; i++) {
+            float u = d * 0.5f + i * d;
+            math::vector_xyzw dir(1.0f, -2.0f * u + 1.0f, -2.0f * v + 1.0f, 0);
+            dir.normalize();
+            dir = dir * M;
+            math::vector_xyzw h = dir;
+            float zero = 0;
+            h.z = zero;
+            h.normalize();
+            float phi = math::wrap(math::angle::BetweenTwoVectors2(X, h), 0, 6.2831853f);
+            float theta = math::wrap(math::angle::BetweenTwoVectors(Z, dir), 0, 3.14159265f);
+            float r, g, b;
+            eval_b(theta, phi, r, g, b, n, sigma);
+            *p = ABGR_FLOAT(r, g, b, 0);
+            p++;
+        }
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_SphericalRGBFn", _ZNK2sh14SphericalRGBFn11saveCubeMapEPKcPPN8textures7TextureEjif);
 
