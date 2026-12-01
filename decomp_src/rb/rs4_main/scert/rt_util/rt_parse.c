@@ -123,9 +123,93 @@ int rt_parse_reg_app_parser(void *f)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_parse", rt_parse_update_parser);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_parse", rt_parse_execute);
+int rt_parse_execute(int a, int b, int c, unsigned char *msg, unsigned int len, void (*post)(int *, int *, int *))
+{
+    unsigned int pos;
+    unsigned int cls, type;
+    int (*fn)(int, int, int, void *);
+    int r;
+    int x, y, z;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_parse", rt_parse_execute_ext);
+    if (gbInitialized_135B94 != 1) return 5;
+    if (gapfParsers == NULL) return 5;
+    if (gaTypeCount == NULL) return 5;
+    if (gpTempBuf == NULL) return 5;
+    if (gaExecutionCount == NULL) return 5;
+    if (msg == NULL) return 2;
+    if (len < 2) return 2;
+    pos = 0;
+    x = a;
+    y = b;
+    z = c;
+    while (pos < len) {
+        cls = msg[pos];
+        type = msg[pos + 1];
+        pos += 2;
+        if (cls >= gMaxClasses || type >= gMaxTypes) goto bad;
+        if (rt_parse_get_callback(cls, type, (void **)&fn) != 0) return 0x3E9;
+        if (fn == NULL) return 0x3E9;
+        gaExecutionCount[cls * gMaxTypes + type]++;
+        memcpy(gpTempBuf, msg + pos, len - pos);
+        if (gpfPreExecuteCallback != NULL)
+            ((void (*)(unsigned int, unsigned int, int, int, int, void *))gpfPreExecuteCallback)(cls, type, x, y, z, gpTempBuf);
+        r = fn(x, y, z, gpTempBuf);
+        if (r < 0) return 0x3E9;
+        pos += r;
+        if (pos > len) return 0x3E9;
+        if (post != NULL) post(&x, &y, &z);
+    }
+    return 0;
+bad:
+    return 0x3E9;
+}
+
+int rt_parse_execute_ext(int a, int b, int c, unsigned char *msg, unsigned int len, void (*post)(int *, int *, int *))
+{
+    unsigned int pos;
+    unsigned int cls, type;
+    int (*fn)(int, int, int, void *);
+    int r;
+    int x, y, z;
+
+    if (gbInitialized_135B94 != 1) return 5;
+    if (gapfParsers == NULL) return 5;
+    if (gaTypeCount == NULL) return 5;
+    if (gpTempBuf == NULL) return 5;
+    if (gaExecutionCount == NULL) return 5;
+    if (msg == NULL) return 2;
+    if (len < 2) return 2;
+    pos = 0;
+    x = a;
+    y = b;
+    z = c;
+    while (pos < len) {
+        cls = msg[pos];
+        type = msg[pos + 1];
+        pos += 2;
+        if (cls >= gMaxClasses || type >= gMaxTypes) goto bad;
+        if (gpfAppParser == NULL || (cls == 0 && type == 2)) {
+            if (rt_parse_get_callback(cls, type, (void **)&fn) != 0) return 0x3E9;
+            if (fn == NULL) return 0x3E9;
+            gaExecutionCount[cls * gMaxTypes + type]++;
+        } else {
+            fn = gpfAppParser;
+            x = cls;
+            y = type;
+        }
+        memcpy(gpTempBuf, msg + pos, len - pos);
+        if (gpfPreExecuteCallback != NULL)
+            ((void (*)(unsigned int, unsigned int, int, int, int, void *))gpfPreExecuteCallback)(cls, type, x, y, z, gpTempBuf);
+        r = fn(x, y, z, gpTempBuf);
+        if (r < 0) return 0x3E9;
+        pos += r;
+        if (pos > len) return 0x3E9;
+        if (post != NULL) post(&x, &y, &z);
+    }
+    return 0;
+bad:
+    return 0x3E9;
+}
 
 int rt_parse_get_callback(unsigned int cls, unsigned int type, void **out)
 {
