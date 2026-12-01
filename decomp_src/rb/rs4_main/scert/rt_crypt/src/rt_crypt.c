@@ -56,6 +56,7 @@ int KM_CompareSymmetricKey(void *, int, unsigned char *);
 
 int KM_Create();
 
+typedef struct { int w[16]; } RtKey64;
 int KM_Decrypt();
 int KM_Decrypt2();
 
@@ -551,9 +552,129 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_E
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_Encrypt2);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_Decrypt);
+void RCSaltyInitialize();
+void RCDecrypt();
+int KM_Decrypt(int unused, unsigned int id, unsigned int hdr, unsigned char *data, unsigned int len)
+{
+    int ret = 0;
+    char *km = GetKeyMaster();
+    char *kc;
+    unsigned int h = 0;
+    unsigned int hi;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_Decrypt2);
+    if (km == NULL) return -1;
+    switch (hdr & 0xE0000000) {
+    case 0:
+        break;
+    case 0x20000000:
+        if (IsNullRCKey(*(unsigned char **)(km + 0x2C))) {
+            ret = -1;
+            break;
+        }
+        RCSaltyInitialize(*(void **)(km + 0x28), *(void **)(km + 0x2C), hdr);
+        RCDecrypt(*(void **)(km + 0x28), data, len);
+        break;
+    case 0x60000000:
+        kc = GetKeyChain(km, id);
+        if (kc == NULL || IsNullRCKey(*(unsigned char **)(kc + 0x1C))) {
+            ret = -1;
+            break;
+        }
+        RCSaltyInitialize(*(void **)(kc + 0x18), *(void **)(kc + 0x1C), hdr);
+        RCDecrypt(*(void **)(kc + 0x18), data, len);
+        break;
+    case 0x80000000: {
+        RtKey64 pub, priv;
+        GetSoftwareKeyPair(&pub, &priv);
+        RSADecrypt(&pub, &priv, data, data, len);
+        break;
+    }
+    case 0xE0000000:
+        RSADecrypt(*(void **)(km + 0x1C), *(void **)(km + 0x20), data, data, len);
+        break;
+    case 0x40000000:
+    default:
+        ret = -1;
+        break;
+    }
+    if (len != 0 && ret == 0) {
+        KM_SHA1(data, len, &h, 4);
+        h = (h & 0x1FFFFFFF) | (hdr & 0xE0000000);
+        hi = hdr & 0xE0000000;
+        if (hdr != h) {
+        if (hi == 0xE0000000 || hi == 0x80000000) {
+            if (hi == 0x80000000) {
+                RtKey64 pub, priv;
+                GetSoftwareKeyPair(&pub, &priv);
+                KM_RSAAdjust(data, &pub);
+            } else
+                KM_RSAAdjust(data, *(void **)(km + 0x1C));
+            KM_SHA1(data, len, &h, 4);
+            h = (h & 0x1FFFFFFF) | (hdr & 0xE0000000);
+        }
+        if (hdr != h) ret = -2;
+        }
+    }
+    return ret;
+}
+
+void RCSaltyInitialize();
+void RCDecrypt();
+int KM_Decrypt2(char *km, char *kc, unsigned int hdr, unsigned char *data, unsigned int len)
+{
+    int ret = 0;
+    unsigned int h = 0;
+    unsigned int hi;
+    char pub[0x40];
+    char priv[0xC0];
+
+    if (km == NULL) return -1;
+    switch (hdr & 0xE0000000) {
+    case 0:
+        break;
+    case 0x20000000:
+        if (IsNullRCKey(*(unsigned char **)(km + 0x2C))) {
+            ret = -1;
+            break;
+        }
+        RCSaltyInitialize(*(void **)(km + 0x28), *(void **)(km + 0x2C), hdr);
+        RCDecrypt(*(void **)(km + 0x28), data, len);
+        break;
+    case 0x60000000:
+        if (kc == NULL || IsNullRCKey(*(unsigned char **)(kc + 0x1C))) {
+            ret = -1;
+            break;
+        }
+        RCSaltyInitialize(*(void **)(kc + 0x18), *(void **)(kc + 0x1C), hdr);
+        RCDecrypt(*(void **)(kc + 0x18), data, len);
+        break;
+    case 0x80000000:
+        GetSoftwareKeyPair(pub, priv);
+        RSADecrypt(pub, priv, data, data, len);
+        break;
+    case 0xE0000000:
+        RSADecrypt(*(void **)(km + 0x1C), *(void **)(km + 0x20), data, data, len);
+        break;
+    case 0x40000000:
+    default:
+        ret = -1;
+        break;
+    }
+    if (len != 0 && ret == 0) {
+        KM_SHA1(data, len, &h, 4);
+        h = (h & 0x1FFFFFFF) | (hdr & 0xE0000000);
+        hi = hdr & 0xE0000000;
+        if (hdr != h) {
+        if (hi == 0xE0000000) {
+            KM_RSAAdjust(data, *(void **)(km + 0x1C));
+            KM_SHA1(data, len, &h, 4);
+            h = (h & 0x1FFFFFFF) | hi;
+        }
+        if (hdr != h) ret = -2;
+        }
+    }
+    return ret;
+}
 
 void KM_RSAAdjust(void *a, void *b)
 {
@@ -568,7 +689,6 @@ void KM_RSAAdjust(void *a, void *b)
     memcpy(a, x, 0x40);
 }
 
-typedef struct { int w[16]; } RtKey64;
 extern char *gCryptGlobals;
 void GetSoftwareKeyPair(RtKey64 *pub, RtKey64 *priv)
 {
