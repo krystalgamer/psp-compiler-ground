@@ -329,12 +329,49 @@ static void set_params(SceUtilitySavedataParam *pUtil)
     pSysf->parentalLev = 1;
 }
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/savedata", set_icon0);
+static void set_icon0(SceUtilitySavedataParam *pParam)
+{
+    extern const unsigned char _icon0[];
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/savedata", set_pic1);
+    pParam->icon0.pDataBuf = (void *)_icon0;
+    pParam->icon0.dataBufSize = _icon0Size;
+    pParam->icon0.dataFileSize = _icon0Size;
+}
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/savedata", set_icon1);
+static void set_pic1(SceUtilitySavedataParam *pParam)
+{
+    extern const unsigned char _pic1[];
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/savedata", set_snd0);
+    pParam->pic1.pDataBuf = (void *)_pic1;
+    pParam->pic1.dataBufSize = _pic1Size;
+    pParam->pic1.dataFileSize = _pic1Size;
+}
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/savedata", set_newdata_item);
+static void set_icon1(SceUtilitySavedataParam *pParam)
+{
+    extern const unsigned char _icon1[];
+
+    pParam->icon1.pDataBuf = (void *)_icon1;
+    pParam->icon1.dataBufSize = _icon1Size;
+    pParam->icon1.dataFileSize = _icon1Size;
+}
+
+static void set_snd0(SceUtilitySavedataParam *pParam)
+{
+    extern const unsigned char _snd0[];
+
+    pParam->snd0.pDataBuf = (void *)_snd0;
+    pParam->snd0.dataBufSize = _snd0Size;
+    pParam->snd0.dataFileSize = _snd0Size;
+}
+
+static void set_newdata_item(SceUtilitySavedataParam *pParam)
+{
+    extern const unsigned char _icon_new[];
+
+    _newData.icon0.pDataBuf = (void *)_icon_new;
+    _newData.icon0.dataBufSize = _icon_newSize;
+    _newData.icon0.dataFileSize = _icon_newSize;
+    _newData.pTitle = _sd_emptyTitle;
+    pParam->pNewData = &_newData;
+}
