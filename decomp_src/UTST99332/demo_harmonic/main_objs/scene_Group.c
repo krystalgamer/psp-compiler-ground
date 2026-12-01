@@ -68,9 +68,28 @@ void scene::Group::addChild(common::handle<Node> n)
     _children.push_back(n);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Group", _ZN5scene5Group8addChildEN6common6handleIS0_EENS2_INS_4NodeEEE);
+extern const char D_001688B8[];
+extern const char D_001688DC[];
+extern const char addChild2_name[] __asm__("_ZZN5scene5Group8addChildEN6common6handleIS0_EENS2_INS_4NodeEEEE19__PRETTY_FUNCTION__");
+void scene::Group::addChild(common::handle<Group> _T1, common::handle<Node> _T2)
+{
+    SCENE_ASSERT(_T1.valid(), D_001688AC, D_001688B8, D_001688C4, addChild2_name, 45, D_001688A8);
+    SCENE_ASSERT(_T2.valid(), D_001688AC, D_001688DC, D_001688C4, addChild2_name, 46, D_001688A8);
+    addChild(_T1);
+    _T1->addChild(_T2);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Group", _ZN5scene5Group8addChildEN6common6handleIS0_EES3_NS2_INS_4NodeEEE);
+extern const char D_00168960[];
+extern const char addChild3_name[] __asm__("_ZZN5scene5Group8addChildEN6common6handleIS0_EES3_NS2_INS_4NodeEEEE19__PRETTY_FUNCTION__");
+void scene::Group::addChild(common::handle<Group> _T1, common::handle<Group> _T2, common::handle<Node> _T3)
+{
+    SCENE_ASSERT(_T1.valid(), D_001688AC, D_001688B8, D_001688C4, addChild3_name, 57, D_001688A8);
+    SCENE_ASSERT(_T2.valid(), D_001688AC, D_001688DC, D_001688C4, addChild3_name, 58, D_001688A8);
+    SCENE_ASSERT(_T3.valid(), D_001688AC, D_00168960, D_001688C4, addChild3_name, 59, D_001688A8);
+    addChild(_T1);
+    _T1->addChild(_T2);
+    _T2->addChild(_T3);
+}
 
 /* STAND-IN: std::find's input-iterator loop with the handle passed by value (the copy's refcount++/invalidate
    around the loop and the iterator kept in memory reproduce the original) */
