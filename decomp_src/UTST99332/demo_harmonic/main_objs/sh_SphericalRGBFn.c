@@ -1,5 +1,5 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-exceptions */
+/* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
 #define DEMO_STATICS_MATH
@@ -40,11 +40,9 @@ void sh::SphericalRGBFn::eval_b(float theta, float phi, float &r, float &g, floa
     b *= sum;
 }
 
-extern const char D_00171014[], D_00171020[], D_00171058[], D_00171034[], D_00171054[];
-extern const char write_image_cube_face_PF[] __asm__("_ZZNK2sh14SphericalRGBFn21write_image_cube_faceER10FloatImageijifE19__PRETTY_FUNCTION__");
 #define WCF_ASSERT(c, s, line) \
     do if (!(c)) { \
-        common::common_internal::assert_display(D_00171014, s, D_00171034, write_image_cube_face_PF, line, D_00171054); \
+        common::common_internal::assert_display(" *** error ", s, "../lib/sh/SphericalRGBFn.cpp", __PRETTY_FUNCTION__, line, " "); \
         common::common_internal::on_error(); \
         common::common_internal::clash(); \
     } while (0)
@@ -56,8 +54,8 @@ void sh::SphericalRGBFn::write_image_cube_face(FloatImage &_Im, int face, unsign
     const math::vector_xyzw X(1.0f, 0, 0, 0);
     const math::vector_xyzw Z(0, 0, 1.0f, 0);
     float d = 1.0f / _Size;
-    WCF_ASSERT(_Size == _Im.nx(), D_00171020, 87);
-    WCF_ASSERT(_Size == _Im.ny(), D_00171058, 88);
+    WCF_ASSERT(_Size == _Im.nx(), "_Size == _Im.nx()", 87);
+    WCF_ASSERT(_Size == _Im.ny(), "_Size == _Im.ny()", 88);
     ABGR_FLOAT *p = _Im.addr();
     for (unsigned int j = 0; j != _Size; j++) {
         float v = d * 0.5f + j * d;
@@ -81,7 +79,6 @@ void sh::SphericalRGBFn::write_image_cube_face(FloatImage &_Im, int face, unsign
 }
 
 
-extern const char D_0017106C[];
 
 void sh::SphericalRGBFn::saveCubeMap(const char *name, textures::Texture **tex, unsigned int size, int n, float sigma) const
 {
@@ -93,7 +90,7 @@ void sh::SphericalRGBFn::saveCubeMap(const char *name, textures::Texture **tex, 
         if (name) {
             std::string fn(name);
             fn += CubeMap::GetFaceName(f);
-            fn += D_0017106C;
+            fn += ".tga";
             t.save(fn.c_str());
         }
         if (tex && tex[f])
@@ -101,11 +98,9 @@ void sh::SphericalRGBFn::saveCubeMap(const char *name, textures::Texture **tex, 
     }
 }
 
-extern const char D_00171014[], D_00171034[], D_00171054[], D_001710E4[], D_00171108[], D_0017112C[], D_0017106C[], D_00171138[], D_0017113C[];
-extern const char saveAngularMap_PF[] __asm__("_ZZNK2sh14SphericalRGBFn14saveAngularMapEbPKcPN8textures7TextureEjifE19__PRETTY_FUNCTION__");
 #define SRF_ASSERT(c, s, line, msg) \
     do if (!(c)) { \
-        common::common_internal::assert_display(D_00171014, s, D_00171034, saveAngularMap_PF, line, msg); \
+        common::common_internal::assert_display(" *** error ", s, "../lib/sh/SphericalRGBFn.cpp", __PRETTY_FUNCTION__, line, msg); \
         common::common_internal::on_error(); \
         common::common_internal::clash(); \
     } while (0)
@@ -127,8 +122,8 @@ void sh::SphericalRGBFn::saveAngularMap(bool gz, const char *name, textures::Tex
             float theta = sqrtf(x * x + y * y) * 3.14159265f;
             theta = math::wrap(theta, 0, 3.14159265f);
             phi = math::wrap(phi, 0, 6.2831853f);
-            SRF_ASSERT(theta >= 0.f && theta <= 3.14159265f, D_001710E4, 197, D_00171054);
-            SRF_ASSERT(phi >= 0.f && phi <= 6.2831853f, D_00171108, 198, D_00171054);
+            SRF_ASSERT(theta >= 0.f && theta <= 3.14159265f, "theta >= 0.f && theta <= math::PI", 197, " ");
+            SRF_ASSERT(phi >= 0.f && phi <= 6.2831853f, "phi >= 0.f && phi <= math::TWICEPI", 198, " ");
             float r, g, b;
             eval(theta, phi, r, g, b);
             *p = ABGR_FLOAT(r, g, b, 0);
@@ -136,7 +131,7 @@ void sh::SphericalRGBFn::saveAngularMap(bool gz, const char *name, textures::Tex
     }
     im.blur(blur, sigma);
     std::string fn(name);
-    fn += gz ? D_0017112C : D_0017106C;
+    fn += gz ? ".float.gz" : ".tga";
     if (!gz) {
         textures::Texture t;
         im.copy(t);
@@ -145,6 +140,6 @@ void sh::SphericalRGBFn::saveAngularMap(bool gz, const char *name, textures::Tex
         if (tex)
             tex->swap(t);
     } else {
-        SRF_ASSERT(0, D_00171138, 239, D_0017113C);
+        SRF_ASSERT(0, "", 239, "todo: copy FloatImage(rgbargbargab...) into a rgbrgbrgb... image\n");
     }
 }

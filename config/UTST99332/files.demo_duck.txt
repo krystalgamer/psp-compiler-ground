@@ -579,7 +579,8 @@ rodata 0x175218 -
 bss 0x191B38 main_objs/sh_VerticesVector
 bss 0x191C3C -
 rodata 0x173E90 main_objs/sh_SphericalRGBFn
-rodata 0x173ED8 -
+cst4 0x173E90-0x173ED8 main_objs/sh_SphericalRGBFn
+rodata 0x1740A8 -
 bss 0x191864 main_objs/sh_SphericalRGBFn
 bss 0x1918E8 -
 rodata 0x166D28 main_objs/glutils_TrackballInterface

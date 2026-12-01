@@ -547,7 +547,7 @@ segments:
       - [0x173AE8, .rodata, main_objs/math_factorial]
       - [0x173C20, .rodata, main_objs/sh_SphereSampling_Sample]
       - [0x173F10, .rodata, main_objs/sh_SphericalRGBFn]
-      - [0x173F58, rodata, asm/rodata_173ED8]
+      - [0x174128, rodata, asm/rodata_1740A8]
       - [0x174140, .rodata, main_objs/sh_SquareMap]
       - [0x174190, rodata, asm/rodata_174110]
       - [0x1741AC, .rodata, main_objs/sh_TestEnvSet_TestEnv]
