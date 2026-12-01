@@ -57,6 +57,22 @@ void Translatefv(const math::vector_xyzw &);
 void ClearColorv(const math::vector_xyzw &);
 void Colorv(const math::vector_xyzw &);
 void Vertexv(const math::vector_xyzw &);
+void MultMatrixf(const float *);
+void Rotatef(float, float, float, float);
+void Scalef(float, float, float);
+void Translatef(float, float, float);
+}
+
+namespace math {
+inline matrix operator*(const matrix &a, const matrix &b)
+{
+    matrix r;
+    r.r[0] = b.r[0] * a.r[0].x + b.r[1] * a.r[0].y + b.r[2] * a.r[0].z + b.r[3] * a.r[0].w;
+    r.r[1] = b.r[0] * a.r[1].x + b.r[1] * a.r[1].y + b.r[2] * a.r[1].z + b.r[3] * a.r[1].w;
+    r.r[2] = b.r[0] * a.r[2].x + b.r[1] * a.r[2].y + b.r[2] * a.r[2].z + b.r[3] * a.r[2].w;
+    r.r[3] = b.r[0] * a.r[3].x + b.r[1] * a.r[3].y + b.r[2] * a.r[3].z + b.r[3] * a.r[3].w;
+    return r;
+}
 }
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/gl__name_stack", _Z41__static_initialization_and_destruction_0ii_4615C);
@@ -145,7 +161,16 @@ void gl::PopMatrix()
     sync();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/gl__name_stack", _ZN2gl11MultMatrixfEPKf);
+void gl::MultMatrixf(const float *p)
+{
+    math::matrix t;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            t[i][j] = p[j * 4 + i];
+    math::matrix &m = mstack().back();
+    m = t * m;
+    sync();
+}
 
 void gl::MatrixMode(MatrixModeEnum m)
 {
@@ -166,11 +191,29 @@ void gl::LoadIdentity()
     sync();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/gl__name_stack", _ZN2gl7RotatefEffff);
+void gl::Rotatef(float a, float x, float y, float z)
+{
+    math::matrix &m = mstack().back();
+    const math::matrix &t = math::matrix::Rotation(a * 0.0174532925f, x, y, z);
+    m = t * m;
+    sync();
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/gl__name_stack", _ZN2gl6ScalefEfff);
+void gl::Scalef(float x, float y, float z)
+{
+    math::matrix &m = mstack().back();
+    const math::matrix &t = math::matrix::Scale(x, y, z);
+    m = t * m;
+    sync();
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/gl__name_stack", _ZN2gl10TranslatefEfff);
+void gl::Translatef(float x, float y, float z)
+{
+    math::matrix &m = mstack().back();
+    const math::matrix &t = math::matrix::Translation(x, y, z);
+    m = t * m;
+    sync();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/gl__name_stack", _ZN2gl7FrustumEffffff);
 
