@@ -35,7 +35,10 @@ void glutils::TurnTable::speed(Speed s, float v)
         _speed[s] = v;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_TurnTable", _ZN7glutils9TurnTable5resetEv);
+void glutils::TurnTable::reset()
+{
+    *this = TurnTable();
+}
 
 void glutils::TurnTable::setIsYUp(bool v)
 {

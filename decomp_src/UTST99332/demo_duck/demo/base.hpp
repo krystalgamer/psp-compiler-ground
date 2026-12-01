@@ -1050,6 +1050,7 @@ public:
     TurnTable();
     virtual ~TurnTable();
     void track();
+    void reset();
     void track(bool, bool, bool, int, int);
     void setIsYUp(bool);
     bool isYUp() const;
