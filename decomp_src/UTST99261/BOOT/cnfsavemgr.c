@@ -29,6 +29,12 @@ extern char g_Wep[15];
 extern char g_PacketBuff_2BC240[131072];
 #define g_PacketBuff g_PacketBuff_2BC240
 
+extern TMenuMgr rootMenu_2BC148;
+#define rootMenu rootMenu_2BC148
+extern char *overwriteTable[];
+extern char *finishTable[];
+extern char *failTable[];
+
 /* the asm of CnfSaveUpdate calls these by splat's unique names */
 #define localSetNetParam localSetNetParam_E64DC
 #define DumpChar DumpChar_E6534
@@ -183,4 +189,40 @@ int CnfSaveShutdownStart(void)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/cnfsavemgr", CnfSaveUpdate);
+int CnfSaveUpdate(int animation_speed)
+{
+	int index;
+
+	if (g_State != 2)
+		return 0;
+	RX_BEGIN(&g_MoveState);
+	puts("start");
+	if (ScanCnfData() == 0)
+		goto save;
+	curMenu = MenuMgrCreate(&rootMenu, overwriteTable, 36, 40);
+	curMenu->Index = 1;
+#line 283
+	while (curMenu->ExitCode == 0) { MenuMgrMove(curMenu); RX_YIELD(); }
+	index = curMenu->Index;
+	MenuMgrDestroy(curMenu);
+	curMenu = NULL;
+	if (index == -1)
+		goto finish;
+	if (index == 1)
+		goto finish;
+save:
+	index = SaveCnfData();
+	curMenu = MenuMgrCreate(&rootMenu, index > 0 ? finishTable : failTable, 0, 40);
+#line 301
+	while (curMenu->ExitCode == 0) { MenuMgrMove(curMenu); RX_YIELD(); }
+	MenuMgrDestroy(curMenu);
+	curMenu = NULL;
+finish:
+	puts("finish");
+	g_State = 3;
+#line 311
+	RX_YIELD();
+	RX_END();
+	DrawMenu();
+	return 0;
+}
