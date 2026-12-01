@@ -670,7 +670,45 @@ void VertexArrayEdit::vertex(float x, float y, float z)
     _n++;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/psp_VertexArrayEdit", _ZN3psp15VertexArrayEdit15DEBUG_print_bitENS0_7BitEnumEj);
+void VertexArrayEdit::DEBUG_print_bit(BitEnum _Bit, unsigned int _Index)
+{
+    const Bit &bit = _desc.getBit(_Bit);
+    if (bit._type == NONE)
+        return;
+    unsigned int offset = _desc._bytesize * _Index + bit._offset;
+    byte_array data(&_va->_data[0], _va->_data.size());
+    if (bit._type == UBYTE) {
+        unsigned char v;
+        data.read(offset, v);
+        std::cout << BIT_NAMES[_Bit] << D_001618F4 << (int)v;
+    } else if (bit._type >= USHORT && bit._type <= USHORT_4444) {
+        unsigned short v;
+        data.read(offset, v);
+        if (bit._type == USHORT)
+            std::cout << BIT_NAMES[_Bit] << D_001618F4 << v;
+        else
+            std::cout << BIT_NAMES[_Bit] << D_00161DB0 << std::hex << v;
+        std::cout << std::dec;
+    } else if (bit._type == UINT_8888) {
+        unsigned int v;
+        data.read(offset, v);
+        std::cout << BIT_NAMES[_Bit] << D_00161DB0 << std::hex << v;
+        std::cout << std::dec;
+    } else if (bit._type == BYTE) {
+        char v;
+        data.read(offset, v);
+        std::cout << BIT_NAMES[_Bit] << D_001618F4 << (int)v;
+    } else if (bit._type == SHORT) {
+        short v;
+        data.read(offset, v);
+        std::cout << BIT_NAMES[_Bit] << D_001618F4 << v;
+    } else if (bit._type == FLOAT) {
+        float v;
+        data.read(offset, v);
+        std::cout << BIT_NAMES[_Bit] << D_001618F4 << v;
+    }
+    std::cout << D_001618E8;
+}
 
 void VertexArrayEdit::DEBUG_printVertex(unsigned int _Index)
 {
