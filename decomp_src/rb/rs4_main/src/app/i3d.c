@@ -357,11 +357,55 @@ int i3dImgGetHeight(int *img)
 	return I3dPicture__Get_hPixel(((img[4] + 15) & ~15) + 16, 0);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", _i3dMotTimeAdj);
-
-void i3dMotTimeAdj(int a, int b, int c)
+float I3mRoot__GetMaxTime(void *);
+float _i3dMotTimeAdj(void *m, int mot, float t, int loop, int *fin)
 {
-	_i3dMotTimeAdj(a, b, c, 0);
+	int f = 0;
+	float max;
+	void *p;
+
+	if (mot < 0 || mot >= M2C_FIELD(m, int *, 0x34))
+		goto invalid;
+	max = 0.0f;
+	p = M2C_FIELD(m, void ***, 0x38)[mot];
+	if (p != NULL)
+		max = I3mRoot__GetMaxTime(p);
+	if (loop == 1) {
+		if (max > 0.0f) {
+		while (t < 0.0f) {
+			t += max;
+			f--;
+		}
+		while (t >= max) {
+			t -= max;
+			f++;
+		}
+		} else {
+			t = 0.0f;
+			goto one;
+		}
+	} else {
+		t = t > 0.0f ? t : 0.0f;
+		t = t < max ? t : max;
+		if (t == 0.0f)
+			f = -1;
+		if (t == max)
+			f++;
+	}
+	goto end;
+invalid:
+	t = 0.0f;
+one:
+	f = 1;
+end:
+	if (fin != NULL)
+		*fin = f;
+	return t;
+}
+
+float i3dMotTimeAdj(void *m, int mot, float t, int loop)
+{
+	return _i3dMotTimeAdj(m, mot, t, loop, NULL);
 }
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMotUpdate);
