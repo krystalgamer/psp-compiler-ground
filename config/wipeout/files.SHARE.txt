@@ -1,0 +1,14 @@
+# Objects without DWARF: start address (vram), unit, compiler, source.
+# gcc 3.3.6 crtstuff.c (CRT_BEGIN / CRT_END): crtbegin.o and crtend.o .text.
+0x00040 crtbegin        1.11.0.internal crtbegin.c
+# Sony's psp-newlib exit.o, modreent.o and memmove.o were built with -falign-loops=64: the
+# linker aligns them to 64 bytes (*_align: nothing of their own, the gap after the previous
+# object) and the old assembler pads their .text to a multiple of 64 bytes (*_pad: the rest
+# of the object's .text).
+0x0C7DC exit_align      1.11.0.internal newlib/libc/sys/psp/exit_align.c
+0x0C8E4 exit_pad        1.11.0.internal newlib/libc/sys/psp/exit_pad.c
+0x0D24C modreent_align  1.11.0.internal newlib/libc/sys/psp/modreent_align.c
+0x0D6F4 modreent_pad    1.11.0.internal newlib/libc/sys/psp/modreent_pad.c
+0x12B84 memmove_align   1.11.0.internal newlib/libc/sys/psp/memmove_align.c
+0x12EA8 memmove_pad     1.11.0.internal newlib/libc/sys/psp/memmove_pad.c
+0x16330 crtend          1.11.0.internal crtend.c

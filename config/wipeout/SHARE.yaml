@@ -55,7 +55,7 @@ segments:
     subsegments:
       - { start: 0xC0, type: asm, name: init, linker_section: .init }
       - { start: 0xE4, type: prxpad, order: .text }
-      - [0x100, asm, asm/text_40]
+      - [0x100, c, crtbegin]
       - [0x1E8, c, crt0]
       - [0x5B0, c, adhoc_stick_server/gamesharing_utility]
       - [0x82C, c, adhoc_stick_server/handler]
@@ -91,17 +91,17 @@ segments:
       - [0xC134, c, kernel_bridge]
       - [0xC7AC, c, newlib/libc/sys/psp/atexit]
       - [0xC880, c, newlib/libc/errno/errno]
-      - [0xC89C, asm, asm/text_C7DC]
+      - [0xC89C, c, newlib/libc/sys/psp/exit_align]
       - [0xC8C0, c, newlib/libc/sys/psp/exit]
-      - [0xC9A4, asm, asm/text_C8E4]
+      - [0xC9A4, c, newlib/libc/sys/psp/exit_pad]
       - [0xC9C0, c, newlib/libc/sys/psp/getreent]
       - [0xC9E8, c, newlib/libc/stdlib/mallocr/malloc_extend_top]
       - [0xD158, c, newlib/libc/string/memcmp]
       - [0xD1DC, c, newlib/libc/machine/mips/memset]
       - [0xD294, c, newlib/libc/sys/psp/mlock]
-      - [0xD30C, asm, asm/text_D24C]
+      - [0xD30C, c, newlib/libc/sys/psp/modreent_align]
       - [0xD340, c, newlib/libc/sys/psp/modreent]
-      - [0xD7B4, asm, asm/text_D6F4]
+      - [0xD7B4, c, newlib/libc/sys/psp/modreent_pad]
       - [0xD7C0, c, newlib/libc/stdio/printf]
       - [0xD850, c, newlib/libc/stdio/puts]
       - [0xD904, c, newlib/libc/reent/reent]
@@ -125,9 +125,9 @@ segments:
       - [0x129F0, c, newlib/libc/stdlib/malloc]
       - [0x12A50, c, newlib/libc/string/memchr]
       - [0x12B38, c, newlib/libc/machine/mips/memcpy]
-      - [0x12C44, asm, asm/text_12B84]
+      - [0x12C44, c, newlib/libc/sys/psp/memmove_align]
       - [0x12C80, c, newlib/libc/sys/psp/memmove]
-      - [0x12F68, asm, asm/text_12EA8]
+      - [0x12F68, c, newlib/libc/sys/psp/memmove_pad]
       - [0x12F80, c, newlib/libc/stdlib/mprec]
       - [0x13E8C, c, newlib/libc/stdlib/mallocr/_realloc_r]
       - [0x143E4, c, newlib/libm/math/s_isinf]
@@ -154,7 +154,7 @@ segments:
       - [0x16174, c, libgcc/dp-bit/__fixdfsi]
       - [0x16248, c, libgcc/dp-bit/__negdf2]
       - [0x1628C, c, libgcc/dp-bit/__fpcmp_parts_d]
-      - [0x163F0, asm, asm/text_16330]
+      - [0x163F0, c, crtend]
       - { start: 0x16448, type: asm, name: fini, linker_section: .fini }
       - { start: 0x16464, type: asm, name: sceStub, linker_section: .sceStub.text }
       - { start: 0x16734, type: prxpad, order: .text }
