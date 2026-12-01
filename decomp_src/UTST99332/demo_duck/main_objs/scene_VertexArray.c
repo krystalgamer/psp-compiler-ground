@@ -28,9 +28,9 @@ SCENE_LINKONCE_ORDER(
     SCENE_LINKONCE(_ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN14vertex_formats16T2F_C4UB_N3F_V3FESt6vectorIS3_SaIS3_EEEEjS3_ET_S9_T0_RKT1_12__false_type)
 );
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArrayC2Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_VertexArray", _ZN5scene11VertexArrayC1Ev);
+scene::VertexArray::VertexArray() : _f0(false), _f34(false), _v_ptr(&_v38)
+{
+}
 
 void scene::VertexArray::extractFrom(const MeshData &md)
 {

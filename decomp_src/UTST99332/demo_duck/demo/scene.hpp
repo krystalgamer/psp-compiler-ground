@@ -589,15 +589,10 @@ public:
     void use(Pass);
     void extractFrom(const MeshData &);
     void extractFrom(const MeshData &, std::vector<short>);
-    /* 16 bytes, trivially destructible (VertexData's dtor destroys only _v38/_v44) */
-    struct Channel {
-        Channel() : _f0(0), _f4(0), _f8(0), _fC(0) {}
-        int _f0, _f4, _f8, _fC;
-    };
     bool _f0;
-    Channel _c4;                            /* 0x4 */
-    Channel _c14;                           /* 0x14 */
-    Channel _c24;                           /* 0x24 */
+    sgl::Color _c4;                         /* 0x4 */
+    sgl::Color _c14;                        /* 0x14 */
+    sgl::Color _c24;                        /* 0x24 */
     bool _f34;
     std::vector<vertex_formats::T2F_C4UB_N3F_V3F> _v38;     /* 0x38 */
     std::vector<vertex_formats::T2F_C4UB_N3F_V3F> _v44;     /* 0x44 */
