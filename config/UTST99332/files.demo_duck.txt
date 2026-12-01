@@ -534,7 +534,7 @@ rodata 0x16BA00 main_objs/scene_Mesh
 rodata 0x16BA24 -
 bss 0x18F8BC main_objs/scene_Mesh
 rodata 0x16BD78 main_objs/scene_MeshData
-rodata 0x16BD94 -
+rodata 0x16BDBC -
 bss 0x18F9C0 main_objs/scene_MeshData
 # draw_mesh_enabled: the header statics
 bss 0x18FAC4 main_objs/draw_mesh_enabled

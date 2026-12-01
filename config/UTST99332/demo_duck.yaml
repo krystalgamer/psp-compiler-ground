@@ -473,7 +473,7 @@ segments:
       - [0x16BA80, .rodata, main_objs/scene_Mesh]
       - [0x16BAA4, rodata, asm/rodata_16BA24]
       - [0x16BDF8, .rodata, main_objs/scene_MeshData]
-      - [0x16BE14, rodata, asm/rodata_16BD94]
+      - [0x16BE3C, rodata, asm/rodata_16BDBC]
       - [0x16C4B0, .rodata, main_objs/draw_mesh_enabled]
       - [0x16C998, rodata, asm/rodata_16C918]
       - [0x16CAE0, .rodata, main_objs/scene_Node_2]

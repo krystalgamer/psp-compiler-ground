@@ -5,8 +5,6 @@
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_SGL
-extern const float D_00168E90;    /* unfold_vertices_attributes<vector<Position> >'s 1.0f (asm data) */
-#define SGL_POSITION_ONE D_00168E90
 #define DEMO_TEMPLATE_DEFS
 #include "../main.hpp"
 
@@ -67,7 +65,33 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshDa
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData28calc_vertex_refmap_texcoordsERKNS_17TraversalVarStackE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData22calc_vertex_shl_colorsERKN2sh9VectorRGBE);
+/* lib/sh: the dot product of two SH coefficient vectors */
+static inline float shl_dot(const sh::Vector &a, const sh::Vector &b)
+{
+    return a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2] + a.v[3] * b.v[3];
+}
+extern const char D_0016BDDC_[] __asm__("D_00168EB4");
+extern const char D_0016BE34_[] __asm__("D_00168F0C");
+extern const char D_0016BE18_[] __asm__("D_00168EF0");
+extern "C" const char D_001691B8[], D_001691EC[];
+extern const char cvs_name[] __asm__("_ZZN5scene8MeshData22calc_vertex_shl_colorsERKN2sh9VectorRGBEE19__PRETTY_FUNCTION__");
+void scene::MeshData::calc_vertex_shl_colors(const sh::VectorRGB &light)
+{
+    if (_shl._c.empty())
+        return;
+    if (_f6C.r.equal(light.r, 1e-4f) && _f6C.g.equal(light.g, 1e-4f) && _f6C.b.equal(light.b, 1e-4f))
+        return;
+    SCENE_ASSERT(_shl._c.size() == getVertices().size(), D_0016BDDC_, D_001691B8, D_0016BE18_, cvs_name, 328, D_0016BE34_);
+    SCENE_ASSERT(_shl._c.size() == getColors().size(), D_0016BDDC_, D_001691EC, D_0016BE18_, cvs_name, 329, D_0016BE34_);
+    std::vector<sgl::Color>::iterator c = _colors.begin();
+    for (std::vector<sh::VectorRGB>::iterator i = _shl._c.begin(); i != _shl._c.end(); ++i, ++c) {
+        c->c[0] = shl_dot(light.r, i->r);
+        c->c[1] = shl_dot(light.g, i->g);
+        c->c[2] = shl_dot(light.b, i->b);
+    }
+    _shl._valid = true;
+    _f6C = light;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData4drawERKNS_17TraversalVarStackE);
 
