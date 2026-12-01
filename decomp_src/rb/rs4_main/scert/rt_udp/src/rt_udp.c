@@ -630,7 +630,28 @@ void rt_udp_setup_packet_sub_header(char *u, char *c, unsigned short flags, int 
         h[1] = 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_udp", rt_udp_buffer_data_for_send);
+typedef struct { int a, b, c; unsigned short flags; } RtUdpBufHdr;
+int rt_list_buf_insert();
+#define RT_VEC_PUSH(v, b, l) if ((v).n < 8) { int n_ = (v).n; (v).e[n_].len = (l); (v).e[n_].buf = (b); (v).total += (l); (v).n++; }
+int rt_udp_buffer_data_for_send(void *u, void *list, RtUdpVec *v, unsigned short flags, int conn)
+{
+    RtUdpBufHdr hdr = {0};
+    RtUdpVec out;
+    int i;
+
+    hdr.flags = flags;
+    RT_VEC_PUSH(*v, &hdr, 16);
+    out.e[0].buf = &conn;
+    out.e[0].len = 4;
+    out.total = 4;
+    out.n = 1;
+    for (i = 0; i < v->n; i++)
+        RT_VEC_PUSH(out, v->e[i].buf, v->e[i].len);
+    v->n--;
+    v->total -= v->e[v->n].len;
+    if (rt_list_buf_insert(list, rt_list_buf_get_tail(list), &out) != 0) return 3;
+    return 0;
+}
 
 int rt_list_buf_append_data();
 int rt_udp_append_data_to_packet(void *u, void *list, unsigned short flags, int *pkt, char *data)
