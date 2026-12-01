@@ -146,4 +146,22 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/libxu/libxu_ColorLighting", xu
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/libxu/libxu_ColorLighting", xuLightSpot);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/libxu/libxu_ColorLighting", xuLightColor);
+void *xuLightColor(void *pkt, int n, int type, unsigned int col)
+{
+	xuPtr pCmd;
+	pCmd.vp = pkt;
+	n = (n * 3) << 24;
+	if (type & 1) {
+		*pCmd.ip = xuSetD0(0x8F000000 + n, col);
+		pCmd.ip++;
+	}
+	if (type & 2) {
+		*pCmd.ip = xuSetD0(0x90000000 + n, col);
+		pCmd.ip++;
+	}
+	if (type & 4) {
+		*pCmd.ip = xuSetD0(0x91000000 + n, col);
+		pCmd.ip++;
+	}
+	return pCmd.vp;
+}
