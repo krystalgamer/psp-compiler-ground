@@ -691,7 +691,7 @@ segments:
       - { start: 0x189CE4, type: .bss, vram: 0x18B8EC, name: main_objs/math_matrix_eigenVectors }
       - { start: 0x189CE4, type: bss, vram: 0x18B96C, name: bss_18B96C }
       - { start: 0x189CE4, type: .bss, vram: 0x18B970, name: main_objs/math_safe_acosf }
-      - { start: 0x189CE4, type: bss, vram: 0x18B9F4, name: bss_18B9F4 }
+      - { start: 0x189CE4, type: bss, vram: 0x18BA08, name: bss_18BA08 }
       - { start: 0x189CE4, type: .bss, vram: 0x18BA08, name: main_objs/math_matrix_matrix }
       - { start: 0x189CE4, type: .bss, vram: 0x18BA8C, name: main_objs/math_quaternion_quaternion }
       - { start: 0x189CE4, type: .bss, vram: 0x18BB0C, name: main_objs/scene_HasBVdata }

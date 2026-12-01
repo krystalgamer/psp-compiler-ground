@@ -1343,7 +1343,9 @@ public:
     virtual ~Callbacks();
     virtual void draw();
     virtual void before_vsync();
+    void init_psp();
     void reset_camera();
+    void loadCamera();
     void toggleGrid();
     void displayGrid(bool);
     void setSceneScale(float);
@@ -1365,6 +1367,7 @@ private:
     bool grid;          /* 0xEE1 */
     bool pivot;         /* 0xEE2 */
     float scene_scale;  /* 0xEE4 */
+    bool y_up;          /* 0xEE8 (reset_camera: TurnTable::setIsYUp) */
 };
 }
 

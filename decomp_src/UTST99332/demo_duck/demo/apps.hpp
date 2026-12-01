@@ -77,7 +77,7 @@ public:
     math::matrix get_light_transform() const;
     void draw_scene_graph();
 private:
-    char _pad[0xF14 - 0xEE8];
+    char _pad[0xF14 - 0xEE9];   /* after app3d::Callbacks::y_up (its tail padding) */
     scene::Graph _graph;                /* 0xF14 */
     char _pad100c[0x10C4 - 0xF14 - sizeof(scene::Graph)];
     math::Trackball _light_trackball;   /* 0x10C4 */
@@ -142,7 +142,7 @@ public:
     void dealWithMenu();
     void turn(float);
 private:
-    char _pad[0xF08 - 0xEE8];
+    char _pad[0xF08 - 0xEE9];   /* after app3d::Callbacks::y_up (its tail padding) */
     scene::Graph _graph;                                /* 0xF08 */
     common::handle<scene::Group> _kitchen;              /* 0x1000 */
     common::handle<scene::Group> _sink_background;      /* 0x1008 */

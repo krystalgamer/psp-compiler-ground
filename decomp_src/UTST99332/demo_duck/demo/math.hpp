@@ -208,6 +208,7 @@ float wrap(float x, float lo, float range);
 float FastNoise(unsigned int n);
 int double_factorial(int n);
 float area(vector_xyzw a, vector_xyzw b, vector_xyzw c);
+float compactness(vector_xyzw a, vector_xyzw b, vector_xyzw c);
 /* spherical harmonics helpers */
 struct SH {
     static int N(unsigned int l);

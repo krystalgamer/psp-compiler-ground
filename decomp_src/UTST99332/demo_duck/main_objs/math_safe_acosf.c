@@ -101,9 +101,18 @@ float math::wrap(float _Value, float _Start, float _Period)
     return v;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_safe_acosf", _ZN4math4areaENS_11vector_xyzwES0_S0_);
+float math::area(vector_xyzw a, vector_xyzw b, vector_xyzw c)
+{
+    return length(cross(b - a, c - a) * 0.5f);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_safe_acosf", _ZN4math11compactnessENS_11vector_xyzwES0_S0_);
+float math::compactness(vector_xyzw a, vector_xyzw b, vector_xyzw c)
+{
+    static const float _4xSQRTF3 = 4 * sqrtf(3);
+    float s = _4xSQRTF3 * area(a, b, c);
+    vector_xyzw ab = a - b, bc = b - c, ca = c - a;
+    return s / (dot(ab, ab) + dot(bc, bc) + dot(ca, ca));
+}
 
 void math::vector_xyzw::print(std::string pre, std::string sep, std::string post) const
 {

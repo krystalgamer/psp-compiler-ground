@@ -48,7 +48,12 @@ void app3d::Callbacks::setCameraFilename(const char *name)
     _camera_filename = name;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks10loadCameraEv);
+void app3d::Callbacks::loadCamera()
+{
+    reset_camera();
+    getCamera()->load(_camera_filename.c_str());
+    _initial_frame = getCamera()->get();
+}
 
 void app3d::Callbacks::resetCamera()
 {

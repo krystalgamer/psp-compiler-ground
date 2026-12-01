@@ -191,10 +191,11 @@ rodata 0x171D94 -
 rodata 0x17624C main_objs/FloatImage
 rodata 0x17629C -
 # math_safe_acosf: all float pools (static initializer .. compactness; the asm functions' are theirs); .bss: the header statics
+# and compactness()'s static _4xSQRTF3 (+ guard)
 rodata 0x1689F8 main_objs/math_safe_acosf
 rodata 0x168A54 -
 bss 0x18EDF0 main_objs/math_safe_acosf
-bss 0x18EE74 -
+bss 0x18EE88 -
 # math_quaternion_quaternion: the float pools of the static initializer, quaternion(matrix) (asm), operator*, -=, *=; .bss: the header statics
 rodata 0x168DB0 main_objs/math_quaternion_quaternion
 rodata 0x168DFC -

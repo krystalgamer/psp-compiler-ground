@@ -560,6 +560,7 @@ public:
     void draw(const TraversalVarStack &);
     void clear();
     void copy_texcoord(const std::vector<sgl::TexCoord> &);
+    template<class V> bool unfold_vertices_attributes(sgl::VertexAttrEnum, V &);
     struct ShlColors {
         ShlColors() : _valid(false) {}
         std::vector<sh::VectorRGB> _c;

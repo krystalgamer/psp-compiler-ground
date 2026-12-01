@@ -5,6 +5,8 @@
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_SGL
+extern const float D_00168E90;    /* unfold_vertices_attributes<vector<Position> >'s 1.0f (asm data) */
+#define SGL_POSITION_ONE D_00168E90
 #define DEMO_TEMPLATE_DEFS
 #include "../main.hpp"
 
@@ -178,10 +180,35 @@ template KdTreeNode *KdTree<Position>::find_rec(KdTreeNode *, const Position &);
 /* the object's weak tail (linkonce copies), still asm */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData26unfold_vertices_attributesISt6vectorIN3sgl8TexCoordESaIS4_EEEEbNS3_14VertexAttrEnumERT_);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData26unfold_vertices_attributesISt6vectorIN3sgl8PositionESaIS4_EEEEbNS3_14VertexAttrEnumERT_);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData26unfold_vertices_attributesISt6vectorIN3sgl5ColorESaIS4_EEEEbNS3_14VertexAttrEnumERT_);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData26unfold_vertices_attributesISt6vectorIN3sgl6NormalESaIS4_EEEEbNS3_14VertexAttrEnumERT_);
+template<class V> bool scene::MeshData::unfold_vertices_attributes(sgl::VertexAttrEnum a, V &v)
+{
+    bool empty = v.empty();
+    V nv(_vertices.size());
+    int i = 0;
+    for (std::vector<sgl::Vertex>::iterator it = _vertices.begin(); it != _vertices.end(); ++it, ++i) {
+        int k = it->_attr[a];
+        it->_attr[a] = -1;
+        if (k >= 0 && k < (int)v.size()) {
+            it->_attr[a] = i;
+            nv[i] = v[k];
+        }
+    }
+    v.swap(nv);
+    return empty;
+}
+/* its four instances are called by asm functions only: instantiated (at the end of the unit, after its
+   functions: unfold<Position>'s 1.0f follows their pools) from a discarded function */
+extern "C" void scene_MeshData_unfold_refs(scene::MeshData &m, std::vector<sgl::TexCoord> &t, std::vector<sgl::Position> &p,
+                                           std::vector<sgl::Color> &c, std::vector<sgl::Normal> &n)
+    __attribute__((section(".discard.asm")));
+extern "C" void scene_MeshData_unfold_refs(scene::MeshData &m, std::vector<sgl::TexCoord> &t, std::vector<sgl::Position> &p,
+                                           std::vector<sgl::Color> &c, std::vector<sgl::Normal> &n)
+{
+    m.unfold_vertices_attributes(sgl::TEX, t);
+    m.unfold_vertices_attributes(sgl::POS, p);
+    m.unfold_vertices_attributes(sgl::COL, c);
+    m.unfold_vertices_attributes(sgl::NOR, n);
+}
 SGL_LINKONCE_BEGIN
 inline bool sh::Vector::equal(const Vector &o, float eps) const
 {
