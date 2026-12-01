@@ -53,7 +53,26 @@ void sh::SphericalRGBFn::write_image_cube_face(FloatImage &_Im, int face, unsign
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sh_SphericalRGBFn", _ZNK2sh14SphericalRGBFn11saveCubeMapEPKcPPN8textures7TextureEjif);
+
+extern const char D_0017106C[];
+
+void sh::SphericalRGBFn::saveCubeMap(const char *name, textures::Texture **tex, unsigned int size, int n, float sigma) const
+{
+    textures::Texture t(size, size, textures::FORMAT_1);
+    FloatImage im;
+    for (int f = 0; f < 6; f++) {
+        write_image_cube_face(im, f, size, n, sigma);
+        im.copy(t);
+        if (name) {
+            std::string fn(name);
+            fn += CubeMap::GetFaceName(f);
+            fn += D_0017106C;
+            t.save(fn.c_str());
+        }
+        if (tex && tex[f])
+            tex[f]->swap(t);
+    }
+}
 
 extern const char D_00171014[], D_00171034[], D_00171054[], D_001710E4[], D_00171108[], D_0017112C[], D_0017106C[], D_00171138[], D_0017113C[];
 extern const char saveAngularMap_PF[] __asm__("_ZZNK2sh14SphericalRGBFn14saveAngularMapEbPKcPN8textures7TextureEjifE19__PRETTY_FUNCTION__");
