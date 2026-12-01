@@ -1,7 +1,7 @@
 /* cflags: -Os -fno-strength-reduce */
 #include "common.h"
 #include "m2c_macros.h"
-signed char *filePref(int);                                  /* extern */
+signed char *filePref(char *);
 extern signed char D_000F9E68;
 extern unsigned char D_000F9E84;
 
@@ -102,7 +102,26 @@ void fileUnlock(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/file", filePref);
+extern char FilePath[0x400];
+extern unsigned char D_000F9E38;
+signed char *filePref(char *name)
+{
+	memset(FilePath, 0, sizeof(FilePath));
+	switch (name[0]) {
+	default:
+		sprintf(FilePath, &D_000F9E60, FilePref, name);
+		break;
+	case '~':
+		sprintf(FilePath, "%s%s%s", FilePref, &D_000F9E38, name + 1);
+		break;
+	case '/':
+		sprintf(FilePath, &D_000F9E60, FileSig, name);
+		break;
+	}
+	if (!(FilePath[sizeof(FilePath) - 1] == 0))
+		consPrintf(&D_000F9E68, &D_000F9E84, 0xDD, "filePref", "FilePath[sizeof(FilePath)-1] == 0");
+	return (signed char *)FilePath;
+}
 
 extern unsigned char D_000F9F64;
 extern int FileHost;
