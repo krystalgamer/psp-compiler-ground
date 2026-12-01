@@ -221,7 +221,46 @@ const Net::Param::GameStartup &Game::Set_StartupParam(Net::Param::GameStartup &p
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_game", _ZN7SaruNet4Game7StartupEv); }
+namespace SaruNet {
+int Game::Startup()
+{
+	Set_Player(1);
+	flags = 0;
+	SceNetEtherAddr *my = &ResidentData::Get_Instance_p()->address;
+	Net::EtherAddress zero;
+	bool u = memcmp(my, &zero, 6) != 0;
+	if (u) {
+		use_address = u;
+		Set_ServerAddress(*my);
+	}
+	int r = Net::Game::Startup();
+	if (!r)
+		return 0;
+	consPrintf(D_00107B00);
+	Net::Network *net = Net::Network::_instance_p;
+	int t0, t1;
+	NetGetLocalTime(&t0);
+	int timeout = server ? 10000 : 5000;
+	int max = max_player;
+	while (player < max) {
+		sceDisplayWaitVblankStart();
+		net->Update();
+		NetGetLocalTime(&t1);
+		if (t1 - t0 >= timeout) {
+			consPrintf(D_00107B2C);
+			error = 1;
+			return 0;
+		}
+		if (net->fail) {
+			consPrintf(D_00107B48);
+			error = 1;
+			return 0;
+		}
+	}
+	consPrintf(D_00107B60);
+	return r;
+}
+}
 
 namespace SaruNet {
 
@@ -317,7 +356,20 @@ void Game::Callback_SessionMasterChange(NetSMChangeData *d)
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_game", _ZN7SaruNet4Game18FindServerCallbackERK26NetLANFindCallbackDataArgsR10NetAddress); }
+namespace SaruNet {
+int Game::FindServerCallback(const NetLANFindCallbackDataArgs &a, NetAddress &out)
+{
+	consPrintf(D_00107CB8);
+	if (a.status != 0)
+		return 0;
+	SceNetEtherAddr *my = &ResidentData::Get_Instance_p()->address;
+	Net::EtherAddress zero;
+	if (memcmp(my, &zero, 6) != 0 && memcmp(&a.address.ether, my, 6) != 0)
+		return 0;
+	out = a.address;
+	return 1;
+}
+}
 
 namespace SaruNet {
 

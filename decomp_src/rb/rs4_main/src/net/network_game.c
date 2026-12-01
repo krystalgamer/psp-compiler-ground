@@ -51,6 +51,71 @@ void _memFree(void *p, const char *file, int line);
 void *memset(void *, int, unsigned long);
 void consPrintf(const char *fmt, ...);
 int NetSetDefaultHostPeerToPeerParams(NetHostPeerToPeerInParams *p);
+struct NetLANFindParams {
+	char _0[0x18];
+	void (*callback)(const NetLANFindCallbackDataArgs *a);
+	void *user;
+};
+struct NetConnectInParams {
+	int _0;
+	int f4;
+	int f8;
+	NetAddress address;
+	char _24[0x80];
+	int fA4;
+	int fA8;
+	int fAC;
+	int fB0;
+	int fB4;
+	int fB8;
+	int fBC;
+	int fC0;
+	int fC4;
+	int fC8;
+	char _cc[0x98];
+};
+struct NetConnectOutParams {
+	int _0[2];
+	int f8;
+};
+int NetSetDefaultLANFindParams(NetLANFindParams *p);
+int NetLANFind(NetLANFindParams *p);
+int NetGetLocalTime(int *t);
+int NetSetDefaultConnectParams(NetConnectInParams *p);
+int NetConnect(NetConnectInParams *in, NetConnectOutParams *out);
+int NetGetConnectStatus(int *st, int h);
+struct NetJoinParams {
+	int _0;
+	int f4;
+	char name[0xC];
+	int f14;
+	int _18;
+	int f1C;
+	void (*callback)(NetCompletionData *d);
+	void *user;
+	int f28;
+	int f2C;
+	int f30;
+	int f34;
+	char _38[0x10];
+};
+struct NetJoinOutParams {
+	int f0;
+	int f4;
+};
+int NetSetDefaultJoinParams(NetJoinParams *p);
+int NetJoin(NetJoinParams *p, NetJoinOutParams *out);
+int NetGetMyClientIndex(int *idx, int h);
+int NetSetSendAggregationInterval(int h, int a, int b);
+char *strncpy(char *, const char *, unsigned long);
+struct NetDisconnectParams {
+	int handle;
+	char _4[0xC];
+};
+int NetSetDefaultDisconnectParams(NetDisconnectParams *p);
+int NetDisconnect(NetDisconnectParams *p);
+int NetClose(void);
+int sceDisplayWaitVblankStartCB(void);
 int NetHostPeerToPeer(NetHostPeerToPeerInParams *in, NetHostPeerToPeerOutParams *out);
 extern const char D_001060D0[];
 extern unsigned char _server_find_status;
@@ -76,7 +141,8 @@ public:
 	int f8;
 	int fC;
 	int f10;
-	int _14[2];
+	int f14;
+	int f18;
 	int f1C;
 	int f20;
 	int f24;
@@ -87,7 +153,13 @@ public:
 	int f34;
 	void (*callback)(NetCompletionData *d);
 	void *callback_arg;
-	char _40[0x24];
+	int f40;
+	int f44;
+	int f48;
+	int f4C;
+	int f50;
+	int f54;
+	char name[0xC];
 	bool server;
 	char _65[8];
 	GameStartup() { Reset(); }
@@ -98,7 +170,20 @@ public:
 
 class Network {
 public:
-	char _0[0x10];
+	void *system_p;
+	void *game_p;
+	union {
+		unsigned int flags;
+		struct {
+			bool use_connect : 1;
+			bool active : 1;
+			bool scert : 1;
+			bool lobby : 1;
+			bool fail : 1;
+		};
+	};
+	virtual ~Network();
+	virtual void Update();
 	int error;
 	char _14[4];
 	int f18;
@@ -231,9 +316,13 @@ namespace Net {
 
 class ObjectDaemon : public Ys::Object {
 public:
-	int _4[2];
+	short count;
+	short max;
+	void *objs;
+	static ObjectDaemon *_instance_p;
 	virtual ~ObjectDaemon();
 	ObjectDaemon *Init(int n);
+	void Remove_AllLocalObject();
 };
 
 int Game::Startup()
@@ -258,9 +347,35 @@ int Game::Startup()
 	return Join_Game(*net, *p);
 }
 
+int Game::Shutdown()
+{
+	if (!started)
+		return 0;
+	ObjectDaemon *d = ObjectDaemon::_instance_p;
+	d->Remove_AllLocalObject();
+	int h = f8;
+	if (h) {
+		NetDisconnectParams dp;
+		NetSetDefaultDisconnectParams(&dp);
+		dp.handle = h;
+		consPrintf("network : p2p disconnected. - %d\n", NetDisconnect(&dp));
+	}
+	NetClose();
+	Network *net = Network::_instance_p;
+	while (d->count > 0) {
+		sceDisplayWaitVblankStartCB();
+		net->Update();
+	}
+	consPrintf("network : all object removed.\n");
+	delete ObjectDaemon::_instance_p;
+	started = 0;
+	return 1;
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_game", _ZN3Net4Game8ShutdownEv); }
+}
+
+/* STAND-IN: 8-byte alignment padding of the original .gnu.linkonce.r vtable section */
+__asm__(".section .rodata\n.align 2\n.asciz \"\"\n.previous");
 
 namespace Net {
 
