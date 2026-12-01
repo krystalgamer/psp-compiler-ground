@@ -162,7 +162,48 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParse
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParserC1ERNS_5GraphESsj);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser17parse_new_textureERN11FieldParser5FieldERKSsb);
+extern const char gl_override_alpha_value[] __asm__("D_00169F44");
+extern const char gl_override_alpha[] __asm__("D_00169F5C");
+extern const char gl_path[] __asm__("D_00169F6C");
+extern const char gl_hint[] __asm__("D_00169F74");
+extern const char gl_pass1[] __asm__("D_00169F7C");
+extern const char gl_slash[] __asm__("D_00169FC4");
+extern const char pf_parse_new_texture[] __asm__("_ZZN5scene11GraphParser17parse_new_textureERN11FieldParser5FieldERKSsbE19__PRETTY_FUNCTION__");
+namespace scene {
+void GraphParser::parse_new_texture(FieldParser::Field &f, const std::string &name, bool mapped)
+{
+    step_assert(gl_lbrace);
+    std::string path(scene_graph_h_empty);
+    std::string hint(scene_graph_h_empty);
+    unsigned char alpha = 0x80;
+    bool override_alpha = false;
+    while (step_field(f)) {
+        if (is_equal(gl_path))
+            step_string(path);
+        else if (is_equal(gl_hint))
+            step_string(hint);
+        else if (is_equal(gl_override_alpha))
+            step_bool(override_alpha);
+        else if (is_equal(gl_override_alpha_value)) {
+            step();
+            alpha = get<int>();
+        } else
+            skip(f);
+    }
+    if (path != scene_graph_h_empty) {
+        if (hint == gl_pass1)
+            _graph.pushNamespace(scene_graph_h_empty);
+        if (hint != gl_pass1 && _path.size() != 0)
+            path = _path + gl_slash + path;
+        common::handle<Texture> t = _graph.newTexture(name.c_str(), mapped, path.c_str());
+        t->setHint(hint.c_str());
+        t->setOverrideAlpha(override_alpha, alpha);
+        if (hint == gl_pass1)
+            _graph.popNamespace();
+    }
+    SCENE_ASSERT(is_equal(gl_rbrace), scene_graph_h_err, gl_braces_expr, gl_file, pf_parse_new_texture, 195, scene_graph_h_sp);
+}
+}
 
 extern template common::handle<scene::Switch> scene::Graph::newNode<scene::Switch>(std::string, bool);
 extern const char gl_select[] __asm__("D_0016A024");
