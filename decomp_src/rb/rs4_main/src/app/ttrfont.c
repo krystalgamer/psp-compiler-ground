@@ -81,7 +81,7 @@ void copUnitMat(void *);
 void copInitAttr(void *);
 int textLen(int *);
 int textCpy(int *, int *);
-typedef struct { unsigned len:8; unsigned lines:8; unsigned pad:8; unsigned align:2; unsigned rest:6; } TtrFontBits;
+typedef struct { unsigned len:8; unsigned lines:8; unsigned h:4; unsigned v:4; unsigned align:2; unsigned rest:6; } TtrFontBits;
 typedef struct { char pad[0x48]; int text[0xC2]; char m[0x40]; char attr[0x30]; float scale; TtrFontBits b; } TtrFontS;
 TtrFontS *ttrFontPrepare(int *text, int align)
 {
