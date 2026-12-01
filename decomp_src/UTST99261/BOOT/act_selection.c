@@ -207,7 +207,33 @@ int backwardSearchTarget(SelList *l, BOX *root, BOX *box, int start, char *pat, 
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/act_selection", forwardStrings);
+int forwardStrings(SelList *l, BOX *box, int start, char *pat, int patlen, int matched, int cs) {
+    char *text = M2C_FIELD(box->geom, char **, 0);
+    int len = M2C_FIELD(box->geom, int *, 0xC) - start;
+    char *p = (char *)(start + (int)text); /* STAND-IN: int sum keeps the original addu operand order (start, text) */
+    int i;
+    int r;
+
+    for (; len > 0; len--, p++) {
+        for (i = 0; (matched + i < patlen) & (i < len); i++) {
+            if (!equalsChar(p[i], pat[matched + i], cs)) {
+                break;
+            }
+        }
+        if ((matched + i >= patlen) | (i >= len)) {
+            start = p - M2C_FIELD(box->geom, char **, 0);
+            r = addSelectionTarget(l, box, start, start + i);
+            if (r < 0) {
+                return r;
+            }
+            return matched + i;
+        }
+        if (matched != 0) {
+            return 0;
+        }
+    }
+    return 0;
+}
 
 int backwardStrings(SelList *l, BOX *box, int start, char *pat, int patlen, int matched, int cs) {
     char *p = M2C_FIELD(box->geom, char **, 0) + start - 1;
@@ -487,7 +513,36 @@ void attr_ALIGN_table(void *node, BOX *box) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/act_selection", attr_ALIGN_td);
+void attr_ALIGN_td(void *node, BOX *box) {
+    DOMString str;
+    BOX *t;
+    BOX *t2;
+    u8 a;
+    u8 a2;
+
+    if (box->html == 0x5A && (signed char)box->style->unk6F == 0)
+        box->style->unk6F = 2;
+    if ((t = getTableBox(box)) != NULL && (t2 = box_getColBoxAt(t, M2C_FIELD(box->geom, u16 *, 0x12))) != NULL) {
+        a = t2->style->unk6F;
+        if (a != 0)
+            box->style->unk6F = a;
+    }
+    if ((t = getTrBox(box)) != NULL) {
+        a2 = t->style->unk6F;
+        if (a2 != 0)
+            box->style->unk6F = a2;
+    }
+    Element_getAttribute(&str, node, &_DOMalign);
+    if (str.len != 0) {
+        if (DOMStringcasecmpFast(&str, &_DOMcenter) == 0 || DOMStringcasecmpFast(&str, &_DOMmiddle) == 0) {
+            box->style->unk6F = 2;
+        } else if (DOMStringcasecmpFast(&str, &_DOMright) == 0) {
+            box->style->unk6F = 3;
+        } else if (DOMStringcasecmpFast(&str, &_DOMleft) == 0) {
+            box->style->unk6F = 1;
+        }
+    }
+}
 
 void attr_ALIGN_tr(void *node, BOX *box) {
     DOMString str;
@@ -762,7 +817,35 @@ void attr_SPAN(void *node, void *box) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/act_selection", attr_VALIGN_td);
+void attr_VALIGN_td(void *node, BOX *box) {
+    DOMString str;
+    BOX *t;
+    BOX *t2;
+    u8 a;
+    u8 a2;
+
+    box->style->unk70[0] = 5;
+    if ((t = getTableBox(box)) != NULL && (t2 = box_getColBoxAt(t, M2C_FIELD(box->geom, u16 *, 0x12))) != NULL) {
+        a = t2->style->unk70[0];
+        if (a != 0)
+            box->style->unk70[0] = a;
+    }
+    if ((t = getBoxByHTML(box, 0x5D)) != NULL) {
+        a2 = t->style->unk70[0];
+        if (a2 != 0)
+            box->style->unk70[0] = a2;
+    }
+    Element_getAttribute(&str, node, &_DOMvalign);
+    if (str.len != 0) {
+        if (DOMStringcasecmpFast(&str, &_DOMtop) == 0) {
+            box->style->unk70[0] = 3;
+        } else if (DOMStringcasecmpFast(&str, &_DOMmiddle) == 0 || DOMStringcasecmpFast(&str, &_DOMcenter) == 0) {
+            box->style->unk70[0] = 5;
+        } else if (DOMStringcasecmpFast(&str, &_DOMbottom) == 0 || DOMStringcasecmpFast(&str, &_DOMbaseline) == 0) {
+            box->style->unk70[0] = 6;
+        }
+    }
+}
 
 void attr_VALIGN_tr(void *node, BOX *box) {
     DOMString str;
