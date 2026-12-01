@@ -632,6 +632,32 @@ Every archive says `3.3.3+allegrex-2.2.2-psp-1.6.1.internal` (`.comment`, and
   (2005-04-05, no sources). They are full objects with symbols and relocations,
   for the still-asm libgu/libwave functions above.
 
+- **Puzzle Bobble Pocket, Japan (1.5.1) vs Korea (1.6.1), same source.**
+  Both builds have the same 620 functions; the game units are 1.5.1 in
+  both, but Korea's file_sub/savedata, newlib and libgcc are 1.6.1.  Every
+  C function of the Korean build matches the Japanese one (594/594).
+  Where the outputs differ, the known rules explain them:
+  - savedata's `load_buf`/`set_param_save`: unaligned copies are
+    `lwl/lwr` in 1.6.1, a byte `lbu/sb` loop in 1.5.1; 1.6.1 with
+    `-mno-ulsw` gives the 1.5.1 code (driver option, not cc1).
+  - libgcc (`__udivdi3`, `__umoddi3`, `__truncdfsf2`, `__fixdfsi`,
+    `__pack_d`, `__fpcmp_parts_d`) from the same preprocessed source:
+    1.5.1 + `-mext` equals 1.6.1, except `-mext`'s `ins` in `__pack_d`;
+    1.6.1 `-fno-if-conversion` equals 1.5.1 for `__truncdfsf2`.  So 1.5.1
+    is 1.6.1 without integer `movn/movz`, now shown on real objects.
+  - newlib: 1.5.1's `dtoa` was built with constant merging, 1.6.1's
+    without (library build flag); `memmove` is a different source
+    (0x3E0 vs 0x2E8 bytes).
+- **Open lead (1.5.1): an argument passed in `$f16` and at `0($sp)`.**  In
+  Puzzle Bobble's `DrawCharcter2`/`DrawCharcterFlip` one float goes both in
+  `$f16` and on the stack; the original converts straight into `$f16` and
+  stores from it, while every other such value (here and in our cc1) goes
+  through a temporary and `mov.s`.  Our cc1 gives the original's form only
+  if the `$f16` copy is scheduled before the `0($sp)` store in the first
+  scheduling pass, and `-fno-schedule-insns` gives it but drops the other
+  four `mov.s`.  No flag or source form reproduces it, so Sony's cc1 may
+  treat stores to `(mem (reg sp))` differently.  Confidence: low.
+
 ## psp-gcc 1.7.1 (release build)
 
 htmlviewer is the first module built by release 1.7.1 (plus SDK libraries
