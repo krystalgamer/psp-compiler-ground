@@ -66,6 +66,13 @@ NAMED = {
         "SHARE": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/WipEout Pulse (Europe) (En,Fr,De,Es,It) "
                   "(Beta) (v0.02) (2007-05-31)/USRDIR/UCET00713/GSHARE/SHARE.BIN"),
     },
+    # Yarudora Portable - Blood the Last Vampire (JP): an earlier build of the
+    # htmlviewer target's program (psp-1.5.1 with DWARF; crt0/kernel_bridge
+    # 1.6.1.internal, libgu/libgum/font 1.8.3.internal)
+    "yarudora": {
+        "htmlviewer": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Yarudora Portable - Blood "
+                       "the Last Vampire (Japan)/USRDIR/data/htmlviewer.prx"),
+    },
     # later builds of TalkMan's movie players (psp184's mpegon/mpegstr, the
     # same sources): kids_mpegstr psp-gcc 1.11.0, shiki_mpegon 1.9.2, eu_* 1.9.2
     "talkman": {m: ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/" + f) for m, f in [

@@ -1,0 +1,207 @@
+name: htmlviewer (yarudora)
+sha1: c0faf48c7f9f1e2563c0d8ad403076d0ce3c99c3
+options:
+  basename: htmlviewer
+  target_path: tmp/baserom/yarudora/htmlviewer.prx
+  elf_path: tmp/build/yarudora/htmlviewer.elf
+  base_path: ../..
+  platform: psp
+  compiler: GCC
+
+  asm_path: tmp/asm/yarudora/htmlviewer
+  src_path: decomp_src/yarudora/htmlviewer
+  build_path: tmp/build/yarudora
+  ld_script_path: tmp/build/yarudora/htmlviewer.ld
+  cache_path: tmp/build/yarudora/.splat_cache.htmlviewer
+  symbol_addrs_path:
+    - config/yarudora/symbol_addrs.htmlviewer.txt
+    - tmp/build/yarudora/prx_syms.htmlviewer.txt
+  reloc_addrs_path: [tmp/build/yarudora/reloc_addrs.htmlviewer.txt]
+  asset_path: tmp/assets/yarudora/htmlviewer
+  extensions_path: tools/splat_ext
+  undefined_funcs_auto_path: tmp/build/yarudora/undefined_funcs_auto.htmlviewer.txt
+  undefined_syms_auto_path: tmp/build/yarudora/undefined_syms_auto.htmlviewer.txt
+
+  find_file_boundaries: false
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  migrate_rodata_to_functions: true
+  use_legacy_include_asm: false
+  generate_asm_macros_files: false
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  asm_end_label: endlabel
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  gp_value: 0x8B80
+  add_set_gp_64: false
+  named_regs_for_c_funcs: false
+  ld_bss_is_noload: true
+  emit_subalign: false
+  ld_align_segment_vram_end: false
+  ld_align_section_vram_end: false
+  disasm_unknown: true
+  global_vram_start: 0x0
+  global_vram_end: 0x6C7D20
+
+segments:
+  - [0x0, bin, elf_header]
+  - name: htmlviewer
+    type: code
+    start: 0x80
+    vram: 0x0
+    subsegments:
+      - { start: 0x80, type: asm, name: init, linker_section: .init }
+      - { start: 0xA4, type: prxpad, order: .text }
+      - [0xC0, asm, asm/text_40]
+      - [0x1A8, c, crt0]
+      - [0x450, c, main]
+      - [0xF78, c, menu]
+      - [0x1C80, c, draw]
+      - [0x23A8, c, pot]
+      - [0x2404, c, savedata]
+      - [0x27C0, c, savedata_menu]
+      - [0x2C28, c, net]
+      - [0x2EF0, c, netconf]
+      - [0x344C, c, msgdialog]
+      - [0x3990, c, htmlviewer]
+      - [0x46D0, c, module_load]
+      - [0x48C0, c, setting]
+      - [0x4E64, c, at3main]
+      - [0x501C, c, at3plus]
+      - [0x546C, asm, asm/text_53EC]
+      - [0x720C, c, libgum]
+      - [0xA6C8, c, libgu]
+      - [0xE194, c, font]
+      - [0xE574, c, newlib/libm/math/sf_cos]
+      - [0xE644, c, newlib/libm/math/sf_sin]
+      - [0xE71C, c, newlib/libm/math/wf_sqrt]
+      - [0xE84C, c, newlib/libm/math/ef_rem_pio2]
+      - [0xEBA8, c, newlib/libm/math/ef_sqrt]
+      - [0xECD8, c, newlib/libm/math/kf_cos]
+      - [0xEE00, c, newlib/libm/math/kf_rem_pio2]
+      - [0xF5C0, c, newlib/libm/math/kf_sin]
+      - [0xF69C, c, newlib/libm/common/s_matherr]
+      - [0xF6A4, c, newlib/libm/math/sf_fabs]
+      - [0xF6C0, c, newlib/libm/math/sf_floor]
+      - [0xF7A0, c, newlib/libm/math/sf_isnan]
+      - [0xF7BC, c, newlib/libm/common/sf_scalbn]
+      - [0xF8F0, c, newlib/libm/common/sf_copysign]
+      - [0xF91C, asm, asm/text_F89C]
+      - [0x10030, c, kernel_bridge]
+      - [0x105C8, c, newlib/libc/stdlib/atexit]
+      - [0x10670, c, newlib/libc/errno/errno]
+      - [0x1067C, c, newlib/libc/stdlib/exit]
+      - [0x1076C, c, newlib/libc/stdlib/malloc]
+      - [0x107B8, c, newlib/libc/stdlib/mallocr/malloc_extend_top]
+      - [0x10F60, c, newlib/libc/machine/mips/memcpy]
+      - [0x110A4, c, newlib/libc/machine/mips/memset]
+      - [0x1115C, c, newlib/libc/sys/psp/mlock]
+      - [0x111D4, c, newlib/libc/stdio/printf]
+      - [0x1125C, c, newlib/libc/stdio/puts]
+      - [0x11300, c, newlib/libc/reent/sbrkr]
+      - [0x1135C, c, newlib/libc/stdio/snprintf]
+      - [0x1144C, c, newlib/libc/stdio/sprintf]
+      - [0x1152C, c, newlib/libc/string/strcat]
+      - [0x115D8, c, newlib/libc/machine/mips/strcmp]
+      - [0x1164C, c, newlib/libc/string/strcpy]
+      - [0x116E4, c, newlib/libc/machine/mips/strlen]
+      - [0x116FC, c, newlib/libc/stdio/vfprintf]
+      - [0x13510, c, newlib/libc/stdio/vsprintf]
+      - [0x135C0, c, newlib/libc/stdlib/wcrtomb]
+      - [0x13660, c, newlib/libc/stdlib/wcsrtombs]
+      - [0x137F8, c, newlib/libc/stdlib/wctomb_r]
+      - [0x13C58, c, newlib/libc/stdio/wsetup]
+      - [0x13D6C, c, newlib/libc/stdlib/dtoa]
+      - [0x15348, c, newlib/libc/stdio/fflush]
+      - [0x1543C, c, newlib/libc/stdio/findfp]
+      - [0x156B4, c, newlib/libc/stdlib/mallocr/_free_r]
+      - [0x15A88, c, newlib/libc/stdio/fvwrite]
+      - [0x15E74, c, newlib/libc/stdio/fwalk]
+      - [0x15F7C, c, newlib/libc/locale/locale]
+      - [0x16074, c, newlib/libc/stdio/makebuf]
+      - [0x161CC, c, newlib/libc/string/memchr]
+      - [0x162B4, asm, asm/text_16234]
+      - [0x162C0, c, newlib/libc/sys/psp/memmove]
+      - [0x166A0, asm, asm/text_16620]
+      - [0x166C0, c, newlib/libc/stdlib/mprec]
+      - [0x175C4, c, newlib/libc/stdlib/mallocr/_realloc_r]
+      - [0x17B34, c, newlib/libc/reent/reent]
+      - [0x17D50, c, newlib/libm/math/s_isinf]
+      - [0x17D8C, c, newlib/libm/math/s_isnan]
+      - [0x17DB8, c, newlib/libc/stdio/stdio]
+      - [0x17F38, c, newlib/libc/reent/writer]
+      - [0x17FA0, c, newlib/libc/stdlib/mallocr/_calloc_r]
+      - [0x18060, c, newlib/libc/reent/closer]
+      - [0x180BC, c, newlib/libc/reent/fstatr]
+      - [0x18120, c, newlib/libc/reent/lseekr]
+      - [0x18188, c, newlib/libc/reent/readr]
+      - [0x181F0, asm, asm/text_18170]
+      - { start: 0x19CC8, type: asm, name: fini, linker_section: .fini }
+      - { start: 0x19CE4, type: asm, name: sceStub, linker_section: .sceStub.text }
+      - { start: 0x1A0A4, type: prxpad, order: .text }
+      - { start: 0x1A0B0, type: rodata, name: lib_ent_top, linker_section: .lib.ent.top }
+      - { start: 0x1A0B4, type: rodata, name: lib_ent, linker_section: .lib.ent }
+      - { start: 0x1A0C4, type: rodata, name: lib_ent_btm, linker_section: .lib.ent.btm }
+      - { start: 0x1A0C8, type: rodata, name: lib_stub_top, linker_section: .lib.stub.top }
+      - { start: 0x1A0CC, type: rodata, name: lib_stub, linker_section: .lib.stub }
+      - { start: 0x1A2C0, type: rodata, name: lib_stub_btm, linker_section: .lib.stub.btm }
+      - { start: 0x1A2C4, type: rodata, name: module_info, linker_section: .rodata.sceModuleInfo }
+      - { start: 0x1A2F8, type: rodata, name: resident, linker_section: .rodata.sceResident }
+      - { start: 0x1A4C4, type: rodata, name: nid, linker_section: .rodata.sceNid }
+      - { start: 0x1A6A4, type: rodata, name: ctors, linker_section: .ctors }
+      - { start: 0x1A6AC, type: rodata, name: dtors, linker_section: .dtors }
+      - { start: 0x1A6B4, type: rodata, name: jcr, linker_section: .jcr }
+      - { start: 0x1A6B8, type: rodata, name: eh_frame, linker_section: .eh_frame }
+      - { start: 0x1A71C, type: prxpad, order: .rodata }
+      - [0x1A720, .rodata, crt0]
+      - [0x1A730, .rodata, main]
+      - [0x1AD90, .rodata, menu]
+      - [0x1AE10, .rodata, draw]
+      - [0x1B684, .rodata, pot]
+      - [0x1C7E8, .rodata, savedata]
+      - [0x1C978, .rodata, savedata_menu]
+      - [0x1CBA0, .rodata, net]
+      - [0x1CC1C, .rodata, netconf]
+      - [0x1CD80, .rodata, msgdialog]
+      - [0x1CF08, .rodata, htmlviewer]
+      - [0x1D4F8, .rodata, module_load]
+      - [0x1D928, .rodata, setting]
+      - [0x1DB40, .rodata, at3main]
+      - [0x1DBEC, .rodata, at3plus]
+      - [0xF2964, rodata, asm/rodata_F28E4]
+      - [0xF297C, .rodata, libgum]
+      - [0xF29D0, .rodata, libgu]
+      - [0xF2E6C, .rodata, font]
+      - [0xF316C, .rodata, newlib/libm/math/sf_cos]
+      - [0xF3170, .rodata, newlib/libm/math/wf_sqrt]
+      - [0xF3180, .rodata, newlib/libm/math/ef_rem_pio2]
+      - [0xF3564, .rodata, newlib/libm/math/ef_sqrt]
+      - [0xF3570, .rodata, newlib/libm/math/kf_cos]
+      - [0xF35B0, .rodata, newlib/libm/math/kf_rem_pio2]
+      - [0xF3610, .rodata, newlib/libm/math/kf_sin]
+      - [0xF3648, .rodata, newlib/libm/common/s_matherr]
+      - [0xF364C, .rodata, newlib/libm/math/sf_floor]
+      - [0xF3654, .rodata, newlib/libm/common/sf_scalbn]
+      - [0xF3674, .rodata, kernel_bridge]
+      - [0xF3680, .rodata, newlib/libc/stdlib/malloc]
+      - [0xF3684, .rodata, newlib/libc/stdio/puts]
+      - [0xF3688, .rodata, newlib/libc/stdio/vfprintf]
+      - [0xF3868, .rodata, newlib/libc/stdlib/wctomb_r]
+      - [0xF3888, .rodata, newlib/libc/stdlib/dtoa]
+      - [0xF3908, .rodata, newlib/libc/locale/locale]
+      - [0xF3950, .rodata, newlib/libc/stdlib/mprec]
+      - [0xF3A88, rodata, asm/rodata_F3A08]
+  - [0xF3BA8, bin, seg1_align]
+  - name: htmlviewer_seg1
+    type: code
+    start: 0xF3BC0
+    vram: 0xF3B30
+    bss_size: 0x5D3654
+    subsegments:
+      - [0xF3BC0, data, data]
+      - { start: 0xF474C, type: bss, vram: 0xF46C0 }
+  - [0xF474C, bin, elf_trailer]
+  - [0x228C34]
