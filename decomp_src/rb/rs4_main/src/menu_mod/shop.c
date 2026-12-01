@@ -441,7 +441,80 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104580)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001045B4);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _WinPutSet2);
+typedef struct { int f0[3]; void *list; int album; int f14; int task; int busy; int sel; } ShopSub2;
+#define W2 ((ShopSub2 *)(s + 0x8000))
+typedef struct { int type; void *card; void *msg; int x; int id; int n; } WinPrm2;
+typedef struct { char *m[13]; } WinMsgTbl2;
+typedef struct { int t[13]; } WinTypeTbl2;
+extern WinMsgTbl2 D_00104580;
+extern WinTypeTbl2 D_001045B4;
+typedef struct { char pad[0x24]; unsigned char pri; char pad2[0x1B]; int f40; int f44; } TaskH2;
+int salbumCalcCardNumBySaveID(int, int, int, int);
+int taskMake();
+void Sub_Shop_WindowPut();
+int _WinPutSet2(TaskH2 *t, char *s, int sel)
+{
+	WinMsgTbl2 msg = D_00104580;
+	WinTypeTbl2 type = D_001045B4;
+	int mode = -1;
+	int r;
+	char *sd = (char *)saveGetCurrentData();
+	char *e = s + ((*(int *)(s + 0x28) + *(int *)(s + 0x18)) % 8) * 0xB74;
+	char *c = e + 0x44;
+	char *card = e + 0x58;
+
+	switch (*(int *)(s + 8)) {
+	case 0:
+		if ((*(int *)(s + 0xC) & 1) == 0) {
+			if (*(unsigned int *)(sd + 0x230) < *(unsigned int *)(card + 0xB3C)) {
+				mode = 2;
+				break;
+			}
+			if (salbumCalcCardNumBySaveID(W2->album, *(unsigned short *)(c + 0x12), *(unsigned char *)(c + 0x10), 0) >= 9) {
+				if (*(int *)(s + 0xC) != 2) {
+					mode = 3;
+					break;
+				}
+			}
+			mode = 0;
+		} else {
+			mode = 9;
+			if (*(int *)(card + 0xB40) == 0)
+				break;
+			mode = 4;
+			if (*(int *)(s + 0x10) == 0)
+				break;
+			r = salbumCalcCardNumBySaveID(W2->album, *(unsigned short *)(c + 0x12), *(unsigned char *)(c + 0x10), 0);
+			mode = r <= 0 ? 6 : 1;
+		}
+		break;
+	case 1:
+		mode = 10;
+		break;
+	case 2:
+		break;
+	case 3:
+		mode = 5;
+		break;
+	case 4:
+		W2->sel = -1;
+		if (sel == 1) {
+			mode = 11;
+			W2->sel = 0;
+		} else if (sel == 2) {
+			W2->sel = 1;
+			mode = 12;
+		}
+		break;
+	}
+	if (mode != -1) {
+		WinPrm2 prm = { type.t[mode], card, msg.m[mode], 0, 0, 0 };
+		W2->task = taskMake(t, Sub_Shop_WindowPut, &prm, t->pri + 3);
+	}
+	t->f44 = 7;
+	t->f40 = 2;
+	return 1 - type.t[mode];
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001045FC);
 
