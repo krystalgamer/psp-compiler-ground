@@ -123,11 +123,11 @@ int bgm_play(int no)
 INCLUDE_ASM("tmp/asm/puzzle_bobble/BOOT/nonmatchings/sound", bgm_play);
 #endif
 
-#ifdef NON_MATCHING
-/* Close: no and the VoiceCh address swap s2/s3. */
-void se_play(int no)
+/* int (implicitly, in the original): falling off the end of a non-void function emits a
+ * clobber of v0 that keeps the play path's join block from being threaded to the return. */
+int se_play(int no)
 {
-	int i;
+	int i; /* never initialized in the original either */
 
 	if (no == 6) {
 		sceWaveStop(6);
@@ -141,23 +141,18 @@ void se_play(int no)
 		sceWavePlay(7, 127, 127);
 		return;
 	}
-	do {
-		if (sceWaveGetStat(VoiceCh) == 0)
-			goto play;
+	while (sceWaveGetStat(VoiceCh) != 0) {
 		if (++VoiceCh >= 6)
 			VoiceCh = 0;
-	} while (++i < 7);
-	return;
-play:
+		if (++i >= 7)
+			return;
+	}
 	sceWaveStop(VoiceCh);
 	sceWaveSetVoice(VoiceCh, VagAdd[no], VoiceSize[no] - 0x30, 0);
 	sceWavePlay(VoiceCh, 127, 127);
 	if (++VoiceCh >= 6)
 		VoiceCh = 0;
 }
-#else
-INCLUDE_ASM("tmp/asm/puzzle_bobble/BOOT/nonmatchings/sound", se_play);
-#endif
 
 void snd_test(void)
 {

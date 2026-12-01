@@ -16,7 +16,7 @@ int GetKeyHit(void);
 int ret_GameStat(void);
 
 /* sound.c */
-void se_play(int no);
+int se_play(int no);
 
 /* file_sub.c */
 void wait_umd(void);
