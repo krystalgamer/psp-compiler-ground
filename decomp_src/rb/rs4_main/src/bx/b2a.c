@@ -179,7 +179,12 @@ template <class N> struct List {
 	}
 };
 
-struct LOOP;
+struct LOOP {
+	int len;
+	int count;
+	int _8;
+	int frame;
+};
 struct PTN {
 	int val;
 	int _4;
@@ -788,7 +793,36 @@ void B2A::Manager::play(int sc, float frame)
 
 extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager4drawEiP14ScePspFMatrix4S2_j); }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueERfRNS_8KeyArrayINS_4LOOPEEEf); }
+extern "C" const float D_00108F2C;
+void B2A::Manager::getValue(float &out, KeyArray<LOOP> &ka, float t)
+{
+	int n = ka.n;
+	out = t;
+	if (n == 0)
+		return;
+	float start = D_00108F2C;
+	float acc = start;
+	LOOP *k = ka.keys;
+	float f, s;
+	for (int i = 0; i < n; i++, k++) {
+		f = (float)k->frame;
+		s = acc + (f - start);
+		if (t < s) {
+			out = start + (t - acc);
+			return;
+		}
+		acc = s;
+		s = acc + (float)(k->len * k->count);
+		start = f;
+		if (acc == s || t < s) {
+			out = start + (float)((int)(t - acc) % k->len);
+			return;
+		}
+		acc = s;
+		start += (float)k->len;
+	}
+	out = start + (t - acc);
+}
 
 extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueERiRNS_8KeyArrayINS_3PTNEEEf); }
 
