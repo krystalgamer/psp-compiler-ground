@@ -420,7 +420,24 @@ float i3dMotGetRate(void *arg0) {
     return M2C_FIELD(arg0, float *, 0x5C);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMotSetSmooth);
+extern const float D_000FD500, D_000FD504;
+int i3dMotSetSmooth(void *arg0, float fparg0) {
+    float v;
+
+    if (arg0 == NULL) {
+        consPrintf(&D_000FCC8C, &D_000FCCA8, 0x4DC, "i3dMotSetSmooth", &D_000FCFE4);
+    }
+    if (!(fparg0 >= 0.0f)) {
+        consPrintf(&D_000FCC8C, &D_000FCCA8, 0x4DD, "i3dMotSetSmooth", "Smooth >= 0");
+    }
+    v = fparg0;
+    if (v != 0.0f)
+        v = D_000FD500 / v / D_000FD504;
+    else
+        v = D_000FD500;
+    M2C_FIELD(arg0, float *, 0x60) = v < D_000FD500 ? v : D_000FD500;
+    return 1;
+}
 
 float i3dMotGetSmooth(void *arg0) {
     if (arg0 == NULL) {
