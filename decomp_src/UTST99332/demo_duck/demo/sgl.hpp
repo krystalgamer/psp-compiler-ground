@@ -1018,6 +1018,9 @@ public:
 
 /* accessors (generated from the asm; members named by offset) */
 namespace sgl {
+/* per-vertex SH transfer vectors (scene::VertexArray::calcShlColors/calcDefaultShlAlpha) */
+class TransferVectorVector : public std::vector<sh::VectorRGB> {
+};
 class Box {
 public:
     enum Vertex { };
