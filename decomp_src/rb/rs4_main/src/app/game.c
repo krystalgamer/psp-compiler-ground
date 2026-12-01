@@ -114,7 +114,75 @@ void gameSwitchPlayer(int a)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", gameMain);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", gameProc);
+typedef struct { int f0, f4, f8, fC, f10, f14, f18, f1C, f20; } DemoData;
+extern DemoData Demo;
+extern unsigned int D_0011998C;
+int sceDemoService(int, void *, int);
+void drawXchg(int, int);
+void scxUpdate(void);
+int ctrlUpdate(void);
+int *ctrlState(int);
+void gameUnlock(void);
+void i3dBeginScene(void);
+void i3dEndScene(void);
+void resOvlProcCurrent(int, int, int, int);
+void gameOvlProcCurrent(int, int, int, int);
+int UtilityState(void);
+int gameProc(void)
+{
+	int tmp[4];
+	if (G->f80 < ++D_0011998C) {
+		G->b79 = 1;
+		D_0011998C = 0;
+	} else {
+		G->b79 = 0;
+	}
+	if (G->b79 == 1)
+		drawXchg(1, G->f70);
+	scxUpdate();
+	if (ctrlUpdate() == 1)
+		G->f8 |= 0x20;
+	else
+		G->f4 |= 0x20;
+	G->flags = (G->flags | G->f4) & ~G->f8;
+	G->f4 = 0;
+	G->f8 = 0;
+	gameLock();
+	if (G->b79 == 1)
+		i3dBeginScene();
+	gameTaskProc();
+	if (G->b79 == 1)
+		i3dEndScene();
+	gameUnlock();
+	G->f7c++;
+	if (G->f94 != G->mode) {
+		if (resGetCurrentInst() == G->f98) {
+			gameOvlProcCurrent(0, 0xD, 0, 0);
+			resOvlProcCurrent(0, 0xB, 0, 0);
+			G->mode = G->f94;
+			resOvlProcCurrent(0, 0xA, 0, 0);
+			gameOvlProcCurrent(0, 0xC, 0, 0);
+		} else {
+			G->mode = G->f94;
+		}
+	}
+	if (G->f84 == 0) {
+		Demo.f14 = sceDemoService(8, &Demo, 0);
+		Demo.f18 = sceDemoService(10, &Demo, 0);
+		Demo.f1C = sceDemoService(12, &Demo, 0);
+		Demo.f20 = sceDemoService(13, &Demo, 0);
+		Demo.f10 = sceDemoService(9, &Demo, 0);
+		if (*ctrlState(0))
+			sceDemoService(1, tmp, 0);
+		else
+			sceDemoService(2, tmp, 0);
+		if (thrState(mainGetThrBack()) == 0 && UtilityState() == 0) {
+			if (sceDemoService(8, tmp, 0) > 0x4B0 || sceDemoService(10, tmp, 0) > 0xB4)
+				G->f84 = 1;
+		}
+	}
+	return 1;
+}
 
 int gameOvlProcInst(int inst, int a, int b, int c, int d)
 {
