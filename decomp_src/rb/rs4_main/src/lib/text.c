@@ -94,7 +94,41 @@ single:
 	return c;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/text", textGetEUC);
+int textGetEUC(unsigned char *s, unsigned char **next)
+{
+	int c = -1;
+	unsigned char *n = NULL;
+	unsigned int c0, c1, c2;
+
+	if (s != NULL) {
+		c0 = s[0];
+		if (c0 < 0x20 || c0 == 0x7F)
+			goto single;
+		if ((c0 >= 0x20 && c0 <= 0x7E)) {
+single:
+			c = c0;
+			n = s + 1;
+		} else {
+			c1 = s[1];
+			if (c0 == 0x8E && (c1 >= 0xA1 && c1 <= 0xDF)) {
+				c = (c1 << 8) | 0x8E;
+				n = s + 2;
+			} else if ((c0 >= 0xA1 && c0 <= 0xFE) && (c1 >= 0xA1 && c1 <= 0xFE)) {
+				c = c0 | (c1 << 8);
+				n = s + 2;
+			} else if (c0 == 0x8F && (c1 >= 0xA1 && c1 <= 0xFE)) {
+				c2 = s[2];
+				if ((c2 >= 0xA1 && c2 <= 0xFE)) {
+					{ unsigned int t = (c1 << 8) | 0x8F; c = t | (c2 << 16); }
+					n = s + 3;
+				}
+			}
+		}
+	}
+	if (next != NULL)
+		*next = n;
+	return c;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/text", textGetUTF8);
 
