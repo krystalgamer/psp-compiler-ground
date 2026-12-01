@@ -69,7 +69,67 @@ int _ShopCursorInitSet(void *shop, SortCard *list, int card)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopCursorSet);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopNowCardSet);
+void _AniInfoSet_3CB84(int);
+int cardanmGetCard2Ref(void *);
+int taskProc(int, int, int, int);
+#define SNC_CARD ((SortCard *)(w + 0x40))
+int _ShopNowCardSet(char *w)
+{
+	SortCard *src;
+	int a, b;
+	int i;
+	int ret = -1;
+	int dup = 0, flag = 0;
+	int mode;
+	char *e;
+
+	src = (SortCard *)(w + ((*(int *)(w + 0x28) + *(int *)(w + 0x18)) % 8) * 0xB74 + 0x44);
+	b = 0;
+	a = 0;
+	SNC_CARD->id = cardlistGetCardIDFromSaveID(src[4].id);
+	SNC_CARD->kind = src[4].kind;
+	mode = *(int *)(w + 8);
+	if ((mode == 2 || mode == 3) && SNC_CARD->kind != 0) {
+		if (SNC_CARD->kind == 4)
+			SNC_CARD->kind = 3;
+		else if (SNC_CARD->kind == 3)
+			SNC_CARD->kind = 4;
+		if (SNC_CARD->kind & 1)
+			SNC_CARD->kind = 0;
+		else if (SNC_CARD->kind & 2)
+			SNC_CARD->kind = 1;
+		else if (SNC_CARD->kind & 4)
+			SNC_CARD->kind = 2;
+	}
+	if (mode == 0 && *(int *)(w + 0xC) == 2) {
+		signed char c = w[0x37];
+		if (c != -1)
+			_AniInfoSet_3CB84(*(int *)(w + 0x802C + c * 4));
+		goto end;
+	}
+	e = w + 0x8000;
+	if (*(int *)(e + 0x14) == 0)
+		return ret;
+	if (mode == 2) {
+		for (i = 0; i < 3; i++) {
+			e = w + 0x8000;
+			dup += salbumGetCardDupBySaveID(*(int *)(e + 0x10), src[4].id, i, &a, &b);
+			flag |= a;
+		}
+		if (dup | flag)
+			ret = taskProc(*(int *)(e + 0x14), 0x62, 0, cardanmGetCard2Ref(w + 0x40));
+		else
+			ret = taskProc(*(int *)(e + 0x14), 0x62, 0, -1);
+	} else {
+		if (*(int *)(w + 0x10) > 0)
+			ret = taskProc(*(int *)(e + 0x14), 0x62, 0, cardanmGetCard2Ref(w + 0x40));
+		else
+			ret = taskProc(*(int *)(e + 0x14), 0x62, 0, -1);
+	}
+end:
+	return ret;
+}
+#undef SNC_CARD
 
 int salbumGetCardDupBySaveID(int, unsigned int, int, int *, int *);
 #define SCC_CARD ((SortCard *)(w + 0x40))
