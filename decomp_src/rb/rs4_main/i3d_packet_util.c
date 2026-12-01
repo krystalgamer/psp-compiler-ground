@@ -319,7 +319,16 @@ void I3dPk3dSprite__SetBillBoardMatrix(int arg0, int arg1) {
     I3dPk3dSprite__SetTransformMatrix(arg0, I3dViewStatus__GetViewToWorldMatrixA(I3dRenderStage__GetCurrentViewStatus(arg1)));
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dSprite__SetBillBoardMatrixWithZoom);
+void I3dMatCopy(float *, int);
+void I3dVecScale(float *, float *, float);
+unsigned int *I3dPk3dSprite__SetBillBoardMatrixWithZoom(int p, int rs, float sx, float sy)
+{
+	float m[16];
+	I3dMatCopy(m, I3dViewStatus__GetViewToWorldMatrixA(I3dRenderStage__GetCurrentViewStatus(rs)));
+	I3dVecScale(m, m, sx);
+	I3dVecScale(m + 4, m + 4, sy);
+	return (unsigned int *)I3dPk3dSprite__SetTransformMatrix(p, (int)m);
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dSprite__Init);
 
