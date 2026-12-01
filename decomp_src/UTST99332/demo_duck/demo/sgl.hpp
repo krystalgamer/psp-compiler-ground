@@ -1322,6 +1322,41 @@ SGL_LINKONCE_END
 #endif
 }
 
+/* app3d::Callbacks (moved from base.hpp: holds an sgl::Frustum) */
+namespace app3d {
+class Callbacks : public app::Callbacks {
+public:
+    Callbacks(unsigned int);
+    virtual void init();
+    virtual void idle();
+    virtual ~Callbacks();
+    virtual void draw();
+    virtual void before_vsync();
+    void reset_camera();
+    void toggleGrid();
+    void displayGrid(bool);
+    void setSceneScale(float);
+    void togglePivot();
+    common::handle<glutils::PositioningInterface> getCamera();
+    const common::handle<glutils::PositioningInterface> &getCamera() const;
+    void replaceCamera(common::handle<glutils::PositioningInterface>);
+    void setCameraFilename(const char *);
+    void setFrustum(const sgl::Frustum &);
+    void resetCamera();
+protected:
+    sgl::Frustum &frustum() { return _frustum; }
+private:
+    std::string _camera_filename;                           /* 0x8 */
+    common::handle<glutils::PositioningInterface> _camera;  /* 0xC */
+    math::Frame _initial_frame;                             /* 0x14 */
+    sgl::Frustum _frustum;                                  /* 0x34 */
+    char _pad23C[0xEE1 - 0x23C];
+    bool grid;          /* 0xEE1 */
+    bool pivot;         /* 0xEE2 */
+    float scene_scale;  /* 0xEE4 */
+};
+}
+
 #endif
 
 /* sh::HDRMap needs FloatImage (demo/parser.hpp): units include parser.hpp, then this header again */

@@ -181,18 +181,23 @@ public:
     /* the data block is the object's identity: assignment keeps it (Frustum's operator= copies from 0x8) */
     shared_object_base &operator=(const shared_object_base &) { return *this; }
 };
-/* linkonce copies: app3d_Callbacks.o (duck) / CityApp.o (harmonic) defines DEMO_LINKONCE_shared_object_base */
-#if DEMO_LINKONCE_shared_object_base
-_Pragma("implementation \"sgl_linkonce\"") _Pragma("interface \"sgl_linkonce\"")
-#endif
+/* linkonce copies: app3d_Callbacks.o (duck) / CityApp.o (harmonic) define DEMO_LINKONCE_shared_object_base and
+   DEMO_SHARED_OBJECT_BASE_DTOR in an SGL_LINKONCE region at their tail (defined here in an implementation region,
+   the emitted D2 is expanded first and no longer inlined into the unit's callers) */
+#define DEMO_SHARED_OBJECT_BASE_DTOR \
+inline common::shared_object_base::~shared_object_base() \
+{ \
+    d->obj = 0; \
+    if (d->count == 0) \
+        delete d; \
+}
+#if !DEMO_LINKONCE_shared_object_base
 inline shared_object_base::~shared_object_base()
 {
     d->obj = 0;
     if (d->count == 0)
         delete d;
 }
-#if DEMO_LINKONCE_shared_object_base
-_Pragma("interface")
 #endif
 
 template<class T> class handle : public handle_internal::data_owner {
@@ -869,42 +874,6 @@ _Pragma("interface")
 #endif
 }
 
-namespace sgl {
-class Frustum;
-}
-namespace app3d {
-class Callbacks : public app::Callbacks {
-public:
-    Callbacks(unsigned int);
-    virtual void init();
-    virtual void idle();
-    virtual ~Callbacks();
-    virtual void draw();
-    virtual void before_vsync();
-    void reset_camera();
-    void toggleGrid();
-    void displayGrid(bool);
-    void setSceneScale(float);
-    void togglePivot();
-    common::handle<glutils::PositioningInterface> getCamera();
-    const common::handle<glutils::PositioningInterface> &getCamera() const;
-    void replaceCamera(common::handle<glutils::PositioningInterface>);
-    void setCameraFilename(const char *);
-    void setFrustum(const sgl::Frustum &);
-    void resetCamera();
-protected:
-    /* the view frustum (0x34; sgl::Frustum is declared after base.hpp) */
-    sgl::Frustum &frustum() { return *(sgl::Frustum *)((char *)this + 0x34); }
-private:
-    std::string _camera_filename;                           /* 0x8 */
-    common::handle<glutils::PositioningInterface> _camera;  /* 0xC */
-    math::Frame _initial_frame;                             /* 0x14 */
-    char _pad34[0xEE1 - 0x34];
-    bool grid;          /* 0xEE1 */
-    bool pivot;         /* 0xEE2 */
-    float scene_scale;  /* 0xEE4 */
-};
-}
 
 namespace gl {
 void PickMatrix(float, float, float, float, int *);

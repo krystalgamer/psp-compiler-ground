@@ -33,11 +33,9 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks"
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9CallbacksC1Ej);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9CallbacksD2Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9CallbacksD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9CallbacksD0Ev);
+app3d::Callbacks::~Callbacks()
+{
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks8init_pspEv);
 
@@ -138,3 +136,8 @@ extern "C" void app3d_Callbacks_ButtonSet_refs(input::ButtonSet<psp::PadB> &s)
 {
     s.set(0, false);
 }
+
+/* shared_object_base's inline dtor: its D1/D0 copies (vtable users) */
+SGL_LINKONCE_BEGIN
+DEMO_SHARED_OBJECT_BASE_DTOR
+SGL_LINKONCE_END

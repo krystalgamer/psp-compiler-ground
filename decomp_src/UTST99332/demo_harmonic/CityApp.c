@@ -1640,3 +1640,8 @@ CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_00
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp8KeyFrameIN4math10quaternionEEC1EfS2_b);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN5scene5Graph7newNodeINS_9TransformEEEN6common6handleIT_EESsb);
+
+/* shared_object_base's inline dtor: its D1/D0 copies (vtable users) */
+SGL_LINKONCE_BEGIN
+DEMO_SHARED_OBJECT_BASE_DTOR
+SGL_LINKONCE_END
