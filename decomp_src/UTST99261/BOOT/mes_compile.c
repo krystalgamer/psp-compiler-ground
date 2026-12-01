@@ -534,7 +534,71 @@ int mes_compile_nest_in_try(Compiler *c)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_compile", mes_compile_function_declaration);
+void mes_compile_function_declaration(CompState *c, void *node)
+{
+    Node *n = node;
+    Node *p;
+    int i;
+
+    while (n != NULL && n->type == 0x9B)
+        n = ((Node **)n->f8)[1];
+    if (n == NULL)
+        return;
+    switch (n->type) {
+    case 0x9A:
+    case 0x9D:
+        for (i = 0; i < n->count; i++)
+            mes_compile_function_declaration(c, ((Node **)n->f8)[i]);
+        break;
+    case 0x96:
+        mes_compile_function((Compiler *)c, n, 1);
+        mes_byte_code_op(c->code, 7);
+        break;
+    case 4:
+        p = ((Node **)n->f8)[0];
+        if (p != NULL && p->type == 0x67) {
+            if (mes_compile_find_vars((Vals *)c->fC, (int)p->f8) < 0)
+                mes_byte_code_opw(c->code, 0xC9, mes_list_tail_find(c->list, (int)p->f8));
+        }
+        break;
+    case 0x12:
+        mes_compile_function_declaration(c, ((Node **)n->f8)[1]);
+        mes_compile_function_declaration(c, ((Node **)n->f8)[2]);
+        break;
+    case 0x11:
+    case 0x17:
+        mes_compile_function_declaration(c, ((Node **)n->f8)[0]);
+        break;
+    case 5:
+    case 0xB:
+    case 0xC:
+    case 0x10:
+        mes_compile_function_declaration(c, ((Node **)n->f8)[1]);
+        break;
+    case 0xA:
+        p = ((Node **)n->f8)[0];
+        if (p != NULL && (p->type == 4 || p->type == 0x9D))
+            mes_compile_function_declaration(c, p);
+        mes_compile_function_declaration(c, ((Node **)n->f8)[3]);
+        break;
+    case 0x9C:
+        p = ((Node **)n->f8)[0];
+        if (p != NULL && (p->type == 4 || p->type == 0x9D))
+            mes_compile_function_declaration(c, p);
+        mes_compile_function_declaration(c, ((Node **)n->f8)[2]);
+        break;
+    case 0x16:
+        mes_compile_function_declaration(c, ((Node **)n->f8)[0]);
+        mes_compile_function_declaration(c, ((Node **)n->f8)[2]);
+        mes_compile_function_declaration(c, ((Node **)n->f8)[3]);
+        break;
+    /* STAND-IN: unknown no-op node types; the original jump table covers 0..0xA7 (needs >= 17 case labels) */
+    case 0:
+    case 1:
+    case 0xA7:
+        break;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_compile", mes_compile_statement);
 
