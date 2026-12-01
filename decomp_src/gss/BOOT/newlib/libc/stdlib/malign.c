@@ -1,5 +1,7 @@
-#include "common.h"
+/* upstream: newlib-1.12.0/newlib/libc/stdlib/malign.c (Sony's 1.8.x psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin */
+#define __DYNAMIC_REENT__
+#include "libc/stdlib/malign.c"
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdlib/malign", memalign);
-
-INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/newlib/libc/stdlib/malign", D_000305B0);
+/* "C" (the _current_locale of the module's _REENT_INIT data, no code of its own) */
+__asm__(".pushsection .rodata\n.align 2\n.globl D_000305B0\nD_000305B0:\n.asciz \"C\"\n.align 2\n.popsection");
