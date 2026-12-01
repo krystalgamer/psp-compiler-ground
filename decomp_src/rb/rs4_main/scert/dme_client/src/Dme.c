@@ -1216,7 +1216,47 @@ int NetGetLocalizationSettings(int *p)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", BinaryAddressToNetAddress);
+typedef struct { unsigned char b[8]; } DmeRaw8B;
+typedef struct { unsigned char b[16]; } DmeRaw16B;
+typedef struct { int type; int a; int b; int c; int d; unsigned int port; } DmeNetAddrB;
+void rt_comm_linkaddress_toext();
+int BinaryAddressToNetAddress(DmeNetAddrB *out, int type, void *bin, unsigned short p1, unsigned short p2)
+{
+    int ret = 0;
+    DmeRaw8B raw;
+
+    if (out == NULL) return 0x17;
+    if (bin == NULL) return 0x17;
+    out->a = 0;
+    out->b = 0;
+    out->c = 0;
+    out->d = 0;
+    out->type = type;
+    out->port = p1;
+    switch (type) {
+    case 1:
+    case 2:
+    case 3:
+        raw = *(DmeRaw8B *)bin;
+        rt_comm_linkaddress_toext(&out->a, raw);
+        break;
+    case 4:
+    case 5:
+        *(DmeRaw16B *)&out->a = *(DmeRaw16B *)bin;
+        break;
+    case 6:
+    case 7:
+        *(DmeRaw16B *)&out->a = *(DmeRaw16B *)bin;
+        out->port = (p2 << 16) | p1;
+        break;
+    case 0:
+    case 8:
+    default:
+        ret = 0x17;
+        break;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", StringAddressToNetAddress);
 
