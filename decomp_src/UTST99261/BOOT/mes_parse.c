@@ -746,7 +746,195 @@ void *mes_parse_variable_declaration_list(void *p, void *lx, int flags)
     return n;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_parse", mes_parse_statement);
+void *mes_parse_statement(void *p, void *lx, int flags)
+{
+    int t;
+    void *n;
+    void *e;
+    int k;
+
+    if (mes_stack_check(p) != 0) {
+        if (M2C_FIELD(lx, unsigned short *, 0x12) == 0)
+            mes_parse_error_expect(lx, 0, -1);
+        mes_lex_peek(lx);
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        return NULL;
+    }
+    t = mes_lex_peek(lx);
+    if (t == 0x32) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_statement_list(p, lx, flags | 2);
+        mes_parse_check_token(lx, 0x33, -1);
+        goto out;
+    }
+    if (t == 4) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_variable_declaration_list(p, lx, flags & ~0x4000);
+        mes_parse_check_token(lx, 0x39, flags);
+        goto out;
+    }
+    if (t == 0x39) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = NULL;
+        goto out;
+    }
+    if (M2C_FIELD(lx, unsigned char *, 0x10) == 0x12) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(0x12, 3);
+        mes_parse_node_set1(n, 0, mes_parse_condition(p, lx, flags | 0x80));
+        mes_parse_node_set1(n, 1, mes_parse_statement(p, lx, flags | 0x80));
+        if (mes_lex_peek(lx) == 2) {
+            M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+            e = mes_parse_statement(p, lx, flags);
+        } else {
+            e = NULL;
+        }
+        mes_parse_node_set1(n, 2, e);
+        goto out;
+    }
+    if (t == 0x17) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(0x17, 2);
+        mes_parse_node_set1(n, 0, mes_parse_statement(p, lx, flags | 0x200));
+        if (mes_parse_check_token(lx, 0xC, flags) != 0)
+            return n;
+        mes_parse_node_set1(n, 1, mes_parse_condition(p, lx, flags));
+        mes_parse_check_token(lx, 0x39, -1);
+        goto out;
+    }
+    if (t == 0xC) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(0xC, 2);
+        mes_parse_node_set1(n, 0, mes_parse_condition(p, lx, flags));
+        mes_parse_node_set1(n, 1, mes_parse_statement(p, lx, flags));
+        goto out;
+    }
+    if (t == 0xA) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        if (mes_parse_check_token(lx, 0x34, flags) != 0)
+            return NULL;
+        if (mes_lex_peek(lx) == 4) {
+            M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+            e = mes_parse_variable_declaration_list(p, lx, flags | 0x4045);
+        } else if (M2C_FIELD(lx, unsigned char *, 0x10) == 0x39) {
+            e = NULL;
+            t = 0xA;
+            goto semi;
+        } else {
+            e = mes_parse_expression(p, lx, flags | 0x4045);
+        }
+        if (mes_lex_peek(lx) == 0x15)
+            t = 0x9C;
+        else
+            t = 0xA;
+semi:
+        if (t == 0xA) {
+            mes_parse_check_token(lx, 0x39, -1);
+            n = mes_parse_node_new(0xA, 4);
+            mes_parse_node_set1(n, 0, e);
+            if (mes_lex_peek(lx) != 0x39)
+                mes_parse_node_set1(n, 1, mes_parse_expression(p, lx, (flags | 5) & ~0x4000));
+            mes_parse_check_token(lx, 0x39, -1);
+            if (mes_lex_peek(lx) != 0x35)
+                mes_parse_node_set1(n, 2, mes_parse_expression(p, lx, (flags | 4) & ~0x4000));
+            k = 3;
+        } else {
+            n = mes_parse_node_new(t, 3);
+            mes_parse_node_set1(n, 0, e);
+            M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+            mes_parse_node_set1(n, 1, mes_parse_expression(p, lx, (flags | 4) & ~0x4000));
+            k = 2;
+        }
+        mes_parse_check_token(lx, 0x35, -1);
+        mes_parse_node_set1(n, k, mes_parse_statement(p, lx, flags));
+        goto out;
+    }
+    if (t == 0xD || t == 1) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(t, 1);
+        if ((t = mes_lex_peek_lf(lx)) == 0x65 || t == 0x39) {
+            M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+            goto out;
+        }
+        if (M2C_FIELD(lx, unsigned char *, 0x10) == 0x67)
+            mes_parse_node_set1(n, 0, mes_parse_id((int)p, lx, -1));
+        mes_parse_check_token(lx, 0x39, -1);
+        goto out;
+    }
+    if (t == 7 || t == 0x13) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(t, 1);
+        if ((t = mes_lex_peek_lf(lx)) == 0x65 || t == 0x39) {
+            M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+            goto out;
+        }
+        mes_parse_node_set1(n, 0, mes_parse_expression(p, lx, (flags | 1) & ~0x4000));
+        mes_parse_check_token(lx, 0x39, -1);
+        goto out;
+    }
+    if (t == 0x10) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(0x10, 2);
+        mes_parse_node_set1(n, 0, mes_parse_condition(p, lx, flags));
+        mes_parse_node_set1(n, 1, mes_parse_statement(p, lx, flags));
+        goto out;
+    }
+    if (t == 0xB) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(0xB, 2);
+        mes_parse_node_set1(n, 0, mes_parse_condition(p, lx, flags | 2));
+        mes_parse_node_set1(n, 1, mes_parse_case_clause(p, lx, flags));
+        goto out;
+    }
+    if (t == 0x16) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        if (mes_lex_peek(lx) != 0x32)
+            return NULL;
+        n = mes_parse_node_new(0x16, 4);
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        mes_parse_node_set1(n, 0, mes_parse_statement_list(p, lx, flags | 0x3002));
+        mes_parse_check_token(lx, 0x33, -1);
+        if (mes_lex_peek(lx) != 9 && M2C_FIELD(lx, unsigned char *, 0x10) != 6)
+            mes_parse_error_expect(lx, 9, flags);
+        if (mes_lex_peek(lx) == 9) {
+            M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+            mes_parse_check_token(lx, 0x34, -1);
+            mes_parse_node_set1(n, 1, mes_parse_id((int)p, lx, flags | 4));
+            mes_parse_check_token(lx, 0x35, -1);
+            mes_parse_check_token(lx, 0x32, -1);
+            mes_parse_node_set1(n, 2, mes_parse_statement_list(p, lx, flags | 0x2002));
+            mes_parse_check_token(lx, 0x33, -1);
+        }
+        if (mes_lex_peek(lx) != 6)
+            goto out;
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        mes_parse_check_token(lx, 0x32, -1);
+        mes_parse_node_set1(n, 3, mes_parse_statement_list(p, lx, flags | 2));
+        mes_parse_check_token(lx, 0x33, -1);
+        goto out;
+    }
+    e = mes_parse_expression(p, lx, (flags | 1) & ~0x4000);
+    n = NULL;
+    if (e == NULL)
+        goto out;
+    if (*(unsigned short *)e == 0x67 && mes_lex_peek(lx) == 0x54) {
+        M2C_FIELD(lx, unsigned char *, 0x10) = 0;
+        n = mes_parse_node_new(0x9B, 2);
+        mes_parse_node_set1(n, 0, e);
+        mes_parse_node_set1(n, 1, mes_parse_statement(p, lx, flags));
+        goto out;
+    }
+    if (*(unsigned short *)e == 0x97) {
+        n = e;
+        goto out;
+    }
+    n = mes_parse_node_new(0xA7, 1);
+    mes_parse_node_set1(n, 0, e);
+    mes_parse_check_token(lx, 0x39, -1);
+    goto out;
+out:
+    return n;
+}
 
 void *mes_parse_formal_parameter(void *p, void *lx, int flags)
 {
