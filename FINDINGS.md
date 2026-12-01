@@ -1075,6 +1075,22 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   is source, not compiler.  libxu is built with the game's
   `-Os -fno-strength-reduce`.
 
+- **1.11.0.internal (WipEout Pulse beta's GSHARE/SHARE.BIN, symbols and
+  DWARF) is the 1.11.0 tree.**  All ~370 functions but 3 match: Sony's
+  game-sharing sample (adhoc_stick_server), SDK libgu/libgum/font from the
+  preprocessed SDK sources at `-O3`, crt0/kernel_bridge, and newlib
+  1.12.0/libgcc (54 of 81 units straight from upstream).  libgu, libgum and
+  font compile the same with the 1.9.2 and 1.11.0 trees; font's
+  `sceGuDebugPrint` matches only with unfixed VFPU vector registers
+  (the old fixed 1.9.2 and 1.8.4 give 0x1f4 instead of 0x1e8 bytes), a third
+  case for that finding.  newlib's line tables are locfix, libgcc's and the
+  application's are not (libgcc `__muldf3` matches only without locfix).
+  Its libgu gets `ins`/`ext` from the builtins and the compiler's mask
+  handling, as the tree does.
+  - Open: `utility_msgdialog(poll_ret < 0 ? poll_ret : ret)` in net.c and
+    main.c; the original if-converts straight into `$a0`, ours goes
+    through a temporary.  No compiler from 1.6.1 to 1.11.0 reproduces it
+    from about 12 source forms.  Confidence it is a compiler difference: low.
 - **TalkMan's later builds confirm the 1.9.2 and 1.11.0 trees.**  The
   unchanged C of psp184's mpegon/mpegstr (1.8.3) rebuilds four later
   builds byte-identically, each with its own compiler: TalkMan-shiki for

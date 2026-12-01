@@ -38,6 +38,7 @@
 # DW_LNE_set_address per row (locfix assembler); its libgcc's advance the address, and libgcc's
 # __muldf3 matches only without locfix.
 1.11.0.internal 1.11.0  -mext newlib:locfix as:-mulsw
+1.10.2.internal 1.11.0  -mext as:-mulsw
 1.12.1.internal 1.11.0  -mext as:-mulsw
 1.13.0.internal 1.11.0  -mext as:-mulsw
 # Per-module additions (the game's own build, not the compiler's):
