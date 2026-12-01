@@ -27,6 +27,27 @@ int sceKernelCreateSema(const char *, unsigned int, int, int, void *);
 int sceKernelWaitSema(int, int, unsigned int *);
 int write(int, const void *, unsigned int);
 int sceKernelSignalSema(int, int);
+typedef struct ESPDLGMSG {
+    int x00;
+    int src;
+    int x08;
+    int x0C;
+    int cmd;
+    int arg;
+    int x18;
+    int len;
+    void *data;
+} ESPDLGMSG;
+typedef struct ESPDLGREQ { int x00; int x04; int x08; int x0C; int x10; int x14; int x18; void *x1C; } ESPDLGREQ;
+typedef struct ESPDLG { u16 type; u8 pad2[0x22]; ESPDLGREQ *req; } ESPDLG;
+typedef struct ESPDLGREPLY { int ok; char *s1; char *s2; int flags; } ESPDLGREPLY;
+typedef struct ESPDLGTEXT { int type; int x04; int len; char buf[1]; } ESPDLGTEXT;
+typedef struct ESPDLGPROMPT { int type; int x04; int x08; int len; char buf[1]; } ESPDLGPROMPT;
+typedef struct ESPDLGFILE { short x00; short x02; short x04; short x06; int len; char *str; char buf[1]; } ESPDLGFILE;
+extern void *esp_context;
+void ESP_free(void *p);
+void *memcpy(void *d, const void *s, unsigned int n);
+int esp_postMessage(int q, ESPDLGMSG *m);
 int do_bool(int *cfg, int id, char *str) {
     int val;
 
@@ -300,7 +321,241 @@ int esp_getStringConfig(int *cfg, int id, int *out) {
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", esp_system_callback);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", esp_setDialogReply);
+int esp_setDialogReply(ESPDLG *dlg, ESPDLGREPLY *rep)
+{
+    ESPDLGMSG m;
+    ESPDLGMSG m2;
+    ESPDLGREQ *req;
+
+    req = dlg->req;
+    m.x00 = 0;
+    m.x08 = 0;
+    m.x0C = 0;
+    m.arg = 0;
+    m.x18 = 0;
+    m.len = 0;
+    m.data = NULL;
+    m.src = 1;
+    m.cmd = 0xE;
+    m.x08 = req->x04;
+    m.x18 = req->x14;
+    if (dlg->type == 2) {
+        char *str;
+        int len;
+        int size;
+        void *p;
+        if (rep->ok == 1) {
+            str = rep->s1;
+            if (str != NULL)
+                len = strlen(str);
+            else
+                len = 0;
+            size = len + 13;
+            p = MEM_malloc(0, size);
+            if (p == NULL) {
+                if (str != NULL)
+                    ESP_free(str);
+                MEM_free(0, (int)req->x1C);
+                MEM_free(0, (int)req);
+                return -1;
+            }
+            ((ESPDLGTEXT *)p)->type = 2;
+            ((ESPDLGTEXT *)p)->x04 = 0;
+            ((ESPDLGTEXT *)p)->len = len;
+            if (len > 0)
+                strcpy(((ESPDLGTEXT *)p)->buf, str);
+            m.arg = 0;
+            m.len = size;
+            m.data = p;
+            if (str != NULL)
+                ESP_free(str);
+        } else {
+            size = 12;
+            p = MEM_malloc(0, size);
+            if (p == NULL) {
+                MEM_free(0, (int)req->x1C);
+                MEM_free(0, (int)req);
+                return -1;
+            }
+            ((ESPDLGTEXT *)p)->type = 2;
+            ((ESPDLGTEXT *)p)->x04 = 0;
+            ((ESPDLGTEXT *)p)->len = 0;
+            m.arg = 1;
+            m.len = size;
+            m.data = p;
+        }
+        MEM_free(0, (int)req->x1C);
+    } else if (dlg->type == 3) {
+        char *s1;
+        char *s2;
+        int l1;
+        int l2;
+        int size;
+        char *q;
+        void *p;
+        if (rep->ok == 1) {
+            s1 = rep->s1;
+            if (s1 != NULL)
+                l1 = strlen(s1);
+            else
+                l1 = 0;
+            s2 = rep->s2;
+            if (s2 != NULL)
+                l2 = strlen(s2);
+            else
+                l2 = 0;
+            size = (l1 + 3) / 4 * 4 + l2 + 0x15;
+            p = MEM_malloc(0, size);
+            if (p == NULL) {
+                if (s1 != NULL)
+                    ESP_free(s1);
+                if (s2 != NULL)
+                    ESP_free(s2);
+                MEM_free(0, (int)req->x1C);
+                MEM_free(0, (int)req);
+                return -1;
+            }
+            ((ESPDLGPROMPT *)p)->type = 3;
+            ((ESPDLGPROMPT *)p)->x04 = 0;
+            ((ESPDLGPROMPT *)p)->x08 = 0;
+            ((ESPDLGPROMPT *)p)->len = l1;
+            q = ((ESPDLGPROMPT *)p)->buf;
+            if (l1 > 0) {
+                memcpy(q, s1, l1);
+                q += (l1 + 3) / 4 * 4;
+            }
+            *(int *)q = l2;
+            q += 4;
+            if (l2 > 0)
+                memcpy(q, s2, l2);
+            m.arg = 0;
+            m.len = size;
+            m.data = p;
+            if (s1 != NULL)
+                ESP_free(s1);
+            if (s2 != NULL)
+                ESP_free(s2);
+        } else {
+            size = 16;
+            p = MEM_malloc(0, size);
+            if (p == NULL) {
+                MEM_free(0, (int)req->x1C);
+                MEM_free(0, (int)req);
+                return -1;
+            }
+            ((ESPDLGPROMPT *)p)->type = 3;
+            ((ESPDLGPROMPT *)p)->x04 = 0;
+            ((ESPDLGPROMPT *)p)->x08 = 0;
+            ((ESPDLGPROMPT *)p)->len = 0;
+            m.arg = 1;
+            m.len = size;
+            m.data = p;
+        }
+        MEM_free(0, (int)req->x1C);
+    } else if (dlg->type == 4) {
+        char *str;
+        int len;
+        int size;
+        char *q;
+        void *p;
+        if (rep->ok == 1) {
+            str = rep->s1;
+            len = strlen(str);
+            size = (len + 3) / 4 * 4 + 12;
+            p = MEM_malloc(0, size);
+            if (p == NULL) {
+                if (str != NULL)
+                    ESP_free(str);
+                MEM_free(0, (int)req->x1C);
+                MEM_free(0, (int)req);
+                return -1;
+            }
+            ((int *)p)[0] = 4;
+            ((int *)p)[1] = len;
+            q = (char *)p + 8;
+            memcpy(q, str, len);
+            q += (len + 3) / 4 * 4;
+            *(int *)q = 0;
+            m.arg = 0;
+            m.len = size;
+            m.data = p;
+            ESP_free(str);
+        } else {
+            size = 12;
+            p = MEM_malloc(0, size);
+            if (p == NULL) {
+                MEM_free(0, (int)req->x1C);
+                MEM_free(0, (int)req);
+                return -1;
+            }
+            ((int *)p)[0] = 4;
+            ((int *)p)[1] = 0;
+            ((int *)p)[2] = 0;
+            m.arg = 1;
+            m.len = size;
+            m.data = p;
+        }
+        MEM_free(0, (int)req->x1C);
+    } else if (dlg->type == 5) {
+        char *str;
+        int len;
+        int size;
+        unsigned int flags;
+        void *p;
+        if (rep->ok == 1) {
+            str = rep->s1;
+            len = strlen(str);
+            flags = rep->flags;
+        } else {
+            str = NULL;
+            len = 0;
+            flags = 0;
+        }
+        size = len + 0x11;
+        p = MEM_malloc(0, size);
+        if (p == NULL) {
+            if (str != NULL)
+                ESP_free(str);
+            MEM_free(0, (int)req->x1C);
+            MEM_free(0, (int)req);
+            return -1;
+        }
+        memset(p, 0, size);
+        ((ESPDLGFILE *)p)->x00 = 0;
+        ((ESPDLGFILE *)p)->x02 = (flags >> 1) & 1;
+        ((ESPDLGFILE *)p)->x04 = flags & 1;
+        ((ESPDLGFILE *)p)->len = len;
+        ((ESPDLGFILE *)p)->str = ((ESPDLGFILE *)p)->buf;
+        if (rep->ok == 1)
+            strcpy(((ESPDLGFILE *)p)->str, str);
+        m2.x00 = 0;
+        m2.x08 = 0;
+        m2.x0C = 0;
+        m2.x18 = 0;
+        m2.src = 1;
+        m2.cmd = 6;
+        m2.arg = 1;
+        m2.x08 = req->x04;
+        m2.len = size;
+        m2.data = p;
+        esp_postMessage(*(int *)((char *)esp_context + 0xF8), &m2);
+        if (rep->ok == 1)
+            ESP_free(str);
+        m.arg = rep->ok != 1;
+        m.len = req->x18;
+        m.data = req->x1C;
+    } else {
+        if (dlg->type == 6)
+            m.arg = 0;
+        else
+            m.arg = rep->ok != 1;
+        m.len = req->x18;
+        m.data = req->x1C;
+    }
+    esp_postMessage(*(int *)((char *)esp_context + 0xF8), &m);
+    MEM_free(0, (int)req);
+    return 0;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
