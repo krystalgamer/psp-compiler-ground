@@ -9,7 +9,6 @@ typedef union {
 
 
 extern int g_I3dGuEmuWork[];
-unsigned int *I3dGuDepthRange_PSP(unsigned int *, int, int);
 #define INS __builtin_allegrex_ins
 /* STAND-IN: where the original's ins acts as a scheduling barrier (no delay-slot fill, no hoisting; see
    i3d_gu_emu.psp.c), a volatile asm reproduces it */
@@ -543,7 +542,21 @@ unsigned int *I3dGuLightColor_PSP(unsigned int *p, int light, int type, unsigned
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuDepthRange_PSP);
+unsigned int *I3dGuDepthRange_PSP(unsigned int *p, int znear, int zfar)
+{
+    int mid;
+    float s, c;
+    g_I3dGuEmuWork[0x18 / 4] = znear;
+    g_I3dGuEmuWork[0x1C / 4] = zfar;
+    mid = (znear + zfar) / 2;
+    s = (float)(mid - znear);
+    c = (float)(mid + g_I3dGuEmuWork[0x14 / 4]);
+    p[0] = 0x44000000 | (*(unsigned int *)&s >> 8);
+    p[1] = 0x47000000 | (*(unsigned int *)&c >> 8);
+    p[2] = I3D_INS(0xD6000000, zfar, 0, 16);
+    p[3] = I3D_INS(0xD7000000, znear, 0, 16);
+    return p + 4;
+}
 
 unsigned int *I3dGuDepthOffset_PSP(unsigned int *p, int off)
 {
@@ -625,7 +638,18 @@ unsigned int *I3dGuSignal_PSP(unsigned int *p, int behavior, int signal)
     return p + 2;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuBeginObject_PSP);
+unsigned int *I3dGuBeginObject_PSP(unsigned int *p, int vtype, int count, const void *indices, const void *vertices)
+{
+    int n = g_I3dGuEmuWork[8];
+    if (vtype) *p++ = 0x12000000 | vtype;
+    p[0] = 0x10000000 | __builtin_allegrex_ext((unsigned int)indices, 8, 20);
+    p[1] = I3D_INS(0x02000000, (unsigned int)indices, 0, 24);
+    p[2] = I3D_INS(0x01000000, (unsigned int)vertices, 0, 24);
+    p[3] = 0x07000000 | count;
+    g_I3dGuEmuWork[11 + n] = (int)(p + 4);
+    g_I3dGuEmuWork[8] = n + 1;
+    return p + 5;
+}
 
 unsigned int *I3dGuEndObject_PSP(unsigned int *p)
 {
