@@ -222,11 +222,78 @@ void rt_token_list_check_ownership(unsigned char *mask, unsigned int nbytes, uns
     *count = k;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_token", rt_token_list_grant_ownership);
+int rt_token_list_grant_ownership(unsigned char *mask, unsigned int nbytes, unsigned int base, int owner, RtTokTab *t)
+{
+    unsigned short idx;
+    unsigned short n = 0;
+    unsigned int i, b, j;
+
+    if (mask == NULL) return 0xDAC2;
+    if (t == NULL) rt_token_start(&t);
+    idx = nbytes * 8 + base - 1;
+    if ((unsigned short)t->size == 0) {
+        if (rt_token_create_table(idx, t) != 0) return 0xDAC4;
+    }
+    if (idx >= t->size) {
+        if (rt_token_expand_table(idx, t) != 0) return 0xDAC4;
+    }
+    for (i = 0; i < nbytes; i++) {
+        j = i * 8 + base;
+        for (b = 0; b < 8; b++, j++) {
+            unsigned char bit = 1 << b;
+            if (mask[i] & bit) {
+                unsigned short k = j;
+                if (t->ents[k].owner == 0xFFFF) {
+                    rt_token_add_ownership(k, owner, (int *)t);
+                    n++;
+                } else
+                    mask[i] &= ~bit;
+            }
+        }
+    }
+    if (n == 0) return 0xDAC2;
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_token", rt_token_list_release_ownership);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_token", rt_token_list_update_ownership);
+int rt_token_list_update_ownership(unsigned char *mask, unsigned int nbytes, unsigned int base, unsigned short *owners, unsigned int nowners, RtTokTab *t)
+{
+    unsigned short idx;
+    unsigned short n;
+    unsigned short owner = 0;
+    unsigned int i, b, j;
+
+    if (t == NULL) rt_token_start(&t);
+    idx = nbytes * 8 + base - 1;
+    if (t->size == 0) {
+        if (rt_token_create_table(idx, t) != 0) return 0xDAC4;
+    }
+    if (idx >= t->size) {
+        if (rt_token_expand_table(idx, t) != 0) return 0xDAC4;
+    }
+    if (nowners == 1) owner = owners[0];
+    n = 0;
+    for (i = 0; i < nbytes; i++) {
+        j = i * 8 + base;
+        for (b = 0; b < 8; b++, j++) {
+            unsigned char bit = 1 << b;
+            if (mask[i] & bit) {
+                unsigned short k = j;
+                if (nowners > 1) owner = owners[n];
+                if (t->ents[k].owner == 0xFFFF) {
+                    if (owner != 0xFFFF)
+                        rt_token_add_ownership(k, owner, (int *)t);
+                } else if (owner == 0xFFFF)
+                    rt_token_remove_ownership(k, t);
+                else
+                    t->ents[k].owner = owner;
+                n++;
+            }
+        }
+    }
+    return 0;
+}
 
 int rt_token_create_table(unsigned int n, RtTokTab *t)
 {
