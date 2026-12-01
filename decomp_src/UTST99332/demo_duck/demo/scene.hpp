@@ -697,11 +697,16 @@ public:
     void internal_pop();
     void enable(Enabled, bool);
     void mult(const math::matrix &, bool, bool);
-    char _p0[4];
+    TraversalType _type;            /* 0x0 */
     std::stack<StackElement> _stack;    /* 0x4 */
     std::stack<bool> _s2C;              /* 0x2C */
     int _pass;                      /* 0x54 */
-    char _p58[0x15C - 0x58];
+    sh::VectorRGB _light;           /* 0x58 */
+    math::matrix _m88;              /* 0x88 */
+    math::matrix _mC8;              /* 0xC8 */
+    math::matrix _m108;             /* 0x108 */
+    math::vector_xyzw _v148;        /* 0x148 */
+    bool _f158;                     /* 0x158 */
     unsigned int _enabled;          /* 0x15C */
     sgl::Frustum *_frustum;         /* 0x160 */
     int _depth;                     /* 0x164 */

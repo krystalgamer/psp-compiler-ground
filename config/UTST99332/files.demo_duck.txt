@@ -472,7 +472,7 @@ rodata 0x16B99C -
 bss 0x18F838 main_objs/scene_Material
 # C++ static initializers (header statics): their float pools and .bss (the units' other data stays asm)
 rodata 0x16D230 main_objs/scene_TraversalVarStack
-rodata 0x16D24C -
+rodata 0x16D25C -
 bss 0x190078 main_objs/scene_TraversalVarStack
 bss 0x1900FC -
 rodata 0x16DB70 main_objs/sgl_Box

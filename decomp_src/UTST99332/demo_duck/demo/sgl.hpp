@@ -792,6 +792,18 @@ public:
         t -= o;
         return t;
     }
+    /* STAND-IN: the float pointer reproduces the original's access pattern (first element at base+off,
+       the others through a base register: TraversalVarStack's ctor) */
+    Vector operator*(float f) const
+    {
+        Vector t;
+        const float *p = v;
+        t[0] = p[0] * f;
+        t[1] = p[1] * f;
+        t[2] = p[2] * f;
+        t[3] = p[3] * f;
+        return t;
+    }
     void print(const char *) const;
     float eval(float, float, int) const;
     bool equal(const Vector &, float) const;
@@ -803,6 +815,7 @@ public:
     VectorRGB(const Vector &r_, const Vector &g_, const Vector &b_) : r(r_), g(g_), b(b_) {}
     VectorRGB operator+(const VectorRGB &o) const { return VectorRGB(r + o.r, g + o.g, b + o.b); }
     VectorRGB operator-(const VectorRGB &o) const { return VectorRGB(r - o.r, g - o.g, b - o.b); }
+    VectorRGB operator*(float f) const { return VectorRGB(r * f, g * f, b * f); }
     VectorRGB &operator+=(const VectorRGB &o)
     {
         r += o.r;

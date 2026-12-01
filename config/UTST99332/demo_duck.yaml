@@ -493,7 +493,7 @@ segments:
       - [0x16D0A8, .rodata, main_objs/scene_Transform]
       - [0x16D0F0, rodata, asm/rodata_16D070]
       - [0x16D2B0, .rodata, main_objs/scene_TraversalVarStack]
-      - [0x16D2CC, rodata, asm/rodata_16D24C]
+      - [0x16D2DC, rodata, asm/rodata_16D25C]
       - [0x16D3A0, .rodata, main_objs/scene_VertexArray]
       - [0x16D3BC, rodata, asm/rodata_16D33C]
       - [0x16D660, .rodata, main_objs/VertexColorEnv]

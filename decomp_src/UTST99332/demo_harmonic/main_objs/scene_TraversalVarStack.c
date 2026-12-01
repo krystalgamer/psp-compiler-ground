@@ -8,10 +8,9 @@
 #include "../main.hpp"
 #include "UTST99332/demo_duck/gl.hpp"
 
-/* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
-   first public symbol, the deferred-asm wrapper of the (still asm) first function */
-__asm__(".globl _GLOBAL__I__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf\n_GLOBAL__I__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf = _GLOBAL__I__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf__asm");
-__asm__(".globl _GLOBAL__D__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf\n_GLOBAL__D__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf = _GLOBAL__D__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf__asm");
+/* the module's .ctors/.dtors refer to the static constructor/destructor (keyed to the ctor) */
+__asm__(".globl _GLOBAL__I__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf");
+__asm__(".globl _GLOBAL__D__ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf");
 SCENE_ALLOC_FIRST_USE
 /* linkonce order: this object's .gnu.linkonce.t sections in Sony's link order */
 SCENE_LINKONCE_ORDER(
@@ -37,9 +36,18 @@ extern const char D_0016A3A0[];     /* " *** error " */
 extern const char D_0016A3AC[];     /* " " */
 extern const char internal_pop_name[] __asm__("_ZZN5scene17TraversalVarStack12internal_popEvE19__PRETTY_FUNCTION__");
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStackC2ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStackC1ENS_13TraversalTypeERN3sgl7FrustumEN4math6matrixES6_S6_N2sh9VectorRGBEf);
+scene::TraversalVarStack::TraversalVarStack(TraversalType type, sgl::Frustum &frustum, math::matrix m0, math::matrix m1,
+                                            math::matrix m2, sh::VectorRGB light, float scale)
+    : _type(type), _pass(0), _light(light * scale), _m88(m0), _mC8(m0.inverseON()), _m108(m2), _f158(true), _enabled(3),
+      _frustum(&frustum), _depth(0)
+{
+    glPushMatrix();
+    internal_push();
+    _stack.top().m30 = math::matrix::Identity();
+    _pass = 0;
+    mult(m1, false, false);
+    _v148 = math::vector_xyzw(1, 3, 0, 1);
+}
 
 scene::TraversalVarStack::~TraversalVarStack()
 {
@@ -47,7 +55,17 @@ scene::TraversalVarStack::~TraversalVarStack()
     glPopMatrix();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_TraversalVarStack", _ZN5scene17TraversalVarStack13internal_pushEv);
+/* STAND-IN: the reference used only for the push keeps this+4 in one register (the original's source shape is unknown) */
+void scene::TraversalVarStack::internal_push()
+{
+    std::stack<StackElement> &s = _stack;
+    StackElement e;
+    if (_stack.empty())
+        e.clear();
+    else
+        e = _stack.top();
+    s.push(e);
+}
 
 void scene::TraversalVarStack::internal_pop()
 {
@@ -87,8 +105,6 @@ void scene::TraversalVarStack::enable(Enabled e, bool on)
    _M_pop_back_aux into internal_pop, ~_Deque_base would inline _M_destroy_nodes) */
 namespace std {
 typedef scene::TraversalVarStack::StackElement TVS_SE;
-template deque<TVS_SE>::deque(const deque<TVS_SE> &);
-template deque<bool>::deque(const deque<bool> &);
 template _Deque_iterator<bool, bool &, bool *> __copy(_Deque_iterator<bool, const bool &, const bool *>,
                                                       _Deque_iterator<bool, const bool &, const bool *>,
                                                       _Deque_iterator<bool, bool &, bool *>, random_access_iterator_tag);
