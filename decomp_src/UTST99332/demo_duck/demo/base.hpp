@@ -1006,10 +1006,15 @@ namespace glutils {
 class PickingBase {
 public:
     PickingBase();
-    virtual ~PickingBase() {}
+    virtual ~PickingBase();
     const std::vector<unsigned int> &getHits() const;
     std::vector<unsigned int> _hits;    /* 0x4 */
 };
+/* glutils_Picking.o emits the linkonce D1/D0: it defines DEMO_LINKONCE_PickingBase and the dtor in an
+   SGL_LINKONCE region at its tail (after its callers; defined here first, its emitted D2 isn't inlined) */
+#if !DEMO_LINKONCE_PickingBase
+inline PickingBase::~PickingBase() {}
+#endif
 class Picking : public PickingBase {
 public:
     static float THRESHOLD;

@@ -5,6 +5,7 @@
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #include <iostream>
+#define DEMO_LINKONCE_PickingBase 1
 #include "../main.hpp"
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor (the original keyed them to
@@ -166,10 +167,9 @@ void glutils::Picking::end()
     glPopMatrix();
 }
 
-/* PickingBase's inline virtual dtor: only its vtable (asm data) refers to it */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_Picking", _ZN7glutils11PickingBaseD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_Picking", _ZN7glutils11PickingBaseD0Ev);
+/* PickingBase's inline virtual dtor: only its vtable (asm data) refers to D1/D0 */
+SGL_LINKONCE_BEGIN
+inline glutils::PickingBase::~PickingBase()
+{
+}
+SGL_LINKONCE_END
