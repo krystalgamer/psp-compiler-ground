@@ -185,9 +185,6 @@ int browserInput(void)
 #define ucs2_in D_002193DC
 #define ucs2_out D_0021965C
 
-#ifdef NON_MATCHING
-/* Close: register choice for co and the block layout of the switch's
-   returns differ. */
 int inputExec(char *moji, int m_size, int mod)
 {
 	int ret;
@@ -235,7 +232,8 @@ int inputExec(char *moji, int m_size, int mod)
 		co = 255;
 	e = 0;
 	do {
-		browserDraw();
+		/* STAND-IN: browserDraw is void, but only an int-returning call (v0 set at the call) steers the co < 255 temp to v1 */
+		((int (*)(void))browserDraw)();
 		if (co < 255) {
 			co += 24;
 			if (co > 250)
@@ -246,15 +244,15 @@ int inputExec(char *moji, int m_size, int mod)
 		sceGuSync(0, 0);
 		status = sceUtilityOskGetStatus();
 		switch (status) {
+		/* STAND-IN: case 4 and case 0 as separate returns gives the original block order */
+		case 4:
+			return aa;
 		case 1:
 			break;
 		case 2:
 			if (sceUtilityOskUpdate(1))
 				e = -1;
 			break;
-		case 0:
-		case 4:
-			return aa;
 		case 3:
 			if (sceUtilityOskShutdownStart())
 				e = -1;
@@ -263,12 +261,11 @@ int inputExec(char *moji, int m_size, int mod)
 			aa = ucs2ToUtf8(moji, ucs2_out, i);
 			moji[aa] = 0;
 			break;
+		case 0:
+			return aa;
 		}
 		sceDisplayWaitVblankStartCB();
 		sceGuSwapBuffers();
 	} while (e == 0);
 	return ~e & aa;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/dialog", inputExec);
-#endif
