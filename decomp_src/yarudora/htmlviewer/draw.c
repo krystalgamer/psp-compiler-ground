@@ -1,5 +1,4 @@
 /* data-align: 16 */
-/* the textures and CLUTs are aligned(16): the object's .rodata is 16-aligned, its size not padded (unlike htmlviewer's 1.7.1 build) */
 #include "common.h"
 
 /* declarations recovered from DWARF */
@@ -56,6 +55,8 @@ int sceDisplayWaitVblankStart(void);
 
 extern int D_0018CE84;
 #define frame D_0018CE84
+/* texture.h: the textures and CLUTs are aligned(16), so is the object's .rodata (and its size) */
+__asm__(".section .rodata\n\t.align 4\n\t.previous");
 extern char disp_list_18CEC0[65536];
 #define disp_list disp_list_18CEC0
 #define SCEGU_IMMEDIATE 0
@@ -164,7 +165,124 @@ INCLUDE_RODATA("tmp/asm/yarudora/htmlviewer/nonmatchings/draw", toon_clut);
 
 INCLUDE_RODATA("tmp/asm/yarudora/htmlviewer/nonmatchings/draw", toon_tex);
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/draw", draw_frame);
+void draw_frame(void)
+{
+    ScePspFVector3 vec;
+
+    sceGuStart(SCEGU_IMMEDIATE, disp_list, sizeof(disp_list));
+
+    sceGuClear(SCEGU_CLEAR_ALL);
+
+    if (changed) {
+        changed = 0;
+        switch (mode) {
+        case MODE_SPECULAR:
+            sceGuColor(0xffb2b2a5);
+            sceGuAmbient(0x00000000);
+            vec.x = -1.299999f;
+            vec.y = 4.125459f;
+            vec.z = 3.799998f;
+            sceGuLightColor(0, SCEGU_DIFFUSE, 0x77777777);
+            sceGuLight(0, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE, &vec);
+            sceGuEnable(SCEGU_LIGHT0);
+            vec.x = 3.949999f;
+            vec.y = 8.825475f;
+            vec.z = 4.900001f;
+            sceGuLightColor(1, SCEGU_DIFFUSE, 0x00000000);
+            sceGuLightColor(1, SCEGU_SPECULAR, 0x77777777);
+            sceGuLight(1, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE_AND_SPECULAR, &vec);
+            sceGuEnable(SCEGU_LIGHT1);
+            sceGuDisable(SCEGU_TEXTURE);
+            puts("test1");
+            break;
+        case MODE_TOON:
+            vec.x = 1.0f;
+            vec.y = 0.0f;
+            vec.z = 0.0f;
+            sceGuLightColor(0, SCEGU_DIFFUSE, 0x77777777);
+            sceGuLight(0, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE, &vec);
+            sceGuEnable(SCEGU_LIGHT0);
+            vec.x = 0.0f;
+            vec.y = 1.0f;
+            vec.z = 0.0f;
+            sceGuLightColor(1, SCEGU_DIFFUSE, 0x77777777);
+            sceGuLight(1, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE, &vec);
+            sceGuEnable(SCEGU_LIGHT1);
+            sceGuTexImage(0, 32, 32, 32, toon_tex);
+            sceGuTexMode(SCEGU_PFIDX4, 0, SCEGU_SINGLE_CLUT, SCEGU_TEXBUF_NORMAL);
+            sceGuTexFilter(SCEGU_LINEAR_MIPMAP_LINEAR, SCEGU_LINEAR);
+            sceGuTexFunc(SCEGU_TEX_REPLACE, SCEGU_RGB);
+            sceGuTexWrap(SCEGU_REPEAT, SCEGU_REPEAT);
+            sceGuClutMode(SCEGU_PF5551, 0, 0xff, 0);
+            sceGuClutLoad(1, toon_clut);
+            sceGuTexMapMode(SCEGU_SHADE_MAP, 0, 1);
+            sceGuEnable(SCEGU_TEXTURE);
+            puts("test1");
+            break;
+        case MODE_ENVMAP:
+            sceGuColor(0xff97c5d0);
+            sceGuAmbient(0x00000000);
+            vec.x = 1.0f;
+            vec.y = 0.0f;
+            vec.z = 0.0f;
+            sceGuLightColor(0, SCEGU_DIFFUSE, 0x77777777);
+            sceGuLight(0, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE, &vec);
+            sceGuEnable(SCEGU_LIGHT0);
+            vec.x = 0.0f;
+            vec.y = 1.0f;
+            vec.z = 0.0f;
+            sceGuLightColor(1, SCEGU_DIFFUSE, 0x77777777);
+            sceGuLight(1, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE, &vec);
+            sceGuEnable(SCEGU_LIGHT1);
+            sceGuTexImage(0, 32, 32, 32, env_tex);
+            sceGuTexMode(SCEGU_PFIDX8, 0, SCEGU_SINGLE_CLUT, SCEGU_TEXBUF_NORMAL);
+            sceGuTexFilter(SCEGU_LINEAR_MIPMAP_LINEAR, SCEGU_LINEAR);
+            sceGuTexFunc(SCEGU_TEX_MODULATE, SCEGU_RGB);
+            sceGuTexWrap(SCEGU_REPEAT, SCEGU_REPEAT);
+            sceGuClutMode(SCEGU_PF5551, 0, 0xff, 0);
+            sceGuClutLoad(16, env_clut);
+            sceGuTexMapMode(SCEGU_SHADE_MAP, 0, 1);
+            sceGuEnable(SCEGU_TEXTURE);
+            puts("test1");
+            break;
+        case MODE_DIFFUSE:
+        default:
+            sceGuColor(0xff99bfcc);
+            sceGuAmbient(0x00000000);
+            vec.x = -1.299999f;
+            vec.y = 4.125459f;
+            vec.z = 3.799998f;
+            sceGuLightColor(0, SCEGU_DIFFUSE, 0x77777777);
+            sceGuLight(0, SCEGU_LIGHT_DIRECTION, SCEGU_DIFFUSE, &vec);
+            sceGuEnable(SCEGU_LIGHT0);
+            sceGuDisable(SCEGU_LIGHT1);
+            sceGuDisable(SCEGU_TEXTURE);
+            puts("test1");
+            break;
+        }
+    }
+
+    sceGumPushMatrix();
+    sceGumLoadIdentity();
+    sceGumTranslate(&pos.trans);
+    if (autoflag) {
+        angle = SCEGU_RAD((float)((frame * 2) % 360));
+        vec.x = angle;
+        vec.y = angle;
+        vec.z = angle;
+        sceGumRotateXYZ(&vec);
+    } else {
+        sceGumRotateX(SCEGU_RAD(pos.rot.x));
+        sceGumRotateY(SCEGU_RAD(pos.rot.y));
+    }
+
+    sceGumPopMatrix();
+
+    sceGuFinish();
+    sceGuSync(SCEGU_SYNC_FINISH, SCEGU_SYNC_WAIT);
+
+    frame++;
+}
 
 void init_all(void)
 {
