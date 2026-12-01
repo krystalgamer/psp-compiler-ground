@@ -119,7 +119,10 @@ void sgl::Frustum::get(float &left, float &right, float &bottom, float &top, flo
     top = _f34;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7Frustum6setFovEf);
+void sgl::Frustum::setFov(float fov)
+{
+    *this = Frustum(_fC, _f10, _f14, _f18, fov, _f1C, _f20, _f38);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7Frustum10intersect1ERNS_2BVENS0_9PlaneEnumE);
 
@@ -146,3 +149,9 @@ void sgl::FindBestAlignedDiagonal(math::vector_xyzw n, Box::Vertex &a, Box::Vert
 /* the original's .gnu.linkonce.t order */
 DEMO_LINKONCE_ORDER(DEMO_LINKONCE(_ZN3sgl7FrustumD0Ev)
                     DEMO_LINKONCE(_ZN3sgl7FrustumD1Ev));
+
+SGL_LINKONCE_BEGIN
+inline sgl::Frustum::~Frustum()
+{
+}
+SGL_LINKONCE_END

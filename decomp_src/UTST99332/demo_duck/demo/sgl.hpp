@@ -1069,16 +1069,12 @@ public:
     float _f34;
     float _f38;
     float _f3C;
-    struct Data40 {
-        int w[0x1C8 / 4];
-    } _f40;
+    float _f40[0x1C8 / 4];                  /* planes etc. (floats: setFov's implicit operator= copy schedule) */
 };
-#if SGL_LINKONCE_Frustum
-SGL_LINKONCE_BEGIN
-#endif
+/* sgl_Frustum.o holds the linkonce D1/D0: it defines SGL_LINKONCE_Frustum and the dtor in an SGL_LINKONCE region at
+   its tail (in an implementation region here, the emitted D2 would be expanded first and not be inlined) */
+#if !SGL_LINKONCE_Frustum
 inline Frustum::~Frustum() {}
-#if SGL_LINKONCE_Frustum
-SGL_LINKONCE_END
 #endif
 }
 class BVH {
