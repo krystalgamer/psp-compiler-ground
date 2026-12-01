@@ -12,7 +12,8 @@ typedef struct { /* size 0xD8 */
     void *unk10;
     void *unk14;
     PSPBROWSER_INI ini;                         /* 0x18 */
-    u8 unk7C[8];
+    int unk7C;
+    int unk80;
     int unk84;
     int unk88;
     int unk8C;
@@ -34,6 +35,16 @@ typedef struct { /* size 0xD8 */
 } PSPBROWSER_INSTANCE;
 
 extern PSPBROWSER_INSTANCE pspBrowserInstance;
+typedef struct {
+    char *image;                /* 0x0 */
+    int width;                  /* 0x4 */
+    int height;                 /* 0x8 */
+    int unkC;
+    int unk10;
+    int unk14;
+    int fontSize;               /* 0x18 */
+    int font[4];                /* 0x1C */
+} ZWINDINIT;
 extern int _i_windsystemOn;
 int zWindSetSetFocusCallback(PSPBROWSER_FOCUS_CALLBACK callback);
 int ucs2ToSjis(char *dst, u16 *src, int len);
@@ -94,6 +105,29 @@ M2C_UNK utf8ToSjis();                               /* extern */
 int utf8ToUcs2();                                   /* extern */
 
 
+int zWindInit(ZWINDINIT *zi);
+int ESP_initCore(void *mem, int size);
+int ESP_initCookie(void *mem, int size, int flag);
+int ESP_setThreadPriority(int prio);
+int ESP_setEnabledInputDevice(int on);
+int ESP_setUnitId(char *uid);
+int ESP_setBgColor(char *color);
+int ESP_setHomePageURL(char *url);
+int ESP_setUserAgent(char *ua);
+int ESP_setCacheSize(int size);
+int ESP_startCore(int widget, void *callback);
+int esp_colorNameToValue(char *name);
+void esp_colorValueToRGB(int *rgb, int c);
+int GUI_createPanel(int parent);
+int GUI_Component_setLocation(int w, int x, int y);
+int GUI_Component_setSize(int w, int width, int height);
+int GUI_Component_setVisible(int w);
+int GUI_Component_requestFocus(int w, int on);
+int OS_thread_mutex_create(void);
+int OS_thread_mutex_init(int m, int a);
+int sprintf(char *buf, const char *fmt, ...);
+extern char D_00130210[];
+int pspBrowserEventCallback();
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", D_00130210);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", D_00130214);
@@ -364,7 +398,178 @@ void pspBrowserExecuteImageExtensionCallback(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", pspBrowserInit);
+int pspBrowserInit(PSPBROWSER_INI *ini)
+{
+    ZWINDINIT zi;
+    int mask = 0x27000000; /* a variable: the constant must be the first AND operand */
+    int rgb[4];
+    char *mime[4];
+    int r;
+    char *ua;
+    int len;
+    int n;
+    int i;
+    char **list;
+    char *p;
+
+    if (pspBrowserInstance.unk0 != 0)
+        return -1;
+    zi.image = ini->image;
+    zi.width = ini->imageWidth;
+    zi.height = ini->imageHeight;
+    zi.unkC = ini->browserWidth;
+    zi.unk10 = ini->browserHeight;
+    zi.unk14 = ini->mode & mask;
+    zi.fontSize = ini->fontSize;
+    zi.font[0] = (int)ini->character0;
+    zi.font[1] = (int)ini->character1;
+    zi.font[2] = (int)ini->character2;
+    zi.font[3] = (int)ini->character3;
+    r = zWindInit(&zi);
+    if (r != 0)
+        return r == -3 ? -2 : -1;
+    if (ESP_initCore(ini->memBrowser, ini->memBrowserSize) != 0)
+        return -1;
+    if (ESP_initCookie(ini->memCookie, ini->memCookieSize, ini->mode & 1) != 0)
+        return -3;
+    if (ESP_setThreadPriority(ini->thread) != 0)
+        return -1;
+    if (ESP_setEnabledInputDevice((ini->mode & 0x20000000) == 0) != 0)
+        return -1;
+    if (ESP_setUnitId(ini->uid) != 0)
+        return -1;
+    if (ESP_setBgColor(ini->backcolor != NULL ? ini->backcolor : "#FFFFFF") != 0)
+        return -1;
+    if (ESP_setHomePageURL(ini->homeURL != NULL ? ini->homeURL : "file://host0:/www/index.html") != 0)
+        return -1;
+    ua = (char *)ESP_malloc(strlen(ini->userAgent != NULL ? ini->userAgent : D_00130210) + 21);
+    if (ua == NULL)
+        return -1;
+    sprintf(ua, "%s%s", "SCE PSP BROWSER 0100", ini->userAgent);
+    r = ESP_setUserAgent(ua);
+    ESP_free((signed char *)ua);
+    if (r != 0)
+        return -1;
+    if (ESP_setCacheSize(ini->memCashSize < 0 ? 0 : ini->memCashSize) != 0)
+        return -1;
+    pspBrowserInstance.ini = *ini;
+    esp_colorValueToRGB(rgb, esp_colorNameToValue(ini->backcolor != NULL ? ini->backcolor : "#FFFFFF"));
+    pspBrowserInstance.widget = GUI_createPanel(0);
+    if (pspBrowserInstance.widget == 0)
+        return -1;
+    if ((r = GUI_Component_setLocation(pspBrowserInstance.widget, 0, 0)) < 0) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        return -1;
+    }
+    if ((r = GUI_Component_setSize(pspBrowserInstance.widget, ini->browserWidth, ini->browserHeight)) < 0) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        return -1;
+    }
+    if ((r = GUI_Component_setColor((GUIWIDGET *)pspBrowserInstance.widget, rgb, rgb)) < 0) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        return -1;
+    }
+    if ((r = GUI_Component_setVisible(pspBrowserInstance.widget)) < 0) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        return -1;
+    }
+    if ((r = GUI_Component_requestFocus(pspBrowserInstance.widget, 1)) < 0) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        return -1;
+    }
+    pspBrowserInstance.mutex = OS_thread_mutex_create();
+    if (pspBrowserInstance.mutex == 0) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        return -1;
+    }
+    OS_thread_mutex_init(pspBrowserInstance.mutex, 0);
+    pspBrowserInstance.anchorUrl = NULL;
+    UTL_initqueue(pspBrowserInstance.anchorExt);
+    UTL_initqueue(pspBrowserInstance.imageReq);
+    UTL_initqueue(pspBrowserInstance.imageExt);
+    if (pspBrowserNewExtensionCallback((int)pspBrowserInstance.anchorExt, (signed char *)"psp", (int)pspBrowserBuildInAnchorExtensionCallback) == NULL) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        OS_thread_mutex_destroy(pspBrowserInstance.mutex);
+        pspBrowserInstance.mutex = 0;
+        return -1;
+    }
+    n = 0;
+    if (ini->mimetype0 != NULL && *(char *)ini->mimetype0 != 0)
+        mime[n++] = ini->mimetype0;
+    if (ini->mimetype1 != NULL && *(char *)ini->mimetype1 != 0)
+        mime[n++] = ini->mimetype1;
+    if (ini->mimetype2 != NULL && *(char *)ini->mimetype2 != 0)
+        mime[n++] = ini->mimetype2;
+    if (ini->mimetype3 != NULL && *(char *)ini->mimetype3 != 0)
+        mime[n++] = ini->mimetype3;
+    len = 4;
+    for (i = 0; i < n; i++)
+        len += strlen(mime[i]) + 5;
+    list = (char **)ESP_malloc(len);
+    if (list == NULL) {
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        OS_thread_mutex_destroy(pspBrowserInstance.mutex);
+        pspBrowserInstance.mutex = 0;
+        return -1;
+    }
+    p = (char *)&list[n + 1];
+    for (i = 0; i < n; i++) {
+        strcpy(p, mime[i]);
+        list[i] = p;
+        p += strlen(p) + 1;
+    }
+    list[i] = NULL;
+    pspBrowserInstance.unkC8 = list;
+    pspBrowserInstance.unkCC = 0;
+    pspBrowserInstance.unkD0 = NULL;
+    pspBrowserInstance.unk98 = NULL;
+    pspBrowserInstance.focusCallback = NULL;
+    pspBrowserInstance.unkA0 = 0;
+    pspBrowserInstance.unloadCallback = NULL;
+    pspBrowserInstance.unk0 = 1;
+    pspBrowserInstance.flags = 1;
+    if (ini->mode & 0x20000000)
+        pspBrowserInstance.flags |= 0x10;
+    else
+        pspBrowserInstance.flags &= ~0x10;
+    if (ini->mode & 0x2000000)
+        pspBrowserInstance.flags |= 0x20;
+    else
+        pspBrowserInstance.flags &= ~0x20;
+    if (ini->mode & 0x4000000)
+        pspBrowserInstance.flags |= 0x40;
+    else
+        pspBrowserInstance.flags &= ~0x40;
+    if (ini->mode & 0x1000000)
+        pspBrowserInstance.flags |= 0x80;
+    else
+        pspBrowserInstance.flags &= ~0x80;
+    pspBrowserInstance.unk7C = 0;
+    pspBrowserInstance.unk80 = 0;
+    pspBrowserInstance.unk84 = ini->browserWidth;
+    pspBrowserInstance.unk88 = ini->browserHeight;
+    if ((r = ESP_startCore(pspBrowserInstance.widget, pspBrowserEventCallback)) != 0) {
+        pspBrowserInstance.unk0 = 0;
+        pspBrowserInstance.flags &= ~1;
+        ESP_free(pspBrowserInstance.unkC8);
+        pspBrowserInstance.unkC8 = NULL;
+        pspBrowserDeleteExtensionCallback(pspBrowserInstance.anchorExt, NULL);
+        GUI_Component_remove(pspBrowserInstance.widget);
+        pspBrowserInstance.widget = 0;
+        OS_thread_mutex_destroy(pspBrowserInstance.mutex);
+        pspBrowserInstance.mutex = 0;
+        return -1;
+    }
+    return 0;
+}
 
 int ESP_destroyCore();
 int GUI_Component_remove();
@@ -648,16 +853,6 @@ void pspBrowserFontPutSJ(int x, int y, char *str, int len, int color) {
 void null_callback(void) {
 }
 
-typedef struct {
-    char *image;                /* 0x0 */
-    int width;                  /* 0x4 */
-    int height;                 /* 0x8 */
-    int unkC;
-    int unk10;
-    int unk14;
-    int fontSize;               /* 0x18 */
-    int font[4];                /* 0x1C */
-} ZWINDINIT;
 
 void zWindPartsSet(int size);
 void zWindFontSet(int type, short w, short h, short bpp, int f0, int f1, int f2, int f3);
