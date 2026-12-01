@@ -22,7 +22,26 @@ int NetIRegisterObjectStart(void)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", NetIObjectField);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", RegisterChildStructure);
+void RegisterChildStructure(char *st, char *child, int off)
+{
+    char *f;
+    int i, j;
+
+    if (st == NULL) return;
+    if (child == NULL) return;
+    for (i = 0; i < *(int *)(child + 4); i++) {
+        f = (*(char ***)(child + 0x28))[i];
+        if (*(int *)(f + 0xC) >= 16) {
+            if (*(unsigned int *)(st + 4) >= *(unsigned int *)(gObjectInterfacePtr + 0xFC)) return;
+            for (j = 0; j < *(int *)(f + 8); j++)
+                RegisterChildStructure(st, *(char **)(gObjectInterfacePtr + 0x16C) + (*(int *)(f + 0xC) - 16) * 0x30, off + *(int *)f);
+        } else {
+            (*(int **)(st + 0x2C))[*(unsigned int *)(st + 4)] = off + *(int *)f;
+            (*(char ***)(st + 0x28))[*(unsigned int *)(st + 4)] = f;
+            (*(unsigned int *)(st + 4))++;
+        }
+    }
+}
 
 void RegisterChildStructure();
 int NetIRegisterStructure(int *out, char *name, int sz)
