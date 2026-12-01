@@ -12,7 +12,19 @@ struct NetTypeBroadcastSchedule {
 	unsigned char fC;
 };
 
+struct CtrlVEnt {
+	int t;
+	int btn;
+	signed char x, y;
+	char pad[6];
+};
+struct CtrlState {
+	char pad[0x90];
+	CtrlVEnt v;
+};
+
 extern "C" {
+CtrlState *ctrlState(int port);
 void _memFree(void *p, const char *file, int line);
 void *_memAllocMBL(unsigned int size, const char *file, int line);
 }
@@ -253,8 +265,56 @@ void LocalController::Reset()
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_netlib_controller", _ZN10SaruNetLib15LocalController19Update_ActiveBufferEv); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_netlib_controller", _ZN10SaruNetLib15LocalController17Update_SendBufferEv); }
+namespace SaruNetLib {
+int LocalController::Update_ActiveBuffer()
+{
+	int a = active;
+	ControllerBuffer *b = &buffer[a];
+	int n = b->count;
+	int r = a;
+	if (n >= 5) {
+		a = a > 0 ? a - 1 : a + 1;
+		b = &buffer[a];
+		n = b->count;
+		if (n > 0)
+			return r;
+		active = a;
+	}
+	CtrlVEnt *v = &ctrlState(0)->v;
+	ControllerEntry *e = &b->entry[n];
+	e->f4 = v->btn;
+	e->f8 = v->x;
+	e->f9 = v->y;
+	b->count = n + 1;
+	return a;
+}
+}
+namespace SaruNetLib {
+int LocalController::Update_SendBuffer()
+{
+	int s = send;
+	ControllerData *d = *(ControllerData **)((char *)net_object_p + 0x1C);
+	int q = (d->f2 + 1) & 0x7FFF;
+	if (q != seq)
+		return s;
+	ControllerBuffer *b = &buffer[s];
+	int n = b->count;
+	for (int i = 0; i < n; i++) {
+		ControllerEntry *src = &b->entry[i];
+		ControllerEntry *dst = &d->entry[i];
+		d->entry[i].f4 = b->entry[i].f4;
+		dst->f8 = src->f8;
+		dst->f9 = src->f9;
+	}
+	d->f2 = q;
+	if (n < 5)
+		return s;
+	b->count = 0;
+	s = s > 0 ? s - 1 : s + 1;
+	send = s;
+	return (signed char)s;
+}
+}
 
 namespace SaruNetLib {
 

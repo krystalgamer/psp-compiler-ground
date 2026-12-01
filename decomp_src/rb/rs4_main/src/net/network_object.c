@@ -37,9 +37,9 @@ namespace Net {
 class Network {
 public:
 	char _0[0x10];
-	int error;
+	NetErrorCode error;
 	static Network *_instance_p;
-	int Set_Error(int e) { return error = e; }
+	int Set_Error(int e) { return error = (NetErrorCode)e; }
 };
 
 class Object;
@@ -108,7 +108,21 @@ void *ObjectClass::Get_RemoteCreateCallback_p() const
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_object", _ZN3Net11ObjectClass8RegisterEv); }
+namespace Net {
+int ObjectClass::Register()
+{
+	Network &network = *Network::_instance_p;
+	NetRegisterObjectStart();
+	Register_Field();
+	int id = 0;
+	int r = NetRegisterStructure(&id, Get_Name(), Get_Size());
+	network.error = (NetErrorCode)r;
+	Set_ClassID(id);
+	if (r != 0)
+		return r;
+	return NetRegisterRemoteObjectCallback(id, Get_RemoteCreateCallback_p(), (void *)Object::gCallback_Update, (void *)Object::gCallback_Remove);
+}
+}
 
 namespace Net {
 
@@ -168,7 +182,7 @@ Object::~Object()
 		object_index = -1;
 		if (ObjectDaemon::_instance_p)
 			ObjectDaemon::_instance_p->Remove_Object(*this);
-		Network::_instance_p->error = NetFreeObject(idx);
+		Network::_instance_p->error = (NetErrorCode)NetFreeObject(idx);
 	}
 }
 

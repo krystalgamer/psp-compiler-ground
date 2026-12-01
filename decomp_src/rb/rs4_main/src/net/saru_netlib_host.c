@@ -28,6 +28,9 @@ struct HostObject {
 
 extern "C" {
 void randSetSeed(int ch, unsigned long long seed);
+unsigned long long randGetSeed(int ch);
+/* STAND-IN: the function-local static Host::Init()::init_param lives in the module's asm .bss */
+extern HostData _ZZN10SaruNetLib4Host4InitEvE10init_param;
 void _memFree(void *p, const char *file, int line);
 void *_memAllocMBL(unsigned int size, const char *file, int line);
 int NetObjectField(NetObjectFieldInfo *f, int ofs, int size, int type, int a, NetTypeBroadcastSchedule *s);
@@ -71,6 +74,7 @@ public:
 namespace SaruNet {
 class Object : public Net::Object {
 public:
+	Object *Init(Net::ObjectClass &cls, bool owner, void *p, const unsigned char *name);
 };
 }
 
@@ -136,7 +140,22 @@ Host::~Host()
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_netlib_host", _ZN10SaruNetLib4Host4InitEv); }
+namespace SaruNetLib {
+Host *Host::Init()
+{
+	HostData &p = _ZZN10SaruNetLib4Host4InitEvE10init_param;
+	p.f10 = 0;
+	unsigned long long s0 = randGetSeed(2);
+	p.seed[0].hi = s0 >> 32;
+	p.seed[0].lo = s0;
+	unsigned long long s1 = randGetSeed(4);
+	p.seed[1].hi = s1 >> 32;
+	p.seed[1].lo = s1;
+	Class_Host cls;
+	SaruNet::Object::Init(cls, true, &p, (const unsigned char *)D_001079B4);
+	return this;
+}
+}
 
 namespace SaruNetLib {
 
