@@ -182,7 +182,69 @@ int I3dRender__JoinPacketEntry(char *r, char *e)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render", I3dRenderStage__CallPacketEntry);
+char *I3dSortStrictStable(void *, int, int, int);
+void I3dCacheManager__Begin(void *);
+void I3dCacheManager__End(void *);
+void I3dPacketEntry__SetTofu(void *);
+int I3dSorter__MergePacket(void *, void *);
+int I3dRenderStage__CallPacketEntry(char *rs)
+{
+	char *r = *(char **)(rs + 0x814);
+	char *l, *head, *e;
+	int n;
+	float z;
+	int key;
+	(*(int **)(rs + 0xC))[1] = 0;
+	n = *(int *)(rs + 0x10);
+	if (n == 0)
+		return 0;
+	l = I3dSortStrictStable(*(void **)(rs + 4), 1, 0, n);
+	do {
+		head = *(char **)(l + 8);
+		if (head == NULL) {
+			I3dCacheManager__PurgeAllCache(r);
+			I3dCacheManager__PurgeAllCache(r + 0x70);
+			l = *(char **)(l + 4);
+			continue;
+		}
+		z = *(float *)(head + 0x20);
+		key = *(int *)(head + 0x2C);
+		I3dCacheManager__Begin(r);
+		I3dCacheManager__Begin(r + 0x70);
+		e = head;
+		for (;;) {
+			if (*(int *)(*(char **)(e + 0xC) + 0x28) != 0 && I3dRender__EndScene_RequestAllocTex(r, e) == 15) {
+				if (head == e) {
+					*(int *)(r + 0x1BC) = 1;
+					I3dPacketEntry__SetTofu(head);
+				} else {
+					I3dCacheManager__End(r);
+					I3dCacheManager__End(r + 0x70);
+					I3dRender__JoinPacketEntry(r, head);
+					I3dCacheManager__Begin(r);
+					I3dCacheManager__Begin(r + 0x70);
+					head = e;
+					goto check;
+				}
+			}
+			if (head != e)
+				I3dSorter__MergePacket(*(void **)(head + 0xC), *(void **)(e + 0xC));
+			l = *(char **)(l + 4);
+			if (l == NULL)
+				break;
+			e = *(char **)(l + 8);
+			if (e == NULL)
+				break;
+		check:
+			if (z != *(float *)(e + 0x20) || key != *(int *)(e + 0x2C))
+				break;
+		}
+		I3dCacheManager__End(r);
+		I3dCacheManager__End(r + 0x70);
+		I3dRender__JoinPacketEntry(r, head);
+	} while (l != NULL);
+	return 0;
+}
 
 void *I3dRender__CreateSorter(void *r, int a, int b, int c);
 int I3dRender__BeginScene(char *r)
