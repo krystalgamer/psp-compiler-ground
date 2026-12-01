@@ -298,7 +298,10 @@ void sgl::MeshBuilder::quad_t(int a, int b, int c, int d, bool flip)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZNK3sgl11MeshBuilder16transform_normalERKNS_6NormalE);
+sgl::Normal sgl::MeshBuilder::transform_normal(const Normal &n) const
+{
+    return Normal(math::normalize(n * getTransform().transpose().inverse()));
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZNK3sgl11MeshBuilder18transform_positionERKNS_8PositionE);
 
