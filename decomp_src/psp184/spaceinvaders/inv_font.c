@@ -52,7 +52,53 @@ int inv_font_pri_get(void) {
     return pri;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_font", inv_font_ascii);
+void inv_font_ascii(unsigned char *str, int x, int y, int sx, int sy, int r, int g, int b, int a)
+{
+	int cx, cy;
+	unsigned short col;
+	unsigned char c, rr;
+	int bb, gg;
+	unsigned int n;
+	unsigned char *s;
+
+	if (a <= 0)
+		return;
+	if (sx <= 0)
+		return;
+	if (sy <= 0)
+		return;
+	cx = x;
+	cy = y;
+	rr = r * a / 255;
+	gg = g * a / 255;
+	bb = b * a / 255;
+	col = ((a >> 4) << 12) | ((bb << 4) & 0xF00) | (gg & 0xF0) | (rr >> 4);
+	s = str;
+	for (;;) {
+		if (font_max >= 512)
+			return;
+		c = *s;
+		n = (u8)(c - 0x20);
+		if (c == 0)
+			return;
+		if (c == '\n') {
+			cx = x;
+			cy += sy * 24 / 100;
+			continue;
+		}
+		if (n >= 0x70)
+			continue;
+		if (c == ' ') {
+			s++;
+			cx += (font_w[n] - 1) * sx / 100;
+			continue;
+		}
+		inv_font_set(&((FONT_T *)&inv_font)[font_max], n, cx, cy, sx, sy, col);
+		font_max++;
+		s++;
+		cx += (font_w[n] - 1) * sx / 100;
+	}
+}
 
 void inv_font_ascii_w(unsigned char *str, int x, int y, int w, int sx, int sy, int r, int g, int b, int a)
 {
@@ -98,7 +144,58 @@ void inv_font_ascii_w(unsigned char *str, int x, int y, int w, int sx, int sy, i
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_font", inv_font_ascii_no);
+void inv_font_ascii_no(unsigned char *str, int x, int y, int sx, int sy, int r, int g, int b, int a, int max)
+{
+	int cx, cy, lh, i;
+	unsigned short col;
+	unsigned char c, rr;
+	int bb, gg;
+	unsigned int n;
+	unsigned char *s;
+
+	if (a <= 0)
+		return;
+	if (sx <= 0)
+		return;
+	if (sy <= 0)
+		return;
+	cx = x;
+	cy = y;
+	rr = r * a / 255;
+	gg = g * a / 255;
+	bb = b * a / 255;
+	col = ((a >> 4) << 12) | ((bb << 4) & 0xF00) | (gg & 0xF0) | (rr >> 4);
+	i = 0;
+	s = str;
+	for (;;) {
+		if (font_max >= 512)
+			return;
+		if (i >= max)
+			return;
+		c = *s;
+		n = (u8)(c - 0x20);
+		if (c == 0)
+			return;
+		if (c == '\n') {
+			cx = x;
+			cy += sy * 24 / 100;
+			continue;
+		}
+		if (n >= 0x70)
+			continue;
+		if (c == ' ') {
+			i++;
+			s++;
+			cx += (font_w[n] - 1) * sx / 100;
+			continue;
+		}
+		inv_font_set(&((FONT_T *)&inv_font)[font_max], n, cx, cy, sx, sy, col);
+		font_max++;
+		i++;
+		s++;
+		cx += (font_w[n] - 1) * sx / 100;
+	}
+}
 
 void inv_font_etc(int c, int x, int y, int sx, int sy, int r, int g, int b, int a)
 {
