@@ -1049,6 +1049,29 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   is source, not compiler.  libxu is built with the game's
   `-Os -fno-strength-reduce`.
 
+- **rs4_main's i3d middleware: `ins`, `ext`, `lb` are source, not compiler.**
+  The i3d libraries' `ins` never moves out of its block or into a delay
+  slot, `& 0xFFFFFF`/`& 0x3FFFFFFF` come out as `ext` into a new register
+  (about 180 times, only in i3d and bin_common), and one `signed char & 1`
+  loads with `lb`.  None of it is the compiler:
+  - libxu in the same module has DWARF for inline
+    `__asm__ __volatile__("ins ...")` helpers (`xuSetD0`, ...), so i3d's
+    `ins` is such a helper; its `ext` (40 of 85 in bin_common in delay
+    slots) is the builtin, written `sceAllegrexExt(x, 0, 24)`.
+  - libgu's `sendCommandi` writes the same `& 0xffffff` and gets the
+    compiler's in-place `ins $0` (54 times), as do the game code, newlib,
+    libgcc and libfpu; middleware masks written plainly match that way too.
+  - A test tree with a volatile `ins` builtin fixes most i3d functions but
+    loses libgu's `sceGuStart` and font's `sceGuDebugFlush`, which only
+    the current builtin reproduces.
+  - `lb`: reading the byte into an `int` local first.
+  - Fog's `1.0f` built with `lui`/`mtc1` (three functions) is probably a
+    bits-to-float asm helper like libxu's `f2i`; unproven, kept as stand-in.
+  - Our tree's `__builtin_allegrex_ins` ICEs in find_reloads with a
+    constant first operand and drops a `move` for `(v, 0, p, s)`; nothing
+    shows whether Sony's had these bugs.
+  Confidence: high (1–3), medium (fog).
+
 ## psp-gcc 1.11.0
 
 Target `navi` (`inputs/navi.zip`, a game's modules) has five PRX libraries
