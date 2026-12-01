@@ -40,7 +40,8 @@ namespace glutils {
 enum DrawMode { };
 struct vertex {
     math::vector_xyzw pos;
-    char _pad10[0x20];
+    math::vector_xyzw col;
+    math::vector_xyzw tex;
     math::vector_xyzw f30;
     vertex() {}
 };
@@ -225,7 +226,69 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_vertex_c
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils16solid_revolutionEPKNS_6vertexEiiff);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils15wire_revolutionEPKNS_6vertexEiiff);
+static inline void wire_vertex(const glutils::vertex &p, const glutils::vertex &c, float s, float t)
+{
+    float cx = c.pos.x, sy = c.pos.y;
+    const math::vector_xyzw &pn = p.f30;
+    glutils::vertex o;
+    o.tex.x = s;
+    o.tex.y = t;
+    o.tex.z = 1.0f;
+    o.tex.w = 1.0f;
+    o.pos = p.pos;
+    o.pos.x = p.pos.x * cx;
+    o.pos.y = p.pos.x * sy;
+    o.f30 = pn;
+    o.f30.x = p.f30.x * cx;
+    o.f30.y = p.f30.x * sy;
+    glTexCoord2f(o.tex.x, o.tex.y);
+    glNormal3fv(&o.f30.x);
+    glVertex3fv(&o.pos.x);
+}
+
+void glutils::wire_revolution(const vertex *v, int n, int m, float a0, float a1)
+{
+    vertex *c = vertex_cache2.get(m + 1);
+    float fm = m;
+    float step = (a1 - a0) / fm;
+    for (int i = 0; i < m + 1; i++) {
+        float a = a0 + i * step;
+        float x = cosf(a);
+        float y = sinf(a);
+        c[i].pos.x = x;
+        c[i].pos.y = y;
+        c[i].pos.z = 0;
+        c[i].pos.w = 1.0f;
+    }
+    int strip = 0;
+    for (int j = 0; j < n; j++) {
+        glBegin(3);
+        if (false_colors)
+            glColor4f(0.2f + ((strip >> 2) & 1) * 0.2f + ((strip >> 3) & 1) * 0.2f + ((strip >> 6) & 1) * 0.2f,
+                      0.2f + ((strip >> 1) & 1) * 0.2f + ((strip >> 4) & 1) * 0.2f + ((strip >> 7) & 1) * 0.2f,
+                      0.2f + (strip & 1) * 0.2f + ((strip >> 5) & 1) * 0.2f + ((strip >> 8) & 1) * 0.2f, 0);
+        for (int i = 0; i < m + 1; i++) {
+            const vertex &p = v[j];
+            wire_vertex(p, c[i], i / fm, (float)j / (n - 1));
+        }
+        glEnd();
+        strip++;
+    }
+    for (int i = 0; i < m + 1; i++) {
+        glBegin(3);
+        if (false_colors)
+            glColor4f(0.2f + ((strip >> 2) & 1) * 0.2f + ((strip >> 3) & 1) * 0.2f + ((strip >> 6) & 1) * 0.2f,
+                      0.2f + ((strip >> 1) & 1) * 0.2f + ((strip >> 4) & 1) * 0.2f + ((strip >> 7) & 1) * 0.2f,
+                      0.2f + (strip & 1) * 0.2f + ((strip >> 5) & 1) * 0.2f + ((strip >> 8) & 1) * 0.2f, 0);
+        for (int j = 0; j < n; j++) {
+            const vertex &p = v[j];
+            wire_vertex(p, c[i], i / fm, (float)j / (n - 1));
+        }
+        glEnd();
+        strip++;
+    }
+    vertex_cache2.release();
+}
 
 extern "C" {
 void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_39E9C");
