@@ -19,7 +19,7 @@ int HST_getCurrentIndex(void);
 char *HST_getCurURI(void *node);
 char *HST_getTitle(void *node);
 extern char D_00133A54[];
-int OS_mq_open(const char *name, int mode);
+int OS_mq_open(const char *name, int oflag, ...);
 int OS_mq_send(int q, void *msg, int len, int prio);
 int OS_mq_close(int q);
 int JSPtrListFind(JSPtr *p);
@@ -155,6 +155,32 @@ int esp_postMsgInputData(int q, char *str);
 typedef struct JSEvCtx { int cx; int obj; } JSEvCtx;
 typedef struct JSEvData { JSEvCtx *ctx; short type; } JSEvData;
 int mes_class_property_get(int ctx, int obj, const char *name);
+typedef struct EspCtxS {
+    unsigned short state;
+    unsigned short pad2;
+    int font[4][7];
+    int x74;
+    void *comp;
+    char x7C[0x50];
+    int w;
+    int h;
+    char xD4[0x20];
+    int mq1;
+    int mq2;
+    int tidFC;
+    int tid100;
+    int x104;
+    int x108;
+} EspCtxS;
+#define ESPC ((EspCtxS *)esp_context)
+typedef struct EspMqAttr { int flags; int maxmsg; int msgsize; int curmsgs; } EspMqAttr;
+int OS_timer_init(void);
+int GUI_Toolkit_initializeSystem(void *comp, void (*cb)());
+void esp_system_callback();
+int GUI_Toolkit_loadFont(char *name, int size, int style);
+void esp_msgThread();
+void esp_psThread();
+void esp_postMsgInit(int mq, void *ctx);
 DOMStr *newDOMString_4B5FC(const char *utf8, int len) {
     DOMStr *s = MEM_malloc(0, sizeof(DOMStr));
 
@@ -1792,7 +1818,86 @@ int ESP_initCookie(int a, int b, int c) {
     return iom_cookieFile_init(c, a, b);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jsi", ESP_startCore);
+int ESP_startCore(void *comp, int x)
+{
+    EspMqAttr attr;
+    int w, h;
+    int q;
+
+    if (esp_context == NULL)
+        return -1;
+    if (esp_context->state == 2)
+        return -1;
+    if (esp_context->state != 0)
+        return -1;
+    if (OS_timer_init() < 0)
+        return -1;
+    ESPC->comp = comp;
+    if (GUI_Toolkit_initializeSystem(comp, esp_system_callback) < 0) {
+        OS_timer_destroy();
+        return -1;
+    }
+    ESPC->font[0][0] = GUI_Toolkit_loadFont("fixed", 7, 0);
+    ESPC->font[0][1] = GUI_Toolkit_loadFont("fixed", 8, 0);
+    ESPC->font[0][2] = GUI_Toolkit_loadFont("fixed", 10, 0);
+    ESPC->font[0][3] = GUI_Toolkit_loadFont("fixed", 12, 0);
+    ESPC->font[0][4] = GUI_Toolkit_loadFont("fixed", 14, 0);
+    ESPC->font[0][5] = GUI_Toolkit_loadFont("fixed", 17, 0);
+    ESPC->font[0][6] = GUI_Toolkit_loadFont("fixed", 20, 0);
+    ESPC->font[1][0] = GUI_Toolkit_loadFont("fixed", 7, 2);
+    ESPC->font[1][1] = GUI_Toolkit_loadFont("fixed", 8, 2);
+    ESPC->font[1][2] = GUI_Toolkit_loadFont("fixed", 10, 2);
+    ESPC->font[1][3] = GUI_Toolkit_loadFont("fixed", 12, 2);
+    ESPC->font[1][4] = GUI_Toolkit_loadFont("fixed", 14, 2);
+    ESPC->font[1][5] = GUI_Toolkit_loadFont("fixed", 17, 2);
+    ESPC->font[1][6] = GUI_Toolkit_loadFont("fixed", 20, 2);
+    ESPC->font[2][0] = GUI_Toolkit_loadFont("fixed", 7, 16);
+    ESPC->font[2][1] = GUI_Toolkit_loadFont("fixed", 8, 16);
+    ESPC->font[2][2] = GUI_Toolkit_loadFont("fixed", 10, 16);
+    ESPC->font[2][3] = GUI_Toolkit_loadFont("fixed", 12, 16);
+    ESPC->font[2][4] = GUI_Toolkit_loadFont("fixed", 14, 16);
+    ESPC->font[2][5] = GUI_Toolkit_loadFont("fixed", 17, 16);
+    ESPC->font[2][6] = GUI_Toolkit_loadFont("fixed", 20, 16);
+    ESPC->font[3][0] = GUI_Toolkit_loadFont("fixed", 7, 18);
+    ESPC->font[3][1] = GUI_Toolkit_loadFont("fixed", 8, 18);
+    ESPC->font[3][2] = GUI_Toolkit_loadFont("fixed", 10, 18);
+    ESPC->font[3][3] = GUI_Toolkit_loadFont("fixed", 12, 18);
+    ESPC->font[3][4] = GUI_Toolkit_loadFont("fixed", 14, 18);
+    ESPC->font[3][5] = GUI_Toolkit_loadFont("fixed", 17, 18);
+    ESPC->font[3][6] = GUI_Toolkit_loadFont("fixed", 20, 18);
+    GUI_Component_getSize(comp, &w, &h);
+    ESPC->w = w;
+    ESPC->h = h;
+    ESPC->x108 = x;
+    attr.flags = 0;
+    attr.maxmsg = 0x40;
+    attr.msgsize = 0x24;
+    attr.curmsgs = 0;
+    OS_mq_unlink(D_00133BB8);
+    q = OS_mq_open(D_00133BB8, 0x202, 0x1C0, &attr);
+    if (q < 0)
+        goto fail1;
+    ESPC->mq1 = q;
+    OS_mq_unlink(D_00133BC4);
+    q = OS_mq_open(D_00133BC4, 0x202, 0x1C0, &attr);
+    if (q < 0)
+        goto fail2;
+    ESPC->mq2 = q;
+    if (OS_thread_create(&ESPC->tid100, 0, esp_msgThread, (char **)esp_context) != 0)
+        goto fail3;
+    if (OS_thread_create(&ESPC->tidFC, 0, esp_psThread, 0) != 0)
+        goto fail3;
+    esp_postMsgInit(ESPC->mq2, esp_context);
+    esp_context->state = 1;
+    return 0;
+fail3:
+    OS_mq_unlink(D_00133BC4);
+fail2:
+    OS_mq_unlink(D_00133BB8);
+fail1:
+    OS_timer_destroy();
+    return -1;
+}
 
 int ESP_terminateCore(void) {
     if (esp_context == NULL) {
