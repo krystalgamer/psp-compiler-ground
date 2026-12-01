@@ -28,6 +28,7 @@ void *memset(void *s, int c, unsigned int n);
 
 void memLock(void);
 void memUnlock(void);
+typedef struct MemNd { int f0, f4; struct MemNd *More; struct MemNd *Next; char f10; unsigned char Free; unsigned char Alloc; unsigned char Break; int Size; int f18, f1C; unsigned char f20; } MemNd;
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", memInit);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", D_000FACEC);
@@ -192,7 +193,6 @@ int memDiag(int Chk)
 	return Ret;
 }
 
-typedef struct MemNd { int f0, f4; struct MemNd *More; struct MemNd *Next; char f10; unsigned char Free; unsigned char Alloc; char f13; int Size; } MemNd;
 extern unsigned char D_000FADB0, D_000FB0D8, D_000FB0F0;
 int memSnap(void)
 {
