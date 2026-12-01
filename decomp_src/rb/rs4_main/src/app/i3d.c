@@ -345,7 +345,41 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD068);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeMdlEx);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dFreeMdl);
+#define M(o) (*(int *)(m + (o)))
+int i3dFreeMdl(char *m)
+{
+	int i;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCC88, "i3dFreeMdl");
+	}
+	if (M(0x78) != 0)
+		_memFree(M(0x78), &D_000FCCA8, 0x3C3);
+	if (M(0x70) != 0)
+		_memFree(M(0x70), &D_000FCCA8, 0x3C5);
+	for (i = 0; i < M(0x34); i++) {
+		if (((int *)M(0x40))[i] != 0)
+			_memFree(((int *)M(0x40))[i], &D_000FCCA8, 0x3C8);
+	}
+	if (M(0x38) != 0)
+		_memFree(M(0x38), &D_000FCCA8, 0x3CB);
+	if (M(0x3C) != 0)
+		_memFree(M(0x3C), &D_000FCCA8, 0x3CC);
+	if (M(0x40) != 0)
+		_memFree(M(0x40), &D_000FCCA8, 0x3CD);
+	if (M(0x44) != 0)
+		_memFree(M(0x44), &D_000FCCA8, 0x3CE);
+	if (M(0x48) != 0)
+		_memFree(M(0x48), &D_000FCCA8, 0x3D0);
+	if (M(0x4C) != 0)
+		_memFree(M(0x4C), &D_000FCCA8, 0x3D1);
+	_memFree(M(0x4), &D_000FCCA8, 0x3D3);
+	_memFree(M(0x8), &D_000FCCA8, 0x3D4);
+	_memFree((int)m, &D_000FCCA8, 0x3D6);
+	memset(m, 0, 0x7C);
+	return 1;
+}
+#undef M
 
 int i3dImgGetWidth(int *img)
 {
