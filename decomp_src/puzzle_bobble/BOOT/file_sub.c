@@ -205,14 +205,10 @@ int save_confirm(void)
 /* ms_check() returns err early (`if (err < 0) return err;`): with `err = status == 1`
  * in an if the err < 0 path is jump-threaded past the caller's test.  The three flag
  * stores are written NowSaveFlag, MsAccessFlag, UtilityFlag. */
-/* STAND-IN: "mscmhc0:" stays asm data (disp_ms_dialog, still asm, uses it too). */
-extern const char D_0002F068[];
-INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/file_sub", D_0002F068);
-
 static __inline__ int ms_check(void)
 {
 	int status;
-	int err = sceIoDevctl(D_0002F068, 0x02025806, NULL, 0, &status, sizeof(status));
+	int err = sceIoDevctl("mscmhc0:", 0x02025806, NULL, 0, &status, sizeof(status));
 
 	if (err < 0)
 		return err;
@@ -450,10 +446,8 @@ void set_ms_dialog(int no)
 	MsSkip = 1;
 }
 
-#ifdef NON_MATCHING
-/* Rough (7 instructions short): the logic of all seven MsType cases, with ms_check()
- * (from the MsSave draft) inlined four times as in the original; the original shares more
- * tails between the cases (crossjumping) and keeps the two sprite floats in $f20-$f22. */
+/* All seven MsType cases, with ms_check() inlined four times as in the original (the
+ * draft written before MsSave's ms_check form; it matches since). */
 void disp_ms_dialog(void)
 {
 	static int DebugX;
@@ -570,16 +564,6 @@ void disp_ms_dialog(void)
 		break;
 	}
 }
-#else
-/* STAND-IN: disp_ms_dialog is still asm.  Its statics, in its place and numbered as in
- * the original (DebugX.0); initialized ones only keep the numbering (their .data stays asm). */
-static void __attribute__((section(".pbskip"), unused)) disp_ms_dialog_statics(void)
-{
-	static int DebugX;
-}
-__asm__("D_00153A38 = DebugX.0");
-INCLUDE_ASM("tmp/asm/puzzle_bobble/BOOT/nonmatchings/file_sub", disp_ms_dialog);
-#endif
 
 void save_data_init(void)
 {
@@ -622,9 +606,3 @@ unsigned int get_free_ms(void)
 	printf("Free area = %d Kbytes\n", info.sectorSize * info.sectorCount * info.freeClusters / 1024);
 	return info.sectorSize * info.sectorCount * info.freeClusters / 1024;
 }
-
-INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/file_sub", D_0002F254);
-
-INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/file_sub", D_0002F258);
-
-INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/file_sub", D_0002F25C);
