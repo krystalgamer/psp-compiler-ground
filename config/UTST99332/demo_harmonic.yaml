@@ -423,7 +423,7 @@ segments:
       - [0x164408, .rodata, main_objs/glutils__arrow_pstack]
       - [0x1647FC, rodata, asm/rodata_16477C]
       - [0x164818, .rodata, main_objs/gl__name_stack]
-      - [0x164824, rodata, asm/rodata_1647A4]
+      - [0x164830, rodata, asm/rodata_1647B0]
       - [0x1648C4, .rodata, main_objs/vector_font_OutputText]
       - [0x1648F0, rodata, asm/rodata_164870]
       - [0x1649C0, .rodata, main_objs/interp_KeyFrameSequence]

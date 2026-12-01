@@ -139,6 +139,22 @@ struct matrix {
 }
 
 namespace math {
+/* STAND-IN: gl::Frustum, gl::Ortho and matrix::inverseON build a matrix from four row temporaries whose type is not
+   vector_xyzw in the original: their stack slots are not reused for the vector_xyzw temporaries of the following
+   matrix product (cc1plus shares a temp slot only between types whose alias sets conflict). */
+struct matrix_row {
+    float x, y, z, w;
+    matrix_row(float a, float b, float c, float d) { float *p = &x; p[0] = a; p[1] = b; p[2] = c; p[3] = d; }
+};
+struct matrix_from_rows : matrix {
+    matrix_from_rows(matrix_row a, matrix_row b, matrix_row c, matrix_row d)
+    {
+        r[0] = *(vector_xyzw *)&a;
+        r[1] = *(vector_xyzw *)&b;
+        r[2] = *(vector_xyzw *)&c;
+        r[3] = *(vector_xyzw *)&d;
+    }
+};
 /* row vector times matrix */
 inline vector_xyzw operator*(const vector_xyzw &v, const matrix &m)
 {

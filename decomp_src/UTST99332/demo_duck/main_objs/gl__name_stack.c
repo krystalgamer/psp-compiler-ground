@@ -61,6 +61,8 @@ void MultMatrixf(const float *);
 void Rotatef(float, float, float, float);
 void Scalef(float, float, float);
 void Translatef(float, float, float);
+void Frustum(float, float, float, float, float, float);
+void Ortho(float, float, float, float, float, float);
 }
 
 namespace math {
@@ -215,9 +217,36 @@ void gl::Translatef(float x, float y, float z)
     sync();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/gl__name_stack", _ZN2gl7FrustumEffffff);
+void gl::Frustum(float l, float r, float b, float t, float n, float f)
+{
+    float a = 1.0f / (r - l);
+    float c = 1.0f / (t - b);
+    float e = 1.0f / (f - n);
+    float tx = (r + l) * a;
+    float ty = (t + b) * c;
+    float tz = (f + n) * e;
+    math::matrix &m = mstack().back();
+    const math::matrix &p = math::matrix_from_rows(math::matrix_row(2 * a, 0, 0, 0), math::matrix_row(0, 2 * c, 0, 0),
+                                                   math::matrix_row(0, 0, 2 * e, 0), math::matrix_row(tx, ty, tz, 1.0f));
+    m = p * m;
+    sync();
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/gl__name_stack", _ZN2gl5OrthoEffffff);
+void gl::Ortho(float l, float r, float b, float t, float n, float f)
+{
+    float a = 1.0f / (r - l);
+    float c = 1.0f / (t - b);
+    float e = 1.0f / (f - n);
+    float tx = (r + l) * a;
+    float ty = (t + b) * c;
+    float tz = (f + n) * e;
+    float tw = 2 * f * n * e;
+    math::matrix &m = mstack().back();
+    const math::matrix &p = math::matrix_from_rows(math::matrix_row(2 * a * n, 0, 0, 0), math::matrix_row(0, 2 * c * n, 0, 0),
+                                                   math::matrix_row(tx, ty, tz, -1.0f), math::matrix_row(0, 0, tw, 0));
+    m = p * m;
+    sync();
+}
 
 void gl::PickMatrix(float, float, float, float, int *) {
 }

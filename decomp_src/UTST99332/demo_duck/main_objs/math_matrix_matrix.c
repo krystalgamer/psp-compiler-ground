@@ -166,7 +166,25 @@ math::matrix math::matrix::inverse3() const
                   vector_xyzw(0, 0, 0, 1.0f));
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_matrix_matrix", _ZNK4math6matrix9inverseONEv);
+namespace math {
+inline matrix operator*(const matrix &a, const matrix &b)
+{
+    matrix r;
+    r.r[0] = b.r[0] * a.r[0].x + b.r[1] * a.r[0].y + b.r[2] * a.r[0].z + b.r[3] * a.r[0].w;
+    r.r[1] = b.r[0] * a.r[1].x + b.r[1] * a.r[1].y + b.r[2] * a.r[1].z + b.r[3] * a.r[1].w;
+    r.r[2] = b.r[0] * a.r[2].x + b.r[1] * a.r[2].y + b.r[2] * a.r[2].z + b.r[3] * a.r[2].w;
+    r.r[3] = b.r[0] * a.r[3].x + b.r[1] * a.r[3].y + b.r[2] * a.r[3].z + b.r[3] * a.r[3].w;
+    return r;
+}
+}
+
+math::matrix math::matrix::inverseON() const
+{
+    const matrix &rt = matrix_from_rows(matrix_row(r[0].x, r[1].x, r[2].x, 0), matrix_row(r[0].y, r[1].y, r[2].y, 0),
+                                        matrix_row(r[0].z, r[1].z, r[2].z, 0), matrix_row(0, 0, 0, 1.0f));
+    const vector_xyzw &t = r[3];
+    return Translation(-t.x, -t.y, -t.z) * rt;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_matrix_matrix", _ZNK4math6matrix7inverseEv);
 

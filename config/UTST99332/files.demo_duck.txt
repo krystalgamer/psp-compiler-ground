@@ -164,7 +164,7 @@ rodata 0x175E68 main_objs/sys_timer_GetDeltaTime
 rodata 0x175E78 -
 # gl__name_stack: the float pools of gl::PushMatrix and gl::LoadIdentity (Identity()'s 1.0f)
 rodata 0x1676B8 main_objs/gl__name_stack
-rodata 0x1676C4 -
+rodata 0x1676D0 -
 # vector_font_Console: the float pools of Console::Console (C2, C1), draw()'s pool, strings and __PRETTY_FUNCTION__
 rodata 0x16374C main_objs/vector_font_Console
 rodata 0x1637E0 -
