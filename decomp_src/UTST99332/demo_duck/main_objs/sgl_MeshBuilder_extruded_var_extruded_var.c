@@ -529,7 +529,142 @@ void sgl::MeshBuilder::arrow(float len, float head, float r, float hr)
     end();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZN3sgl11MeshBuilder10cubeDirectEb);
+void sgl::MeshBuilder::cubeDirect(bool tex)
+{
+    const float h = 0.5f;
+    Position p[8] = {
+        Position(-h, -h, -h, 1.0f), Position(h, -h, -h, 1.0f),
+        Position(h, h, -h, 1.0f), Position(-h, h, -h, 1.0f),
+        Position(-h, -h, h, 1.0f), Position(h, -h, h, 1.0f),
+        Position(h, h, h, 1.0f), Position(-h, h, h, 1.0f)};
+    Color c[6] = {RED, GREEN, BLUE, YELLOW, CYAN, WHITE};
+    TexCoord t[8] = {TexCoord(0, 0), TexCoord(1.0f, 0), TexCoord(1.0f, 1.0f), TexCoord(0, 1.0f),
+                     TexCoord(0.2f, 0.2f), TexCoord(0.8f, 0.2f), TexCoord(0.8f, 0.8f), TexCoord(0.2f, 0.8f)};
+    Normal n[6] = {Normal(1.0f, 0, 0), Normal(-1.0f, 0, 0), Normal(0, 1.0f, 0),
+                   Normal(0, -1.0f, 0), Normal(0, 0, 1.0f), Normal(0, 0, -1.0f)};
+    begin(InputMode(1), BeginMode(1));
+    color(c[3]);
+    normal(n[3]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[4]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[1]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[4]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[1]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[5]);
+    color(c[0]);
+    normal(n[0]);
+    if (tex)
+        texcoord(t[7]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[4]);
+    vertex(p[1]);
+    if (tex)
+        texcoord(t[5]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[7]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[5]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[6]);
+    vertex(p[6]);
+    color(c[1]);
+    normal(n[1]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[4]);
+    color(c[2]);
+    normal(n[2]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[6]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[6]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[7]);
+    color(c[4]);
+    normal(n[4]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[4]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[6]);
+    color(c[5]);
+    normal(n[5]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[1]);
+    end();
+}
 
 void sgl::MeshBuilder::cubeIndexed()
 {
