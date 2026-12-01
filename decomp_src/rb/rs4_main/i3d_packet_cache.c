@@ -149,7 +149,7 @@ unsigned int *I3dPkSelectTex(unsigned int *p, char *m, int idx)
 static inline unsigned int *PkFog_(unsigned int *p, unsigned int color, float n, float f)
 {
     float one, d;
-    /* STAND-IN: 1.0f built with lui+mtc1 as in the original (ConvertColor in the same unit loads 1.0f from .rodata) */
+    /* STAND-IN: 1.0f built with lui+mtc1 as in the original (i3d_scissor ConvertColor loads 1.0f from .rodata) */
     __asm__ volatile ("mtc1 %1, %0" : "=f"(one) : "r"(0x3F800000));
     d = one / (f - n);
     p[0] = I3D_INS(0xCF000000, color, 0, 24);
