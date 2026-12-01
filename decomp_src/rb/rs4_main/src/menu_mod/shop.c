@@ -519,7 +519,7 @@ extern WinTypeTbl2 D_001045B4;
 typedef struct { char pad[0x24]; unsigned char pri; char pad2[0x1B]; int f40; int f44; } TaskH2;
 int salbumCalcCardNumBySaveID(int, int, int, int);
 int taskMake();
-void Sub_Shop_WindowPut();
+int Sub_Shop_WindowPut();
 int _WinPutSet2(TaskH2 *t, char *s, int sel)
 {
 	WinMsgTbl2 msg = D_00104580;
@@ -602,7 +602,7 @@ typedef struct { int type; void *card; void *msg; int x; int id; int n; } WinPrm
 int salbumCalcCardNumBySaveID(int, int, int, int);
 float copRand(float r);
 int taskMake();
-void Sub_Shop_WindowPut();
+int Sub_Shop_WindowPut();
 void cardlistGetOneBySaveID();
 extern unsigned char D_00104638, D_00104504;
 typedef struct { int f0[3]; SortCard *list; int album; int f14; int task; int busy; int sel; } ShopSub;
@@ -993,9 +993,137 @@ void _FontNumSet(int *buf, int n, int pct)
 	buf[i + 1] = 0;
 }
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001046A4);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", Sub_Shop_WindowPut);
+typedef struct { unsigned char kind; unsigned char : 8; unsigned short id; } SwpCard;
+typedef struct { int type; int a; int b; int c; int id; int kind; } SwpPrm;
+typedef struct { int f0; int anm[10]; } SwpWork;
+typedef struct { char pad[0x10]; void *Parent; char pad2[0x10]; unsigned char pri; char pad3[3]; int f28; int f2c; SwpWork *w; int f34; int task; int f3c; int type; int sel; int wait; int wait2; char pad4[0x10]; char attr[0x30]; char mat[0x40]; char mat2[0x40]; } SwpTask;
+typedef struct { int a; int ref; int b; int pri; int entry; } SwpAnmPrm;
+extern unsigned char D_001041AC;
+extern int ptScx;
+int *ctrlState(int);
+void *_memAllocZero(int, void *, int);
+void _memFree(void *p, void *file, int line);
+void copInitAttr(void *);
+void copUnitMat(void *);
+void copLetMat(void *, void *);
+int bxAnmInit(int);
+void bxAnmTerm(int);
+void bxAnmDraw(int, void *, void *);
+int taskKill(void *, int, int);
+int gameGetEntry(void);
+void cardanmTask();
+int taskDefaultMsg(void *, int, void *, int);
+int Sub_Shop_WindowPut(SwpTask *Tp, int msg, SwpPrm *p, int arg)
+{
+	int tbl[5] = { 0x5A, 0x5B, 0x5C, 0x5D, -1 };
+	int idx = 0;
+	SwpWork *w;
+	int i;
+
+	switch (msg) {
+	case 0:
+		if (!Tp)
+			consPrintf((char *)&D_00104170, (char *)&D_0010418C, 0xCEB, "Sub_Shop_WindowPut", (char *)&D_001041AC);
+		if (!Tp->Parent)
+			consPrintf((char *)&D_00104170, (char *)&D_0010418C, 0xCEC, "Sub_Shop_WindowPut", "Tp->Parent");
+		Tp->f28 = -1;
+		Tp->pri = arg;
+		Tp->f2c = 1;
+		copUnitMat(Tp->mat);
+		copUnitMat(Tp->mat2);
+		copInitAttr(Tp->attr);
+		w = (SwpWork *)_memAllocZero(0x2C, &D_0010418C, 0xCFA);
+		Tp->w = w;
+		Tp->type = p->type;
+		Tp->wait = 6;
+		Tp->sel = 1;
+		Tp->wait2 = 0x14;
+		Tp->task = 0;
+		for (i = 0; i < 10; i++) {
+			idx = tbl[i];
+			if (idx == -1)
+				break;
+			w->anm[i] = bxAnmInit(resGetDatLocal(1, idx));
+			bxAnmSetFrame(w->anm[i], 0.0f);
+			bxAnmSetSpeed(w->anm[i], D_0010470C[6]);
+			bxAnmSetLoop(w->anm[i], 1);
+			bxAnmSetPause(w->anm[i], 0);
+		}
+		_TtrFontPutSet_3F420(0x56, p->a, (char *)p->b, p->c);
+		if (Tp->type == 2) {
+			SwpCard card = { p->kind, p->id };
+			SwpAnmPrm prm = { 0x5E, cardanmGetCard2Ref(&card), 0, Tp->pri + 1, gameGetEntry() };
+			Tp->task = taskMake(Tp, cardanmTask, &prm, 0);
+		}
+		return (int)Tp;
+	case 4:
+		if (Tp->task)
+			taskKill((void *)Tp->task, 0, 0);
+		return (int)Tp;
+	case 1:
+		{
+		SwpWork *w1 = Tp->w;
+		for (i = 0; i < 10; i++) {
+			if (w1->anm[i]) {
+				bxAnmTerm(w1->anm[i]);
+				w1->anm[i] = 0;
+			}
+		}
+		}
+		_memFree(Tp->w, &D_0010418C, 0xD3D);
+		return 0;
+	case 2:
+		w = Tp->w;
+		copLetMat(Tp->mat, Tp->mat2);
+		if (Tp->wait2 > 0)
+			Tp->wait2--;
+		for (i = 0; i < 10; i++)
+			if (w->anm[i])
+				bxAnmExec(w->anm[i]);
+		if (Tp->wait) {
+			Tp->wait--;
+		} else if (Tp->wait2 == 0) {
+			int *c = ctrlState(0);
+			int type = Tp->type;
+			int lvl = c[1];
+			int trg = c[4];
+			if (type == 1 && (trg & 0x50)) {
+				taskProc(ptScx, 0x61, 0, 1);
+				Tp->sel = type - Tp->sel;
+			}
+			if ((lvl >> 16) & 3) {
+				if (lvl & 0x10000) {
+					if (Tp->type == 1) {
+						if (Tp->sel)
+							taskProc(ptScx, 0x61, 0, 3);
+						else
+							taskProc(ptScx, 0x61, 0, 2);
+					}
+				} else {
+					taskProc(ptScx, 0x61, 0, 3);
+					Tp->sel = 1;
+				}
+				taskKill(Tp, (int)p, Tp->sel);
+			}
+		}
+		return 0;
+	case 3:
+		w = Tp->w;
+		if (Tp->type == 0)
+			idx = 0;
+		else if (Tp->type == 1) {
+			if (Tp->wait)
+				idx = 1;
+			else
+				idx = Tp->sel + 2;
+		} else if (Tp->type == 2)
+			return 0;
+		bxAnmDraw(w->anm[idx], Tp->mat2, Tp->attr);
+		return 0;
+	}
+	return taskDefaultMsg(Tp, msg, p, arg);
+}
 
 float copRand(float r);
 int _GetCardPackID(char *w)
