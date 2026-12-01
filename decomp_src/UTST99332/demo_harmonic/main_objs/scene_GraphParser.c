@@ -390,7 +390,31 @@ void scene::GraphParser::parse_attach_setup_cmd()
     shape->attachSetup(setup, pass);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser5parseERN11FieldParser5FieldE);
+extern const char pf_parse[] __asm__("_ZZN5scene11GraphParser5parseERN11FieldParser5FieldEE19__PRETTY_FUNCTION__");
+extern "C" const char D_00167904[], D_0016791C[], D_0016792C[], D_0016793C[], D_0016794C[], D_00167958[], D_0016795C[], D_00167970[];
+void scene::GraphParser::parse(FieldParser::Field &f)
+{
+    for (;;) {
+        if (!step())
+            break;
+        if (is_equal(D_00167958))
+            parse_new(f);
+        else if (is_equal(D_0016794C))
+            parse_push_child_cmd();
+        else if (is_equal(D_0016793C))
+            parse_attach_texture_cmd();
+        else if (is_equal(D_0016792C))
+            parse_attach_material_cmd();
+        else if (is_equal(D_0016791C))
+            parse_attach_setup_cmd();
+        else {
+            common::Log() << D_0016795C << c_str() << D_00167970;
+            common::common_internal::assert_display(scene_graph_h_err, scene_graph_h_empty, gl_file, pf_parse, 785, D_00167904);
+            common::common_internal::on_error();
+            common::common_internal::clash();
+        }
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_GraphParser", _ZN5scene5Graph4loadESsjSs);
 
