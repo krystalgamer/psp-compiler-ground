@@ -431,7 +431,41 @@ int rt_comm_skip_query_section(int a, char *buf, unsigned int len, unsigned int 
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_comm/src/rt_comm", rt_comm_process_rr);
+typedef struct { unsigned char b[8]; } RtRaw8;
+int rt_msg_get_u2byte_be(unsigned char *, unsigned short *);
+int rt_comm_process_rr(int a, char *buf, unsigned int len, unsigned int *off, RtRaw8 *out, unsigned int *count)
+{
+    unsigned short type = 0;
+    unsigned short cls = 0;
+    unsigned short rdlen = 0;
+    unsigned char c = 0;
+
+    if (*count >= 16) return 0;
+    for (;;) {
+        rt_msg_get_ubyte(buf + *off, &c);
+        (*off)++;
+        if (c & 0xC0) {
+            (*off)++;
+            break;
+        }
+        if (c == 0) break;
+        *off += c;
+    }
+    if (*off > len) return 0xC35A;
+    rt_msg_get_u2byte_be(buf + *off, &type);
+    *off += 2;
+    rt_msg_get_u2byte_be(buf + *off, &cls);
+    *off += 6;
+    rt_msg_get_u2byte_be(buf + *off, &rdlen);
+    *off += 2;
+    if (type == 1 && cls == 1 && rdlen == 4) {
+        *out = *(RtRaw8 *)(buf + *off);
+        (*count)++;
+    }
+    *off += rdlen;
+    if (*off > len) return 0xC35A;
+    return 0;
+}
 
 int rt_isdigit(int arg0) {
     return (unsigned int) (arg0 - 0x30) < 0xAU;
