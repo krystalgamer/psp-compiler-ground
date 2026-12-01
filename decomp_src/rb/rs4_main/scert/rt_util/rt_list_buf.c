@@ -147,7 +147,32 @@ int rt_list_buf_set_new_head(RtList *list, RtListData *d)
     return rt_list_buf_insert(list, NULL, d);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_list_buf", rt_list_buf_remove);
+int rt_list_buf_remove(RtList *list, RtListNode *n)
+{
+    RtListNode *p;
+    unsigned int len;
+
+    if (list == NULL || list->pool == NULL || list->max == 0)
+        return 2;
+    if (n == NULL)
+        return 2;
+    if (n == list->head) {
+        list->head = n->next;
+        len = n->len;
+        list->used = list->used - len - 8;
+        pool_free(list->pool, n);
+        return 0;
+    }
+    for (p = list->head; p != NULL; p = p->next) {
+        if (p->next == n) {
+            list->used = list->used - n->len - 8;
+            p->next = n->next;
+            pool_free(list->pool, n);
+            return 0;
+        }
+    }
+    return 0x12C;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_list_buf", rt_list_buf_append_data);
 
