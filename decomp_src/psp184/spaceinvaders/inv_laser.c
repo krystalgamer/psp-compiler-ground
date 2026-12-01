@@ -39,10 +39,16 @@ int inv_laser_priget(void) {
 typedef struct { float x, y, z; } LZV;
 typedef struct {
 	int used, f4, type, fC, f10, f14;
-	u8 _p18[0x88 - 0x18];
+	u8 _p18[0x2C - 0x18];
+	float tu[10];
+	float tv[10];
+	u8 _p7c[0x88 - 0x7C];
 	LZV v[4];
 	u8 _pb8[0xE8 - 0xB8];
 } LZ_S;
+typedef struct { int f0, f4, u, v, w, h; } TEXPOS;
+extern TEXPOS texpos_inv_effect[];
+extern int laser_tex_listno[][2];
 void inv_laser_texupdate(LZ_S *l);
 int inv_laser_start(int type, int a1)
 {
@@ -74,7 +80,91 @@ int inv_laser_start(int type, int a1)
 	return -1;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_laser", inv_laser_texupdate);
+static inline void laser_uv(int no, float *u, float *v)
+{
+	u[0] = (texpos_inv_effect[no].u + 0.5f) / texpos_inv_effect[71].w;
+	v[0] = (texpos_inv_effect[no].v + 0.5f) / texpos_inv_effect[71].h;
+	u[1] = u[0] + (texpos_inv_effect[no].w - 1.0f) / texpos_inv_effect[71].w;
+	v[1] = v[0] + (texpos_inv_effect[no].h - 1.0f) / texpos_inv_effect[71].h;
+}
+void inv_laser_texupdate(LZ_S *l)
+{
+	float u[2], v[2];
+
+	if (l->type < 3) {
+		laser_uv(laser_tex_listno[l->type][0] + l->fC % 16 / 4, u, v);
+		l->tu[0] = u[1];
+		l->tv[0] = v[0];
+		l->tu[1] = u[0];
+		l->tv[1] = v[0];
+		l->tu[2] = u[1];
+		l->tv[2] = v[1];
+		l->tu[3] = u[0];
+		l->tv[3] = v[1];
+		l->tu[4] = u[1];
+		l->tv[4] = v[0];
+		l->tu[5] = u[0];
+		l->tv[5] = v[0];
+		l->tu[6] = u[1];
+		l->tv[6] = v[1];
+		l->tu[7] = u[0];
+		l->tv[7] = v[1];
+		l->tu[8] = u[1];
+		l->tv[8] = v[0];
+		l->tu[9] = u[0];
+		l->tv[9] = v[0];
+	} else if (l->type == 3) {
+		laser_uv(33, u, v);
+		l->tu[0] = u[0];
+		l->tv[0] = v[0];
+		l->tu[1] = u[1];
+		l->tv[1] = v[0];
+		laser_uv(34, u, v);
+		l->tu[2] = u[0];
+		l->tv[2] = v[0];
+		l->tu[3] = u[1];
+		l->tv[3] = v[0];
+		laser_uv(35, u, v);
+		l->tu[4] = u[0];
+		l->tv[4] = v[0];
+		l->tu[5] = u[1];
+		l->tv[5] = v[0];
+		laser_uv(36, u, v);
+		l->tu[6] = u[0];
+		l->tv[6] = v[0];
+		l->tu[7] = u[1];
+		l->tv[7] = v[0];
+		l->tu[8] = u[0];
+		l->tv[8] = v[1];
+		l->tu[9] = u[1];
+		l->tv[9] = v[1];
+	} else {
+		laser_uv(37, u, v);
+		l->tu[0] = u[0];
+		l->tv[0] = v[0];
+		l->tu[1] = u[1];
+		l->tv[1] = v[0];
+		laser_uv(38, u, v);
+		l->tu[2] = u[0];
+		l->tv[2] = v[0];
+		l->tu[3] = u[1];
+		l->tv[3] = v[0];
+		laser_uv(39, u, v);
+		l->tu[4] = u[0];
+		l->tv[4] = v[0];
+		l->tu[5] = u[1];
+		l->tv[5] = v[0];
+		laser_uv(40, u, v);
+		l->tu[6] = u[0];
+		l->tv[6] = v[0];
+		l->tu[7] = u[1];
+		l->tv[7] = v[0];
+		l->tu[8] = u[0];
+		l->tv[8] = v[1];
+		l->tu[9] = u[1];
+		l->tv[9] = v[1];
+	}
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
