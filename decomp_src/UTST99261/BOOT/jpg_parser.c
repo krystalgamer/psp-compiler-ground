@@ -913,7 +913,22 @@ int getMarker(JCTX *ctx) {
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", analysisMarker);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", analysisScans);
+int analysisScans(JCTX *ctx)
+{
+    int m;
+    int loop = 1;
+
+    do {
+        m = readMarker(ctx);
+        if (m == 0xD9 || m == 0xDA)
+            return m;
+        if (m == -1)
+            goto out;
+    } while (loop);
+    return -1;
+out:
+    return m;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
