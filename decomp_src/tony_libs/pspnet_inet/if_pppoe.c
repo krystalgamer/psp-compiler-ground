@@ -609,15 +609,16 @@ INCLUDE_ASM("tmp/asm/tony_libs/pspnet_inet/nonmatchings/if_pppoe", func_0002B79C
 static int
 pppoe_connect(struct pppoe_softc *sc)
 {
-	int x;
+	int x, n;
 
 	if (sc->sc_state != PPPOE_STATE_INITIAL)
 		return EBUSY;
 
 	x = splnet();
 	sc->sc_state = PPPOE_STATE_PADI_SENT;
-	if (sc->sc_status <= 0)
-		sc->sc_status = 1;
+	/* STAND-IN: `if (n <= 0) n = 1` / `n > 0 ? n : 1` / imax() all become Allegrex max; the orig keeps a branch
+	   with an unconditional store, which only the assignment inside the condition reproduces */
+	sc->sc_status = (n = sc->sc_status) > 0 ? n : 1;
 	sc->sc_padr_retried = 0;
 	pppoe_send_padi(sc);
 	callout_reset(&sc->sc_timeout, PPPOE_DISC_TIMEOUT, pppoe_timeout, sc);
@@ -625,7 +626,14 @@ pppoe_connect(struct pppoe_softc *sc)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_inet/nonmatchings/if_pppoe", func_0002BD24);
+static __attribute__((noinline)) void
+pppoe_tls(struct sppp *sp)
+{
+	struct pppoe_softc *sc = (void *)sp;
+	if (sc->sc_state != PPPOE_STATE_INITIAL)
+		return;
+	pppoe_connect(sc);
+}
 
 __attribute__((noinline)) void
 pppoe_tlf(struct sppp *sp)
