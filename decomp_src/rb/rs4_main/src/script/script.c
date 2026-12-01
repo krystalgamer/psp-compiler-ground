@@ -355,7 +355,128 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100FBC)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptSchedule);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptEvent);
+extern unsigned char D_00100530, D_00100FBC;
+int ScriptEntryName(char *s, unsigned int type, ScrTok *tok, int val);
+int ScriptSequence(char *s, ScrTok *tok, int *ret, int n);
+int ScriptEvent(char *s, ScrTok *tok, int *state)
+{
+	int ret = 1;
+	int st = 0;
+	int *str = tok->str;
+	int w;
+	if (state != NULL)
+		st = *state;
+	if (tok->pos == 0) {
+		w = ScriptWordSearchUCS4(1, str);
+		if (w < 0) {
+			int k = ScriptWordSearchUCS4(14, str);
+			if (k < 0) {
+				if (*str == '*') {
+					if (*(int *)(s + 0x24) == 1) {
+						if (st != 2) {
+							ScriptCompileError((char *)&D_00100530, tok, 0xC7D);
+							ret = 0;
+						} else if (!ScriptEntryName(s, 13, tok, *(int *)(s + 0x30))) {
+							ret = 0;
+						}
+					}
+				} else {
+					if (*(int *)(s + 0x24) == 1) {
+						if (!ScriptEntryName(s, 7, tok, *(int *)(s + 0x54)))
+							ret = 0;
+						*(int *)(s + 0x54) += 1;
+					} else {
+						int *p = *(int **)(s + 0x50) += 2;
+						p[-2] = *(int *)(s + 0x2C);
+						p[-1] = *(int *)(s + 0x2C);
+					}
+					st = 1;
+				}
+			} else {
+				switch (st) {
+				default:
+					ScriptCompileError((char *)&D_00100164, tok, 0xC9B);
+					ret = 0;
+					break;
+				case 0:
+					ScriptCompileError((char *)&D_00100FBC, tok, 0xCA1);
+					ret = 0;
+					break;
+				case 1:
+					st = 2;
+				case 2:
+					if (*(int *)(s + 0x24) == 1) {
+						*(int *)(s + 0x30) += 1;
+						switch (k) {
+						default:
+							ScriptCompileError((char *)&D_00100530, tok, 0xCB1);
+							ret = 0;
+							break;
+						case 0:
+						case 1:
+							break;
+						}
+					} else {
+						*(int *)(s + 0x2C) += 16;
+						switch (k) {
+						default:
+							ScriptCompileError((char *)&D_00100530, tok, 0xCC1);
+							ret = 0;
+							break;
+						case 0:
+							(*(int **)(s + 0x50))[-2] = *(int *)(s + 0x2C);
+							break;
+						case 1:
+							(*(int **)(s + 0x50))[-1] = *(int *)(s + 0x2C);
+							break;
+						}
+					}
+					**(char **)(s + 0x2C) = 13;
+					break;
+				}
+			}
+		} else {
+			switch (st) {
+			default:
+				ScriptCompileError((char *)&D_00100164, tok, 0xCDA);
+				ret = 0;
+				break;
+			case 0:
+				ScriptCompileError((char *)&D_00100FBC, tok, 0xCE0);
+				ret = 0;
+				break;
+			case 1:
+				ScriptCompileError("Error !! : Factor or Execution is unregistered.", tok, 0xCE6);
+				ret = 0;
+				break;
+			case 2:
+				ScriptSequence(s, tok, &ret, w);
+				break;
+			}
+		}
+	} else {
+		switch (st) {
+		default:
+			ScriptCompileError((char *)&D_00100164, tok, 0xCF4);
+			ret = 0;
+			break;
+		case 0:
+			ScriptCompileError((char *)&D_00100FBC, tok, 0xCFA);
+			ret = 0;
+			break;
+		case 1:
+			ScriptCompileError("Error !! : Factor or Execution is unregistered.", tok, 0xD00);
+			ret = 0;
+			break;
+		case 2:
+			ScriptSequence(s, tok, &ret, -1);
+			break;
+		}
+	}
+	if (state != NULL)
+		*state = st;
+	return ret;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptRole);
 
