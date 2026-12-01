@@ -489,7 +489,7 @@ public:
     enum Mode { };
     void mode(math::Trackball::Mode);
     Trackball(const matrix &);
-    void track(matrix &, float, float, bool, bool);
+    bool track(matrix &, float, float, bool, bool);
     void track(float, float, bool, bool);
     void track(float dx, float dy, bool, bool, matrix);
     void reset();
