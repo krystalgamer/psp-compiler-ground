@@ -1,3 +1,2 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/talkman/kids_mpegstr/nonmatchings/newlib/libc/sys/psp/exit_pad", func_00006FA4);
+/* The rest of exit.o's .text: its alignment padding to 64 bytes (-falign-loops=64),
+   which the old assembler adds to the C object itself. */
