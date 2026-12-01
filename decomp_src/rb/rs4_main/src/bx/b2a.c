@@ -606,7 +606,49 @@ extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", D_001
 
 extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", D_00108FDC); }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager7CalcOneEPNS_6PlayerE); }
+extern "C" void consPrintf(const char *, ...);
+extern "C" const char D_00108F84[], D_00108FA0[], D_00108FB0[];
+void B2A::Manager::CalcOne(Player *p)
+{
+	int r = 0;
+	if (!p->pause) {
+		SceneEnt *e = &file->hdr->ent[p->scene];
+		float end = e->end - 2;
+		float f = p->frame;
+		float sp = p->speed;
+		switch (p->f14) {
+		default:
+			consPrintf(D_00108F84, D_00108FA0, 0x421, __FUNCTION__, D_00108FB0);
+			break;
+		case 0:
+			break;
+		case 1:
+			f += sp;
+			if (p->loop == 1) {
+				while (f < 0.0f) {
+					f += end;
+					r++;
+				}
+				while (f >= end) {
+					f -= end;
+					r++;
+				}
+			} else {
+				f = f > 0.0f ? f : 0.0f;
+				f = f < end ? f : end;
+				if (f == 0.0f)
+					r = -1;
+				if (f == end)
+					r++;
+			}
+			p->frame = f;
+		case 2:
+			play(p->scene, p->frame);
+			break;
+		}
+	}
+	_5c = r;
+}
 
 void B2A::Manager::Calc()
 {
