@@ -50,7 +50,12 @@ bool glutils::TurnTable::isYUp() const
     return _f1A0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_TurnTable", _ZN7glutils9TurnTable8setPivotEN4math11vector_xyzwE);
+void glutils::TurnTable::setPivot(math::vector_xyzw p)
+{
+    _pivot = p;
+    float *q = &_pivot.x; /* STAND-IN: float pointer view of the array-based original vector */
+    q[3] = 1.0f;
+}
 
 void glutils::TurnTable::setPivot(float x, float y, float z)
 {
