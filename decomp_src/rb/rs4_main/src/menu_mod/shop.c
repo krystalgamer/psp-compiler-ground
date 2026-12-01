@@ -812,7 +812,85 @@ int _TtrFontPutSet_3F420(int dat, int x, char *str, int y)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _Salbum2CardListSet);
+typedef struct { char pad[0xB5C]; int flag; } SCardF;
+int cardlistGetCardNum(void);
+int _Salbum2CardListSet(int unused, ShopCard *list, int mode)
+{
+	SCardF card;
+	int a, b;
+	int n = 0;
+	int i, k, c;
+	char *sd = (char *)saveGetCurrentData();
+
+	a = 0;
+	b = 0;
+	switch (mode) {
+	case 0:
+		break;
+	case 1:
+		for (i = 0; i < cardlistGetCardNum(); i++) {
+			for (k = 0; k < 3; k++) {
+				c = salbumGetCardDupBySaveID((int)(sd + 0x668), i, k, &a, &b) & 0xF;
+				if ((c != 0 && _DeckCheck(i, k) == 0) || (c >= 2 && _DeckCheck(i, k) == 1)) {
+					list[n].id = i;
+					list[n].kind = k;
+					n++;
+				}
+			}
+		}
+		break;
+	case 4:
+		for (i = 0; i < cardlistGetCardNum(); i++) {
+			for (k = 0; k < 3; k++) {
+				if (salbumGetCardDupBySaveID((int)(sd + 0x668), i, k, &a, &b) & 0xF) {
+					list[n].id = i;
+					list[n].kind = k;
+					n++;
+				}
+			}
+		}
+		break;
+	case 2:
+		for (i = 0; i < cardlistGetCardNum(); i++) {
+			n = 0;
+			for (k = 0; k < 3; k++) {
+				if (salbumGetCardDupBySaveID((int)(sd + 0x668), i, k, &a, &b) & 0xF)
+					n |= 1 << k;
+			}
+			if (n == 3)
+				n = 4;
+			else if (n == 4)
+				n = 3;
+			list[i].kind = n;
+			list[i].id = i;
+		}
+		n = i;
+		break;
+	case 3:
+		n = 0;
+		for (i = 0; i < cardlistGetCardNum(); i++) {
+			c = 0;
+			for (k = 0; k < 3; k++) {
+				if (salbumGetCardDupBySaveID((int)(sd + 0x668), i, k, &a, &b) & 0xF)
+					c |= 1 << k;
+			}
+			if (c == 3)
+				c = 4;
+			else if (c == 4)
+				c = 3;
+			if (c == 0)
+				continue;
+			cardlistGetOneBySaveID(&card, i);
+			if (card.flag & 1) {
+				list[n].kind = c;
+				list[n].id = i;
+				n++;
+			}
+		}
+		break;
+	}
+	return n;
+}
 
 void _SwapCardWorkSet(CardWork4 *a, CardWork4 *b)
 {
