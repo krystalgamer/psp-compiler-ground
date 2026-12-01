@@ -414,7 +414,39 @@ int rt_comm_resend_lookup_query(RtLookup *ld)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_comm/src/rt_comm", rt_comm_check_for_query_response);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_comm/src/rt_comm", rt_comm_process_response_header);
+int rt_msg_get_u2byte_be();
+int rt_comm_skip_query_section();
+int rt_comm_process_response_header(char *ctx, unsigned char *buf, unsigned int len, unsigned int *off, unsigned int *ancount)
+{
+    unsigned short qd = 0;
+    unsigned short an = 0;
+    unsigned int i;
+    int r;
+
+    rt_msg_get_u2byte_be(buf + *off, &qd);
+    *off += 2;
+    if (qd != *(unsigned short *)(ctx + 0x218)) return 0xC359;
+    rt_msg_get_u2byte_be(buf + *off, &qd);
+    *off += 2;
+    if ((qd & 0xF) != 0) {
+        if ((qd & 0xF) == 3) return 0xC35C;
+        return 0xC35B;
+    }
+    if (!(qd & 0x8000)) return 0xC35B;
+    rt_msg_get_u2byte_be(buf + *off, &qd);
+    *off += 2;
+    rt_msg_get_u2byte_be(buf + *off, &an);
+    *off += 2;
+    *ancount = an;
+    *off += 4;
+    if (len < *off) return 0xC359;
+    for (i = 0; i < qd; i++) {
+        r = rt_comm_skip_query_section(ctx, buf, len, off);
+        if (r != 0) return r;
+    }
+    if (len < *off) return 0xC359;
+    return 0;
+}
 
 int rt_comm_skip_query_section(int a, char *buf, unsigned int len, unsigned int *off)
 {
