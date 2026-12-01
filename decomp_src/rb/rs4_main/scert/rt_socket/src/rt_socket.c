@@ -88,10 +88,31 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_socket/src/rt_socket",
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_socket/src/rt_socket", D_0010D098);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_socket/src/rt_socket", D_0010D0B8);
 
 typedef struct { unsigned char len; unsigned char family; unsigned short port; unsigned int addr; char zero[8]; } RtSockAddrIn;
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_socket/src/rt_socket", rt_socket_get_build_timestamp);
+char *strstr(const char *, const char *);
+int atoi(const char *);
+char *strncpy(char *, const char *, unsigned long);
+int sprintf(char *, const char *, ...);
+int rt_socket_get_build_timestamp(char *out, int len)
+{
+    char months[] = "JanFebMarAprMayJunJulAugSepOctNovDec\0";
+    char mon[16];
+    char buf[32];
+    int m;
+    char *date;
+    char *time;
+
+    if (out == NULL) return 2;
+    date = "Sep 19 2005";
+    sprintf(mon, "%.3s", date);
+    time = "15:23:05";
+    m = (strstr(months, mon) - months) / 3 + 1;
+    sprintf(buf, "%.2d.%.2d.%.4s.%.2s.%.2s.%.2s", m, atoi(date + 4), date + 7,
+            time, time + 3, time + 6);
+    strncpy(out, buf, len);
+    return 0;
+}
 
 void rt_socket_initialize_stack(void) {
     rt_socket_initialize_stack_platform();
