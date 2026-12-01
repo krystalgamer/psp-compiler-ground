@@ -1026,7 +1026,54 @@ int NetISetMyClientObject(int id)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetClientLeaves);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetFindNextSessionMaster);
+typedef struct { char *ci; int idx; void *ud; } NetSessionMasterEvent;
+int NetFindNextSessionMaster(char *ci, unsigned int cur, int *out)
+{
+    unsigned int best = 0xFFFFFFF;
+    int i;
+    unsigned int v;
+    char *c;
+    int cb;
+    NetSessionMasterEvent ev;
+
+    if (cur >= 256) return 0x17;
+    if (out == NULL) return 0x17;
+    *out = 256;
+    if (ci == NULL) return 0x17;
+    for (i = 0; i < 256; i++) {
+        if (cur == i) continue;
+        c = (char *)NetGetClientInfo(ci, i);
+        if (c == NULL) continue;
+        if (*(int *)(c + 0xC) != 4) continue;
+        v = *(unsigned int *)(c + 0x1C);
+        if (v == 0) continue;
+        if (v < best) {
+            *out = i;
+            best = v;
+        }
+    }
+    if (*out == 256) return 0;
+    c = (char *)NetGetClientInfo(ci, *out);
+    if (c == NULL) return 0x17;
+    *(int *)(c + 0xC) = 5;
+    NetSetSessionMasterClientIndex(ci, *out);
+    cb = *(int *)((char *)gObjectInterfacePtr + 0x150);
+    if (cb != NULL) {
+        ev.ci = ci;
+        ev.idx = *out;
+        ev.ud = *(void **)((char *)gObjectInterfacePtr + 0x154);
+        ((void (*)(NetSessionMasterEvent *))cb)(&ev);
+    }
+    for (i = 0; i < *(int *)(ci + 0x460); i++) {
+        c = (char *)NetGetClientInfo(ci, i);
+        if (c == NULL) continue;
+        if (*(int *)(c + 0x20) == 0) continue;
+        if (*(int *)(c + 0xC) != 3) continue;
+        if (*out == i) continue;
+        AcceptClientIntoGame(ci, i, *(int *)(c + 0x10), *(int *)(c + 0x14));
+    }
+    return 0;
+}
 
 #define GOI(o) ((char *)gObjectInterfacePtr + (o))
 #define GOU(o) (*(unsigned int *)GOI(o))
