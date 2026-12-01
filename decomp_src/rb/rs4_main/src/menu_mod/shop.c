@@ -459,7 +459,56 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104644)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _WinPutSetWork);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _WinPutSetWorkCardPack);
+typedef struct { int type; void *card; void *msg; int x; int id; int n; } WinPrm;
+int salbumCalcCardNumBySaveID(int, int, int, int);
+float copRand(float r);
+int taskMake();
+void Sub_Shop_WindowPut();
+void cardlistGetOneBySaveID();
+extern unsigned char D_00104638, D_00104504;
+typedef struct { int f0[3]; SortCard *list; int album; int f14; int task; } ShopSub;
+#define W ((ShopSub *)(s + 0x8000))
+#define WL (W->list)
+typedef struct { char pad[0x24]; unsigned char pri; } TaskH;
+int _WinPutSetWorkCardPack(TaskH *t, char *s, int idx)
+{
+	int card[0xB60 / 4];
+	WinPrm prm2;
+	WinPrm prm;
+	int err = 0;
+	int n = (*(int *)(s + 0x28) + *(int *)(s + 0x18)) % 8;
+	cardlistGetOneBySaveID(card, WL[idx].id);
+	if (n == 0) {
+		n = (int)copRand(D_0010470C[5]) % 3;
+		if (salbumCalcCardNumBySaveID(W->album, WL[idx].id, n, 0) >= 9) {
+			err = 1;
+		} else {
+			salbumCalcCardNumBySaveID(W->album, WL[idx].id, n, 1);
+		}
+	} else {
+		n--;
+		if (salbumCalcCardNumBySaveID(W->album, WL[idx].id, n, 0) >= 9) {
+			err = 1;
+		} else {
+			salbumCalcCardNumBySaveID(W->album, WL[idx].id, n, 1);
+		}
+	}
+	if (err == 0) {
+		prm.x = 0;
+		prm.type = 2;
+		prm.msg = &D_00104638;
+		prm.card = card;
+		prm.id = cardlistGetCardIDFromSaveID(WL[idx].id);
+		prm.n = n;
+		prm2 = prm;
+		W->task = taskMake(t, Sub_Shop_WindowPut, &prm2, t->pri + 3);
+	} else {
+		memset(&prm, 0, sizeof(prm));
+		prm.msg = &D_00104504;
+		W->task = taskMake(t, Sub_Shop_WindowPut, &prm, t->pri + 3);
+	}
+	return 0;
+}
 
 extern unsigned char D_00104170, D_0010418C, D_001044BC;
 int **ttrFontInit(int, int, void *, int, void *);
