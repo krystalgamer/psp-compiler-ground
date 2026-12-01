@@ -7,7 +7,45 @@ void bxAnmSetPause(int, int);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/decksel", Sub_DeckSel);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/decksel", _AniSet_340E4);
+typedef struct { int d[28]; } AniTblD;
+typedef struct { int s, e; } AniRng;
+typedef struct { AniRng r[5]; } AniRngT;
+extern AniTblD D_001028B4;
+extern AniRngT D_00102924;
+typedef struct { int f0; int mode; int f8[5]; int st[5]; int en[5]; int f44[5]; int anm[1]; } AniW2;
+int bxAnmInit(int);
+int resGetDatLocal(int, int);
+void _AniInfoSet_342B8(int anm);
+void _AniSet_340E4(AniW2 *w, int mode)
+{
+	AniTblD t = D_001028B4;
+	AniRngT r = D_00102924;
+	int i, j;
+	if (mode < 0) {
+		w->f0 = 0;
+		w->mode = 0;
+		for (i = 0; i < 5; i++) {
+			w->f8[i] = 0;
+			w->st[i] = r.r[i].s;
+			w->en[i] = r.r[i].e;
+			w->f44[i] = 0;
+		}
+		for (i = 0; t.d[i] != -1; i++) {
+			j = t.d[i];
+			w->anm[i] = bxAnmInit(resGetDatLocal(1, j));
+			_AniInfoSet_342B8(w->anm[i]);
+		}
+	} else {
+		w->mode = mode;
+		for (i = 4; i > 0; i--) {
+			if (w->mode < i) {
+				w->f44[i] = 0;
+				for (j = w->st[i]; j < w->en[i]; j++)
+					_AniInfoSet_342B8(w->anm[j]);
+			}
+		}
+	}
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/decksel", D_00102804);
 
