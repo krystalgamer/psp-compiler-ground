@@ -1239,6 +1239,8 @@ public:
     void calc_average_normals();
     void process();
     void process(VertexData &);
+    void diffuse_shadow_pass(VertexData &);
+    void interreflection_pass(VertexData &, int);
     void save_if_doesnt_exit();
     void sum_bounces(VertexData &);
     void save();

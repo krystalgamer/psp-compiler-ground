@@ -56,7 +56,35 @@ void sh::PRT::process()
     save_if_doesnt_exit();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT7processERNS0_10VertexDataE);
+namespace sys {
+namespace timer {
+float Pop(const char *);
+void Push();
+}
+}
+extern "C" const char D_0016FE3C[], D_0016FE4C[], D_0016FE7C[], D_0016FE94[], D_0016FEB0[], D_0016FED0[], D_0016FED4[], D_0016FEF0[];
+void sh::PRT::process(VertexData &v)
+{
+    std::cout << D_0016FE3C << v._v.size() << std::endl;
+    if (v._v.empty()) {
+        std::cout << D_0016FE4C << std::endl;
+        return;
+    }
+    sys::timer::Push();
+    sys::timer::Push();
+    std::cout << D_0016FE94 << std::endl;
+    diffuse_shadow_pass(v);
+    sys::timer::Pop(D_0016FEB0);
+    sys::timer::Push();
+    const unsigned int N = 2;
+    for (unsigned int i = 1; i <= N; i++) {
+        std::cout << D_0016FE7C << i << D_0016FED0 << N << std::endl;
+        interreflection_pass(v, i);
+    }
+    sum_bounces(v);
+    sys::timer::Pop(D_0016FED4);
+    sys::timer::Pop(D_0016FEF0);
+}
 
 extern const char D_0016FF34[];
 void sh::PRT::save_if_doesnt_exit()

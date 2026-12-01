@@ -52,7 +52,35 @@ void sh::PRT::process()
     save_if_doesnt_exit();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_PRT", _ZN2sh3PRT7processERNS0_10VertexDataE);
+namespace sys {
+namespace timer {
+float Pop(const char *);
+void Push();
+}
+}
+extern "C" const char D_00172D64[], D_00172D74[], D_00172DA4[], D_00172DBC[], D_00172DD8[], D_00172DF8[], D_00172DFC[], D_00172E18[];
+void sh::PRT::process(VertexData &v)
+{
+    std::cout << D_00172D64 << v._v.size() << std::endl;
+    if (v._v.empty()) {
+        std::cout << D_00172D74 << std::endl;
+        return;
+    }
+    sys::timer::Push();
+    sys::timer::Push();
+    std::cout << D_00172DBC << std::endl;
+    diffuse_shadow_pass(v);
+    sys::timer::Pop(D_00172DD8);
+    sys::timer::Push();
+    const unsigned int N = 2;
+    for (unsigned int i = 1; i <= N; i++) {
+        std::cout << D_00172DA4 << i << D_00172DF8 << N << std::endl;
+        interreflection_pass(v, i);
+    }
+    sum_bounces(v);
+    sys::timer::Pop(D_00172DFC);
+    sys::timer::Pop(D_00172E18);
+}
 
 extern const char D_00172E5C[];
 void sh::PRT::save_if_doesnt_exit()
