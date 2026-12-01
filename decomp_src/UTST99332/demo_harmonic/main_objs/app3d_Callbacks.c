@@ -46,7 +46,13 @@ void app3d::Callbacks::reset_camera()
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks4initEv);
+extern "C" const float D_0015C5CC, D_0015C5D0, D_0015C5D4;
+void app3d::Callbacks::init()
+{
+    init_psp();
+    _frustum = sgl::Frustum(D_0015C5CC, D_0015C5D0, D_0015C5CC, D_0015C5D0, D_0015C5D4, (float)app::width(), (float)app::height(), app::ratio());
+    loadCamera();
+}
 
 void app3d::Callbacks::setCameraFilename(const char *name)
 {

@@ -53,7 +53,13 @@ void app3d::Callbacks::reset_camera()
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks4initEv);
+extern "C" const float D_0015F00C, D_0015F010, D_0015F014;
+void app3d::Callbacks::init()
+{
+    init_psp();
+    _frustum = sgl::Frustum(D_0015F00C, D_0015F010, D_0015F00C, D_0015F010, D_0015F014, (float)app::width(), (float)app::height(), app::ratio());
+    loadCamera();
+}
 
 void app3d::Callbacks::setCameraFilename(const char *name)
 {
