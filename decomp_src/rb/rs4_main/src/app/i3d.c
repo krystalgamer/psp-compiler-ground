@@ -1,5 +1,6 @@
 /* cflags: -Os -fno-strength-reduce */
 #include "common.h"
+#include <stdarg.h>
 #include "m2c_macros.h"
 extern signed char D_000FCC88;
 extern unsigned char D_000FCDC0;
@@ -421,7 +422,67 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD060);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD068);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeMdlEx);
+void *resGetDatPackModel(int, int);
+void *_memAllocZero(int, void *, int);
+int i3dMakeMdlEx(char *r, int n, ...)
+{
+	va_list ap;
+	int cnt, i, j, k, res, ret;
+	char **arr;
+	int *p, *q, *tbl;
+	char *m;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCDE0, "i3dMakeMdlEx");
+	}
+	if (r == NULL) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x37B, "i3dMakeMdlEx", "pMdlDat");
+	}
+	if (*(unsigned char *)(r + 0x19) != 2) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x37C, "i3dMakeMdlEx", "pMdlDat->Sect == Sect_Local");
+	}
+	if (resCmpExt(r, "res") == 0) {
+		r = resGetDatPackModel(*(unsigned char *)(r + 0x18) & 0xF, *(unsigned short *)(r + 0x1A));
+		if (r == NULL) {
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x380, "i3dMakeMdlEx", "pMdlDat");
+		}
+	}
+	cnt = 1;
+	arr = NULL;
+	if (n != 0)
+		arr = _memAllocZero(n * 4, &D_000FCCA8, 0x387);
+	i = 0;
+	va_start(ap, n);
+	for (; i < n; i++) {
+		m = va_arg(ap, char *);
+		if (m == NULL) {
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x391, "i3dMakeMdlEx", &D_000FD060);
+		}
+		if (*(unsigned char *)(m + 0x19) != 5) {
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x392, "i3dMakeMdlEx", &D_000FD068);
+		}
+		arr[i] = m;
+		cnt += *(int *)(m + 4);
+	}
+	va_end(ap);
+	p = (int *)_memAlloc(cnt * 4, &D_000FCCA8, 0x39D);
+	p[0] = (int)r;
+	j = 0;
+	q = p + 1;
+	for (; j < n; j++) {
+		char *m2 = arr[j];
+		int k2 = *(int *)(m2 + 4);
+		int *tbl2 = *(int **)m2;
+		int res2 = *(unsigned char *)(m2 + 0x18) & 0xF;
+		for (; k2 != 0; k2--)
+			*q++ = resGetDatLocal(res2, *tbl2++);
+	}
+	ret = _i3dMakeMdl(p, cnt);
+	_memFree((int)p, &D_000FCCA8, 0x3B0);
+	if (arr != NULL)
+		_memFree((int)arr, &D_000FCCA8, 0x3B3);
+	return ret;
+}
 
 #define M(o) (*(int *)(m + (o)))
 int i3dFreeMdl(char *m)
