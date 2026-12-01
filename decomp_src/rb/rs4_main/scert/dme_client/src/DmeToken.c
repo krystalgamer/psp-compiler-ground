@@ -113,9 +113,69 @@ int NetTokenRelease(char *c, unsigned int tok)
     return SendTokenMessage(c, tok, 3);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", NetTokenListRequest);
+typedef struct { unsigned int bits[8]; unsigned int start; unsigned int end; } NetTokenList;
+int NetTokenListRequest(char *c, NetTokenList *list, NetTokenList *out)
+{
+    unsigned int w, b, n;
+    int err = 0;
+    int r;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", NetTokenListRelease);
+    if (c == NULL) return 0x17;
+    if (list == NULL || out == NULL) return 0x17;
+    if (*(int *)(c + 0x4A0) == 0) return 0x31;
+    if (!(*(int *)(c + 0x450) & 1)) return 0x31;
+    if (!rt_token_is_valid(list->start)) return 0x17;
+    if (!rt_token_is_valid(list->end - 1)) return 0x17;
+    n = (list->end - list->start - 1) / 32 + 1;
+    *out = *list;
+    for (w = 0; w < n; w++) {
+        for (b = 0; b < 32; b++) {
+            if ((1 << b) & list->bits[w]) {
+                unsigned int tok = w * 32 + b + list->start;
+                if (rt_token_is_free(tok, *(void **)(c + 0x40C)) == 1)
+                    rt_token_set_pending_state(tok, *(void **)(c + 0x40C));
+                else {
+                    out->bits[w] &= ~(1 << b);
+                    err = 0x31;
+                }
+            }
+        }
+    }
+    r = SendTokenListMessage(c, out->start, out->end - 1, out, 5);
+    if (r != 0) return r;
+    return err;
+}
+
+int NetTokenListRelease(char *c, NetTokenList *list, NetTokenList *out)
+{
+    unsigned int n, w, b;
+    int err = 0;
+    int r;
+
+    if (c == NULL) return 0x17;
+    if (list == NULL || out == NULL) return 0x17;
+    if (*(int *)(c + 0x4A0) == 0) return 0x31;
+    if (!(*(int *)(c + 0x450) & 1)) return 0x31;
+    if (!rt_token_is_valid(list->start)) return 0x17;
+    if (!rt_token_is_valid(list->end - 1)) return 0x17;
+    n = (list->end - list->start - 1) / 32 + 1;
+    *out = *list;
+    for (w = 0; w < n; w++) {
+        for (b = 0; b < 32; b++) {
+            if ((1 << b) & list->bits[w]) {
+                unsigned int tok = w * 32 + b + list->start;
+                if (rt_token_is_mine(tok, *(int *)(c + 0x404), *(void **)(c + 0x40C)) == 0 &&
+                    rt_token_is_pending(tok, *(void **)(c + 0x40C)) == 0) {
+                    out->bits[w] &= ~(1 << b);
+                    err = 0x31;
+                }
+            }
+        }
+    }
+    r = SendTokenListMessage(c, out->start, out->end - 1, out, 6);
+    if (r != 0) return r;
+    return err;
+}
 
 int NetTokenCountGet(char *c, int a)
 {
