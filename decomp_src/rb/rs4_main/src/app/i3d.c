@@ -301,7 +301,53 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCF6C);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCF70);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeMotAssignTbl);
+extern unsigned char D_000FCF88, D_000FCF8C, D_000FCFA4, D_000FCFB4;
+int I3mRoot__Get_nNode(void *);
+char *I3mRoot__GetNodeName(void *, unsigned short);
+
+int i3dMakeMotAssignTbl(int mdl, int hit)
+{
+	int n, i, cnt;
+	short *tbl;
+	char *name;
+	int idx;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCDE0, "i3dMakeMotAssignTbl");
+	}
+	n = I3mRoot__Get_nNode((void *)hit);
+	tbl = NULL;
+	if (n > 0)
+		tbl = _memAlloc(n * 2 + 2, &D_000FCCA8, 0x277);
+	if (n != 0) {
+		cnt = 0;
+		tbl[0] = n;
+		for (i = 0; i < n; i++) {
+			name = I3mRoot__GetNodeName((void *)hit, i);
+			idx = name != NULL ? I3rRoot__GetNodeIndexByName(mdl, (int)name) : -1;
+			tbl[i + 1] = idx >= 0 ? (short)idx : (short)-1;
+			if (idx < 0) {
+				if (sceKernelGetGPI() & 1)
+					consPrintf(&D_000FCF8C, name != NULL ? name : (char *)&D_000FCF88);
+			} else {
+				cnt++;
+			}
+		}
+		if (cnt * 100 / n < 50) {
+			_memFree((int)tbl, &D_000FCCA8, 0x291);
+			tbl = NULL;
+			if (sceKernelGetGPI() & 1)
+				consPrintf(&D_000FCFA4);
+		}
+	} else {
+		if (sceKernelGetGPI() & 1)
+			consPrintf(&D_000FCFB4);
+	}
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCE38);
+	}
+	return (int)tbl;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCF88);
 
