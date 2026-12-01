@@ -198,7 +198,136 @@ SDomiNodeSet *cmDomiDocument_getElementsByTagName(SDomiDocument *doc, const SDom
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/SDomiDocument", gDomiDocumentVt);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/SDomiDocument", cmDomiDocument_importNode);
+int cmDomiDocument_importNode(SDomiDocument *doc, SDomiNode *src, int deep, SDomiNode **out) {
+    SDomiString s;
+    SDomiNode *e;
+    SDomiNode *na;
+    SDomiNode *attr;
+    SDomiNode *cd;
+    SDomiNode *er;
+    SDomiNode *pi;
+    SDomiNode *frag;
+    SDomiNamedNodeSet *srcAttrs;
+    SDomiNamedNodeSet *dstAttrs;
+    SDomiAttr *a;
+    SDomiEntity *ent;
+    SDomiNotation *nt;
+    const SDomiStringH *name;
+    unsigned int i;
+    int r;
+    int type;
+
+    name = &src->nodeName;
+    type = src->nodeType;
+    *out = NULL;
+    switch (type) {
+    case 1:
+        r = doc->i.n.vt->createElement(doc, name, &e);
+        if (r != 0)
+            break;
+        srcAttrs = src->vt->get_attributes(src);
+        dstAttrs = e->vt->get_attributes(e);
+        if (srcAttrs != NULL && dstAttrs != NULL) {
+            for (i = 0; (a = (SDomiAttr *)srcAttrs->vt->item(srcAttrs, i)) != NULL; i++) {
+                if (a->ownerElement != NULL && !a->specified)
+                    continue;
+                r = doc->i.n.vt->importNode(doc, a, 1, &na);
+                if (r != 0)
+                    break;
+                r = dstAttrs->vt->setNamedItem(dstAttrs, na, &na);
+                if (r != 0)
+                    break;
+            }
+        }
+        if (r != 0)
+            break;
+        if (deep) {
+            r = ImportDeep(doc, e, src);
+            if (r != 0)
+                break;
+        }
+        *out = e;
+        break;
+    case 2:
+        r = doc->i.n.vt->createAttribute(doc, name, &attr);
+        if (r != 0)
+            break;
+        SDomiStringH_Assign(&((SDomiAttr *)attr)->value, &((SDomiAttr *)src)->value);
+        ((SDomiAttr *)attr)->specified = 1;
+        r = ImportDeep(doc, attr, src);
+        if (r != 0)
+            break;
+        *out = attr;
+        break;
+    case 3:
+    case 4:
+    case 8:
+        s.len = ((SDomiCharacterData *)src)->data.len;
+        s.str = ((SDomiCharacterData *)src)->data.buf;
+        r = SDomiDocument_createCharacterData(doc, type, &s, &cd);
+        if (r != 0)
+            break;
+        *out = cd;
+        break;
+    case 5:
+        r = cmDomiDocument_createEntityReference(doc, name, &er);
+        if (r != 0)
+            break;
+        *out = er;
+        break;
+    case 6:
+        ent = UDomiMemory_Allocate(sizeof(SDomiEntity));
+        r = -1;
+        if (ent == NULL)
+            break;
+        SDomiEntity_Initialize(ent, doc, name);
+        SDomiStringH_Assign(&ent->publicId, &((SDomiEntity *)src)->publicId);
+        SDomiStringH_Assign(&ent->systemId, &((SDomiEntity *)src)->systemId);
+        SDomiStringH_Assign(&ent->notationName, &((SDomiEntity *)src)->notationName);
+        SDomiSLink_Insert(&doc->trash, &ent->i.n.trash);
+        r = 0;
+        if (deep) {
+            r = ImportDeep(doc, &ent->i.n, src);
+            if (r != 0)
+                break;
+        }
+        *out = &ent->i.n;
+        break;
+    case 7:
+        r = doc->i.n.vt->createProcessingInstruction(doc, name, &((SDomiProcessingInstruction *)src)->data, &pi);
+        if (r != 0)
+            break;
+        *out = pi;
+        break;
+    case 11:
+        r = doc->i.n.vt->createDocumentFragment(doc, &frag);
+        if (r != 0)
+            break;
+        if (deep) {
+            r = ImportDeep(doc, frag, src);
+            if (r != 0)
+                break;
+        }
+        *out = frag;
+        break;
+    case 12:
+        nt = UDomiMemory_Allocate(sizeof(SDomiNotation));
+        r = -1;
+        if (nt == NULL)
+            break;
+        SDomiNotation_Initialize(&nt->n, doc, name);
+        SDomiStringH_Assign(&nt->publicId, &((SDomiNotation *)src)->publicId);
+        SDomiStringH_Assign(&nt->systemId, &((SDomiNotation *)src)->systemId);
+        SDomiSLink_Insert(&doc->trash, &nt->n.trash);
+        *out = &nt->n;
+        r = 0;
+        break;
+    default:
+        r = 9;
+        break;
+    }
+    return r;
+}
 
 int cmDomiDocument_createElementNS(SDomiDocument *doc, const SDomiString *ns, const SDomiString *qname, SDomiNode **out) {
     *out = NULL;
