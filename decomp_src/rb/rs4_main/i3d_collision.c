@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 float fabsf(float);
 extern float g_I3cIntersectEpsilon;
-extern signed char g_bI3cStrictScale;
+extern unsigned char g_bI3cStrictScale;
 float I3dcs_GetSqrDistLineSegA(const float *, const float *, const float *, const float *, float *, float *);
 float I3dcs_GetSqrDistRaySegA(const float *, const float *, const float *, const float *, float *, float *);
 float I3dcs_GetSqrDistSegSegA(const float *, const float *, const float *, const float *, float *, float *);
@@ -33,7 +33,7 @@ void I3cLineParam_CnvAxis()
 
 int IntersectSub_LineTri(void *, void *, void *, void *, void *, unsigned char, int);
 int I3cIntersectSub_RadiusPrim(void *, void *, void *, void *, void *, unsigned char, void *, int);
-int I3cIntersect_Main(void *, void *, void *, void *, void *, int);
+int I3cIntersect_Main(void *, void *, void *, void *, void *, unsigned char);
 
 float I3dcs_GetSqrDistPointLineA(const float *, const float *, const float *, float *);
 float I3dcs_GetSqrDistPointRayA(const float *, const float *, const float *, float *);

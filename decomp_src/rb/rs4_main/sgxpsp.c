@@ -617,7 +617,42 @@ void FileCmdRead(void *path, int fd, int pos, void *buf, int size, volatile int 
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", FreqMain);
+typedef struct { int id; int cmd; void *path; int a; int b; int c; int d; int abort; } FreqCmd;
+int sceKernelGetThreadStackFreeSize(int thid);
+int sceKernelSetEventFlag(int evid, unsigned int bits);
+int FreqMain(void) {
+    char *w = (char *)gWork_1207F0;
+    int id;
+    for (;;) {
+        sceKernelWaitSema(*(int *)(w + 0x4B8), 1, NULL);
+        if (*(int *)(w + 0x4B0) == 0) break;
+        sceKernelWaitSema(*(int *)(w + 0x4C0), 1, NULL);
+        *(FreqCmd *)(w + 0x4DC) = ((FreqCmd *)*(char **)(w + 0x4C8))[*(int *)(w + 0x4D4)];
+        *(int *)(w + 0x4D4) = (*(int *)(w + 0x4D4) + 1) % *(int *)(w + 0x4CC);
+        *(int *)(w + 0x4D8) -= 1;
+        sceKernelSignalSema(*(int *)(w + 0x4C0), 1);
+        sceKernelSignalSema(*(int *)(w + 0x4BC), 1);
+        switch (((FreqCmd *)(w + 0x4DC))->cmd) {
+        case 0:
+            FileCmdRopen(((FreqCmd *)(w + 0x4DC))->path, (int *)((FreqCmd *)(w + 0x4DC))->a, (int *)((FreqCmd *)(w + 0x4DC))->b, &((FreqCmd *)(w + 0x4DC))->abort);
+            break;
+        case 1:
+            FileCmdClose(((FreqCmd *)(w + 0x4DC))->path, ((FreqCmd *)(w + 0x4DC))->a, &((FreqCmd *)(w + 0x4DC))->abort);
+            break;
+        case 2:
+            FileCmdRead(((FreqCmd *)(w + 0x4DC))->path, ((FreqCmd *)(w + 0x4DC))->a, ((FreqCmd *)(w + 0x4DC))->b, (void *)((FreqCmd *)(w + 0x4DC))->c, ((FreqCmd *)(w + 0x4DC))->d, &((FreqCmd *)(w + 0x4DC))->abort);
+            break;
+        }
+        sceKernelWaitSema(*(int *)(w + 0x4C0), 1, NULL);
+        id = ((FreqCmd *)(w + 0x4DC))->id;
+        ((FreqCmd *)(w + 0x4DC))->id = -1;
+        ((FreqCmd *)(w + 0x4DC))->cmd = -1;
+        sceKernelSignalSema(*(int *)(w + 0x4C0), 1);
+        sceKernelSetEventFlag(*(int *)(w + 0x4C4), 1 << id);
+    }
+    if (gSgxDebugFlags & 4) sgxPrintf("Freq free stack (%d/%d)\n", sceKernelGetThreadStackFreeSize(0), gWork_1207F0[0x4AC / 4]);
+    return 0;
+}
 
 int FreqAdd(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
     int *w = gWork_1207F0;
