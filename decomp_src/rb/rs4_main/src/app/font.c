@@ -64,7 +64,75 @@ void _fontFree(int heap, int *p) {
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/font", D_000FC3F8);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/font", fontInit);
+typedef struct { char pad[0x30]; int altcode; float hsize; float vsize; } FontLocale;
+FontLocale *localeGetCntx(void);
+typedef struct { float h; float v; char pad[0x16 - 8]; unsigned short region; } FontStyleI;
+extern FontStyleI StyleInfo;
+extern unsigned char FontInitParams, FontInfo, MarkFontInfo;
+extern short D_0011153A, D_00111534, D_00111536;
+extern unsigned char D_000FC438, D_000FC450, D_000FC460, D_000FC470, D_000FC480, D_000FC494, D_000FC498;
+int sceFontNewLib(void *, int *);
+int sceFontFindOptimumFont(int, void *, int *);
+int sceFontOpenUserMemory(int, void *, int, int *);
+int sceFontOpen(int, int, int, int *);
+int sceFontGetFontInfo(int, void *);
+int sceFontSetAltCharacterCode(int, unsigned int);
+int fontInit(int a, int b, int c)
+{
+	int err;
+	int idx;
+
+	consPrintf("%s {\n", "fontInit");
+	if (a >= 0)
+		D_0011153A = a;
+	if (b >= 0)
+		D_00111534 = b;
+	if (c >= 0)
+		D_00111536 = c;
+	if (localeGetCntx()->hsize > 0.0f)
+		StyleInfo.h = localeGetCntx()->hsize;
+	if (localeGetCntx()->vsize > 0.0f)
+		StyleInfo.v = localeGetCntx()->vsize;
+	LibID = sceFontNewLib(&FontInitParams, &err);
+	if (err != 0)
+		consPrintf(&D_000FC41C, &D_000FC3F8, 0x66, "fontInit", &D_000FC438);
+	consPrintf(&D_000FC450, LibID);
+	idx = sceFontFindOptimumFont(LibID, &StyleInfo, &err);
+	if (err != 0 || idx < 0) {
+		StyleInfo.region = 0;
+		idx = sceFontFindOptimumFont(LibID, &StyleInfo, &err);
+		if (err != 0)
+			consPrintf(&D_000FC41C, &D_000FC3F8, 0x6E, "fontInit", &D_000FC438);
+		if (idx < 0)
+			consPrintf(&D_000FC41C, &D_000FC3F8, 0x6F, "fontInit", &D_000FC460);
+	}
+	if (pFontDat != 0)
+		FontID = sceFontOpenUserMemory(LibID, ((void **)pFontDat)[0], ((int *)pFontDat)[1], &err);
+	else
+		FontID = sceFontOpen(LibID, idx, 1, &err);
+	if (err != 0)
+		consPrintf(&D_000FC41C, &D_000FC3F8, 0x78, "fontInit", &D_000FC438);
+	consPrintf(&D_000FC470, FontID);
+	if ((err = sceFontGetFontInfo(FontID, &FontInfo)) != 0)
+		consPrintf(&D_000FC41C, &D_000FC3F8, 0x7D, "fontInit", &D_000FC438);
+	if (pMarkFontDat != 0) {
+		MarkFontID = sceFontOpenUserMemory(LibID, ((void **)pMarkFontDat)[0], ((int *)pMarkFontDat)[1], &err);
+	} else {
+		MarkFontID = 0;
+		err = 0;
+	}
+	if (err != 0)
+		consPrintf(&D_000FC41C, &D_000FC3F8, 0x84, "fontInit", &D_000FC438);
+	consPrintf(&D_000FC480, MarkFontID);
+	if ((err = sceFontGetFontInfo(MarkFontID, &MarkFontInfo)) != 0)
+		consPrintf(&D_000FC41C, &D_000FC3F8, 0x89, "fontInit", &D_000FC438);
+	if (localeGetCntx()->altcode != 0) {
+		if ((err = sceFontSetAltCharacterCode(LibID, (unsigned short)localeGetCntx()->altcode)) != 0)
+			consPrintf(&D_000FC498, err);
+	}
+	consPrintf(&D_000FC494);
+	return 1;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/font", D_000FC41C);
 
