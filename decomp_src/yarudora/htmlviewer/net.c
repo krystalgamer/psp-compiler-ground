@@ -37,7 +37,20 @@ int init_net(void)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/net", term_net);
+int term_net(void)
+{
+    int ret;
+
+    ret = sceNetResolverTerm();
+    if (ret < 0) {
+        printf("sceNetResolverTerm() failed. ret = 0x%x\n", ret);
+    }
+    ret = sceNetInetTerm();
+    if (ret != 0) return ret;
+    ret = sceNetTerm();
+    if (ret != 0) return ret;
+    return 0;
+}
 
 int init_apnet(void)
 {
@@ -53,12 +66,62 @@ int init_apnet(void)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/net", term_apnet);
+int term_apnet(void)
+{
+    int ret;
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/net", init_adhoc);
+    sceSslEnd();
+    ret = sceNetApctlTerm();
+    if (ret != 0) return ret;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/net", term_adhoc);
+int init_adhoc(void)
+{
+    int ret;
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/net", init_http);
+    ret = sceNetAdhocInit();
+    if (ret < 0) return ret;
+    ret = sceNetAdhocctlInit(0x2000, 48, &adhoc_id);
+    if (ret != 0) return ret;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/yarudora/htmlviewer/nonmatchings/net", term_http);
+int term_adhoc(void)
+{
+    int ret;
+
+    ret = sceNetAdhocctlTerm();
+    if (ret != 0) return ret;
+    ret = sceNetAdhocTerm();
+    if (ret != 0) return ret;
+    return 0;
+}
+
+int init_http(void)
+{
+    int ret;
+
+    ret = sceHttpInit(0x25800);
+    if (ret != 0) return ret;
+    ret = sceHttpsInit(0, 0, 0, 0);
+    if (ret != 0) return ret;
+    ret = sceHttpsLoadDefaultCert(0, 0);
+    if (ret != 0) return ret;
+    ret = sceHttpLoadSystemCookie();
+    if (ret != 0) return ret;
+    return 0;
+}
+
+int term_http(void)
+{
+    int ret;
+
+    ret = sceHttpSaveSystemCookie();
+    if (ret != 0) return ret;
+    ret = sceHttpsEnd();
+    if (ret != 0) return ret;
+    ret = sceHttpEnd();
+    if (ret != 0) return ret;
+    return 0;
+}
