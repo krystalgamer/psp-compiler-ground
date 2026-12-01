@@ -192,7 +192,31 @@ int memDiag(int Chk)
 	return Ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", memSnap);
+typedef struct MemNd { int f0, f4; struct MemNd *More; struct MemNd *Next; char f10; unsigned char Free; unsigned char Alloc; char f13; int Size; } MemNd;
+extern unsigned char D_000FADB0, D_000FB0D8, D_000FB0F0;
+int memSnap(void)
+{
+	MemNd *Np = pAlloc;
+	MemNd *Bp = NULL;
+	int Sum = 0;
+
+	if (!pRoot) consPrintf(&D_000FACF8, &D_000FAD14, 0x2D7, "memSnap", &D_000FADB0);
+	for (; Np; Np = Np->More) Bp = Np;
+	Np = Bp;
+	Bp = NULL;
+	for (; Np; Np = Np->Next) {
+		if (!((unsigned int)Np->More == (unsigned int)Bp)) consPrintf(&D_000FACF8, &D_000FAD14, 0x2DF, "memSnap", &D_000FB0D8);
+		if (!(Np->Alloc == 1)) consPrintf(&D_000FACF8, &D_000FAD14, 0x2E0, "memSnap", &D_000FB0F0);
+		if (!Np->Free) {
+			Sum ^= (int)Np;
+			Sum += (int)Np;
+			Sum ^= Np->Size;
+			Sum += Np->Size;
+		}
+		Bp = Np;
+	}
+	return Sum;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", D_000FB0D8);
 
