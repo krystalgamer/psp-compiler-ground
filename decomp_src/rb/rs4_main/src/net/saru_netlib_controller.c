@@ -184,7 +184,28 @@ void *Class_Controller::Get_RemoteCreateCallback_p() const
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_netlib_controller", _ZN10SaruNetLib16Class_Controller14Register_FieldER24NetTypeBroadcastSchedule); }
+struct NetObjectFieldInfo {
+	int id;
+};
+extern "C" int NetObjectField(NetObjectFieldInfo *f, int ofs, int size, int type, int a, NetTypeBroadcastSchedule *s);
+namespace SaruNetLib {
+void Class_Controller::Register_Field(NetTypeBroadcastSchedule &s)
+{
+	ControllerData d;
+	NetObjectFieldInfo f;
+	int i;
+	s.f0 = 0xE;
+	s.fC = 0xD0;
+	NetObjectField(&f, (char *)&d.f0 - (char *)&d, sizeof(d.f0), 2, 1, &s);
+	NetObjectField(&f, (char *)&d.f2 - (char *)&d, sizeof(d.f2), 2, 1, &s);
+	for (i = 0; i < 5; i++) {
+		NetObjectField(&f, (char *)&d.entry[i].f4 - (char *)&d, sizeof(d.entry[i].f4), 5, 1, &s);
+		NetObjectField(&f, (char *)&d.entry[i].f8 - (char *)&d, sizeof(d.entry[i].f8), 1, 1, &s);
+		NetObjectField(&f, (char *)&d.entry[i].f9 - (char *)&d, sizeof(d.entry[i].f9), 1, 1, &s);
+		NetObjectField(&f, (char *)&d.entry[i].fA - (char *)&d, sizeof(d.entry[i].fA), 3, 1, &s);
+	}
+}
+}
 
 namespace SaruNetLib {
 

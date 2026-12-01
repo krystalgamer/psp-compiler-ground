@@ -127,7 +127,47 @@ void *Class_Player::Get_RemoteCreateCallback_p() const
 }
 
 extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", D_00107508); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZN7SaruNet10CardBattle12Class_Player14Register_FieldER24NetTypeBroadcastSchedule); }
+struct NetObjectFieldInfo {
+	int id;
+};
+extern "C" int NetObjectField(NetObjectFieldInfo *f, int ofs, int size, int type, int a, NetTypeBroadcastSchedule *s);
+struct PlayerData {
+	short f0;
+	unsigned char f2;
+	unsigned char f3;
+	short f4;
+	int f8;
+	float fC;
+	unsigned char f10;
+	unsigned char f11;
+	float f14;
+	signed char f18[20];
+	float f2C;
+	signed char f30[4];
+	signed char f34[4];
+};
+namespace SaruNet {
+namespace CardBattle {
+void Class_Player::Register_Field(NetTypeBroadcastSchedule &s)
+{
+	PlayerData d;
+	NetObjectFieldInfo f;
+	NetObjectField(&f, (char *)&d.f0 - (char *)&d, sizeof(d.f0), 2, 1, &s);
+	NetObjectField(&f, (char *)&d.f2 - (char *)&d, sizeof(d.f2), 0, 1, &s);
+	NetObjectField(&f, (char *)&d.f3 - (char *)&d, sizeof(d.f3), 0, 1, &s);
+	NetObjectField(&f, (char *)&d.f4 - (char *)&d, sizeof(d.f4), 2, 1, &s);
+	NetObjectField(&f, (char *)&d.f8 - (char *)&d, sizeof(d.f8), 5, 1, &s);
+	NetObjectField(&f, (char *)&d.fC - (char *)&d, sizeof(d.fC), 4, 1, &s);
+	NetObjectField(&f, (char *)&d.f10 - (char *)&d, sizeof(d.f10), 0, 1, &s);
+	NetObjectField(&f, (char *)&d.f11 - (char *)&d, sizeof(d.f11), 0, 1, &s);
+	NetObjectField(&f, (char *)&d.f14 - (char *)&d, sizeof(d.f14), 4, 1, &s);
+	NetObjectField(&f, (char *)&d.f18[0] - (char *)&d, sizeof(d.f18[0]), 1, 20, &s);
+	NetObjectField(&f, (char *)&d.f2C - (char *)&d, sizeof(d.f2C), 4, 1, &s);
+	NetObjectField(&f, (char *)&d.f30[0] - (char *)&d, sizeof(d.f30[0]), 1, 4, &s);
+	NetObjectField(&f, (char *)&d.f34[0] - (char *)&d, sizeof(d.f34[0]), 1, 4, &s);
+}
+}
+}
 
 namespace SaruNet {
 namespace CardBattle {

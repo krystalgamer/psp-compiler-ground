@@ -9,9 +9,10 @@ struct NetTypeBroadcastSchedule {
 	int _4[2];
 	unsigned char fC;
 };
+/* a register-sized type: the local lives in a pseudo until purge_addressof, so &f is not CSE'd */
 struct NetObjectFieldInfo {
-	int _0[4];
-} __attribute__((aligned(16)));
+	int id;
+};
 
 struct HostSeed {
 	unsigned int lo;
@@ -130,7 +131,20 @@ void *Class_Host::Get_RemoteCreateCallback_p() const
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_netlib_host", _ZN10SaruNetLib10Class_Host14Register_FieldER24NetTypeBroadcastSchedule); }
+namespace SaruNetLib {
+void Class_Host::Register_Field(NetTypeBroadcastSchedule &s)
+{
+	HostData d;
+	NetObjectFieldInfo f;
+	s.f0 = 1000;
+	s.fC = 0x50;
+	NetObjectField(&f, (char *)&d.seed[0].lo - (char *)&d, sizeof(d.seed[0].lo), 5, 1, &s);
+	NetObjectField(&f, (char *)&d.seed[0].hi - (char *)&d, sizeof(d.seed[0].hi), 5, 1, &s);
+	NetObjectField(&f, (char *)&d.seed[1].lo - (char *)&d, sizeof(d.seed[1].lo), 5, 1, &s);
+	NetObjectField(&f, (char *)&d.seed[1].hi - (char *)&d, sizeof(d.seed[1].hi), 5, 1, &s);
+	NetObjectField(&f, (char *)&d.f10 - (char *)&d, sizeof(d.f10), 4, 1, &s);
+}
+}
 
 namespace SaruNetLib {
 
