@@ -1,4 +1,5 @@
 # unit                                     compiler        source
+crtbegin                                     1.6.1           crtbegin.c
 crt0                                         1.5.1.internal  crt0.c
 main                                         1.5.1           main.c
 my_heap                                      1.5.1           my_heap.c
@@ -118,3 +119,4 @@ libgcc/libgcc2/__udivdi3                     1.6.1           ../../gcc-3.3.3/gcc
 libgcc/libgcc2/__umoddi3                     1.6.1           ../../gcc-3.3.3/gcc/libgcc2.c
 libgcc/dp-bit/__nedf2                        1.6.1           dp-bit.c
 libgcc/dp-bit/__ltdf2                        1.6.1           dp-bit.c
+crtend                                       1.6.1           crtend.c

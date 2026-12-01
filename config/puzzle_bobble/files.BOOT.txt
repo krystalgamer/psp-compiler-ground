@@ -6,6 +6,8 @@
 # 1.5.1, 1.6.1, 2x 1.5.1, then 1.5.1.internal for the SDK sources).
 # gim_format.c/gim_private.c: no local symbols; the chunk helpers are put
 # in gim_format.
+# gcc 3.3.3 crtstuff.c (CRT_BEGIN): crtbegin.o .text
+0x00040 crtbegin        1.6.1           crtbegin.c
 0x003F0 main            1.5.1           main.c
 0x00E48 my_heap         1.5.1           my_heap.c
 0x00F08 wrap_sprite     1.5.1           wrap_sprite.c
@@ -30,11 +32,15 @@
 0x1A370 libgu           1.5.1.internal  libgu.c
 0x1DBC8 libwave         1.5.1.internal  libwave.c
 0x242D4 kernel_bridge   1.5.1.internal  kernel_bridge.c
+# crtend.o's __do_global_ctors_aux
+0x2D260 crtend          1.6.1           crtend.c
 
 # rodata ADDR UNIT: the bgm names after Title's float constants are sound.c's
 rodata 0x2EA74 sound
 # gim_picture.c's libinfo (the first rodata after staff's)
 rodata 0x30000 gim_picture
+# _clz.o's __clz_tab (libgcc, no code) stays asm
+rodata 0x316A8 -
 # PuzzleMain.c and plsel.c were built with -fmerge-constants (PuzzleMain's
 # symbol table keeps the cst8 labels $LC57/$LC58/$LC61/$LC62).  PuzzleMain:
 cst4 0x2E770-0x2EA00 PuzzleMain

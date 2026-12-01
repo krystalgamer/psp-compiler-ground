@@ -55,7 +55,7 @@ segments:
     subsegments:
       - { start: 0x80, type: asm, name: init, linker_section: .init }
       - { start: 0xA4, type: prxpad, order: .text }
-      - [0xC0, asm, asm/text_40]
+      - [0xC0, c, crtbegin]
       - [0x1A8, c, crt0]
       - [0x470, c, main]
       - [0xEC8, c, my_heap]
@@ -177,7 +177,7 @@ segments:
       - [0x2CC24, c, libgcc/libgcc2/__umoddi3]
       - [0x2D1D0, c, libgcc/dp-bit/__nedf2]
       - [0x2D258, c, libgcc/dp-bit/__ltdf2]
-      - [0x2D2E0, asm, asm/text_2D260]
+      - [0x2D2E0, c, crtend]
       - { start: 0x2D338, type: asm, name: fini, linker_section: .fini }
       - { start: 0x2D354, type: asm, name: sceStub, linker_section: .sceStub.text }
       - { start: 0x2D61C, type: prxpad, order: .text }
