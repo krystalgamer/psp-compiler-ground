@@ -162,7 +162,42 @@ int partTerm(void **arg0) {
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/part", partAnimate);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/part", partDraw);
+int partEmitGetAfct(int);
+void copUnitMat(float *);
+void copLetMat(float *, float *);
+void _partDrawPart2D(void *, float *, int);
+void _partDrawPart3D(void *, float *, int);
+extern unsigned char D_000FDDBC;
+int partDraw(int *p, float *mat, int arg)
+{
+	float m[16];
+	int *def = (int *)p[0];
+	int n = ((int *)p[5])[1];
+	void **q;
+
+	if (p[6] != 0 && partEmitGetAfct(p[2]) == 0)
+		copUnitMat(m);
+	else
+		copLetMat(mat, m);
+	switch (*(int *)def[2]) {
+	default:
+		consPrintf(&D_000FDD8C, &D_000FDD7C, 0xEB, "partDraw", &D_000FDDBC);
+		break;
+	case 0:
+		for (q = (void **)p[3]; n != 0; n--, q++) {
+			if (*q != NULL)
+				_partDrawPart2D(*q, m, arg);
+		}
+		break;
+	case 1:
+		for (q = (void **)p[4]; n != 0; n--, q++) {
+			if (*q != NULL)
+				_partDrawPart3D(*q, m, arg);
+		}
+		break;
+	}
+	return 1;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/part", _partDrawPart2D);
 
