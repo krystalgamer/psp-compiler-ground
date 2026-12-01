@@ -305,7 +305,35 @@ void scene::Graph::attachPass1ToAll()
     popNamespace();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph10assertFlatEv);
+
+namespace math {
+inline bool operator==(const vector_xyzw &a, const vector_xyzw &b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+inline bool operator==(const matrix &a, const matrix &b)
+{
+    return a.r[0] == b.r[0] && a.r[1] == b.r[1] && a.r[2] == b.r[2] && a.r[3] == b.r[3];
+}
+}
+extern const char Graph_assertFlat_name[] __asm__("_ZZN5scene5Graph10assertFlatEvE19__PRETTY_FUNCTION__");
+extern const char D_00166684[];
+
+void scene::Graph::assertFlat()
+{
+    {
+        common::handles_list<Transform> l;
+        getSublist<Transform>(l);
+        for (common::handles_list<Transform>::iterator i = l.begin(); i != l.end(); ++i)
+            SCENE_ASSERT((*i)->getMatrix() == math::matrix::Identity(), D_001663E4, D_00166684, D_001663CC, Graph_assertFlat_name, 573, D_00166598);
+    }
+    {
+        common::handles_list<StaticTransform> l;
+        getSublist<StaticTransform>(l);
+        for (common::handles_list<StaticTransform>::iterator i = l.begin(); i != l.end(); ++i)
+            SCENE_ASSERT((*i)->getMatrix() == math::matrix::Identity(), D_001663E4, D_00166684, D_001663CC, Graph_assertFlat_name, 586, D_00166598);
+    }
+}
 
 void scene::Graph::loadNamespace(std::string ns)
 {
