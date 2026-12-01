@@ -196,7 +196,57 @@ int _ShopDeck2SaveSet(char *w)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopDeck2OmakaseSet);
+float copRand(float r);
+#define SDO_N (*(int *)(w + 0x7FF4))
+/* STAND-IN: per-kind counters as long (own alias set) so the deck count is not reloaded after their store */
+#define SDO_CNT ((long *)(w + 0x7FF8))
+#define SDO_LIST (*(SortCard **)(w + 0x800C))
+#define SDO_DECK ((SortCard *)(w + 0x5BE4))
+int _DeckNowPutSet(char *);
+int _ShopDeck2OmakaseSet(char *w)
+{
+	int i, r;
+	int ret = 0;
+
+	saveGetCurrentData();
+	if (*(int *)(w + 0x10) >= 20) {
+	for (i = 0; i < 0x300; i++) {
+		SortCard *e = (SortCard *)(i * 4 + (int)w + 0x5BE0);
+		e[1].kind = -1;
+		e[1].id = -1;
+	}
+	SDO_CNT[2] = 0;
+	SDO_N = 0;
+	SDO_CNT[1] = 0;
+	SDO_CNT[0] = 0;
+	if (*(int *)(w + 0x10) == 20) {
+		for (i = 0; i < 20; i++) {
+			SDO_DECK[SDO_N].kind = SDO_LIST[i].kind;
+			SDO_DECK[SDO_N].id = SDO_LIST[i].id;
+			SDO_CNT[SDO_LIST[i].kind]++;
+			SDO_N++;
+		}
+	} else {
+		do {
+			r = (int)copRand((float)*(int *)(w + 0x10)) % *(int *)(w + 0x10);
+			if (_ShopDeckCheck(w, &SDO_LIST[r]) == -1) {
+				SDO_DECK[SDO_N].kind = SDO_LIST[r].kind;
+				SDO_DECK[SDO_N].id = SDO_LIST[r].id;
+				SDO_CNT[SDO_LIST[r].kind]++;
+				SDO_N++;
+			}
+		} while (SDO_N < 20);
+	}
+	_DeckNowPutSet(w);
+	ret = 1;
+	*(int *)(w + 0x7FF0) = ret;
+	}
+	return ret;
+}
+#undef SDO_N
+#undef SDO_CNT
+#undef SDO_LIST
+#undef SDO_DECK
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopPutSet);
 
