@@ -130,6 +130,8 @@ char *strcpy(char *d, const char *s);
 
 typedef struct { char *start; char *end; } UTLWORD;
 int sprintf(char *, const char *, ...);
+char *strncpy(char *d, const char *s, unsigned int n);
+int memcmp(const void *a, const void *b, unsigned int n);
 char *trimspace(char *s) {
     char *buf;
     char *p;
@@ -151,14 +153,6 @@ char *trimspace(char *s) {
     return buf;
 }
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/url", D_001322F4);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/url", D_001322F8);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/url", D_001322FC);
-
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/url", toAbsoluteURL);
-
 typedef struct {
     char *scheme;
     int schemeLen;
@@ -173,8 +167,234 @@ typedef struct {
     char *frag;
     int fragLen;
 } URLPARTS;
+void URL_splitURL(URLPARTS *p, char *s);
+void *MEM_calloc(void *pool, unsigned int n);
 
-extern char D_001322F4[];
+char *toAbsoluteURL(char *base, char *rel)
+{
+    URLPARTS b;
+    URLPARTS r;
+    char *dir;
+    int dirLen;
+    char *relPath;
+    int relLen;         /* reused as the remaining path length */
+    int size;           /* also the output index of the dot-segment pass */
+    char *buf;
+    char *p;
+    char *hostEnd;
+    char *path;
+    char *q;
+    int k;
+
+    if (rel == NULL || rel[0] == 0) {
+        URL_splitURL(&r, base);
+        goto nobase;
+    }
+    URL_splitURL(&r, rel);
+    if (r.scheme != NULL || base == NULL || base[0] == 0) {
+nobase:
+        b.scheme = NULL;
+        b.schemeLen = 0;
+        b.host = NULL;
+        b.hostLen = 0;
+        b.port = NULL;
+        b.portLen = 0;
+        b.path = NULL;
+        b.pathLen = 0;
+        b.query = NULL;
+        b.queryLen = 0;
+        b.frag = NULL;
+        b.fragLen = 0;
+        dir = NULL;
+        dirLen = 0;
+        relPath = r.path;
+        relLen = r.pathLen;
+    } else {
+        URL_splitURL(&b, base);
+        if (r.path != NULL && r.path[0] != '/') {
+            dirLen = b.pathLen;
+            dir = b.path;
+            if (dirLen != 0 && dir[dirLen - 1] != '/') {
+                do {
+                    dirLen--;
+                } while (dirLen != 0 && dir[dirLen - 1] != '/');
+            }
+            relPath = r.path;
+            relLen = r.pathLen;
+        } else if (r.path != NULL || r.host != NULL) {
+            dir = NULL;
+            dirLen = 0;
+            relPath = r.path;
+            relLen = r.pathLen;
+        } else if (r.query != NULL || r.frag != NULL) {
+            dir = b.path;
+            dirLen = b.pathLen;
+            relPath = NULL;
+            relLen = 0;
+        } else {
+            dirLen = b.pathLen;
+            dir = b.path;
+            if (dirLen != 0 && dir[dirLen - 1] != '/') {
+                do {
+                    dirLen--;
+                } while (dirLen != 0 && dir[dirLen - 1] != '/');
+            }
+            relPath = NULL;
+            relLen = 0;
+        }
+    }
+    size = 0;
+    if (r.scheme != NULL) {
+        size = r.schemeLen;
+        size++;
+    } else if (b.scheme != NULL) {
+        size += b.schemeLen;
+        size++;
+    }
+    if (r.host != NULL) {
+        size += r.hostLen + 2;
+        if (r.port != NULL)
+            size += r.portLen + 1;
+    } else if (b.host != NULL) {
+        size += b.hostLen + 2;
+        if (b.port != NULL)
+            size += b.portLen + 1;
+    }
+    if (r.query != NULL)
+        size += r.queryLen;
+    else if (b.query != NULL && r.scheme == NULL && r.host == NULL && r.path == NULL)
+        size += b.queryLen;
+    size += dirLen + relLen + r.fragLen;
+    buf = MEM_calloc(NULL, size + 2);
+    if (buf == NULL)
+        return NULL;
+    p = buf;
+    if (r.scheme != NULL) {
+        strncpy(p, r.scheme, r.schemeLen);
+        p = buf + r.schemeLen;
+        strcpy(p, ":");
+        p++;
+    } else if (b.scheme != NULL) {
+        strncpy(p, b.scheme, b.schemeLen);
+        p = buf + b.schemeLen;
+        strcpy(p, ":");
+        p++;
+    }
+    hostEnd = p;
+    if (r.host != NULL) {
+        strcpy(p, "//");
+        p += 2;
+        strncpy(p, r.host, r.hostLen);
+        p += r.hostLen;
+        if (r.port != NULL) {
+            strcpy(p, ":");
+            p++;
+            strncpy(p, r.port, r.portLen);
+            p += r.portLen;
+        }
+    } else if (b.host != NULL) {
+        strcpy(p, "//");
+        p += 2;
+        strncpy(p, b.host, b.hostLen);
+        p += b.hostLen;
+        if (b.port != NULL) {
+            strcpy(p, ":");
+            p++;
+            strncpy(p, b.port, b.portLen);
+            p += b.portLen;
+        }
+    }
+    path = p;
+    if (dirLen != 0) {
+        strncpy(p, dir, dirLen);
+        p += dirLen;
+    }
+    if (relLen != 0) {
+        if (buf != p && p[-1] != '/' && relPath[0] != '/' && hostEnd != path) {
+            strcpy(p, "/");
+            p++;
+        }
+        strncpy(p, relPath, relLen);
+        p += relLen;
+    }
+    relLen = p - path;
+    q = path;
+    if (relLen > 0) {
+        size = 0;
+        while (relLen > 0) {
+            if (relLen >= 3 && memcmp(q, "../", 3) == 0) {
+                for (k = size - 1; k >= 0; k--) {
+                    if (path[k - 1] == '/') {
+                        relLen -= 3;
+                        memcpy(path + k, q + 3, relLen);
+                        q = path + k;
+                        size = k;
+                        break;
+                    }
+                }
+                if (k == size)
+                    continue;
+                memcpy(path + size, q, relLen);
+                while (memcmp(path + size, "../", 3) == 0) {
+                    relLen -= 3;
+                    if (relLen <= 0)
+                        break;
+                    memcpy(path + size, path + size + 3, relLen);
+                }
+                size += relLen;
+                break;
+            } else if (relLen == 2 && memcmp(q, "..", 2) == 0 && (size == 0 || path[size - 1] == '/')) {
+                for (k = size - 1; k >= 0; k--) {
+                    if (path[k - 1] == '/') {
+                        relLen -= 2;
+                        q += 2;
+                        size = k;
+                        break;
+                    }
+                }
+                if (k != size)
+                    break;
+            } else if (relLen >= 3 && memcmp(q, "/./", 3) == 0) {
+                relLen -= 2;
+                q += 2;
+            } else if (relLen >= 2 && memcmp(q, "./", 2) == 0 && size == 0) {
+                relLen -= 2;
+                q += 2;
+            } else if (relLen == 1 && memcmp(q, ".", 1) == 0 && (size == 0 || path[size - 1] == '/')) {
+                relLen--;
+                q++;
+            } else {
+                if (path + size != q) {
+                    memcpy(path + size, q, relLen);
+                    q = path + size;
+                }
+                relLen--;
+                q++;
+                size++;
+            }
+        }
+        path[size] = 0;
+        p = path + size;
+    } else if (hostEnd != p) {
+        strcpy(p, "/");
+        p++;
+    }
+    if (r.query != NULL) {
+        strncpy(p, r.query, r.queryLen);
+        p += r.queryLen;
+    } else if (b.query != NULL && r.scheme == NULL && r.host == NULL && r.path == NULL) {
+        strncpy(p, b.query, b.queryLen);
+        p += b.queryLen;
+    }
+    if (r.frag != NULL) {
+        strncpy(p, r.frag, r.fragLen);
+        p += r.fragLen;
+    }
+    *p = 0;
+    return buf;
+}
+
+
 void *MEM_calloc(void *pool, unsigned int n);
 void URL_splitURL(URLPARTS *p, char *s);
 long strtol(const char *s, char **end, int base);
@@ -206,7 +426,7 @@ URL *URL_new(char *s) {
             goto fail;
         }
         memcpy(u->scheme, p.scheme, p.schemeLen);
-        strcat(u->scheme, D_001322F4);
+        strcat(u->scheme, ":");
     }
     if (p.host != NULL) {
         u->host = MEM_malloc(NULL, p.hostLen + 1);
