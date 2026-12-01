@@ -329,10 +329,10 @@ void scene::GraphParser::parse_push_child_cmd()
 {
     step();
     common::handle<Group> group = _graph.getMappedNode<Group>(c_str());
-    SCENE_ASSERT(hvalidb(group), scene_graph_h_err, D_0016A650, gl_file, pf_parse_push_child_cmd, 668, c_str());
+    SCENE_ASSERT(group.valid(), scene_graph_h_err, D_0016A650, gl_file, pf_parse_push_child_cmd, 668, c_str());
     step();
     common::handle<Node> node = _graph.getMappedNode<Node>(c_str());
-    SCENE_ASSERT(hvalidb(node), scene_graph_h_err, D_0016A660, gl_file, pf_parse_push_child_cmd, 673, c_str());
+    SCENE_ASSERT(node.valid(), scene_graph_h_err, D_0016A660, gl_file, pf_parse_push_child_cmd, 673, c_str());
     group->addChild(node);
 }
 
@@ -344,17 +344,17 @@ void scene::GraphParser::parse_attach_texture_cmd()
     common::handle<DefaultShader> shader = _graph.getMappedNode<DefaultShader>(c_str());
     step();
     common::handle<Texture> texture = _graph.getMappedNode<Texture>(c_str());
-    SCENE_ASSERT(hvalidb(shader), scene_graph_h_err, D_0016A6A4, gl_file, pf_parse_attach_texture_cmd, 689, scene_graph_h_sp);
-    if (!hvalidb(texture)) {
+    SCENE_ASSERT(shader.valid(), scene_graph_h_err, D_0016A6A4, gl_file, pf_parse_attach_texture_cmd, 689, scene_graph_h_sp);
+    if (!texture.valid()) {
         common::Log() << D_0016A6BC << c_str() << gl_nl;
         common::Log() << D_0016A6E0;
         _graph.pushNamespace(scene_graph_h_empty);
         texture = _graph.getMappedNode<Texture>(c_str());
-        if (hvalidb(texture))
+        if (texture.valid())
             common::Log() << D_0016A710;
         _graph.popNamespace();
     }
-    SCENE_ASSERT(hvalidb(texture), scene_graph_h_err, D_0016A700, gl_file, pf_parse_attach_texture_cmd, 710, scene_graph_h_sp);
+    SCENE_ASSERT(texture.valid(), scene_graph_h_err, D_0016A700, gl_file, pf_parse_attach_texture_cmd, 710, scene_graph_h_sp);
     shader->attachTexture(texture);
 }
 
@@ -366,8 +366,8 @@ void scene::GraphParser::parse_attach_material_cmd()
     common::handle<DefaultShader> shader = _graph.getMappedNode<DefaultShader>(c_str());
     step();
     common::handle<Material> material = _graph.getMappedNode<Material>(c_str());
-    SCENE_ASSERT(hvalidb(shader), scene_graph_h_err, D_0016A6A4, gl_file, pf_parse_attach_material_cmd, 726, scene_graph_h_sp);
-    SCENE_ASSERT(hvalidb(material), scene_graph_h_err, D_0016A768, gl_file, pf_parse_attach_material_cmd, 727, scene_graph_h_sp);
+    SCENE_ASSERT(shader.valid(), scene_graph_h_err, D_0016A6A4, gl_file, pf_parse_attach_material_cmd, 726, scene_graph_h_sp);
+    SCENE_ASSERT(material.valid(), scene_graph_h_err, D_0016A768, gl_file, pf_parse_attach_material_cmd, 727, scene_graph_h_sp);
     shader->attachMaterial(material);
 }
 
@@ -382,8 +382,8 @@ void scene::GraphParser::parse_attach_setup_cmd()
     common::handle<Shape> shape = _graph.getMappedNode<Shape>(c_str());
     step();
     common::handle<Setup> setup = _graph.getMappedNode<Setup>(c_str());
-    SCENE_ASSERT(hvalidb(shape), scene_graph_h_err, D_0016A7B0, gl_file, pf_parse_attach_setup_cmd, 744, c_str());
-    SCENE_ASSERT(hvalidb(setup), scene_graph_h_err, D_0016A7C0, gl_file, pf_parse_attach_setup_cmd, 745, c_str());
+    SCENE_ASSERT(shape.valid(), scene_graph_h_err, D_0016A7B0, gl_file, pf_parse_attach_setup_cmd, 744, c_str());
+    SCENE_ASSERT(setup.valid(), scene_graph_h_err, D_0016A7C0, gl_file, pf_parse_attach_setup_cmd, 745, c_str());
     shape->attachSetup(setup, pass);
 }
 

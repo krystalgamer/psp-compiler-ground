@@ -39,7 +39,19 @@ app3d::Callbacks::~Callbacks()
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks8init_pspEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks12reset_cameraEv);
+extern "C" const float D_0015EFF8, D_0015EFFC, D_0015F000, D_0015F004, D_0015F008;
+void app3d::Callbacks::reset_camera()
+{
+    getCamera()->reset();
+    common::handle<glutils::TurnTable> tt = getCamera();
+    if (tt.valid()) {
+        tt->setIsYUp(y_up);
+        tt->setPivot(math::vector_xyzw(0, 0, scene_scale, D_0015EFF8));
+        tt->speed((glutils::TurnTable::Speed)0, scene_scale * D_0015EFFC * D_0015F000);
+        tt->speed((glutils::TurnTable::Speed)1, scene_scale * D_0015F004 * D_0015F008);
+        tt->speed((glutils::TurnTable::Speed)2, scene_scale * D_0015F004 * D_0015F008);
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks4initEv);
 

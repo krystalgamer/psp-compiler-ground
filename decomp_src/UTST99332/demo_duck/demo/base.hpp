@@ -223,7 +223,14 @@ public:
     T *get() const { return d ? dynamic_cast<T *>(d->obj) : 0; }
     T *operator->() const { return dynamic_cast<T *>(d->obj); }
     T &operator*() const { return *dynamic_cast<T *>(d->obj); }
-    bool valid() const { return d && get(); }
+    /* its own branches and a bool result: callers test a bool (50%, no pointer heuristic), the
+       SCENE_ASSERT(x.valid()) blocks stay in line (Graph.load.cpp, reset_camera) */
+    bool valid() const
+    {
+        if (!d)
+            return false;
+        return get() != 0;
+    }
 };
 
 #ifdef DEMO_TEMPLATE_DEFS
