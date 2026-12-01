@@ -60,7 +60,49 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", To
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", TokenHostEvent);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeToken", TokenNotifyEvent);
+typedef struct { unsigned short owner; unsigned short pad; } DmeTokEnt;
+typedef struct { int active; unsigned int count; DmeTokEnt *e; } DmeTokTab;
+#define P2PFN(off) (*(int (**)())((char *)gP2PInterfacePtr + (off)))
+typedef int (*DmeTokNoteFn)(int, int, unsigned char, unsigned char *, int, unsigned short *, int, unsigned short);
+#define P2PNOTE (*(DmeTokNoteFn *)((char *)gP2PInterfacePtr + 0x80))
+void TokenNotifyEvent(char *ci, int arg)
+{
+    unsigned char mask[0x80];
+    unsigned short me;
+    unsigned short i;
+    int found;
+    int base;
+    unsigned char last;
+    int d;
+    int r;
+
+    if (*(int *)(ci + 0x4A0) == 0) return;
+    if ((*(DmeTokTab **)(ci + 0x40C))->active == 0) return;
+    memset(mask, 0, 0x7F);
+    r = P2PFN(0x14)(*(int *)(ci + 0x474), &me);
+    last = 0;
+    base = 0;
+    found = 0;
+    if (r != 0) return;
+    for (i = 0; i < (*(DmeTokTab **)(ci + 0x40C))->count; i++) {
+        if ((*(DmeTokTab **)(ci + 0x40C))->e[i].owner == me) {
+            if (!found) {
+                base = i;
+                found = 1;
+            }
+            d = i - base;
+            last = d / 8;
+            mask[last] |= 1 << (d % 8);
+        }
+        if (found && i == base + 0x3F7) {
+            found = 0;
+            if (P2PNOTE(*(int *)(ci + 0x474), base, (unsigned char)(last + 1), mask, 0xB, &me, 1, arg) != 0) return;
+            memset(mask, 0, 0x7F);
+        }
+    }
+    if (found)
+        P2PNOTE(*(int *)(ci + 0x474), base, (unsigned char)(last + 1), mask, 0xB, &me, 1, arg);
+}
 
 int NetTokenQuery(char *c, unsigned int tok, int *owner)
 {
