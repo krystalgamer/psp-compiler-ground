@@ -11,6 +11,12 @@
 #define SCENE_LINKONCE_GraphParser 1
 extern const float D_00166FB8;
 #define SGL_POSITION_ONE D_00166FB8
+/* Mesh::getData()'s assert strings (scene.hpp; labelled before main.hpp: the header's templates are expanded early) */
+extern const char scene_mesh_err[] __asm__("D_00167064");
+extern const char scene_mesh_expr[] __asm__("D_001674DC");
+extern const char scene_mesh_file[] __asm__("D_001674E4");
+extern const char scene_mesh_sp[] __asm__("D_00167070");
+extern const char scene_mesh_getData_name[] __asm__("_ZZN5scene4Mesh7getDataEvE19__PRETTY_FUNCTION___167404");
 #include "../main.hpp"
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
@@ -156,6 +162,8 @@ extern template common::handle<scene::DefaultShader> scene::Graph::newNode<scene
 extern template common::handle<scene::Switch> scene::Graph::newNode<scene::Switch>(std::string, bool);
 extern template common::handle<scene::StaticTransform> scene::Graph::newNode<scene::StaticTransform>(std::string, bool);
 extern template common::handle<scene::Material> scene::Graph::newNode<scene::Material>(std::string, bool);
+extern template common::handle<scene::Mesh> scene::Graph::newNode<scene::Mesh>(std::string, bool);
+extern template std::string std::operator+<char, std::char_traits<char>, std::allocator<char> >(const std::string &, const std::string &);
 extern template common::handle<scene::Transform> scene::Graph::newNode<scene::Transform>(std::string, bool);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParserC2ERNS_5GraphESsj);
@@ -318,7 +326,99 @@ void GraphParser::parse_new_static_transform(FieldParser::Field &f, const std::s
 }
 
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser14parse_new_meshERN11FieldParser5FieldERKSsb);
+extern const char gl_positions[] __asm__("D_0016742C");
+extern const char gl_normals[] __asm__("D_00167438");
+extern const char gl_texcoords[] __asm__("D_00167440");
+extern const char gl_colors[] __asm__("D_0016744C");
+extern const char gl_vertices[] __asm__("D_00167454");
+extern const char gl_num_strips[] __asm__("D_00167460");
+extern const char gl_tri[] __asm__("D_0016746C");
+extern const char gl_strips[] __asm__("D_00167470");
+extern const char gl_sh_coeffs_dim[] __asm__("D_00167478");
+extern const char gl_sh_coeffs[] __asm__("D_00167488");
+extern const char gl_warning[] __asm__("D_00167494");
+extern const char gl_sh_dim_expr[] __asm__("D_001674A4");
+extern const char gl_sh_dim_text[] __asm__("D_001674B8");
+extern const char pf_parse_new_mesh[] __asm__("_ZZN5scene11GraphParser14parse_new_meshERN11FieldParser5FieldERKSsbE19__PRETTY_FUNCTION__");
+namespace scene {
+void GraphParser::parse_new_mesh(FieldParser::Field &f, const std::string &name, bool mapped)
+{
+    common::handle<Mesh> h = _graph.newNode<Mesh>(name.c_str(), mapped);
+    MeshData &m = h->getData();
+    unsigned int sh_coeffs_dim = 0;
+    step_assert(gl_lbrace);
+    while (step_field(f)) {
+        if (is_equal(gl_positions))
+            step_xxxx_vector(m.getPositions(), 3, f);
+        else if (is_equal(gl_normals))
+            step_xxxx_vector(m.getNormals(), 3, f);
+        else if (is_equal(gl_texcoords))
+            step_xxxx_vector(m.getTexCoords(), 2, f);
+        else if (is_equal(gl_colors))
+            step_xxxx_vector(m.getColors(), 4, f);
+        else if (is_equal(gl_vertices)) {
+            m.getVertices().resize(f.count / 4);
+            for (std::vector<sgl::Vertex>::iterator i = m.getVertices().begin(); i != m.getVertices().end(); ++i) {
+                step();
+                i->_attr[0] = get<int>();
+                step();
+                i->_attr[1] = get<int>();
+                step();
+                i->_attr[2] = get<int>();
+                step();
+                i->_attr[3] = get<int>();
+            }
+        } else if (is_equal(gl_num_strips)) {
+            step();
+            m.getPrims().n = get<int>();
+        } else if (is_equal(gl_tri)) {
+            std::vector<int> &t = m.getPrims().tri();
+            t.resize(f.count);
+            for (std::vector<int>::iterator i = t.begin(); i != t.end(); ++i) {
+                step();
+                *i = get<int>();
+            }
+        } else if (is_equal(gl_strips)) {
+            std::vector<int> &s = m.getPrims().strips();
+            s.resize(f.count);
+            for (std::vector<int>::iterator i = s.begin(); i != s.end(); ++i) {
+                step();
+                *i = get<int>();
+            }
+        } else if (is_equal(gl_sh_coeffs_dim)) {
+            step();
+            sh_coeffs_dim = get<unsigned int>();
+        } else if (is_equal(gl_sh_coeffs)) {
+            if (sh_coeffs_dim == 0) {
+                SCENE_WARN(sh_coeffs_dim != 0, gl_warning, gl_sh_dim_expr, gl_file, pf_parse_new_mesh, 453, gl_sh_dim_text);
+                skip(f);
+            } else {
+                m._shl._c.resize(f.count / (sh_coeffs_dim * 3));
+                for (std::vector<sh::VectorRGB>::iterator i = m._shl._c.begin(); i != m._shl._c.end(); ++i) {
+                    for (unsigned int j = 0; j != sh_coeffs_dim; j++) {
+                        step();
+                        if (j < 4)
+                            i->r.v[j] = get<float>();
+                    }
+                    for (unsigned int j = 0; j != sh_coeffs_dim; j++) {
+                        step();
+                        if (j < 4)
+                            i->g.v[j] = get<float>();
+                    }
+                    for (unsigned int j = 0; j != sh_coeffs_dim; j++) {
+                        step();
+                        if (j < 4)
+                            i->b.v[j] = get<float>();
+                    }
+                }
+                sh_coeffs_dim = 0;
+            }
+        } else
+            skip(f);
+    }
+    SCENE_ASSERT(is_equal(gl_rbrace), scene_graph_h_err, gl_braces_expr, gl_file, pf_parse_new_mesh, 511, scene_graph_h_sp);
+}
+}
 
 extern const char gl_ambient[] __asm__("D_00167554");
 extern const char gl_diffuse[] __asm__("D_0016755C");
