@@ -190,7 +190,49 @@ int menuSetNewFlowForce(int a)
 	return a;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/menu", menuGuessLastSelect);
+int strcmp(const char *, const char *);
+int menuGuessLastSelect(void)
+{
+	char from[15][32];
+	char next[16][32];
+	int i, nf, nn, j;
+	int r;
+
+	for (i = 1; i < sizeof(from) / sizeof(from[0]); i++) {
+		if (menuGetFlowName(((int *)&l_tMenuCntx)[i], (int)from[i]) < 0)
+			break;
+	}
+	nf = i;
+	if (i < 2) {
+		if (sceKernelGetGPI() & 1)
+			consPrintf("%s : FromFlow not found\n", "menuGuessLastSelect");
+		return -6;
+	}
+	for (j = 0; j < 16; j++) {
+		r = menuGetNextFlowID(j);
+		if (r < 0)
+			break;
+		menuGetFlowName(r, (int)next[j]);
+	}
+	nn = j;
+	for (i = 1; i < nf; i++) {
+		for (j = 0; j < nn; j++) {
+			if (strcmp(from[i], next[j]) == 0)
+				return j;
+		}
+	}
+	if (sceKernelGetGPI() & 1)
+		consPrintf("%s : flow not found, guess...\n", "menuGuessLastSelect");
+	for (i = 1; i < nf; i++) {
+		for (j = 0; j < nn; j++) {
+			if (strncmp(from[i], next[j], 4) == 0)
+				return j;
+		}
+	}
+	if (sceKernelGetGPI() & 1)
+		consPrintf("%s : GuessFailure\n", "menuGuessLastSelect");
+	return -6;
+}
 
 M2C_UNK *menuChgModule(void) {
     M2C_UNK *var_s0;
