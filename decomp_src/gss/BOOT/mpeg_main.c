@@ -287,6 +287,51 @@ static SceInt32 checkDecodeEnd(t_conditionCtrl *pCtrl);
 static SceInt32 checkPlayerErrCondition(t_conditionCtrl *pCtrl);
 static SceInt32 setPlayerEndCondition(t_conditionCtrl *pCtrl);
 static SceInt32 playMovie(SceMpeg *pMpeg, SceMpegRingbuffer *pRB, t_mpegStreamData *pStreamData, t_ringBuffer *pRingCtrl, t_avSyncControl *pAvSync, t_conditionCtrl *pCtrl);
+/* the Game Sharing Server build reads the header with libpsmf (copyHeader) */
+typedef struct ScePsmf { /* size 0x30 */
+    SceInt32 type;
+    SceUInt32 headerSize;
+    SceUInt32 streamSize;
+    SceInt32 groupingPeriodId;
+    SceInt32 groupId;
+    SceInt32 streamNumber;
+    void *header;
+    void *sequenceInfo;
+    void *currentGroupingPeriod;
+    void *currentGroup;
+    void *currentStream;
+    void *currentEPmap;
+} ScePsmf;
+typedef int SceMode;
+typedef long long int SceOff;
+typedef struct ScePspDateTime { /* size 0x10 */
+    unsigned short year;
+    unsigned short month;
+    unsigned short day;
+    unsigned short hour;
+    unsigned short minute;
+    unsigned short second;
+    unsigned int microsecond;
+} ScePspDateTime;
+typedef struct SceIoStat { /* size 0x58 */
+    SceMode st_mode;
+    unsigned int st_attr;
+    SceOff st_size;
+    ScePspDateTime st_ctime;
+    ScePspDateTime st_atime;
+    ScePspDateTime st_mtime;
+    unsigned int st_private[6];
+} SceIoStat;
+SceInt32 scePsmfSetPsmf(ScePsmf *psmf, const void *addr);
+SceInt32 scePsmfGetHeaderSize(ScePsmf *psmf, SceUInt32 *pHeaderSize);
+SceInt32 scePsmfGetStreamSize(ScePsmf *psmf, SceUInt32 *pStreamSize);
+SceInt32 scePsmfGetNumberOfSpecificStreams(ScePsmf *psmf, SceInt32 streamType);
+SceInt32 scePsmfVerifyPsmf(const void *addr);
+SceInt32 scePsmfQueryStreamOffset(const void *addr, SceUInt32 *offset);
+SceInt32 strFileGetStatCB(StrFile *file, SceChar8 *filepath, SceIoStat *stbuf);
+SceInt32 strFileReadCB(StrFile *file, void *buf, SceSize size);
+SceOff strFileLseek(StrFile *file, SceOff offset, SceInt32 whence);
+static SceInt32 copyHeader(const SceChar8 *filename, StrFile *pStrFile, SceUChar8 **pHeader);
 static SceInt32 readHeader(SceMpeg *pMpeg, StrFile *pStrFile, SceInt32 *pFilesize, SceInt32 *strOffset);
 static int start_mpeg_play_thread(int (*thread_func)(SceSize, void *));
 static int start_mpeg_init_thread(int (*thread_func)(SceSize, void *));
@@ -599,7 +644,76 @@ error:
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_main", readHeader);
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_main", copyHeader);
+static SceInt32 copyHeader(const SceChar8 *filename, StrFile *pStrFile, SceUChar8 **pHeader)
+{
+	SceInt32 iReadSize;
+	SceInt32 ret;
+	SceUChar8 stream_buf[2048];
+	SceIoStat stat;
+	SceUInt32 filesize;
+	SceUInt32 offset;
+
+	if (strFileLseek(pStrFile, 0, 0) < 0) {
+		ret = -1;
+		goto end;
+	}
+
+	ret = strFileGetStatCB(pStrFile, (SceChar8 *)filename, &stat);
+	if (ret != 0)
+		printf("fatal error : strFileGetStatCB() 0x%x", ret);
+	filesize = (SceUInt32)stat.st_size;
+
+	if (filesize & 0x7FF) {
+		puts("fatal error : invalid PSMF file");
+		ret = -1;
+		goto end;
+	}
+
+	iReadSize = strFileReadCB(pStrFile, stream_buf, 2048);
+	if (iReadSize < 2048) {
+		printf("fatal error : strFileRead() 0x%x\n", iReadSize);
+		ret = -1;
+		goto end;
+	}
+
+	ret = scePsmfQueryStreamOffset(stream_buf, &offset);
+	if (ret != 0) {
+		printf("fatal error : sceMpegQueryStreamOffset() 0x%x\n", ret);
+		goto end;
+	}
+	if (offset >= filesize) {
+		puts("fatal error : invalid PSMF file");
+		ret = -1;
+		goto end;
+	}
+
+	*pHeader = malloc(offset);
+	if (strFileLseek(pStrFile, 0, 0) < 0) {
+		ret = -1;
+		goto end;
+	}
+
+	iReadSize = strFileReadCB(pStrFile, *pHeader, offset);
+	if (iReadSize < (SceInt32)offset) {
+		printf("fatal error : strFileRead() 0x%x\n", iReadSize);
+		ret = -1;
+		goto end;
+	}
+
+	if (strFileLseek(pStrFile, 0, 0) < 0) {
+		puts("fatal error : strFileLseek()");
+		ret = -1;
+		goto end;
+	}
+
+	ret = scePsmfVerifyPsmf(*pHeader);
+	if (ret != 0) {
+		printf("fatal error : scePsmfVerifyPsmf() 0x%x\n", ret);
+		goto end;
+	}
+end:
+	return ret;
+}
 
 int sceKernelCreateThread(const char *name, void *entry, int prio, int stacksize, unsigned int attr, void *option);
 int sceKernelStartThread(int thid, unsigned int arglen, void *argp);
