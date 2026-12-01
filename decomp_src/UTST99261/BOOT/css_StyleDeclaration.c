@@ -1436,7 +1436,158 @@ short CSSValue_getValueType(void *arg0) {
     return M2C_FIELD(arg0, short *, 0x1C);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", CSSPrimitiveValue_getCssText);
+extern char CSSSTR_Percent[];
+extern char CSSSTR_em[];
+extern char CSSSTR_ex[];
+extern char CSSSTR_px[];
+extern char CSSSTR_cm[];
+extern char CSSSTR_mm[];
+extern char CSSSTR_in[];
+extern char CSSSTR_pt[];
+extern char CSSSTR_pc[];
+extern char CSSSTR_deg[];
+extern char CSSSTR_rad[];
+extern char CSSSTR_grad[];
+extern char CSSSTR_ms[];
+extern char CSSSTR_s[];
+extern char CSSSTR_Hz[];
+extern char CSSSTR_kHz[];
+int sprintf(char *buf, const char *fmt, ...);
+typedef struct CSSPVT {
+    short type;
+    short pad;
+    int x4;
+    union {
+        double d;
+        int i[4];
+    } u;
+} CSSPVT;
+int CSSPrimitiveValue_getCssText(CSSPVT *v)
+{
+    char buf[256];
+    void *pb;
+    int t;
+    int n;
+    char *s;
+    int r;
+
+    pb = CSS_newPoolBuf();
+    if (pb == NULL)
+        goto fail;
+    t = v->type;
+    if (t < 0x13) {
+        n = v->u.d;
+        if (n == v->u.d)
+            sprintf(buf, "%d", n);
+        else
+            sprintf(buf, "%g", v->u.d);
+        CSS_putSPoolBuf(pb, buf);
+        if (t == 2)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_Percent);
+        else if (t == 3)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_em);
+        else if (t == 4)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_ex);
+        else if (t == 5)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_px);
+        else if (t == 6)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_cm);
+        else if (t == 7)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_mm);
+        else if (t == 8)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_in);
+        else if (t == 9)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_pt);
+        else if (t == 10)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_pc);
+        else if (t == 11)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_deg);
+        else if (t == 12)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_rad);
+        else if (t == 13)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_grad);
+        else if (t == 14)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_ms);
+        else if (t == 15)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_s);
+        else if (t == 16)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_Hz);
+        else if (t == 17)
+            CSS_putsPoolBuf(pb, (int)CSSSTR_kHz);
+    } else if (t == 0x15) {
+        CSS_putsPoolBuf(pb, (int)CSSIdentNames[v->u.i[0]]);
+    } else if (t == 0x13) {
+        CSS_putSPoolBuf(pb, "\"");
+        CSS_putsPoolBuf(pb, v->u.i[0]);
+        CSS_putSPoolBuf(pb, "\"");
+    } else if (t == 0x14) {
+        CSS_putSPoolBuf(pb, "url(");
+        CSS_putsPoolBuf(pb, v->u.i[0]);
+        CSS_putSPoolBuf(pb, ")");
+    } else if (t == 0x16) {
+        CSS_putSPoolBuf(pb, "attr(");
+        CSS_putsPoolBuf(pb, v->u.i[0]);
+        CSS_putSPoolBuf(pb, ")");
+    } else if (t == 0x19) {
+        CSS_putSPoolBuf(pb, "rgb(");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[0]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ",");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[1]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ",");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[2]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ")");
+    } else if (t == 0x1A) {
+        CSS_putsPoolBuf(pb, v->u.i[0]);
+    } else if (t == 0x17) {
+        CSS_putSPoolBuf(pb, "counter(");
+        CSS_putsPoolBuf(pb, v->u.i[0]);
+        if (v->u.i[1] != 0) {
+            CSS_putSPoolBuf(pb, ",");
+            CSS_putsPoolBuf(pb, v->u.i[1]);
+        }
+        if (v->u.i[2] != 0) {
+            CSS_putSPoolBuf(pb, ",");
+            CSS_putsPoolBuf(pb, v->u.i[2]);
+        }
+        CSS_putSPoolBuf(pb, ")");
+    } else if (t == 0x18) {
+        CSS_putSPoolBuf(pb, "rect(");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[0]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ",");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[1]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ",");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[2]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ",");
+        s = (char *)CSSPrimitiveValue_getCssText((CSSPVT *)v->u.i[3]);
+        CSS_putsPoolBuf(pb, (int)s);
+        if (s != NULL)
+            MEM_free(0, (int)s);
+        CSS_putSPoolBuf(pb, ")");
+    }
+    r = CSS_getPoolBuf(pb);
+    CSS_freePoolBuf(pb);
+    return r;
+fail:
+    return 0;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
