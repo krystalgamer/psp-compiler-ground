@@ -911,7 +911,29 @@ int getMarker(JCTX *ctx) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_parser", analysisMarker);
+int analysisMarker(JCTX *ctx)
+{
+    int m;
+    int soi = 0;
+
+    do {
+        m = getMarker(ctx);
+        if (m == 0xD8)
+            soi = 1;
+        if (m == -1)
+            goto out;
+    } while (!soi);
+    do {
+        m = readMarker(ctx);
+        if (m == 0xD9 || m == 0xDA)
+            return m;
+        if (m == -1 || m == -2)
+            goto out;
+    } while (soi);
+    return -1;
+out:
+    return m;
+}
 
 int analysisScans(JCTX *ctx)
 {
