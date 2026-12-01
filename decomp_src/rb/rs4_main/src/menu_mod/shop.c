@@ -389,17 +389,104 @@ void _CardListPutDel(char *s, int i)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104450);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_0010446C);
+typedef struct { int x[32]; } TtrBlk;
+char *ttrFontInitEx();
+extern unsigned char D_00104170, D_0010418C;
+void *localeGetCntx(void);
+int ttrFontTerm();
+int _CardListPutSet(char *s, int i)
+{
+	int buf[6];
+	int a, b;
+	int dup = 0;
+	char *e;
+	SortCard *src;
+	int d;
+	char *f;
+	int n;
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104478);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104484);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104490);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_0010449C);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _CardListPutSet);
+	memset(buf, 0, 0x18);
+	e = (char *)SE(i);
+	b = 0;
+	a = 0;
+	src = (SortCard *)(e + 0x44);
+	if (*(int *)(e + 0x44)) {
+		d = (int)e + 0x58;
+		if (*(int *)(s + 8) == 0 && *(int *)(s + 0xC) == 2) {
+			char *tbl[4] = { "SINGLE_104", "SINGLE_128", "SINGLE_129", "SINGLE_130" };
+			f = ttrFontInitEx(0, resGetDatLocal(1, 0x53), tbl[i & 3], 0, 0, 0);
+			if (!f)
+				consPrintf((char *)&D_00104170, (char *)&D_0010418C, 0x6EB, "_CardListPutSet", "pTtrFont");
+			*(TtrBlk *)d = *(TtrBlk *)(f + 0x48);
+			ttrFontTerm(f);
+			f = ttrFontInitEx(0, resGetDatLocal(1, 0x53), "SINGLE_123", 0, 0, 0);
+			if (!f)
+				consPrintf((char *)&D_00104170, (char *)&D_0010418C, 0x6F1, "_CardListPutSet", "pTtrFont");
+			*(TtrBlk *)(d + 0x258) = *(TtrBlk *)(f + 0x48);
+			ttrFontTerm(f);
+			*(int *)(d + 0xB3C) = 3000;
+		} else if (*(int *)(s + 8) == 2 && src[4].kind == 0) {
+			int flag;
+			dup = salbumGetCardDupBySaveID(*(int *)(s + 0x8010), src[4].id, 0, &a, &b);
+			flag = a;
+			dup += salbumGetCardDupBySaveID(*(int *)(s + 0x8010), src[4].id, 1, &a, &b);
+			flag |= a;
+			dup += salbumGetCardDupBySaveID(*(int *)(s + 0x8010), src[4].id, 2, &a, &b);
+			flag |= a;
+			if ((dup | flag) == 0) {
+				f = ttrFontInitEx(0, resGetDatLocal(1, 0x53), "SINGLE_43", 0, 0, 0);
+				if (!f)
+					consPrintf((char *)&D_00104170, (char *)&D_0010418C, 0x704, "_CardListPutSet", "pTtrFont");
+				*(TtrBlk *)d = *(TtrBlk *)(f + 0x48);
+				*(TtrBlk *)(d + 0x258) = *(TtrBlk *)(f + 0x48);
+				ttrFontTerm(f);
+				dup = -1;
+			}
+		}
+		_TtrFontPutSet_3F420(i + 0xC3, (char *)d, 0, 0);
+		buf[0] = ' ';
+		if (*(int *)(d + 0xA78) >= 10)
+			buf[0] = *(int *)(d + 0xA78) / 10 + '0';
+		buf[1] = *(int *)(d + 0xA78) % 10 + '0';
+		if (*(int *)(s + 8) == 2 && dup < 0) {
+			int c = *(int *)((char *)localeGetCntx() + 0x88);
+			buf[2] = 0;
+			buf[0] = buf[1] = c;
+		}
+		_TtrFontPutSet_3F420(i + 0xCB, buf, 0, 0);
+		if (!(*(int *)(s + 0xC) & 1))
+			n = *(int *)(d + 0xB3C);
+		else
+			n = *(int *)(d + 0xB40);
+		if (n >= 10000) {
+			buf[0] = n / 10000 + '0';
+			n -= n / 10000 * 10000;
+		} else {
+			buf[0] = ' ';
+		}
+		if (n >= 1000 || buf[0] != ' ') {
+			buf[1] = n / 1000 + '0';
+			n -= n / 1000 * 1000;
+		} else {
+			buf[1] = buf[0];
+		}
+		buf[2] = n / 100 + '0';
+		n -= n / 100 * 100;
+		buf[3] = n / 10 + '0';
+		buf[4] = n % 10 + '0';
+		if (*(int *)(s + 8) == 0 && *(int *)(d + 0xB40) == 0 && (*(int *)(s + 0xC) & 1)) {
+			int c = *(int *)((char *)localeGetCntx() + 0x80);
+			buf[4] = 0;
+			buf[0] = buf[1] = buf[2] = buf[3] = c;
+		}
+		_TtrFontPutSet_3F420(i + 0xD3, buf, 0, 0);
+		if (*(int *)(s + 8) == 0 && *(int *)(s + 0xC) == 2)
+			_AniFrameSet(*(int *)(s + (i + (signed char)s[0x34]) * 4 + 0x802C), 3);
+		else
+			_AniFrameSet(*(int *)(s + (i + (signed char)s[0x34]) * 4 + 0x802C), src[4].kind);
+	}
+	return 0;
+}
 
 int salbumCalcCardNumBySaveID(int, int, int, int);
 int _DeckCheck(int saveid, int kind);
@@ -561,12 +648,6 @@ int _BarPutPosSet(void *arg0) {
 int _WinPutSet(void) {
     return 0;
 }
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001044BC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001044C8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001044D4);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_001044E0);
 
@@ -864,7 +945,7 @@ int _WinPutSetWorkCardPack(TaskH *t, char *s, int idx)
 	return 0;
 }
 
-extern unsigned char D_00104170, D_0010418C, D_001044BC;
+extern unsigned char D_00104170, D_0010418C;
 int **ttrFontInit(int, int, void *, int, void *);
 int ttrFontTerm(int **);
 int _TtrFontPutSet_3F420(int dat, int x, char *str, int y)
@@ -896,7 +977,7 @@ int _TtrFontPutSet_3F420(int dat, int x, char *str, int y)
 	t = resGetDatLocal(1, dat);
 	f = ttrFontInit(t, resGetDatLocal(1, fid), str, b, prm);
 	if (f == 0)
-		consPrintf(&D_00104170, &D_0010418C, 0xAD3, "_TtrFontPutSet", &D_001044BC);
+		consPrintf(&D_00104170, &D_0010418C, 0xAD3, "_TtrFontPutSet", "pTtrFont");
 	ttrFontTerm(f);
 	return 0;
 }
