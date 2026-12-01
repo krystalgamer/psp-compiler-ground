@@ -217,7 +217,116 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/text", D_000FB4DC);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/text", D_000FB4E4);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/text", textCheckCode);
+int sceKernelGetGPI(void);
+extern unsigned char D_000FB418;
+extern char D_000FB3EC[];
+typedef struct { int (*get)(void *, void **); char *name; } TextFunc;
+extern TextFunc D_00111018[];
+extern unsigned char D_000FB504, D_000FB510, D_000FB52C, D_000FB53C, D_000FB554, D_000FB570, D_000FB580, D_000FB598;
+extern unsigned char D_000FB5B4, D_000FB5C8, D_000FB5D8, D_000FB5E0, D_000FB5E4, D_000FB5E8;
+int textCheckCode(unsigned char *text, int size, int code, void **data, int *dsize, int *num)
+{
+	int end;
+	int c;
+	int n;
+	unsigned char *p, *cur, *tail;
+	void *next;
+	int len, ch;
+
+	c = code > 0 ? code : 0;
+	n = 0;
+	end = code > -1 ? code + 1 : 5;
+
+	consPrintf(D_000FB3EC, "textCheckCode");
+	if (!text) consPrintf(&D_000FB428, &D_000FB408, 0x241, "textCheckCode", &D_000FB4FC);
+	for (; c < end; c++) {
+		p = text;
+		next = text;
+		cur = text;
+		tail = text + size;
+		len = size;
+		switch (c) {
+		case 2:
+			if (text[0] == 0xEF && text[1] == 0xBB && text[2] == 0xBF) {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB504);
+				p += 3;
+				len -= 3;
+			} else {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB510);
+			}
+			cur = p;
+			next = p;
+			break;
+		case 3:
+			if (text[0] == 0xFE && text[1] == 0xFF) {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB52C);
+				p += 2;
+				len -= 2;
+				cur = p;
+				next = p;
+			} else if (text[0] == 0xFF && text[1] == 0xFE) {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB53C);
+				next = NULL;
+			} else {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB554);
+				cur = text;
+				next = text;
+			}
+			break;
+		case 4:
+			if (text[0] == 0xFF && text[1] == 0xFE) {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB570);
+				p += 2;
+				len -= 2;
+				cur = p;
+				next = p;
+			} else if (text[0] == 0xFE && text[1] == 0xFF) {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB580);
+				next = NULL;
+			} else {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB598);
+				cur = text;
+				next = text;
+			}
+			break;
+		}
+		n = 0;
+		while (next && (unsigned char *)next < tail) {
+			ch = D_00111018[c].get(cur, &next);
+			if (ch < 0) {
+				if (sceKernelGetGPI() & 1) consPrintf(&D_000FB5B4, D_00111018[c].name, cur, ch);
+				next = NULL;
+				break;
+			}
+			if ((unsigned int)ch < 0x20) {
+				if (ch == 0x1A) break;
+				if (ch != '\n' && ch != '\r' && ch != '\t') {
+					if (sceKernelGetGPI() & 1) consPrintf(&D_000FB5C8, cur, ch);
+					c = -1;
+					next = tail;
+					break;
+				}
+			}
+			cur = next;
+			n++;
+		}
+		if (c == -1) {
+			if (sceKernelGetGPI() & 1) consPrintf(&D_000FB5D8);
+		} else {
+			if (sceKernelGetGPI() & 1) consPrintf(&D_000FB5E8, D_00111018[c].name, next == tail ? &D_000FB5E0 : &D_000FB5E4);
+		}
+		if (next == tail) {
+			if (data) *data = p;
+			if (dsize) *dsize = len;
+			break;
+		}
+	}
+	if (num) {
+		*num = n;
+		if (sceKernelGetGPI() & 1) consPrintf(&D_000FB418, n);
+	}
+	return c;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/lib/text", D_000FB4FC);
 
