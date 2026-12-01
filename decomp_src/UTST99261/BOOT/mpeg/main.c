@@ -302,8 +302,6 @@ static SceInt32 startCheck(t_avSyncControl *pAvSync, t_ringBuffer *pRingCtrl)
 	return ret;
 }
 
-#ifdef NON_MATCHING
-/* the original keeps &dispbuf in s3 across the final decode loop */
 static SceInt32 playMovie(SceMpeg *pMpeg, SceMpegRingbuffer *pRB, t_mpegStreamData *pStreamData, t_ringBuffer *pRingCtrl, t_avSyncControl *pAvSync)
 {
 	SceVoid *atracBody;
@@ -387,23 +385,25 @@ static SceInt32 playMovie(SceMpeg *pMpeg, SceMpegRingbuffer *pRB, t_mpegStreamDa
 	read_setDemuxEnd(pRingCtrl);
 	if (audioFlag)
 		soundbuf_setDemuxEnd(pAvSync->pSound);
-	while (dispbuf_getDrawbuf(pAvSync->pDisp, &pVideoBuf) <= 0)
-		dispbuf_decode_sleep(pAvSync->pDisp);
-	dispbuf[0] = pVideoBuf;
-	{
-		SceInt32 stop;
+	for (;;) {
+		if (dispbuf_getDrawbuf(pAvSync->pDisp, &pVideoBuf) > 0) {
+			SceInt32 stop;
 
-		stop = sceMpegAvcDecodeStop(pMpeg, 512, dispbuf, &rgbNum);
-		if (stop != 0) {
-			printf("fatal error : sceMpegGetAvcDecodeStop() 0x%x\n", stop);
-			ret = stop;
-			goto term;
+			dispbuf[0] = pVideoBuf;
+			stop = sceMpegAvcDecodeStop(pMpeg, 512, dispbuf, &rgbNum);
+			if (stop != 0) {
+				printf("fatal error : sceMpegGetAvcDecodeStop() 0x%x\n", stop);
+				ret = stop;
+				goto term;
+			}
+			if (rgbNum > 0) {
+				avsync_video_getPts(pAvSync, &pts);
+				dispbuf_setPts(pAvSync->pDisp, pts);
+				dispbuf_dataSet(pAvSync->pDisp);
+			}
+			break;
 		}
-	}
-	if (rgbNum > 0) {
-		avsync_video_getPts(pAvSync, &pts);
-		dispbuf_setPts(pAvSync->pDisp, pts);
-		dispbuf_dataSet(pAvSync->pDisp);
+		dispbuf_decode_sleep(pAvSync->pDisp);
 	}
 	dispbuf_setMode(pAvSync->pDisp, 0xFF);
 	return ret;
@@ -414,9 +414,6 @@ term:
 	dispbuf_setMode(pAvSync->pDisp, 0xFF);
 	return ret;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mpeg/main", playMovie);
-#endif
 
 static SceInt32 readHeader(SceMpeg *pMpeg, StrFile *pStrFile, SceInt32 *pFilesize, SceInt32 *strOffset)
 {
