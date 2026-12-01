@@ -199,7 +199,45 @@ void _i3dAsmMotOpt(int *pOpt, char *s)
 		consPrintf(&D_000FCE38);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dAsmMot);
+int I3mRoot__Unpack(void *);
+int I3mRoot__Get_nNode(void *);
+char *I3mRoot__GetNodeName(void *, unsigned short);
+int strncmp(const char *, const char *, unsigned int);
+void _i3dAsmMotOpt(int *, char *);
+int i3dAsmMot(void *arg0, char *buf)
+{
+	int *h;
+	void *root;
+	int n, i;
+	char *name;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCDE0, "i3dAsmMot");
+	}
+	if (M2C_FIELD(arg0, unsigned char *, 0x19) != 2) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x1C3, "i3dAsmMot", &D_000FCDF4);
+	}
+	h = (int *)(((int)buf + 15) & ~15);
+	h[0] = 0x111;
+	buf = (char *)(h + 4);
+	root = (void *)M2C_FIELD(arg0, int *, 0);
+	M2C_FIELD(arg0, int **, 0x10) = h;
+	if (I3mRoot__Unpack(root) != 0) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x1D0, "i3dAsmMot", &D_000FCDB0);
+	}
+	n = I3mRoot__Get_nNode(root);
+	for (i = 0; i < n; i++) {
+		name = I3mRoot__GetNodeName(root, i);
+		if (strncmp(name, "ExOpt_", 6) == 0) {
+			_i3dAsmMotOpt(h, name + 6);
+			break;
+		}
+	}
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCE38);
+	}
+	return (int)buf;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
