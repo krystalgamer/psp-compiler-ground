@@ -176,11 +176,42 @@ int I3dcs_IsIntersectSphereOBBA(const float *sph, const float *ext, const float 
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3dcs_obb", I3dcs_IsIntersectOBBOBBA);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3dcs_obb", Clip);
+int Clip(float *t0, float *t1, float d, float n)
+{
+	if (d > 0.0f) {
+		if (d * *t1 < n)
+			return 0;
+		if (d * *t0 < n) {
+			*t0 = n / d;
+			return 0x101;
+		}
+		return 0x100;
+	} else if (d < 0.0f) {
+		if (d * *t0 < n)
+			return 0;
+		if (d * *t1 < n) {
+			*t1 = n / d;
+			return 0x110;
+		}
+		return 0x100;
+	}
+	return n <= 0.0f;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3dcs_obb", BoxClipCheckA);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3dcs_obb", GetIntersectOBBSubA);
+int BoxClipCheckA();
+int GetIntersectOBBSubA(const float *o, const float *d, const float *e, const float *b, float *t0, float *t1)
+{
+	float v[4] __attribute__((aligned(16)));
+	float po[4] __attribute__((aligned(16)));
+	float pd[4] __attribute__((aligned(16)));
+
+	I3dVecSubA(v, o, b + 12);
+	I3dcsSub_ProjectVectorXYZA(pd, b, d);
+	I3dcsSub_ProjectVectorXYZA(po, b, v);
+	return BoxClipCheckA(po, pd, e, t0, t1);
+}
 
 extern const float D_00109BDC, D_00109BE0;
 int GetIntersectOBBSubA();

@@ -652,7 +652,29 @@ char *sgxResFindWaveMarker(int id, int idx, int *num) {
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxres", RoundWavePos);
+typedef struct { char pad0[0xA]; signed char loop; char pad1[0x15]; int size; int ls; int le; } SgxWaveT;
+int RoundWavePos(void *wv, long long pos)
+{
+    SgxWaveT *w = wv;
+    int ls = w->ls;
+    int le = w->le;
+    int size = w->size;
+    int len, n;
+
+    if (ls >= 0 && le >= 0 && ls < le) {
+        n = w->loop;
+        len = le - ls;
+        if (pos >= le) {
+            if (n == 0 || (n > 0 && pos < le + (long long)len * n))
+                pos = ls + (pos - ls) % len;
+            else
+                pos = le + (pos - (long long)len * (n + 1));
+        }
+    } else {
+        pos = (pos < size) ? pos : size;
+    }
+    return pos;
+}
 
 int sgxResRoundWavePos(int id, int idx, long long pos) {
     void *w = sgxResFindWave(id, idx, 0);
