@@ -308,15 +308,83 @@ int _ShopDeck2OmakaseSet(char *w)
 #undef SDO_LIST
 #undef SDO_DECK
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopPutSet);
+typedef struct { int y; ShopCard card; char data[0xB74 - 0x58]; } ShopItem;
+typedef struct { char pad[0x44]; int active; int idx; int dup; ShopItem it; } ShopEnt;
+typedef struct { int f0[3]; ShopCard *list; int album; int f14; int task; int busy; int sel; int f24; } ShopSubP;
+#define SE(i) ((ShopEnt *)((i) * 0xB74 + (int)s))
+#define WP ((ShopSubP *)(s + 0x8000))
+void _CardListPutDel(char *s, int i);
+int _CardListPutSet(char *s, int i);
+void cardlistGetOneBySaveID();
+int _ShopPutSet(char *s, int dir)
+{
+	int top = *(int *)(s + 0x14) - *(int *)(s + 0x18);
+	int i;
+	int dupa, dupb;
 
-void _CardListPutDel(int unused, char *p)
+	if (dir == 0) {
+		*(int *)(s + 0x2C) = 7;
+		*(int *)(s + 0x28) = 0;
+		for (i = 0; i < 8; i++) {
+			ShopEnt *e = SE(i);
+			ShopItem *it = &e->it;
+			e->active = 1;
+			it->y = -(i * 20);
+			e->idx = i;
+			e->dup = 0;
+			if (i < *(int *)(s + 0x10)) {
+				if (i < 7) {
+					it->card.kind = WP->list[top + i].kind;
+					it->card.id = WP->list[top + i].id;
+					cardlistGetOneBySaveID(it->data, it->card.id);
+				} else {
+					e->active = 0;
+				}
+				{
+					ShopItem *it = &SE(i)->it;
+					salbumGetCardDupBySaveID(WP->album, it->card.id, it->card.kind, &dupa, &dupb);
+				}
+				if (WP->f24 != 0 && dupb != 0)
+					SE(i)->dup = 1;
+				_CardListPutSet(s, i);
+			} else {
+				e->active = 0;
+				_CardListPutDel(s, i);
+			}
+		}
+	} else {
+		SE(*(int *)(s + 0x2C))->active = 1;
+		SE(*(int *)(s + 0x2C))->dup = 0;
+		top = *(int *)(s + 0x14) + *(int *)(s + 0x18);
+		SE(*(int *)(s + 0x2C))->it.card.kind = WP->list[top].kind;
+		SE(*(int *)(s + 0x2C))->it.card.id = WP->list[top].id;
+		cardlistGetOneBySaveID(SE(*(int *)(s + 0x2C))->it.data, SE(*(int *)(s + 0x2C))->it.card.id);
+		{
+			ShopItem *it = &SE(*(int *)(s + 0x2C))->it;
+			salbumGetCardDupBySaveID(WP->album, it->card.id, it->card.kind, &dupa, &dupb);
+		}
+		if (WP->f24 != 0 && dupb != 0)
+			SE(*(int *)(s + 0x2C))->dup = 1;
+		_CardListPutSet(s, *(int *)(s + 0x2C));
+		SE(*(int *)(s + 0x28))->active = 0;
+		*(int *)(s + 0x28) += dir;
+		if (*(int *)(s + 0x28) < 0)
+			*(int *)(s + 0x28) = 7;
+		if (*(int *)(s + 0x28) >= 8)
+			*(int *)(s + 0x28) = 0;
+		*(int *)(s + 0x2C) = (*(int *)(s + 0x28) + 7) % 8;
+	}
+	_BarPutPosSet(s);
+	return 0;
+}
+
+void _CardListPutDel(char *s, int i)
 {
 	char buf[0x18];
 	memset(buf, 0, 0x18);
-	_TtrFontPutSet_3F420(p + 0xC3, buf, 0, 0);
-	_TtrFontPutSet_3F420(p + 0xCB, buf, 0, 0);
-	_TtrFontPutSet_3F420(p + 0xD3, buf, 0, 0);
+	_TtrFontPutSet_3F420(i + 0xC3, buf, 0, 0);
+	_TtrFontPutSet_3F420(i + 0xCB, buf, 0, 0);
+	_TtrFontPutSet_3F420(i + 0xD3, buf, 0, 0);
 }
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104450);
