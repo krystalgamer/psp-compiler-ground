@@ -64,6 +64,7 @@ cst4 0xFE260-0xFE2C8 src/app/particle
 0x22F6C src_script__prog_name_game 1.9.2           src/script/_prog_name_game.c
 0x23118 src_script__prog_name_tgs 1.9.2           src/script/_prog_name_tgs.c
 0x23400 src_script_actor 1.9.2           src/script/actor.c
+cst4 0xFF22C-0xFF2BC src/script/actor
 0x2659C src_script_effect 1.9.2           src/script/effect.c
 0x269C0 src_script_event 1.9.2           src/script/event.c
 0x26ECC src_script_net   1.9.2           src/script/net.c

@@ -58,17 +58,426 @@ int ActorGetTask(void *s, int idx)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", ActorGetVariable);
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEB44);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEB58);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEB60);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEB74);
+extern unsigned char D_000FEB44, D_000FEB58, D_000FEB60, D_000FEC6C;
+float i3dCollisionGetSize(void *);
+void drawPrintf(const void *, ...);
+float ActorGetVariable(void *s, int n, int idx)
+{
+	float ret = 0.0f;
+	void *t = (void *)ActorGetTask(s, n);
+	if (t != NULL) {
+		void *p = M2C_FIELD(t, void **, 0x38);
+		if (idx < 53) {
+			switch (idx) {
+		case 0:
+			ret = M2C_FIELD(p, float *, 0x60);
+			break;
+		case 1:
+			ret = -M2C_FIELD(p, float *, 0x60);
+			break;
+		case 2:
+			ret = M2C_FIELD(p, float *, 0x64);
+			break;
+		case 3:
+			ret = -M2C_FIELD(p, float *, 0x64);
+			break;
+		case 4:
+			ret = M2C_FIELD(p, float *, 0x68);
+			break;
+		case 5:
+			ret = -M2C_FIELD(p, float *, 0x68);
+			break;
+		case 6:
+			ret = M2C_FIELD(p, float *, 0x40);
+			break;
+		case 7:
+			ret = -M2C_FIELD(p, float *, 0x40);
+			break;
+		case 8:
+			ret = M2C_FIELD(p, float *, 0x48);
+			break;
+		case 9:
+			ret = -M2C_FIELD(p, float *, 0x48);
+			break;
+		case 10:
+			ret = M2C_FIELD(p, float *, 0x44);
+			break;
+		case 11:
+			ret = -M2C_FIELD(p, float *, 0x44);
+			break;
+		case 12:
+			ret = M2C_FIELD(t, float *, 0xC0);
+			break;
+		case 13:
+			ret = M2C_FIELD(t, float *, 0xC4);
+			break;
+		case 14:
+			ret = M2C_FIELD(t, float *, 0xC8);
+			break;
+		case 15:
+			ret = M2C_FIELD(p, float *, 0x5C);
+			break;
+		case 16:
+			ret = M2C_FIELD(p, float *, 0x54);
+			break;
+		case 17:
+			ret = -M2C_FIELD(p, float *, 0x54);
+			break;
+		case 18:
+			ret = -M2C_FIELD(p, float *, 0x50);
+			break;
+		case 19:
+			ret = M2C_FIELD(p, float *, 0x50);
+			break;
+		case 20:
+			ret = -M2C_FIELD(p, float *, 0x58);
+			break;
+		case 21:
+			ret = M2C_FIELD(p, float *, 0x58);
+			break;
+		case 22:
+			ret = M2C_FIELD(p, float *, 0x30);
+			break;
+		case 23:
+			ret = -M2C_FIELD(p, float *, 0x30);
+			break;
+		case 24:
+			ret = -M2C_FIELD(p, float *, 0x38);
+			break;
+		case 25:
+			ret = M2C_FIELD(p, float *, 0x38);
+			break;
+		case 26:
+			ret = M2C_FIELD(p, float *, 0x34);
+			break;
+		case 27:
+			ret = -M2C_FIELD(p, float *, 0x34);
+			break;
+		case 28:
+			ret = M2C_FIELD(p, float *, 0x20);
+			break;
+		case 29:
+			ret = M2C_FIELD(p, float *, 0x24);
+			break;
+		case 30:
+			ret = M2C_FIELD(p, float *, 0x28);
+			break;
+		case 31:
+			ret = M2C_FIELD(p, float *, 0x20) * 57.29578f;
+			break;
+		case 32:
+			ret = M2C_FIELD(p, float *, 0x24) * 57.29578f;
+			break;
+		case 33:
+			ret = M2C_FIELD(p, float *, 0x28) * 57.29578f;
+			break;
+		case 34:
+			ret = M2C_FIELD(t, float *, 0x70);
+			break;
+		case 35:
+			ret = M2C_FIELD(t, float *, 0x74);
+			break;
+		case 36:
+			ret = M2C_FIELD(t, float *, 0x78);
+			break;
+		case 37:
+			ret = M2C_FIELD(t, float *, 0x7C);
+			break;
+		case 38:
+			ret = M2C_FIELD(t, float *, 0x60);
+			break;
+		case 39:
+			ret = M2C_FIELD(t, float *, 0x64);
+			break;
+		case 40:
+			ret = M2C_FIELD(t, float *, 0x68);
+			break;
+		case 41:
+			ret = i3dCollisionGetSize(M2C_FIELD(p, void **, 0xFC));
+			break;
+		case 42:
+			ret = M2C_FIELD(p, int *, 0x8);
+			break;
+		case 43:
+			ret = 1.0f / (M2C_FIELD(p, float *, 0x18) * 59.94f);
+			break;
+		case 44:
+			ret = M2C_FIELD(p, float *, 0x1C) * 59.94f;
+			break;
+		case 45:
+			ret = M2C_FIELD(p, float *, 0x14);
+			break;
+		case 46:
+			ret = M2C_FIELD(t, float *, 0x80);
+			break;
+		case 47:
+			ret = M2C_FIELD(p, int *, 0x4);
+			break;
+		case 48:
+			ret = M2C_FIELD(t, unsigned short *, 0x40);
+			break;
+		case 49:
+			ret = M2C_FIELD(t, short *, 0x42);
+			break;
+		case 50:
+			if (M2C_FIELD(p, void **, 0xF0) != NULL)
+				ret = M2C_FIELD(M2C_FIELD(p, void **, 0xF0), unsigned short *, 0x40);
+			else
+				ret = -1.0f;
+			break;
+		case 51:
+			switch (M2C_FIELD(t, unsigned char *, 0x24)) {
+			default:
+				if (M2C_FIELD(t, unsigned char *, 0x24) >= 13)
+					ret = M2C_FIELD(t, unsigned char *, 0x24) - 8;
+				else
+					consPrintf(&D_000FEAB4, &D_000FEA94, 0x11C, &D_000FEB44, &D_000FEB58);
+				break;
+			case 3:
+				ret = 0.0f;
+				break;
+			case 5:
+				ret = 1.0f;
+				break;
+			case 7:
+				ret = 2.0f;
+				break;
+			case 9:
+				ret = 3.0f;
+				break;
+			case 11:
+				ret = 4.0f;
+				break;
+			}
+			break;
+		case 52:
+			ret = (M2C_FIELD(t, unsigned int *, 0x84) >> 8) & 3;
+			break;
+		default:
+				drawPrintf(&D_000FEB60, &D_000FEB44, idx);
+				break;
+			}
+		} else {
+			float *v = M2C_FIELD(p, float **, 0x180);
+			int i = idx - 53;
+			if (v != NULL && i < M2C_FIELD(s, int *, 0x78))
+				ret = v[i];
+			else
+				drawPrintf(&D_000FEB60, &D_000FEB44, idx);
+		}
+	}
+	return ret;
+}
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEC48);
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEC6C);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", ActorSetVariable);
+typedef struct { unsigned int a : 8; unsigned int b : 2; unsigned int c : 22; } ActBits;
+void i3dCollisionSetSize(void *, float);
+#define D2R 0.017453292f
+#define FPS 59.94f
+#define CLAMP01(r, x) { float x_ = (x) > 0.0f ? (x) : 0.0f; if (!(x_ < 1.0f)) x_ = 1.0f; r = x_; }
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+int ActorSetVariable(void *s, int n, int idx, float v)
+{
+	void *t = (void *)ActorGetTask(s, n);
+	if (t != NULL) {
+		void *p = M2C_FIELD(t, void **, 0x38);
+		if (idx < 53) {
+			switch (idx) {
+		case 0:
+			M2C_FIELD(p, float *, 0x60) = v;
+			break;
+		case 1:
+			M2C_FIELD(p, float *, 0x60) = -v;
+			break;
+		case 2:
+			M2C_FIELD(p, float *, 0x64) = v;
+			break;
+		case 3:
+			M2C_FIELD(p, float *, 0x64) = -v;
+			break;
+		case 4:
+			M2C_FIELD(p, float *, 0x68) = v;
+			break;
+		case 5:
+			M2C_FIELD(p, float *, 0x68) = -v;
+			break;
+		case 6:
+			M2C_FIELD(p, float *, 0x40) = v;
+			break;
+		case 7:
+			M2C_FIELD(p, float *, 0x40) = -v;
+			break;
+		case 8:
+			M2C_FIELD(p, float *, 0x48) = v;
+			break;
+		case 9:
+			M2C_FIELD(p, float *, 0x48) = -v;
+			break;
+		case 10:
+			M2C_FIELD(p, float *, 0x44) = v;
+			break;
+		case 11:
+			M2C_FIELD(p, float *, 0x44) = -v;
+			break;
+		case 12:
+			M2C_FIELD(t, float *, 0xC0) = v;
+			break;
+		case 13:
+			M2C_FIELD(t, float *, 0xC4) = v;
+			break;
+		case 14:
+			M2C_FIELD(t, float *, 0xC8) = v;
+			break;
+		case 15:
+			M2C_FIELD(p, float *, 0x5C) = v;
+			break;
+		case 16:
+			M2C_FIELD(p, float *, 0x54) = v;
+			break;
+		case 17:
+			M2C_FIELD(p, float *, 0x54) = -v;
+			break;
+		case 18:
+			M2C_FIELD(p, float *, 0x50) = -v;
+			break;
+		case 19:
+			M2C_FIELD(p, float *, 0x50) = v;
+			break;
+		case 20:
+			M2C_FIELD(p, float *, 0x58) = -v;
+			break;
+		case 21:
+			M2C_FIELD(p, float *, 0x58) = v;
+			break;
+		case 22:
+			M2C_FIELD(p, float *, 0x30) = v; M2C_FIELD(p, float *, 0x3C) = 1.0f;
+			break;
+		case 23:
+			M2C_FIELD(p, float *, 0x30) = -v; M2C_FIELD(p, float *, 0x3C) = 1.0f;
+			break;
+		case 24:
+			M2C_FIELD(p, float *, 0x38) = -v; M2C_FIELD(p, float *, 0x3C) = 1.0f;
+			break;
+		case 25:
+			M2C_FIELD(p, float *, 0x38) = v; M2C_FIELD(p, float *, 0x3C) = 1.0f;
+			break;
+		case 26:
+			M2C_FIELD(p, float *, 0x34) = v; M2C_FIELD(p, float *, 0x3C) = 1.0f;
+			break;
+		case 27:
+			M2C_FIELD(p, float *, 0x34) = -v; M2C_FIELD(p, float *, 0x3C) = 1.0f;
+			break;
+		case 28:
+			M2C_FIELD(p, float *, 0x20) = v; M2C_FIELD(p, float *, 0x2C) = 1.0f;
+			break;
+		case 29:
+			M2C_FIELD(p, float *, 0x24) = v; M2C_FIELD(p, float *, 0x2C) = 1.0f;
+			break;
+		case 30:
+			M2C_FIELD(p, float *, 0x28) = v; M2C_FIELD(p, float *, 0x2C) = 1.0f;
+			break;
+		case 31:
+			M2C_FIELD(p, float *, 0x20) = v * D2R; M2C_FIELD(p, float *, 0x2C) = 1.0f;
+			break;
+		case 32:
+			M2C_FIELD(p, float *, 0x24) = v * D2R; M2C_FIELD(p, float *, 0x2C) = 1.0f;
+			break;
+		case 33:
+			M2C_FIELD(p, float *, 0x28) = v * D2R; M2C_FIELD(p, float *, 0x2C) = 1.0f;
+			break;
+		case 34:
+			CLAMP01(M2C_FIELD(t, float *, 0x70), v);
+			break;
+		case 35:
+			CLAMP01(M2C_FIELD(t, float *, 0x74), v);
+			break;
+		case 36:
+			CLAMP01(M2C_FIELD(t, float *, 0x78), v);
+			break;
+		case 37:
+			CLAMP01(M2C_FIELD(t, float *, 0x7C), v);
+			break;
+		case 38:
+			M2C_FIELD(t, float *, 0x60) = v;
+			break;
+		case 39:
+			M2C_FIELD(t, float *, 0x64) = v;
+			break;
+		case 40:
+			M2C_FIELD(t, float *, 0x68) = v;
+			break;
+		case 41:
+			i3dCollisionSetSize(M2C_FIELD(p, void **, 0xFC), v);
+			break;
+		case 42:
+			break;
+		case 43:
+			if (v != 0.0f) M2C_FIELD(p, float *, 0x18) = 1.0f / v / FPS; else M2C_FIELD(p, float *, 0x18) = 1.0f;
+			break;
+		case 44:
+			M2C_FIELD(p, float *, 0x1C) = v / FPS;
+			break;
+		case 45:
+			M2C_FIELD(p, float *, 0x14) = v;
+			break;
+		case 46:
+			M2C_FIELD(t, float *, 0x80) = v;
+			break;
+		case 47:
+			break;
+		case 48:
+			break;
+		case 49:
+			break;
+		case 50:
+			break;
+		case 51:
+			{
+			int k = v;
+			int b;
+			switch (k) {
+			default:
+				if (v < 0.0f || 255.0f < v) {
+					consPrintf(&D_000FEAB4, &D_000FEA94, 0x1A2, &D_000FEC6C, &D_000FEB58);
+					return 1;
+				}
+				b = k + 8;
+				break;
+			case 0: b = 3; break;
+			case 1: b = 5; break;
+			case 2: b = 7; break;
+			case 3: b = 9; break;
+			case 4: b = 11; break;
+			}
+			M2C_FIELD(t, unsigned char *, 0x24) = b;
+			}
+			break;
+		case 52:
+			M2C_FIELD(t, ActBits *, 0x84).b = v;
+			break;
+		default:
+				drawPrintf(&D_000FEB60, &D_000FEC6C, idx);
+				break;
+			}
+		} else {
+			float *f = M2C_FIELD(p, float **, 0x180);
+			int i = idx - 53;
+			if (f != NULL && i < M2C_FIELD(s, int *, 0x78))
+				f[i] = v;
+			else
+				drawPrintf(&D_000FEB60, &D_000FEC6C, idx);
+		}
+	}
+	return 1;
+}
 
 int rsvKeyState(void *p, int k);
 int ActorRecvMotion(char *a, char *name)
@@ -127,7 +536,6 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEDAC);
 #ifndef FALSE
 #define FALSE 0
 #endif
-extern const float D_000FF25C, D_000FF260, D_000FF264, D_000FF268, D_000FF26C;
 extern char *D_00112390[];
 extern unsigned char D_000FEB58;
 float tanf(float);
@@ -146,10 +554,10 @@ int ActorCameraMove(AcmTask *Tp)
 	float mat[4][4];
 	AcmMdl *m = *Tp->mdl;
 	void *root = m->root;
-	float nearz = D_000FF25C;
-	float farz = D_000FF260;
-	float aspect = D_000FF264;
-	float fov = D_000FF268;
+	float nearz = 1.0f;
+	float farz = 20000.0f;
+	float aspect = 1.7647059f;
+	float fov = 0.78539819f;
 	float w, h;
 	unsigned int i;
 	int n;
@@ -186,7 +594,7 @@ int ActorCameraMove(AcmTask *Tp)
 			break;
 		}
 	}
-	w = nearz * tanf(fov * D_000FF26C);
+	w = nearz * tanf(fov * 0.5f);
 	h = w * aspect;
 	cam[0] = nearz;
 	cam[1] = farz;
@@ -209,7 +617,6 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEDF4);
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEE00);
 
 extern char *D_001123A8[];
-extern const float D_000FF270, D_000FF274, D_000FF278, D_000FF27C, D_000FF280;
 void *_memAllocZero(int, const void *, int);
 typedef struct { void **mdl; char pad4[0x164 - 4]; int type; float *param; } AliTask;
 int ActorLightInit(AliTask *Tp)
@@ -236,11 +643,11 @@ int ActorLightInit(AliTask *Tp)
 			consPrintf(&D_000FEAB4, &D_000FEA94, 0x284, "ActorLightInit", "pParam");
 		Tp->param = p;
 		p[0] = 0;
-		p[1] = D_000FF270;
+		p[1] = -1.0f;
 		p[2] = 0;
-		p[4] = D_000FF274;
-		p[5] = D_000FF274;
-		p[6] = D_000FF274;
+		p[4] = 1.0f;
+		p[5] = 1.0f;
+		p[6] = 1.0f;
 		p[7] = 0;
 		return 1;
 	case 1:
@@ -249,11 +656,11 @@ int ActorLightInit(AliTask *Tp)
 			consPrintf(&D_000FEAB4, &D_000FEA94, 0x293, "ActorLightInit", "pParam");
 		Tp->param = p;
 		p[0] = 0;
-		p[1] = D_000FF270;
+		p[1] = -1.0f;
 		p[2] = 0;
-		p[4] = D_000FF274;
-		p[5] = D_000FF274;
-		p[6] = D_000FF274;
+		p[4] = 1.0f;
+		p[5] = 1.0f;
+		p[6] = 1.0f;
 		p[7] = 0;
 		return 1;
 	case 2:
@@ -262,27 +669,27 @@ int ActorLightInit(AliTask *Tp)
 			consPrintf(&D_000FEAB4, &D_000FEA94, 0x2A2, "ActorLightInit", "pParam");
 		Tp->param = p;
 		p[0] = 0;
-		p[1] = D_000FF270;
+		p[1] = -1.0f;
 		p[2] = 0;
 		p[4] = 0;
-		p[5] = D_000FF270;
+		p[5] = -1.0f;
 		p[6] = 0;
-		p[8] = D_000FF274;
-		p[9] = D_000FF274;
-		p[10] = D_000FF274;
+		p[8] = 1.0f;
+		p[9] = 1.0f;
+		p[10] = 1.0f;
 		p[11] = 0;
-		p[12] = D_000FF278;
-		p[13] = D_000FF27C;
+		p[12] = 0.52359878f;
+		p[13] = 0.78539819f;
 		return 1;
 	case 3:
 		p = _memAllocZero(0x10, &D_000FEA94, 0x2B7);
 		if (!p)
 			consPrintf(&D_000FEAB4, &D_000FEA94, 0x2B8, "ActorLightInit", "pParam");
 		Tp->param = p;
-		p[0] = D_000FF280;
-		p[1] = D_000FF280;
-		p[2] = D_000FF280;
-		p[3] = D_000FF274;
+		p[0] = 0.5f;
+		p[1] = 0.5f;
+		p[2] = 0.5f;
+		p[3] = 1.0f;
 		return 1;
 	}
 	return 0;
@@ -297,7 +704,6 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEE54);
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FEE58);
 
 extern char *D_001123B8[];
-extern const float D_000FF284, D_000FF288;
 void copRotVec(void *, void *, void *);
 void *i3dTask_Light();
 typedef struct { void *root; char *node; } AlmMdl;
@@ -413,7 +819,7 @@ int ActorLightMove(AlmTask *Tp)
 		q[0] = p[0];
 		q[1] = p[1];
 		q[2] = p[2];
-		r = a[0] == 0.0f ? D_000FF284 : a[0];
+		r = a[0] == 0.0f ? 16777215.0f : a[0];
 		a[0] = r;
 		q[4] = c[0] * (r * r);
 		q[5] = c[1] * (r * r);
@@ -430,13 +836,13 @@ int ActorLightMove(AlmTask *Tp)
 		q[4] = d[0];
 		q[5] = d[1];
 		q[6] = d[2];
-		r = a[2] == 0.0f ? D_000FF284 : a[2];
+		r = a[2] == 0.0f ? 16777215.0f : a[2];
 		a[2] = r;
 		q[8] = c[0] * (r * r);
 		q[9] = c[1] * (r * r);
 		q[10] = c[2] * (r * r);
-		q[12] = a[0] * D_000FF288;
-		q[13] = a[1] * D_000FF288;
+		q[12] = a[0] * 57.29578f;
+		q[13] = a[1] * 57.29578f;
 		taskSendProc(Tp, i3dTask_Light, 0x16, ex->param, 0);
 		}
 		break;
@@ -598,74 +1004,3 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF1EC);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF20C);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF22C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF230);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF234);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF238);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF23C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF240);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF244);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF248);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF24C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF250);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF254);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF258);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF25C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF260);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF264);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF268);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF26C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF270);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF274);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF278);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF27C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF280);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF284);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF288);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF28C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF290);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF294);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF298);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF29C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2A0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2A4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2A8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2AC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2B0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2B4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/actor", D_000FF2B8);
