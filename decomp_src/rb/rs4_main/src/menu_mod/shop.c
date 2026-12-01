@@ -457,8 +457,6 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104638)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_00104644);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _WinPutSetWork);
-
 typedef struct { int type; void *card; void *msg; int x; int id; int n; } WinPrm;
 int salbumCalcCardNumBySaveID(int, int, int, int);
 float copRand(float r);
@@ -466,10 +464,136 @@ int taskMake();
 void Sub_Shop_WindowPut();
 void cardlistGetOneBySaveID();
 extern unsigned char D_00104638, D_00104504;
-typedef struct { int f0[3]; SortCard *list; int album; int f14; int task; } ShopSub;
+typedef struct { int f0[3]; SortCard *list; int album; int f14; int task; int busy; int sel; } ShopSub;
 #define W ((ShopSub *)(s + 0x8000))
 #define WL (W->list)
-typedef struct { char pad[0x24]; unsigned char pri; } TaskH;
+typedef struct { char pad[0x24]; unsigned char pri; char pad2[0x1B]; int f40; int f44; } TaskH;
+extern char *D_00104644[6];
+extern int D_00104148[10];
+typedef struct { char *m[6]; } WinMsgTbl;
+typedef struct { int b[10]; } FontNumBuf;
+void _FontNumSet(int *buf, int n, int pct);
+int _DeckCheck(int saveid, int kind);
+int _CardListDel(SortCard *t, int n, SortCard *k);
+void salbumClearNewFlagBySaveID(int, int, int);
+int _ShopPutSet();
+int _ShopDeckCheckSet();
+#define SI(o) (*(int *)(s + (o)))
+int _WinPutSetWork(TaskH *t, char *s)
+{
+	WinMsgTbl msg = *(WinMsgTbl *)D_00104644;
+	int mode = -1;
+	void *pp = NULL;
+	int del = 0;
+	char *sd = (char *)saveGetCurrentData();
+	/* STAND-IN: int-typed entry address (no pointer alias base) keeps the kind load after the prm.id store */
+	int e = (int)s + ((SI(0x28) + SI(0x18)) % 8) * 0xB74;
+	char *c = (char *)(e + 0x44);
+	char *card = (char *)(e + 0x58);
+	int r, n, old;
+
+	switch (SI(8)) {
+	case 0:
+		if (W->busy != 0) break;
+		if ((SI(0xC) & 1) == 0) {
+			*(int *)(sd + 0x230) -= *(int *)(card + 0xB3C);
+			mode = 0;
+			if (SI(0xC) != 2) {
+				salbumCalcCardNumBySaveID(W->album, ((SortCard *)(c + 0x10))->id, ((SortCard *)(c + 0x10))->kind, 1);
+			}
+		} else {
+			*(int *)(sd + 0x230) += *(int *)(card + 0xB40);
+			mode = 1;
+			if (*(unsigned int *)(sd + 0x230) > 99999) {
+				*(int *)(sd + 0x230) = 99999;
+			}
+			r = salbumCalcCardNumBySaveID(W->album, ((SortCard *)(c + 0x10))->id, ((SortCard *)(c + 0x10))->kind, -1);
+			if (SI(0x10) > 0) {
+				if (r == 0) {
+					del = 1;
+					SI(0x10) = _CardListDel(W->list, SI(0x10), (SortCard *)(c + 0x10));
+				} else if (r == 1) {
+					if (_DeckCheck(((SortCard *)(c + 0x10))->id, ((SortCard *)(c + 0x10))->kind) == 1) {
+						del = 1;
+						SI(0x10) = _CardListDel(W->list, SI(0x10), (SortCard *)(c + 0x10));
+					}
+				}
+			}
+		}
+		if (*(signed char *)(s + 0x39) != -1) {
+			FontNumBuf buf = *(FontNumBuf *)D_00104148;
+			_FontNumSet(buf.b, *(int *)(sd + 0x230), 0);
+			_TtrFontPutSet_3F420(0x11C, buf.b, 0, 0);
+		}
+		break;
+	case 1:
+		if (W->busy == 0) mode = 5;
+		break;
+	case 2:
+		break;
+	case 3:
+		if (W->busy != 0) break;
+		mode = 2;
+		*(short *)(sd + 0x228) = cardlistGetCardIDFromSaveID(((SortCard *)(c + 0x10))->id);
+		break;
+	case 4:
+		if (W->sel == -1) {
+			salbumClearNewFlagBySaveID(W->album, ((SortCard *)(c + 0x10))->id, ((SortCard *)(c + 0x10))->kind);
+			mode = -1;
+			*(int *)(c + 8) = 0;
+			_ShopDeckCheck(s, (ShopCard *)(c + 0x10));
+			_ShopDeckCheckSet(s, (ShopCard *)(c + 0x10));
+			pp = sd + *(int *)(sd + 0x664) * 0xD0 + 0x254;
+			break;
+		}
+		if (W->sel < 0) break;
+		if (W->busy == 0) {
+			if (W->sel == 1) {
+				_ShopDeck2SaveSet(s);
+			}
+			t->f44 = 7;
+			t->f40 = 6;
+			taskProc(SI(0), SI(4), 0, 3);
+		} else {
+			t->f44 = 7;
+			t->f40 = 0;
+		}
+		return 0;
+	}
+	if (mode != -1) {
+		WinPrm prm = { 0, card, msg.m[mode], (int)pp, 0, 0 };
+		if (mode == 0 && SI(0xC) != 2) {
+			prm.type = 2;
+			prm.id = cardlistGetCardIDFromSaveID(((SortCard *)(c + 0x10))->id);
+			prm.n = ((SortCard *)(c + 0x10))->kind;
+		}
+		W->task = taskMake(t, Sub_Shop_WindowPut, &prm, t->pri + 3);
+		t->f44 = 7;
+		t->f40 = 3;
+		if (del) {
+			n = SI(0x10);
+			old = SI(0x18);
+			SI(0x1C) = n >= 8;
+			SI(0x18) = 0;
+			if (n - 7 < SI(0x14)) {
+				if (n < 7) {
+					SI(0x14) = 0;
+					if (old >= n) old = n - 1;
+				} else {
+					SI(0x14) = n - 7;
+				}
+			}
+			_ShopPutSet(s, 0);
+			SI(0x18) = old;
+			_BarPutSet(s);
+		}
+	} else {
+		t->f44 = 7;
+		t->f40 = 1;
+	}
+	return 0;
+}
+
 int _WinPutSetWorkCardPack(TaskH *t, char *s, int idx)
 {
 	int card[0xB60 / 4];
