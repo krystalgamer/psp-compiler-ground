@@ -146,7 +146,32 @@ unsigned int *I3dPkSelectTex(unsigned int *p, char *m, int idx)
 	return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendFogStatus);
+static inline unsigned int *PkFog_(unsigned int *p, unsigned int color, float n, float f)
+{
+    float one, d;
+    /* STAND-IN: 1.0f built with lui+mtc1 as in the original (ConvertColor in the same unit loads 1.0f from .rodata) */
+    __asm__ volatile ("mtc1 %1, %0" : "=f"(one) : "r"(0x3F800000));
+    d = one / (f - n);
+    p[0] = I3D_INS(0xCF000000, color, 0, 24);
+    p[1] = 0xCD000000 | (*(unsigned int *)&f >> 8);
+    p[2] = 0xCE000000 | (*(unsigned int *)&d >> 8);
+    return p + 3;
+}
+typedef struct { float n, f; int pad[2]; unsigned int color; } I3dFogPrm;
+unsigned int *I3dPkSendFogStatus(unsigned int *p, char *ls)
+{
+	I3dFogPrm *fog = *(I3dFogPrm **)(ls + 0x830);
+	unsigned int en = 0x1F000000;
+	if (fog != NULL) {
+		float n = fog->n;
+		float f = fog->f;
+		unsigned int c = fog->color;
+		p = PkFog_(p, c, n, f);
+		en = 0x1F000001;
+	}
+	*p++ = en;
+	return p;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendLightStatus);
 

@@ -530,7 +530,16 @@ unsigned int *I3dGuLightMode_PSP(unsigned int *p, int flag)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuLight_PSP);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuLightSpot_PSP);
+unsigned int *I3dGuLightSpot_PSP(unsigned int *p, int light, const float *dir, float exponent, float cutoff)
+{
+    p[0] = ((0x87 + light) << 24) | (*(unsigned int *)&exponent >> 8);
+    p[1] = ((0x8B + light) << 24) | (*(unsigned int *)&cutoff >> 8);
+    light *= 3;
+    p[2] = ((0x6F + light) << 24) | (*(unsigned int *)&dir[0] >> 8);
+    p[3] = ((0x70 + light) << 24) | (*(unsigned int *)&dir[1] >> 8);
+    p[4] = ((0x71 + light) << 24) | (*(unsigned int *)&dir[2] >> 8);
+    return p + 5;
+}
 
 unsigned int *I3dGuLightColor_PSP(unsigned int *p, int light, int type, unsigned int color)
 {
@@ -571,7 +580,18 @@ unsigned int *I3dGuOffset_PSP(unsigned int *p, int x, int y)
     return p + 2;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuViewport_PSP);
+unsigned int *I3dGuViewport_PSP(unsigned int *p, int cx, int cy, int w, int h)
+{
+    float sx = (float)(w / 2);
+    float sy = (float)(-h / 2);
+    float px = (float)cx;
+    float py = (float)cy;
+    p[0] = 0x42000000 | (*(unsigned int *)&sx >> 8);
+    p[1] = 0x43000000 | (*(unsigned int *)&sy >> 8);
+    p[2] = 0x45000000 | (*(unsigned int *)&px >> 8);
+    p[3] = 0x46000000 | (*(unsigned int *)&py >> 8);
+    return p + 4;
+}
 
 unsigned int *I3dGuScissor_PSP(unsigned int *p, int x, int y, int w, int h)
 {
@@ -601,7 +621,18 @@ unsigned int *I3dGuSpecular_PSP(unsigned int *p, float power)
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuFog_PSP);
+unsigned int *I3dGuFog_PSP(unsigned int *p, unsigned int color, float n, float f)
+{
+    float d;
+    float one;
+    /* STAND-IN: 1.0f built with lui+mtc1 as in the original (ConvertColor in the same unit loads 1.0f from .rodata) */
+    __asm__ volatile ("mtc1 %1, %0" : "=f"(one) : "r"(0x3F800000));
+    d = one / (f - n);
+    p[0] = I3D_INS(0xCF000000, color, 0, 24);
+    p[1] = 0xCD000000 | (*(unsigned int *)&f >> 8);
+    p[2] = 0xCE000000 | (*(unsigned int *)&d >> 8);
+    return p + 3;
+}
 
 unsigned int *I3dGuRet_PSP(unsigned int *p)
 {
