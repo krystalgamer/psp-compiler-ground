@@ -199,7 +199,48 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", D_0010B094);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", D_0010B0AC);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", PcmSendInit);
+extern int D_00120858;
+void PcmSendMain();
+int PcmSendInit(int *p, int a1, int prio, int a3, int n, int a5, int a6)
+{
+	int th;
+	p[1] = a1;
+	p[3] = -1;
+	p[5] = a3;
+	p[6] = a5;
+	p[7] = a6;
+	p[2] = prio;
+	p[4] = n;
+	p[8] = (int)sgxMalloc(n * 8 + 0x40, 1);
+	if (p[8] == 0) {
+		SGX_ERR(0x395, "can't allocate PCM buffer\n");
+		goto fail;
+	}
+	p[9] = (p[8] + 0x3F) & ~0x3F;
+	th = sceKernelCreateThread("sgx-psp-pcm-th", PcmSendMain, prio, D_00120858, 0, 0);
+	p[3] = th;
+	if (th < 0) {
+		SGX_ERR(0x3A5, "failed to create PCM thread\n");
+		goto fail;
+	}
+	if (sceKernelStartThread(th, 0x28, p) != 0) {
+		SGX_ERR(0x3AB, "failed to start PCM thread\n");
+		goto fail;
+	}
+	p[0] = 1;
+	return 1;
+fail:
+	if (p[8] != 0) {
+		sgxFree((int *)p[8]);
+		p[9] = 0;
+		p[8] = 0;
+	}
+	if (p[3] >= 0) {
+		sceKernelDeleteThread(p[3]);
+		p[3] = -1;
+	}
+	return 0;
+}
 
 void PcmSendTerm(int *p) {
     if (p[0] == 0) return;
