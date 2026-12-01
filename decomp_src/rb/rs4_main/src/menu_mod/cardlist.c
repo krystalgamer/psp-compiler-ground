@@ -106,8 +106,8 @@ int cardlistCpyTtr2Bool(int a, int b)
 	return buf[0] == 'o';
 }
 
-int cardlistCpyTtr2Enum(void) {
-    return cardlistCpyTtr2Int32() - 1;
+int cardlistCpyTtr2Enum(int a, int b) {
+    return cardlistCpyTtr2Int32(a, b) - 1;
 }
 
 M2C_UNK cardlistRefresh();                          /* extern */
@@ -167,7 +167,102 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102040);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistRefresh);
+typedef struct { int a, b, res; } CardPrmEnt;
+typedef struct { CardPrmEnt e[14]; } CardPrmTbl;
+extern CardPrmTbl D_00102040;
+void *memset(void *, int, unsigned int);
+int cardlistCpyTtr2Bool(int a, int b);
+typedef struct { unsigned int f0 : 1; unsigned int f1 : 1; unsigned int rest : 30; } CardBits;
+int cardlistRefresh(void)
+{
+	char *c;
+	int i, k, id, gid;
+	CardPrmTbl tbl;
+
+	consPrintf(&D_00101F94, "cardlistRefresh");
+	if (l_atCardList == 0)
+		consPrintf(&D_00101FB0, &D_00101FCC, 0xB3, "cardlistRefresh", &D_00102004);
+	memset((void *)l_atCardList, 0, l_nCardNum * 0xB60);
+	c = (char *)l_atCardList;
+	for (i = 0; i < l_nCardNum; i++) {
+		id = cardlistGetCardID(i);
+		if (id < 0) {
+			consPrintf("%s : warning CardID not found(saveid=%d)\n", "cardlistRefresh", i);
+			continue;
+		}
+		gid = cardlistCpyTtr2Int32(resGetDatLocal(1, 0xF), id);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x0), (int)resGetDatLocal(1, 0x18), id, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0xABC), (int)resGetDatLocal(1, 0x11), id, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x258), (int)resGetDatLocal(1, 0xE), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x80), (int)resGetDatLocal(1, 0x1C), id, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x100), (int)resGetDatLocal(1, 0x1E), id, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x180), (int)resGetDatLocal(1, 0x1D), id, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x2D8), (int)resGetDatLocal(1, 0x38), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x358), (int)resGetDatLocal(1, 0x39), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x3D8), (int)resGetDatLocal(1, 0x3A), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x458), (int)resGetDatLocal(1, 0x3B), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x4D8), (int)resGetDatLocal(1, 0x3C), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x5D8), (int)resGetDatLocal(1, 0x7), gid, 0x30);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x558), (int)resGetDatLocal(1, 0x9), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x698), (int)resGetDatLocal(1, 0x3D), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x718), (int)resGetDatLocal(1, 0x3E), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x798), (int)resGetDatLocal(1, 0x3F), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x818), (int)resGetDatLocal(1, 0x40), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x898), (int)resGetDatLocal(1, 0x41), gid, 0x20);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x998), (int)resGetDatLocal(1, 0x8), gid, 0x30);
+		cardlistCpyTtr2Ucs4((int *)(c + 0x918), (int)resGetDatLocal(1, 0xA), gid, 0x20);
+		*(int *)(c + 0x22C) = -1;
+		cardlistCpyTtr2Ascii(c + 0x238, (int)resGetDatLocal(1, 0x20), gid);
+		*(int *)(c + 0xA78) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0xC), id);
+		*(short *)(c + 0x206) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x10), id);
+		*(int *)(c + 0xB3C) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x13), id);
+		*(int *)(c + 0xB40) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x12), id);
+		*(int *)(c + 0x20C) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x1F), id);
+		*(int *)(c + 0x210) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x17), id);
+		*(int *)(c + 0x214) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x15), id);
+		*(int *)(c + 0x218) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x16), id);
+		*(int *)(c + 0x21C) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x14), id);
+		*(int *)(c + 0x220) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x1A), id);
+		*(int *)(c + 0x224) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x49), id);
+		*(int *)(c + 0x228) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x4A), id);
+		*(int *)(c + 0xB58) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x19), id);
+		*(int *)(c + 0xA68) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x34), gid);
+		*(int *)(c + 0xA6C) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x36), gid);
+		*(int *)(c + 0xA58) = cardlistCpyTtr2Enum(resGetDatLocal(1, 0x30), gid);
+		*(int *)(c + 0xA5C) = cardlistCpyTtr2Enum(resGetDatLocal(1, 0x32), gid);
+		*(int *)(c + 0xA70) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x35), gid);
+		*(int *)(c + 0xA74) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x37), gid);
+		*(int *)(c + 0xA60) = cardlistCpyTtr2Enum(resGetDatLocal(1, 0x31), gid);
+		*(int *)(c + 0xA64) = cardlistCpyTtr2Enum(resGetDatLocal(1, 0x33), gid);
+		*(int *)(c + 0xB44) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x45), id);
+		*(int *)(c + 0xB48) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x46), id);
+		*(int *)(c + 0xB4C) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x47), id);
+		*(int *)(c + 0xB50) = cardlistCpyTtr2Int32(resGetDatLocal(1, 0x48), id);
+		*(int *)(c + 0xB54) = 0;
+		*(int *)(c + 0xA7C) = cardlistCpyTtr2Enum(resGetDatLocal(1, 0x21), id);
+		*(short *)(c + 0x202) = cardlistCpyTtr2Enum(resGetDatLocal(1, 0x1B), id);
+	
+		tbl = D_00102040;
+		for (k = 0; k < sizeof(tbl.e) / sizeof(tbl.e[0]); k++) {
+			int o = (tbl.e[k].a * 3 + tbl.e[k].b) * 4;
+			*(int *)(o + (int)c + 0xA70) = cardlistCpyTtr2Int32(resGetDatLocal(1, tbl.e[k].res), id);
+		}
+		if (*(int *)(c + 0xA80) != 0 || *(int *)(c + 0xA84) != 0) {
+			*(int *)(c + 0xB44) = 3;
+			consPrintf("%s : CardID=%d GameID=%d force official deck\n", "cardlistRefresh", id, gid);
+		}
+		((CardBits *)(c + 0xB5C))->f0 = cardlistCpyTtr2Bool((int)resGetDatLocal(1, 0xB), id);
+		((CardBits *)(c + 0xB5C))->f1 = cardlistCpyTtr2Bool((int)resGetDatLocal(1, 0xD), id);
+		*(unsigned short *)(c + 0x200) = id;
+		*(int *)(c + 0x234) = gid;
+		*(int *)(c + 0x230) = i;
+		c += 0xB60;
+	}
+	c -= 0xB60;
+	consPrintf("last saveID=%d cardid=%d gameid=%d\n", *(int *)(c + 0x230), *(unsigned short *)(c + 0x200), *(int *)(c + 0x234));
+	consPrintf(&D_00102038, "cardlistRefresh");
+	return 1;
+}
 
 int cardlistTerm(void) {
     l_nCardIDMax = 0;
