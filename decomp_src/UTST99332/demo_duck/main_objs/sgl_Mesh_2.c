@@ -39,7 +39,32 @@ void sgl::Mesh::draw_triangles(float s) const
     glEnd();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_2", _ZNK3sgl4Mesh15draw_primitivesEv);
+extern "C" const float D_0016EBA8, D_0016EBAC;
+void sgl::Mesh::draw_primitives() const
+{
+    unsigned int nn = _normals.size();
+    unsigned int nc = _colors.size();
+    unsigned int nt = _texcoords.size();
+    unsigned int np = _positions.size();
+    unsigned int nv = _vertices.size();
+    glColor3f(D_0016EBA8, 0, 0);
+    glBegin(4);
+    for (unsigned int i = 0; i != _prims.tri().size(); i++)
+        draw_vertex(_prims.tri()[i], nn, nc, nt, np, nv, D_0016EBA8, false);
+    glEnd();
+    for (unsigned int s = 0, k = 0; s != (unsigned int)_prims.n; s++) {
+        int len = _prims.strips()[k++];
+        float f = D_0016EBAC;
+        sgl::Color c(((s >> 2) & 1) * f + f + ((s >> 3) & 1) * f + ((s >> 6) & 1) * f,
+                     ((s >> 1) & 1) * f + f + ((s >> 4) & 1) * f + ((s >> 7) & 1) * f,
+                     (s & 1) * f + f + ((s >> 5) & 1) * f + ((s >> 8) & 1) * f, 0);
+        glColor3f(c.c[0], c.c[1], c.c[2]);
+        glBegin(5);
+        for (int j = 0; j != len; j++, k++)
+            draw_vertex(_prims.strips()[k], nn, nc, nt, np, nv, D_0016EBA8, false);
+        glEnd();
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_2", _ZN3sgl17StencilShadowData6updateEN4math11vector_xyzwERKNS1_6matrixEf);
 
