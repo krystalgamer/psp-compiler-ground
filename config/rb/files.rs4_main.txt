@@ -89,6 +89,7 @@ cst4 0x101B84-0x101B98 src/script/sequence
 0x336D8 src_menu_mod_decksel 1.9.2           src/menu_mod/decksel.c
 0x347A8 src_menu_mod_ez  1.9.2           src/menu_mod/ez.c
 0x35E3C src_menu_mod_menu 1.9.2           src/menu_mod/menu.c
+cst4 0x10308C-0x103098 src/menu_mod/menu
 0x36AB8 src_menu_mod_msgutil 1.9.2           src/menu_mod/msgutil.c
 0x36CF0 src_menu_mod_osk 1.9.2           src/menu_mod/osk.c
 0x377DC src_menu_mod_proedit 1.9.2           src/menu_mod/proedit.c

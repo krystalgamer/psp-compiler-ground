@@ -283,7 +283,44 @@ int menuChgResetModule(void)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/menu", D_00103018);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/menu", menuGosubCardBattle);
+typedef struct {
+	char pad[0x348];
+	int mode;
+	int seedA;
+	char pad2[0x64C - 0x350];
+	int kind;
+	int seedB;
+	int game;
+	unsigned int seedC;
+} MenuCBX;
+float randU(int, float);
+int menuGosubCardBattle(void)
+{
+	int r;
+
+	consPrintf(&D_00102EDC, "menuGosubCardBattle");
+	if (!(sceKernelGetGPI() & 4)) {
+		((MenuCBX *)&l_tMenuCntx)->mode = -1;
+		((MenuCBX *)&l_tMenuCntx)->kind = -1;
+		((MenuCBX *)&l_tMenuCntx)->game = gameGetCntx()[0x38 / 4];
+		((MenuCBX *)&l_tMenuCntx)->seedC = 0;
+		r = gameChgModule(2, 7);
+	} else {
+		float f = 1000.0f;
+		((MenuCBX *)&l_tMenuCntx)->mode = 2;
+		((MenuCBX *)&l_tMenuCntx)->kind = 1;
+		((MenuCBX *)&l_tMenuCntx)->seedA = randU(1, f);
+		((MenuCBX *)&l_tMenuCntx)->seedB = randU(1, f);
+		((MenuCBX *)&l_tMenuCntx)->seedC = randU(1, 3.0f);
+		r = 0;
+		if (thrState(mainGetThrBack()) == 0) {
+			r = 1;
+			gameGetCntx()[0x38 / 4] = -1;
+		}
+	}
+	consPrintf(&D_00103018, r);
+	return r;
+}
 
 int menuIsCardBattle(void)
 {
@@ -357,8 +394,3 @@ M2C_UNK *menuChangeLocale(int arg0, int arg1) {
     return temp_v0;
 }
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/menu", D_0010308C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/menu", D_00103090);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/menu", D_00103094);
