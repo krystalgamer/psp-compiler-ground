@@ -1076,11 +1076,81 @@ void i3dEndScene(void) {
     sceGuCallList(I3dRender__GetDisplayListStartPoint(pI3dRender));
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dMakeStage);
-
+typedef struct { float x, y, z, w; } I3dQuat;
+I3dQuat *I3dRenderStage__GetCurrentLightStatus(void *);
 extern int pI3dViewNear, pI3dViewFar;
+int I3dRenderStage__SetCurrentViewStatus(int, int);
+
+extern unsigned char D_000FD3AC;
+int I3dRender__CreateRenderStage(int);
+int I3dRenderStage__GetCurrentFogStatus(int);
+int I3dRenderStage__SetCurrentFogStatus(int, int);
+int I3dRenderStage__SetCurrentLightStatus(int, int);
+int I3dRenderStage__CreatePacketEntry(int, void *);
+void I3dRenderStage__SetCurrentPacketEntry(int, int);
+unsigned int *I3dRenderStage__OpenInitPacket(int);
+int I3dRenderStage__CloseInitPacket(int, unsigned int *);
+typedef struct { int f0; int *p; int f8; int fC; int f10; int f14; } I3dPktEntPrm;
+
+int i3dMakeStage(int mode, int flag, float f)
+{
+	int stage = I3dRender__CreateRenderStage(pI3dRender);
+	if (pI3dStage) {
+		int fog = I3dRenderStage__GetCurrentFogStatus(pI3dStage);
+		int light = (int)I3dRenderStage__GetCurrentLightStatus((void *)pI3dStage);
+		if (fog && I3dRenderStage__SetCurrentFogStatus(stage, fog)) {
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x7A7, &D_000FD3AC, &D_000FCDB0);
+		}
+		if (light && I3dRenderStage__SetCurrentLightStatus(stage, light)) {
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x7AC, &D_000FD3AC, &D_000FCDB0);
+		}
+		switch (mode) {
+		case 0:
+		case 1:
+		case 2:
+		default:
+			if (I3dRenderStage__SetCurrentViewStatus(stage, pI3dViewNear)) {
+				consPrintf(&D_000FCC8C, &D_000FCCA8, 0x7B5, &D_000FD3AC, &D_000FCDB0);
+			}
+			break;
+		case 3:
+			if (I3dRenderStage__SetCurrentViewStatus(stage, pI3dViewFar)) {
+				consPrintf(&D_000FCC8C, &D_000FCCA8, 0x7BA, &D_000FD3AC, &D_000FCDB0);
+			}
+			break;
+		}
+	}
+	{
+		int c = 0;
+		I3dPktEntPrm prm[2] = { { 0, &c, 1, 0, 0, 0 }, { 0, &c, 1, 1, 2, 0 } };
+		unsigned int *p;
+		I3dRenderStage__SetCurrentPacketEntry(stage, I3dRenderStage__CreatePacketEntry(stage, flag == 1 ? &prm[1] : &prm[0]));
+		p = I3dRenderStage__OpenInitPacket(stage);
+		switch (mode) {
+		case 0:
+		default:
+			p[0] = 0xDE000007;
+			p[1] = 0xE7000000;
+			break;
+		case 1:
+			p[0] = 0xDE000007;
+			p[1] = 0xE7000001;
+			break;
+		case 2:
+			p[0] = 0xDE000001;
+			p[1] = 0xE7000000;
+			break;
+		case 3:
+			p[0] = 0xDE000001;
+			p[1] = 0xE7000001;
+			break;
+		}
+		I3dRenderStage__CloseInitPacket(stage, p + 2);
+	}
+	pI3dStage = stage;
+}
+
 int I3dRender__CreateViewStatusA(int, int, int);
-void I3dRenderStage__SetCurrentViewStatus(int, int);
 void i3dMakeView(int n, int f, int a)
 {
 	int r = pI3dRender;
@@ -1122,8 +1192,6 @@ int i3dGetPos2D(void *mat, char *out)
 }
 
 extern unsigned char D_000FD3C8, D_000FD3D4, D_000FD3DC;
-typedef struct { float x, y, z, w; } I3dQuat;
-I3dQuat *I3dRenderStage__GetCurrentLightStatus(void *);
 void copMltQuat(void *, void *, void *);
 void I3dRenderStage__RenderI3rA(void *, void *, void *, void *, void *);
 /* STAND-IN: the call arguments go through locals to get the original load order */
@@ -1167,7 +1235,67 @@ void i3dDrawSprt(int a, int b, int c)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawSprtN);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawSprtR);
+extern unsigned char D_000FD400, D_000FD410;
+extern int I3dBlendTbl[];
+void *I3dRenderStage__GetCurrentPacketEntry(int);
+float I3dViewStatus__CreateSortKeyA(int, void *);
+void *I3dRenderStage__OpenPacket(int, float);
+void *I3dPkSelectTex(void *, void *, int);
+void *I3dPkSetPixelBlend(void *, int);
+void *xuDisable(void *, int);
+void *xuTexFilter(void *, int, int);
+void *xuTexWrap(void *, int, int);
+void *xuAlphaFunc(void *, int, int, int);
+void *I3dPk3dSprite__Init(void *, int, int);
+void *I3dPk3dSprite__SetStParam(void *, void *);
+void *I3dPk3dSprite__SetTransformMatrix(void *, float *);
+void *I3dPk3dSprite__Draw(void *, void *, void *);
+void *I3dPk3dSprite__Term(void *);
+void I3dRenderStage__ClosePacket(int, void *);
+
+/* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
+__asm__(".section .rodata\n.align 2\n.globl D_000FD514\nD_000FD514: .float 1\n.previous");
+extern float D_000FD514;
+
+int i3dDrawSprtR(char *tex, char *mat, char *prm)
+{
+	char *gim;
+	char *pos;
+	void *ent, *pk;
+	float mtx[16];
+	float scl[4];
+
+	if (tex == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x979, &D_000FD410, &D_000FD060);
+	if (mat == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x97A, &D_000FD410, &D_000FD3D4);
+	if (prm == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x97B, &D_000FD410, &D_000FD3DC);
+	if (*(unsigned char *)(tex + 0x19) != 2)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x97D, &D_000FD410, &D_000FCDF4);
+	gim = (char *)((*(int *)(tex + 0x10) + 0xF) & ~0xF);
+	I3dPicture__Get_wPixel(gim + 0x10, 0);
+	I3dPicture__Get_hPixel(gim + 0x10, 0);
+	i3dSetTex(gim, 1);
+	ent = I3dRenderStage__GetCurrentPacketEntry(pI3dStage);
+	pos = mat + 0x30;
+	pk = I3dRenderStage__OpenPacket(pI3dStage, I3dViewStatus__CreateSortKeyA(I3dRenderStage__GetCurrentViewStatus(pI3dStage), pos));
+	pk = I3dPkSelectTex(pk, ent, 0);
+	pk = I3dPkSetPixelBlend(pk, I3dBlendTbl[(*(unsigned int *)(prm + 0x24) >> 8) & 3]);
+	pk = xuDisable(pk, 5);
+	pk = xuTexFilter(pk, 1, 1);
+	pk = xuTexWrap(pk, 1, 1);
+	pk = xuAlphaFunc(pk, 3, 0, 0xFF);
+	pk = I3dPk3dSprite__Init(pk, pI3dStage, 1);
+	pk = I3dPk3dSprite__SetStParam(pk, &D_000FD400);
+	scl[0] = D_000FD514;
+	copSclMat3((int)mat, (int)scl, (int)mtx);
+	pk = I3dPk3dSprite__SetTransformMatrix(pk, mtx);
+	pk = I3dPk3dSprite__Draw(pk, pos, prm + 0x10);
+	pk = I3dPk3dSprite__Term(pk);
+	I3dRenderStage__ClosePacket(pI3dStage, pk);
+	return 1;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawImg);
 
