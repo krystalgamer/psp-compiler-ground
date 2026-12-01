@@ -10,5 +10,19 @@
 0x292EC memmove_align   1.9.2.internal newlib/libc/sys/psp/memmove_align.c
 0x295E8 memmove_pad     1.9.2.internal newlib/libc/sys/psp/memmove_pad.c
 0x2C940 crtend          1.9.2.internal crtend.c
-# libwave's (no DWARF) __psp_libinfo__ follows sf_scalbn's float constant
-rodata 0x3053C -
+# SDK libraries without DWARF, as psp184 UCJS90007 (PlayStation Spot, the same program
+# built by 1.8.4.internal): libwave (its version string opens its rodata, right after
+# sf_scalbn's float constant), libsystemfile (one unit), libgim_picture (SDK 6.6.0 order).
+0x1F92C libwave         1.8.4.internal  libwave.c
+rodata 0x3053C libwave
+0x0C5B0 systemfile      1.8.4.internal  systemfile.c
+0x12870 gim_callback    1.8.4.internal  gim_callback.c
+0x12DBC gim_picture     1.8.4.internal  gim_picture.c
+0x13E40 gim_animate     1.8.4.internal  gim_animate.c
+0x143F4 gim_activate    1.8.4.internal  gim_activate.c
+0x15254 gu_inter        1.8.4.internal  gu_inter.c
+0x15344 load_bmp        1.8.4.internal  load_bmp.c
+0x15D9C load_tga        1.8.4.internal  load_tga.c
+0x1635C load_tm2        1.8.4.internal  load_tm2.c
+0x16858 gim_format      1.8.4.internal  gim_format.c
+0x169D4 gim_realloc     1.8.4.internal  gim_realloc.c
