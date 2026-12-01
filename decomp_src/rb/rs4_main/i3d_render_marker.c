@@ -1,6 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
 #include "m2c_macros.h"
+/* STAND-IN: the middleware's ins acts as a volatile asm (scheduling barrier, never hoisted or put in a delay slot);
+   __builtin_allegrex_ins doesn't with our cc1 (tmp/mw3/NOTES.md) */
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
 int I3dPkDrawSphereMarkerA(int, int, int, int, float); /* extern */
 int I3dPkDrawBoxMarkerA(int, int, int, int, int, int); /* extern */
 int I3dPkDrawObbMarkerA(int, int, int, int, int);   /* extern */
@@ -436,7 +439,52 @@ int I3dRenderStage__Construct(int *rs, int r)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_marker", I3dRenderStage__DrawStrip);
+float I3dViewStatus__CreateSortKeyA(void *vs, void *v);
+char *I3dRenderStage__CreatePacketCache(void *rs, void *a, int b);
+int I3dSorter__OpenPacketUca_ByUint32(int *s, unsigned int key);
+void I3dMatMul(float *d, void *a, void *b);
+unsigned int *I3dPk3dPrim__SetTransform(unsigned int *p, void *m);
+unsigned int *I3dPk3dPrim__DrawTriStrip(unsigned int *p, int a, int b, int c, void *d, int e, int f, int g, float *m);
+
+static inline unsigned int *DsColor(unsigned int *p, unsigned int color)
+{
+	unsigned int a = 0x55000000;
+	unsigned int b;
+	a = I3D_INS(a, color, 0, 24);
+	b = a + 0x01000000;
+	p[1] = 0x58000000 | (color >> 24);
+	p[2] = b;
+	b += 0x01000000;
+	p[3] = b;
+	p[0] = a;
+	return p + 4;
+}
+static inline unsigned int *DsCall(unsigned int *p, unsigned int x)
+{
+	p[0] = 0x10000000 | ((x >> 8) & 0xFFFFF);
+	p[1] = I3D_INS(0x0A000000, x, 0, 24);
+	return p + 2;
+}
+int I3dRenderStage__DrawStrip(I3dRSt *rs, void *mtl, int idx, char *mat, int a4, int a5, int a6, void *col, int a8, int a9)
+{
+	char *vs = (char *)I3dRenderStage__GetCurrentViewStatus(rs);
+	float z = I3dViewStatus__CreateSortKeyA(vs, mat + 0x30);
+	char *pc = I3dRenderStage__CreatePacketCache(rs, mtl, 0);
+	void *s = *(void **)(pc + 0x10);
+	unsigned int *p;
+	float m[16];
+	union { float f; int i; } u;
+	u.f = z;
+	p = (unsigned int *)I3dSorter__OpenPacketUca_ByUint32(s, u.i ^ ((u.i >> 31) | 0x80000000));
+	I3dMatMul(m, vs + 0x40, mat);
+	if (col == NULL) p = DsColor(p, -1);
+	p = DsCall(p, *(unsigned int *)(pc + 0x20));
+	p = DsCall(p, (*(unsigned int **)(pc + 0x1C))[idx]);
+	p = I3dPk3dPrim__SetTransform(p, mat);
+	p = I3dPk3dPrim__DrawTriStrip(p, a4, a5, a6, col, a8, a9, *(int *)(rs->render + 0x1C0) != 0, m);
+	I3dSorter__ClosePacketUca(s, (char *)p);
+	return 0;
+}
 
 void I3dSortTag__ConstructAsHead(int *t)
 {
