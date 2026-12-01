@@ -609,7 +609,6 @@ rodata 0x160D40 main_objs/CubeMap_Face_Texture
 cst4 0x160D40-0x160D9C main_objs/CubeMap_Face_Texture
 # CubeMap statics
 bss 0x18AAE0 main_objs/CubeMap_Face_Texture
-bss 0x18AB64 -
 # HouseKeeping: whole .rodata (table, names strings, asserts, jump tables, float pools) and .bss (hk)
 rodata 0x160890 main_objs/HouseKeeping_AttribStack
 rodata 0x160C78 -

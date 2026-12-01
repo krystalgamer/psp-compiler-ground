@@ -236,8 +236,43 @@ void CubeMap::toggleFiltering()
     linear = !linear;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/CubeMap_Face_Texture", _ZN7CubeMap11GetFaceNameEi);
+const std::string &CubeMap::GetFaceName(int f)
+{
+    static std::string NAMES[7] = {"x_pos", "x_neg", "y_pos", "y_neg", "z_pos", "z_neg", "error"};
+    if ((unsigned)f >= 6)
+        f = 6;
+    return NAMES[f];
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/CubeMap_Face_Texture", _ZN7CubeMap16GetFaceTransformEi);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/CubeMap_Face_Texture", __tcf_0_2C99C);
+namespace math {
+inline matrix operator*(const matrix &a, const matrix &b)
+{
+    matrix r;
+    r.r[0] = b.r[0] * a.r[0].x + b.r[1] * a.r[0].y + b.r[2] * a.r[0].z + b.r[3] * a.r[0].w;
+    r.r[1] = b.r[0] * a.r[1].x + b.r[1] * a.r[1].y + b.r[2] * a.r[1].z + b.r[3] * a.r[1].w;
+    r.r[2] = b.r[0] * a.r[2].x + b.r[1] * a.r[2].y + b.r[2] * a.r[2].z + b.r[3] * a.r[2].w;
+    r.r[3] = b.r[0] * a.r[3].x + b.r[1] * a.r[3].y + b.r[2] * a.r[3].z + b.r[3] * a.r[3].w;
+    return r;
+}
+}
+const float *CubeMap::GetFaceTransform(int f)
+{
+    if ((unsigned)f >= 6)
+        return math::matrix::Identity()[0];
+    static math::matrix TRANSFORMS[6];
+    static bool init = false;
+    if (!init) {
+        for (int i = 0; i < 6; i++)
+            TRANSFORMS[i] = math::matrix::Identity();
+        math::matrix rz = math::matrix::Rotation(1.5707963705062866f, 0, 0, 1);
+        math::matrix rym = math::matrix::Rotation(-1.5707963705062866f, 0, 1, 0);
+        math::matrix ryp = math::matrix::Rotation(1.5707963705062866f, 0, 1, 0);
+        TRANSFORMS[2] = rz * TRANSFORMS[0];
+        TRANSFORMS[1] = rz * TRANSFORMS[2];
+        TRANSFORMS[3] = rz * TRANSFORMS[1];
+        TRANSFORMS[4] = rym * TRANSFORMS[0];
+        TRANSFORMS[5] = ryp * TRANSFORMS[0];
+        init = true;
+    }
+    return &TRANSFORMS[f].r[0].x;
+}

@@ -46,7 +46,7 @@ struct vector_xyzw {
     vector_xyzw operator+(const vector_xyzw &b) const { return vector_xyzw(x + b.x, y + b.y, z + b.z, w + b.w); }
     vector_xyzw operator-(vector_xyzw b) const { return vector_xyzw(x - b.x, y - b.y, z - b.z, w - b.w); }
     vector_xyzw operator-() const { return vector_xyzw(-x, -y, -z, -w); }
-    vector_xyzw operator*(float s) const { return vector_xyzw(x * s, y * s, z * s, w * s); }
+    vector_xyzw operator*(const float &s) const { return vector_xyzw(x * s, y * s, z * s, w * s); }
     vector_xyzw operator*(const vector_xyzw &b) const { return vector_xyzw(x * b.x, y * b.y, z * b.z, w * b.w); }
     vector_xyzw operator/(vector_xyzw b) const { return vector_xyzw(x / b.x, y / b.y, z / b.z, w / b.w); }
     void print(std::string, std::string, std::string) const;
