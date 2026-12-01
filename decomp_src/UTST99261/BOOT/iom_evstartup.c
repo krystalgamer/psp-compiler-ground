@@ -88,4 +88,45 @@ int iom_evException(IOMMSG *msg) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evstartup", iom_accessLocalfile);
+static const char hdr[] = "HTTP/1.0 200 OK\r\n\r\n";
+int iom_accessLocalfile(char *url, int a, LOCALRES *res) {
+    int size;
+    char *name;
+    void *data;
+
+    res->file = NULL;
+    res->x4 = 0;
+    res->x8 = 0;
+    res->x14 = 0;
+    res->xC = -1;
+    res->x10 = -1;
+    if (UTL_guessMIMETypeFromName(url) == 6) {
+        res->x14 = 1;
+    }
+    name = URL_toLocalFileName(url);
+    if (name == NULL) {
+        return -0x130;
+    }
+    data = readCFData(name, &size);
+    MEM_free(0, name);
+    if (data == NULL) {
+        return -0x130;
+    }
+    res->file = UTL_mfilecreate(strlen(hdr) + size);
+    if (res->file == NULL) {
+        MEM_free(0, data);
+        return -0x12D;
+    }
+    if (strlen(hdr) != UTL_mfilewrite(res->file, (void *)hdr, strlen(hdr))) {
+        MEM_free(0, data);
+        return -0x12D;
+    }
+    if (size != UTL_mfilewrite(res->file, data, size)) {
+        MEM_free(0, data);
+        return -0x12D;
+    }
+    res->x4 = strlen(hdr);
+    res->x8 = size;
+    MEM_free(0, data);
+    return 0;
+}
