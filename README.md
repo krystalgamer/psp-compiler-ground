@@ -10,7 +10,9 @@ original machine code.
   plus `bigbangbang.prx`, `flowars.prx`, `171_184_htmlviewer.prx`, `umdt.zip`,
   `psp_random_batch.zip` (target `rb`), `navi.zip` (target `navi`: a game's
   psp-gcc 1.11.0 libraries), `psp_debug_binaries.zip` (target `wipeout`:
-  WipEout Pulse beta's SHARE.BIN, 1.11.0.internal with DWARF), `tony_libs.zip`, 13 stripped
+  WipEout Pulse beta's SHARE.BIN, 1.11.0.internal with DWARF; target
+  `talkman`: later TalkMan movie players, psp184's mpegon/mpegstr sources
+  built by 1.11.0 and 1.9.2), `tony_libs.zip`, 13 stripped
   1.5.1.internal firmware modules, and `psp_devkit.zip`/`psp_sdk150.zip`/
   `psp_sdk_660.7z`, SDKs with library sources: `tools/libtest.py` compares
   them with the shipped libraries); **not committed**
