@@ -52,7 +52,7 @@ short *AddVertexVTU(short *p, float *v, float *uv)
 	return p + 5;
 }
 
-void AddVertexCV()
+short *AddVertexCV()
 {
 	__asm__ volatile(
 		"addiu $29,$29,-16\n"
@@ -79,7 +79,7 @@ void AddVertexCV()
 		: : : "memory");
 }
 
-void AddVertexCVTU()
+short *AddVertexCVTU()
 {
 	__asm__ volatile(
 		"addiu $29,$29,-16\n"
@@ -177,9 +177,29 @@ unsigned int *I3dPk2dPrim_DrawTriFTU(unsigned int *p, float *v0, float *v1, floa
 	return I3dGuDrawArray_PSP(p, 3, 0x800102, 3, 0, vtx);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk2dPrim_DrawTriG);
+unsigned int *I3dPk2dPrim_DrawTriG(unsigned int *p, float *v0, float *v1, float *v2, void *c0, void *c1, void *c2)
+{
+	short *vtx = (short *)(p + 2);
+	unsigned int *e = I3dGuGetMemory_PSP(p, 0x24);
+	short *q;
+	q = AddVertexCV(vtx, c0, v0);
+	q = AddVertexCV(q, c1, v1);
+	AddVertexCV(q, c2, v2);
+	*e++ = 0x1E000000;
+	return I3dGuDrawArray_PSP(e, 3, 0x80011C, 3, 0, vtx);
+}
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk2dPrim_DrawTriGTU);
+unsigned int *I3dPk2dPrim_DrawTriGTU(unsigned int *p, float *v0, float *v1, float *v2, float *uv0, float *uv1, float *uv2, void *c0, void *c1, void *c2)
+{
+	short *vtx = (short *)(p + 2);
+	unsigned int *e = I3dGuGetMemory_PSP(p, 0x30);
+	short *q;
+	q = AddVertexCVTU(vtx, c0, v0, uv0);
+	q = AddVertexCVTU(q, c1, v1, uv1);
+	AddVertexCVTU(q, c2, v2, uv2);
+	*e++ = 0x1E000001;
+	return I3dGuDrawArray_PSP(e, 3, 0x80011E, 3, 0, vtx);
+}
 
 unsigned int *I3dPk2dPrim_DrawLineF(unsigned int *p, float *v0, float *v1, void *col)
 {
@@ -205,9 +225,27 @@ unsigned int *I3dPk2dPrim_DrawLineFTU(unsigned int *p, float *v0, float *v1, flo
 	return I3dGuDrawArray_PSP(p, 1, 0x800102, 2, 0, vtx);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk2dPrim_DrawLineG);
+unsigned int *I3dPk2dPrim_DrawLineG(unsigned int *p, float *v0, float *v1, void *c0, void *c1)
+{
+	short *vtx = (short *)(p + 2);
+	unsigned int *e = I3dGuGetMemory_PSP(p, 0x18);
+	short *q;
+	q = AddVertexCV(vtx, c0, v0);
+	AddVertexCV(q, c1, v1);
+	*e++ = 0x1E000000;
+	return I3dGuDrawArray_PSP(e, 1, 0x80011C, 2, 0, vtx);
+}
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk2dPrim_DrawLineGTU);
+unsigned int *I3dPk2dPrim_DrawLineGTU(unsigned int *p, float *v0, float *v1, float *uv0, float *uv1, void *c0, void *c1)
+{
+	short *vtx = (short *)(p + 2);
+	unsigned int *e = I3dGuGetMemory_PSP(p, 0x20);
+	short *q;
+	q = AddVertexCVTU(vtx, c0, v0, uv0);
+	AddVertexCVTU(q, c1, v1, uv1);
+	*e++ = 0x1E000001;
+	return I3dGuDrawArray_PSP(e, 1, 0x80011E, 2, 0, vtx);
+}
 
 unsigned int *I3dPk2dPrim_DrawPointF(unsigned int *p, float *v, void *col)
 {
