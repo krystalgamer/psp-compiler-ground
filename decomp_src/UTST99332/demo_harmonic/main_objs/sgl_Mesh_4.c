@@ -252,9 +252,57 @@ void sgl::Mesh::discardTexCoords()
         it->_attr[TEX] = -1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EE);
+extern const float D_0016C0C4;          /* 1.0f: calcHardNormals' normalize() */
+extern const char pf_calcHardNormals[] __asm__("_ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__");
+/* STAND-IN: math::normalize with this function's 1.0f pool entry (the unit's .rodata is asm) */
+static inline math::vector_xyzw chn_normalize(const math::vector_xyzw &v)
+{
+    float l = math::length(v);
+    float s = l == 0 ? 0 : D_0016C0C4 / l;
+    return v * s;
+}
+void sgl::Mesh::calcHardNormals(std::vector<Normal> &normals)
+{
+    FINISH_ASSERT(_finish, D_0016C23C, pf_calcHardNormals, 307);
+    normals.resize(_triangles.size());
+    int i = 0;
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++i) {
+        Position p0 = getTriangleVertexPosition(i, 0);
+        Position p1 = getTriangleVertexPosition(i, 1);
+        Position p2 = getTriangleVertexPosition(i, 2);
+        normals[i] = Normal(chn_normalize(math::cross(p1 - p0, p2 - p0)));
+    }
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh14setHardNormalsENS0_9LocalAttrE);
+extern "C" const char D_0016C27C[];     /* "normalsx3.size() == _triangles.size() * 3" */
+extern const char pf_setHardNormals[] __asm__("_ZZN3sgl4Mesh14setHardNormalsENS0_9LocalAttrEE19__PRETTY_FUNCTION__");
+void sgl::Mesh::setHardNormals(LocalAttr a)
+{
+    FINISH_ASSERT(_finish, D_0016C23C, pf_setHardNormals, 329);
+    calcHardNormals(_normals);
+    explodeTriangleVertices();
+    switch (a) {
+    case 1: {
+        int ti = 0;
+        for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++ti)
+            for (int j = 0; j != 3; j++)
+                _vertices[t->v[j & 3]]._attr[NOR] = ti;
+        break;
+    }
+    case 0: {
+        std::vector<Normal> normalsx3(_normals.size() * 3);
+        FINISH_ASSERT(normalsx3.size() == _triangles.size() * 3, D_0016C27C, pf_setHardNormals, 359);
+        int ti = 0;
+        for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++ti)
+            for (int j = 0; j != 3; j++) {
+                normalsx3[ti * 3 + j] = _normals[ti];
+                _vertices[t->v[j & 3]]._attr[NOR] = ti * 3 + j;
+            }
+        normalsx3.swap(_normals);
+        break;
+    }
+    }
+}
 
 extern "C" const char D_0016C23C[];     /* "_finish" */
 extern const char pf_explodeTriangleVertices[] __asm__("_ZZN3sgl4Mesh23explodeTriangleVerticesEvE19__PRETTY_FUNCTION__");
@@ -279,7 +327,18 @@ math::vector_xyzw sgl::ProjectOnPlane(const math::vector_xyzw &p, const math::ve
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh11calcNormalsEf);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh16quantizeVerticesEb);
+void sgl::Mesh::quantizeVertices(bool remove)
+{
+    std::map<Vertex, unsigned int> m;
+    unsigned int i = 0;
+    for (std::vector<Vertex>::iterator v = _vertices.begin(); v != _vertices.end(); ++v, ++i)
+        m[*v] = i;
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t)
+        for (int j = 0; j != 3; j++)
+            { unsigned int k = m[_vertices[t->v[j & 3]]]; t->v[j & 3] = k; }    /* STAND-IN: Triangle::operator[] written out */
+    if (remove)
+        removeUsusedVertices();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh20removeUsusedVerticesEv);
 

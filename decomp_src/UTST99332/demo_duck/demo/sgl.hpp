@@ -506,6 +506,11 @@ public:
     bool searchCommonPosPair(int, int, int &, int &);
     void explodeTriangleVertices();
     void check_duplicate_pos_index();
+    enum LocalAttr { };
+    void calcHardNormals(std::vector<Normal> &);
+    void setHardNormals(LocalAttr);
+    void quantizeVertices(bool);
+    void removeUsusedVertices();
     void sync_positions_with_vertices();
     void calc_initial_edges();
     static void calcStencilShadowData(StencilShadowData &, const CoreMesh &);
