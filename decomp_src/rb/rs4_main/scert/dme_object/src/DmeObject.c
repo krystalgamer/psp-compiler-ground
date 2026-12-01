@@ -825,7 +825,96 @@ int SendGroupedFieldUpdate(unsigned char *obj, unsigned char flags, unsigned cha
     return NetISendMessage(&m, buf, 0);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetISendObjectFullUpdate);
+typedef struct { int dest; unsigned char type; char pad[3]; int a; DmeClientList list; int d; void *data; } DmeSendMsgF;
+typedef struct { unsigned char ci; unsigned char st; unsigned char b2; unsigned char b3; unsigned char b4; char pad; short idx; short z; short pad2; int off; int x10; char name[16]; } DmeFullHdr;
+extern unsigned char D_001324FC[];
+int NetBitMaskIsSet(void *, int, int *);
+char *strcpy(char *, const char *);
+int NetISendObjectFullUpdate(int dest, unsigned char *obj, int force)
+{
+    DmeFullHdr h;
+    DmeSendMsgF m;
+    char buf[0x30];
+    DmeFilterReq req;
+    int set;
+    int ci;
+    DmeStructDesc *sd;
+    DmeFieldDesc *fd;
+    DmeObjFilterG *f;
+    int len, i, n, r, t;
+
+    if (obj == NULL) return 0x17;
+    ci = gObjectInterface.p138;
+    if (ci == 0) return 8;
+    if (obj[9] != 0 && force == 0) {
+        memset(&req, 0, 0x60);
+        NetGenerateJoinedClientList(gObjectInterface.p138, &req.list);
+        f = (DmeObjFilterG *)(obj[9] * 8 + *(int *)((char *)&gObjectInterface + 0x164));
+        req.id = *(int *)obj;
+        req.arg = f->arg;
+        req.list.max = dest;
+        req.one = 0;
+        f->fn(&req);
+        memcpy(&m.list, &req.list, sizeof(DmeClientList));
+    }
+    sd = (DmeStructDesc *)(gObjectInterface.structs + obj[8] * 0x30);
+    if (sd == NULL) return 0xA;
+    if (*(int *)(obj + 0xC) != -1 && *(int *)(obj + 0xC) != *(int *)(ci + 0x404)) return 8;
+    h.ci = NetClientIndexToClientIndexPacket(*(int *)(obj + 0x10));
+    h.idx = *(int *)(obj + 0xC);
+    h.z = *(int *)obj;
+    h.st = obj[8];
+    h.b2 = obj[9];
+    h.b4 = obj[0xA];
+    h.b3 = obj[0xB];
+    h.off = *(int *)(obj + 0x34);
+    h.x10 = *(int *)(obj + 0x38);
+    strcpy(h.name, (char *)obj + 0x14);
+    len = 0x24;
+    memcpy(D_001324FC, &h, len);
+    for (i = 0; i < sd->nfields; i++) {
+        fd = sd->fields[i];
+        if (fd == NULL) return 0xA;
+        n = fd->size * fd->count;
+        if (0x1FE - len < n) break;
+        memcpy(D_001324FC + len, *(char **)(obj + 0x24) + sd->offs[i], n);
+        len += n;
+        (*(int **)(obj + 0x44))[i] = *(int *)((char *)gDmeGlobals + 0x10);
+    }
+    memset(&m, 0, 0x40);
+    m.type = 0x50;
+    m.list.max = dest;
+    m.list.mask.end = *(int *)(ci + 0x460);
+    m.a = 4;
+    m.d = len;
+    m.data = D_001324FC;
+    m.dest = ci;
+    r = NetISendMessage(&m, buf, 0);
+    t = m.list.max;
+    if (t == -1) {
+        int j;
+        for (j = 0; j < *(int *)(ci + 0x460); j++)
+            (*(int **)(obj + 0x40))[j] = *(int *)((char *)gDmeGlobals + 0x10);
+        *(int *)(obj + 0x3C) = *(int *)((char *)gDmeGlobals + 0x10);
+        memcpy(*(void **)(obj + 0x28), *(void **)(obj + 0x24), sd->a);
+        return 0;
+    }
+    if (t == 0x100) {
+        if (r == 0) {
+            int k;
+            for (k = 0; k < m.list.mask.end; k++) {
+                set = 0;
+                NetBitMaskIsSet(&m.list.mask, k, &set);
+                if (set != 0)
+                    (*(int **)(obj + 0x40))[k] = *(int *)((char *)gDmeGlobals + 0x10);
+            }
+        }
+        return 0;
+    }
+    if (r == 0)
+        (*(int **)(obj + 0x40))[dest] = *(int *)((char *)gDmeGlobals + 0x10);
+    return 0;
+}
 
 int rt_circ_buf_store();
 int NetIAddToDataStream(unsigned int id, void *data, int len)
