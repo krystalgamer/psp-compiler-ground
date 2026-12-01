@@ -401,7 +401,96 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", D_0010449C)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _CardListPutSet);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _CardNowPutSet);
+int salbumCalcCardNumBySaveID(int, int, int, int);
+int _DeckCheck(int saveid, int kind);
+void *localeGetCntx(void);
+int ezWriteCardResultEfc(int, int, int, int, int, int);
+int _CardNowPutSet(char *w)
+{
+	int s[20];
+	int a, b;
+	int dup = 0;
+	int i;
+	char *e;
+	SortCard *src;
+	int d;
+	unsigned char k;
+	int f;
+
+	memset(s, 0, 0x50);
+	e = w + ((*(int *)(w + 0x28) + *(int *)(w + 0x18)) % 8) * 0xB74;
+	src = (SortCard *)(e + 0x44);
+	d = (int)e + 0x58;
+	b = 0;
+	a = 0;
+	if (*(int *)(w + 8) == 2 && src[4].kind == 0) {
+		int flag;
+		dup = salbumGetCardDupBySaveID(*(int *)(w + 0x8010), src[4].id, 0, &a, &b);
+		flag = a;
+		dup += salbumGetCardDupBySaveID(*(int *)(w + 0x8010), src[4].id, 1, &a, &b);
+		flag |= a;
+		dup += salbumGetCardDupBySaveID(*(int *)(w + 0x8010), src[4].id, 2, &a, &b);
+		flag |= a;
+		if ((dup | flag) == 0)
+			dup = -1;
+	}
+	_TtrFontPutSet_3F420(0xDB, s, 0, 0);
+	_TtrFontPutSet_3F420(0xDD, s, 0, 0);
+	_TtrFontPutSet_3F420(0xDE, s, 0, 0);
+	_TtrFontPutSet_3F420(0xDF, s, 0, 0);
+	if (*(int *)(w + 0x10) != 0) {
+		_TtrFontPutSet_3F420(0xDB, (char *)d, 0, 0);
+		if (*(int *)(d + 0xA78) >= 10)
+			s[0] = *(int *)(d + 0xA78) / 10 + '0';
+		else
+			s[0] = ' ';
+		s[1] = *(int *)(d + 0xA78) % 10 + '0';
+		if (*(int *)(w + 8) == 2 && dup < 0) {
+			int c = *(int *)((char *)localeGetCntx() + 0x88);
+			s[2] = 0;
+			s[0] = s[1] = c;
+		}
+	}
+	_TtrFontPutSet_3F420(0xDC, s, 0, 0);
+	if (*(int *)(w + 0x10) != 0) {
+		for (i = 0; i < 3; i++) {
+			a = salbumCalcCardNumBySaveID(*(int *)(w + 0x8010), src[4].id, i, 0) & 0xF;
+			if (((*(int *)(w + 8) == 0 && *(int *)(w + 0xC) == 1) || *(int *)(w + 8) == 1) && a >= 2 && _DeckCheck(src[4].id, i) == 1)
+				s[0] = a + '0' - 1;
+			else
+				s[0] = a + '0';
+			s[1] = 0;
+			_TtrFontPutSet_3F420(i + 0x63, s, 0, 0);
+		}
+	} else {
+		s[0] = '0';
+		_TtrFontPutSet_3F420(0xDC, s, 0, 0);
+		_TtrFontPutSet_3F420(0x63, s, 0, 0);
+		_TtrFontPutSet_3F420(0x64, s, 0, 0);
+		_TtrFontPutSet_3F420(0x65, s, 0, 0);
+	}
+	if (*(int *)(w + 0x10) != 0) {
+		if (*(int *)(w + 8) == 0 && *(int *)(w + 0xC) == 2) {
+			_TtrFontPutSet_3F420(0xDD, (char *)d + 0x258, 0, 0);
+		} else {
+			k = src[4].kind;
+			if (k >= 3)
+				src[4].kind = 0;
+			if (*(int *)(w + 8) == 2) {
+				if (dup < 0)
+					goto skip;
+			}
+			ezWriteCardResultEfc(1, 0xDD, 0xDE, 0xDF, cardlistGetCardIDFromSaveID(src[4].id), 0);
+		skip:
+			src[4].kind = k;
+		}
+	}
+	if (*(int *)(w + 8) == 0 && *(int *)(w + 0xC) == 2)
+		_AniFrameSet(*(int *)(w + (signed char)w[0x35] * 4 + 0x8030), 3);
+	else
+		_AniFrameSet(*(int *)(w + (signed char)w[0x35] * 4 + 0x8030), src[4].kind);
+	return 0;
+}
 
 void *localeGetCntx(void);
 int _TtrFontPutSet_3F420(int dat, int x, char *str, int y);

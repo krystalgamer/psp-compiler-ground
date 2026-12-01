@@ -180,16 +180,24 @@ template <class N> struct List {
 };
 
 struct LOOP;
-struct PTN;
-struct FLT;
+struct PTN {
+	int val;
+	int _4;
+	int frame;
+};
+struct FLT {
+	float val;
+	int type;
+	int frame;
+};
 struct FXY;
 struct RGBA {
 	unsigned char r, g, b, a;
 } __attribute__((aligned(4)));
 template <class T> struct KeyArray {
 	unsigned short obj;
-	unsigned short n;
-	T *key;
+	short n;
+	T *keys;
 };
 struct AnmEnt {
 	int nPtn;
