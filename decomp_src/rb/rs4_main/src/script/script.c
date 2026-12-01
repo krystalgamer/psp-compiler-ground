@@ -9,7 +9,7 @@ typedef struct { int a, b, c, d; } ScrOpnd;
 typedef struct { int *ucs4; int pad[2]; int len; } ConvEnt;
 typedef struct { char **words; int num; ConvEnt *ent; } ConvTblT;
 extern ConvTblT ConvTbl[19];
-typedef struct { int *str; int line; int pos; } ScrTok;
+typedef struct { int *str; int line; int pos; int len; } ScrTok;
 extern unsigned char D_001000E0, D_001000F4, D_00100164;
 void consPrintf(const char *, ...);
 void *_memAllocZero(int, void *, int);
@@ -478,7 +478,136 @@ int ScriptEvent(char *s, ScrTok *tok, int *state)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptRole);
+extern unsigned char D_00100278;
+int ScriptRole(char *s, ScrTok *tok, int *state)
+{
+	int ret = 1;
+	int st = 0;
+	int *str = tok->str;
+	int w;
+	if (state != NULL)
+		st = *state;
+	if (tok->pos == 0) {
+		w = ScriptWordSearchUCS4(1, str);
+		if (w < 0) {
+			switch (st) {
+			case 0:
+			case 1:
+			case 2:
+				switch (*str) {
+				default:
+					if (*(int *)(s + 0x24) == 1) {
+						if (!ScriptEntryName(s, 5, tok, *(int *)(s + 0x60)))
+							ret = 0;
+						*(int *)(s + 0x60) += 1;
+					} else {
+						*(int *)(s + 0x5C) += 8;
+					}
+					st = 1;
+					break;
+				case '@':
+					if (*(int *)(s + 0x24) == 1) {
+						*(int *)(s + 0x30) += 1;
+						switch (st) {
+						default:
+							ScriptCompileError((char *)&D_00100530, tok, 0xD44);
+							ret = 0;
+							break;
+						case 1:
+						case 2:
+							break;
+						}
+					} else {
+						*(int *)(s + 0x2C) += 16;
+						switch (st) {
+						default:
+							ScriptCompileError((char *)&D_00100530, tok, 0xD54);
+							ret = 0;
+							break;
+						case 1:
+						case 2:
+							{
+							ScrTok t;
+							int n;
+							t = *tok;
+							t.str++;
+							t.len--;
+							n = ScriptSearchName(s, 3, t.str);
+							if (n < 0) {
+								ScriptCompileError((char *)&D_00100278, tok, 0xD62);
+								ret = 0;
+							} else if ((*(int ***)(s + 0x5C))[-2] != NULL) {
+								(*(int ***)(s + 0x5C))[-2][n] = *(int *)(s + 0x2C);
+							}
+							}
+							break;
+						}
+					}
+					**(char **)(s + 0x2C) = 13;
+					st = 2;
+					break;
+				case '*':
+					if (*(int *)(s + 0x24) == 1) {
+						if (st != 2) {
+							ScriptCompileError((char *)&D_00100530, tok, 0xD7A);
+							ret = 0;
+						} else if (!ScriptEntryName(s, 13, tok, *(int *)(s + 0x30))) {
+							ret = 0;
+						}
+					}
+					break;
+				}
+				break;
+			}
+		} else {
+			switch (st) {
+			default:
+				ScriptCompileError((char *)&D_00100164, tok, 0xD8D);
+				ret = 0;
+				break;
+			case 0:
+				ScriptCompileError((char *)&D_00100FBC, tok, 0xD93);
+				ret = 0;
+				break;
+			case 1:
+				ScriptCompileError("Error !! : Phase is unregistered.", tok, 0xD99);
+				ret = 0;
+				break;
+			case 2:
+				ScriptSequence(s, tok, &ret, w);
+				break;
+			}
+		}
+	} else {
+		switch (st) {
+		default:
+			ScriptCompileError((char *)&D_00100164, tok, 0xDA7);
+			ret = 0;
+			break;
+		case 0:
+			ScriptCompileError((char *)&D_00100FBC, tok, 0xDAD);
+			ret = 0;
+			break;
+		case 1:
+			if (*(int *)(s + 0x24) != 1) {
+				int n = ScriptSearchName(s, 5, str);
+				if (n < 0) {
+					ScriptCompileError((char *)&D_00100278, tok, 0xDBE);
+					ret = 0;
+				} else {
+					(*(int **)(s + 0x5C))[-1] = n;
+				}
+			}
+			break;
+		case 2:
+			ScriptSequence(s, tok, &ret, -1);
+			break;
+		}
+	}
+	if (state != NULL)
+		*state = st;
+	return ret;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptCompile);
 
