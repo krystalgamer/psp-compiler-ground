@@ -115,6 +115,33 @@ void _FontPutSet_343E8(int unused, int sel)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/decksel", _TtrFontPutSet_3450C);
+extern unsigned char D_00102804, D_00102820, D_00102A2C, D_00102A3C, D_00102A4C;
+int _TtrFontPutSet_3450C(int dat, int x, char *str)
+{
+	int prm[4];
+	int fid = 0x53;
+	int b = 0;
+	int t;
+	int **f;
+	memset(prm, 0, 0x10);
+	if (str == 0) {
+		str = (char *)&D_00102A2C;
+		fid = 5;
+		b = 1;
+		prm[0] = x;
+	} else if (x == 0) {
+		if (str[0] == 'M')
+			fid = 5;
+	} else {
+		prm[0] = x;
+		b = 1;
+	}
+	t = resGetDatLocal(1, dat);
+	f = ttrFontInit(t, resGetDatLocal(1, fid), str, b, prm);
+	if (f == 0)
+		consPrintf(&D_00102804, &D_00102820, 0x28F, &D_00102A3C, &D_00102A4C);
+	ttrFontTerm(f);
+	return 0;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/decksel", _PutOsk_34620);
