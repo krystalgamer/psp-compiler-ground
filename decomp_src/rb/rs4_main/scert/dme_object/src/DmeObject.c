@@ -667,7 +667,7 @@ int NetIFreeAllObjects(void)
     return 0;
 }
 
-int NetJoin2(int *);
+int NetJoin2();
 int NetIJoin(int *a, int *st)
 {
     int r;
@@ -687,7 +687,129 @@ int NetIJoin(int *a, int *st)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetJoin2);
+typedef struct { int on; char *ci; char name[12]; unsigned int cidx; unsigned int sidx; int x1C; int x20; int x24; int x28; int x2C; int x30; int x34; int x38; int x3C; int x40; int x44; } DmeJoinParams;
+typedef enum { DME_CST_0 } DmeCliState;
+typedef struct { char p0[0xC]; DmeCliState state; int cidx; int sidx; int p18; int master; int active; } DmeCliInfo;
+typedef struct { unsigned int bits[8]; int base; int end; } DmeBitMaskJ;
+typedef struct { int dest; unsigned char type; char pad[3]; int a; int max; DmeBitMaskJ mask; int d; void *data; } DmeSendMsgJ;
+void *NetCreateClient();
+void *NetGetClientInfo();
+int NetClientIndexToClientIndexPacket(int);
+int NetGenerateClientList(char *, void *);
+int NetBitMaskIsSet(void *, int, int *);
+int NetISetMyClientReceiveBroadcast();
+char *strncpy(char *, const char *, unsigned long);
+#define GP(off) (*(int *)((char *)gObjectInterfacePtr + (off)))
+#define GI(off) (*(int *)((char *)&gObjectInterface + (off)))
+int NetJoin2(DmeJoinParams *p)
+{
+    unsigned char d[4];
+    DmeSendMsgJ m;
+    char buf[0x30];
+    int set;
+    char *ci;
+    char *c;
+    DmeCliInfo *st;
+    int me;
+    int i, n;
+    int cb;
+
+    if (p == NULL) return 0x17;
+    if (p->on == 0) return 0x26;
+    ci = p->ci;
+    if (ci == NULL) return 0x17;
+    if (p->cidx >= 0x100) return 0x17;
+    if (p->sidx >= 0x100) return 0x17;
+    cb = p->x20;
+    if (cb == NULL) return 0x17;
+    if (gObjectInterface.p138 != 0) return 0x10;
+    if (*(int *)(ci + 0x468) == 4) return 0xF;
+    if (*(int *)(ci + 0x454) != 1) return 0x17;
+    /* STAND-IN: explicit local copies reproduce the orig load/store interleave (all fields int, aliasing) */
+    {
+    int t24, t2C, t28, t30, t34, t38, t40, t3C, t1C, t44;
+    t24 = p->x24;
+    GI(0x144) = t24;
+    t2C = p->x2C;
+    t28 = p->x28;
+    t30 = p->x30;
+    GP(0x14C) = t2C;
+    t34 = p->x34;
+    t38 = p->x38;
+    t40 = p->x40;
+    GP(0x154) = t34;
+    t3C = p->x3C;
+    t1C = p->x1C;
+    GP(0x148) = t28;
+    *(int *)(ci + 0x47C) = t3C;
+    t44 = p->x44;
+    GP(0x150) = t30;
+    *(int *)(ci + 0x478) = t38;
+    *(int *)(ci + 0x480) = t40;
+    *(int *)(ci + 0x484) = t44;
+    GP(0x13C) = t1C;
+    GI(0x140) = cb;
+    *(int *)((char *)gObjectInterfacePtr + 0x120) = 0;
+    GP(0x138) = (int)ci;
+    *(int *)((char *)gObjectInterfacePtr + 0x134) = 0;
+    }
+    InitObjectUpdateList();
+    c = NetCreateClient(ci, *(int *)(ci + 0x404));
+    if (c == NULL) return 0x16;
+    me = *(int *)(ci + 0x404);
+    if (me == 0x100) return 8;
+    st = *(DmeCliInfo **)(ci + 0x400);
+    if (st == NULL) return 0x17;
+    st->state = 3;
+    for (i = 0; i < *(int *)(ci + 0x460); i++) {
+        st = NetGetClientInfo(ci, i);
+        if (st != NULL && st->active != 0 && i != me)
+            st->state = 0;
+    }
+    *(int *)(c + 8) = *(int *)((char *)gObjectInterfacePtr + 0x100);
+    *(int *)(c + 0xC) = (unsigned short)p->cidx;
+    *(int *)(c + 0x10) = *(int *)((char *)gObjectInterfacePtr + 0x10C);
+    *(int *)(c + 0x14) = (unsigned short)p->sidx;
+    strncpy(c + 0x18, p->name, 0xB);
+    c[0x23] = 0;
+    st = *(DmeCliInfo **)(ci + 0x400);
+    if (st == NULL) return 0x17;
+    st->cidx = p->cidx;
+    st->sidx = p->sidx;
+    d[0] = 3;
+    d[1] = NetClientIndexToClientIndexPacket(*(int *)(ci + 0x404));
+    d[2] = p->cidx;
+    d[3] = p->sidx;
+    memset(&m, 0, 0x40);
+    m.type = 0x50;
+    m.dest = (int)ci;
+    NetGenerateClientList(ci, &m.max);
+    m.a = 0x15;
+    m.d = 4;
+    m.data = d;
+    n = 0;
+    for (i = 0; i < m.mask.end; i++) {
+        NetBitMaskIsSet(&m.mask, i, &set);
+        n += set != 0;
+    }
+    if (n != 0)
+        NetISendMessage(&m, buf, 0);
+    st = *(DmeCliInfo **)(ci + 0x400);
+    if (st == NULL) return 0x17;
+    if ((n | *(int *)(ci + 0x45C)) == 0) {
+        int r;
+        st->state = 5;
+        st->master = 1;
+        r = NetSetSessionMasterClientIndex(ci, me);
+        if (r != 0) return r;
+        *(int *)(c + 8) = 0;
+        *(int *)(c + 0x10) = 0;
+        *(int *)((char *)gObjectInterfacePtr + 0x124) = 1;
+        NetISetMyClientReceiveBroadcast(ci, 1);
+        MyClientJoins(ci, me);
+    }
+    return 0;
+}
 
 typedef struct { unsigned char ci; unsigned char st; unsigned char b2; unsigned char b3; unsigned char b4; char pad; short idx; short z; short pad2; int off; int x10; char name[0x21C]; } DmeCreateHdr;
 typedef struct { int a; int size; int count; } DmeFieldDesc;
