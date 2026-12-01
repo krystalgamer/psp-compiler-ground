@@ -353,7 +353,139 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100F68)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100FBC);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptSchedule);
+extern unsigned char D_00100530, D_00100FBC;
+int ScriptEntryName(char *s, unsigned int type, ScrTok *tok, int val);
+int ScriptSequence(char *s, ScrTok *tok, int *ret, int n);
+int ScriptEntryVariable(char *s, int type, ScrTok *tok);
+typedef struct {
+	unsigned int kind : 5;
+	signed int val : 10;
+	signed int idx : 10;
+	unsigned int f25 : 6;
+	unsigned int var : 1;
+} SchVar;
+typedef struct { union { float f; SchVar v; } u; char *code; } SchEnt;
+int ScriptChkSpace(char *s, ScrTok *tok, int *a, int *b, float *f);
+int ScriptSchedule(char *s, ScrTok *tok, int *state)
+{
+	float f;
+	int ret = 1;
+	int st = 0;
+	int *str = tok->str;
+	int w;
+	if (state != NULL)
+		st = *state;
+	if (tok->pos == 0) {
+		w = ScriptWordSearchUCS4(1, str);
+		if (w < 0) {
+			int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+			if (k < 0) {
+				if (*str == '*') {
+					if (*(int *)(s + 0x24) == 1) {
+						if (st != 2) {
+							ScriptCompileError((char *)&D_00100530, tok, 0xBCE);
+							ret = 0;
+						} else if (!ScriptEntryName(s, 13, tok, *(int *)(s + 0x30))) {
+							ret = 0;
+						}
+					}
+				} else {
+					if (*(int *)(s + 0x24) == 1) {
+						if (!ScriptEntryName(s, 8, tok, *(int *)(s + 0x48)))
+							ret = 0;
+						*(int *)(s + 0x48) += 1;
+					} else {
+						int *p = *(int **)(s + 0x44) += 2;
+						p[-2] = *(int *)(s + 0x38);
+						p[-1] = 0;
+					}
+					st = 1;
+				}
+			} else {
+				switch (st) {
+				default:
+					ScriptCompileError((char *)&D_00100164, tok, 0xBEC);
+					ret = 0;
+					break;
+				case 0:
+					ScriptCompileError((char *)&D_00100FBC, tok, 0xBF2);
+					ret = 0;
+					break;
+				case 1:
+					st = 2;
+				case 2:
+					if (*(int *)(s + 0x24) == 1) {
+						*(int *)(s + 0x30) += 1;
+						*(int *)(s + 0x3C) += 1;
+					} else {
+						*(char **)(s + 0x2C) += 16;
+						*(SchEnt **)(s + 0x38) += 1;
+						(*(SchEnt **)(s + 0x38))[-1].code = *(char **)(s + 0x2C);
+						switch (k) {
+						default:
+							ScriptCompileError((char *)&D_00100530, tok, 0xC07);
+							ret = 0;
+							break;
+						case 20:
+							(*(SchEnt **)(s + 0x38))[-1].u.f = f;
+							(*(SchEnt **)(s + 0x38))[-1].u.v.var = 0;
+							break;
+						case 0: case 1: case 16: case 17: case 18: case 19:
+							(*(SchEnt **)(s + 0x38))[-1].u.v.kind = k;
+							(*(SchEnt **)(s + 0x38))[-1].u.v.val = 0;
+							(*(SchEnt **)(s + 0x38))[-1].u.v.idx = 0;
+							(*(SchEnt **)(s + 0x38))[-1].u.v.var = 1;
+							ret = ScriptEntryVariable(s, 3, tok);
+							break;
+						}
+						(*(int **)(s + 0x44))[-1] += 1;
+					}
+					**(char **)(s + 0x2C) = 13;
+					break;
+				}
+			}
+		} else {
+			switch (st) {
+			default:
+				ScriptCompileError((char *)&D_00100164, tok, 0xC2A);
+				ret = 0;
+				break;
+			case 0:
+				ScriptCompileError((char *)&D_00100FBC, tok, 0xC30);
+				ret = 0;
+				break;
+			case 1:
+				ScriptCompileError("Error !! : Time is unregistered.", tok, 0xC36);
+				ret = 0;
+				break;
+			case 2:
+				ScriptSequence(s, tok, &ret, w);
+				break;
+			}
+		}
+	} else {
+		switch (st) {
+		default:
+			ScriptCompileError((char *)&D_00100164, tok, 0xC44);
+			ret = 0;
+			break;
+		case 0:
+			ScriptCompileError((char *)&D_00100FBC, tok, 0xC4A);
+			ret = 0;
+			break;
+		case 1:
+			ScriptCompileError("Error !! : Time is unregistered.", tok, 0xC50);
+			ret = 0;
+			break;
+		case 2:
+			ScriptSequence(s, tok, &ret, -1);
+			break;
+		}
+	}
+	if (state != NULL)
+		*state = st;
+	return ret;
+}
 
 extern unsigned char D_00100530, D_00100FBC;
 int ScriptEntryName(char *s, unsigned int type, ScrTok *tok, int val);
