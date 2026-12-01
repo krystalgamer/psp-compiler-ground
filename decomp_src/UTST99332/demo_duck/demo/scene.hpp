@@ -161,6 +161,14 @@ template<class T> inline bool hnull(const common::handle<T> &h)
 {
     return !hvalid(h);
 }
+/* the `x.valid()` of the SCENE_ASSERTs in Graph.load.cpp: the result is a bool of its own (the branch tests a
+   bool, not the dynamic_cast pointer: no pointer heuristic, probability 50%, the assert block stays in line) */
+template<class T> inline bool hvalidb(const common::handle<T> &h)
+{
+    if (!h.d)
+        return false;
+    return hget(h) != 0;
+}
 /* deletes the object (Graph::deleteNode): set_data is called virtually */
 template<class T> inline void hdelete(common::handle<T> &h)
 {

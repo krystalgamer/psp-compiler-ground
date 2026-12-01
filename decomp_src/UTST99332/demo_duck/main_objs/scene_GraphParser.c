@@ -323,13 +323,69 @@ void GraphParser::parse_new(FieldParser::Field &f)
 }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser20parse_push_child_cmdEv);
+extern const char pf_parse_push_child_cmd[] __asm__("_ZZN5scene11GraphParser20parse_push_child_cmdEvE19__PRETTY_FUNCTION__");
+extern "C" const char D_0016A650[], D_0016A660[];
+void scene::GraphParser::parse_push_child_cmd()
+{
+    step();
+    common::handle<Group> group = _graph.getMappedNode<Group>(c_str());
+    SCENE_ASSERT(hvalidb(group), scene_graph_h_err, D_0016A650, gl_file, pf_parse_push_child_cmd, 668, c_str());
+    step();
+    common::handle<Node> node = _graph.getMappedNode<Node>(c_str());
+    SCENE_ASSERT(hvalidb(node), scene_graph_h_err, D_0016A660, gl_file, pf_parse_push_child_cmd, 673, c_str());
+    group->addChild(node);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser24parse_attach_texture_cmdEv);
+extern const char pf_parse_attach_texture_cmd[] __asm__("_ZZN5scene11GraphParser24parse_attach_texture_cmdEvE19__PRETTY_FUNCTION__");
+extern "C" const char D_0016A6A4[], D_0016A6BC[], D_0016A6E0[], D_0016A700[], D_0016A710[];
+void scene::GraphParser::parse_attach_texture_cmd()
+{
+    step();
+    common::handle<DefaultShader> shader = _graph.getMappedNode<DefaultShader>(c_str());
+    step();
+    common::handle<Texture> texture = _graph.getMappedNode<Texture>(c_str());
+    SCENE_ASSERT(hvalidb(shader), scene_graph_h_err, D_0016A6A4, gl_file, pf_parse_attach_texture_cmd, 689, scene_graph_h_sp);
+    if (!hvalidb(texture)) {
+        common::Log() << D_0016A6BC << c_str() << gl_nl;
+        common::Log() << D_0016A6E0;
+        _graph.pushNamespace(scene_graph_h_empty);
+        texture = _graph.getMappedNode<Texture>(c_str());
+        if (hvalidb(texture))
+            common::Log() << D_0016A710;
+        _graph.popNamespace();
+    }
+    SCENE_ASSERT(hvalidb(texture), scene_graph_h_err, D_0016A700, gl_file, pf_parse_attach_texture_cmd, 710, scene_graph_h_sp);
+    shader->attachTexture(texture);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser25parse_attach_material_cmdEv);
+extern const char pf_parse_attach_material_cmd[] __asm__("_ZZN5scene11GraphParser25parse_attach_material_cmdEvE19__PRETTY_FUNCTION__");
+extern "C" const char D_0016A6A4[], D_0016A768[];
+void scene::GraphParser::parse_attach_material_cmd()
+{
+    step();
+    common::handle<DefaultShader> shader = _graph.getMappedNode<DefaultShader>(c_str());
+    step();
+    common::handle<Material> material = _graph.getMappedNode<Material>(c_str());
+    SCENE_ASSERT(hvalidb(shader), scene_graph_h_err, D_0016A6A4, gl_file, pf_parse_attach_material_cmd, 726, scene_graph_h_sp);
+    SCENE_ASSERT(hvalidb(material), scene_graph_h_err, D_0016A768, gl_file, pf_parse_attach_material_cmd, 727, scene_graph_h_sp);
+    shader->attachMaterial(material);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser22parse_attach_setup_cmdEv);
+extern const char pf_parse_attach_setup_cmd[] __asm__("_ZZN5scene11GraphParser22parse_attach_setup_cmdEvE19__PRETTY_FUNCTION__");
+extern "C" const char D_0016A7B0[], D_0016A7C0[], D_0016A7D0[];
+void scene::GraphParser::parse_attach_setup_cmd()
+{
+    step();
+    SCENE_ASSERT(get<int>() == 0 || get<int>() == 1, scene_graph_h_err, D_0016A7D0, gl_file, pf_parse_attach_setup_cmd, 737, scene_graph_h_sp);
+    Pass pass = (Pass)get<int>();
+    step();
+    common::handle<Shape> shape = _graph.getMappedNode<Shape>(c_str());
+    step();
+    common::handle<Setup> setup = _graph.getMappedNode<Setup>(c_str());
+    SCENE_ASSERT(hvalidb(shape), scene_graph_h_err, D_0016A7B0, gl_file, pf_parse_attach_setup_cmd, 744, c_str());
+    SCENE_ASSERT(hvalidb(setup), scene_graph_h_err, D_0016A7C0, gl_file, pf_parse_attach_setup_cmd, 745, c_str());
+    shape->attachSetup(setup, pass);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_GraphParser", _ZN5scene11GraphParser5parseERN11FieldParser5FieldE);
 
