@@ -1431,7 +1431,58 @@ int i3dDrawSprtR(char *tex, char *mat, char *prm)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawImg);
+/* the float constants sit in .rodata between the strings, not in .rodata.cst4 */
+__asm__(".section .rodata\n.align 2\n.globl D_000FD518\nD_000FD518: .float 480\n.globl D_000FD51C\nD_000FD51C: .float 272\n.previous");
+extern const float D_000FD518, D_000FD51C;
+typedef struct { float x, y, z, w; } I3dV4;
+void *I3dPk2dPrim_DrawSpriteFTU(void *, I3dV4 *, I3dV4 *, I3dV4 *, I3dV4 *, void *);
+int i3dDrawImg(char *tex, char *mat, float *prm)
+{
+	char *gim = (char *)((*(int *)(tex + 0x10) + 0xF) & ~0xF);
+	char *pic = gim + 0x10;
+	void *ent, *pk;
+	char *vs;
+	float rx, ry, ox, oy, fw, fh, sw, sh;
+
+	i3dSetTex(gim, 1);
+	ent = I3dRenderStage__GetCurrentPacketEntry(pI3dStage);
+	vs = (char *)I3dRenderStage__GetCurrentViewStatus(pI3dStage);
+	{
+		float h, w;
+		ox = *(unsigned short *)(vs + 0x490);
+		w = *(unsigned short *)(vs + 0x494);
+		oy = *(unsigned short *)(vs + 0x492);
+		h = *(unsigned short *)(vs + 0x496);
+		rx = w / D_000FD518;
+		ry = h / D_000FD51C;
+	}
+	fw = (unsigned int)I3dPicture__Get_wPixel(pic, 0);
+	fh = (unsigned int)I3dPicture__Get_hPixel(pic, 0);
+	sw = rx * fw * prm[0];
+	sh = ry * fh * prm[1];
+	pk = I3dRenderStage__OpenPacket(pI3dStage, 0.0f);
+	pk = I3dPkSelectTex(pk, ent, 0);
+	pk = I3dPkSetPixelBlend(pk, I3dBlendTbl[(*(unsigned int *)((char *)prm + 0x24) >> 8) & 3]);
+	pk = xuDisable(pk, 5);
+	pk = xuTexFilter(pk, 1, 1);
+	pk = xuTexWrap(pk, 1, 1);
+	pk = xuAlphaFunc(pk, 3, 0, 0xFF);
+	{
+		float x = ox + *(float *)(mat + 0x30) * rx;
+		float y = oy + *(float *)(mat + 0x34) * ry;
+		I3dV4 p[2] = { { x, y, 0, 0 }, { x + sw, y + sh, 0, 0 } };
+		I3dV4 t0;
+		I3dV4 t1;
+		memset(&t0, 0, sizeof(t0));
+		t1.x = fw;
+		t1.y = fh;
+		t1.w = 0;
+		t1.z = 0;
+		pk = I3dPk2dPrim_DrawSpriteFTU(pk, &p[0], &p[1], &t0, &t1, prm + 4);
+	}
+	I3dRenderStage__ClosePacket(pI3dStage, pk);
+	return 1;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", _i3dDrawNum);
 
