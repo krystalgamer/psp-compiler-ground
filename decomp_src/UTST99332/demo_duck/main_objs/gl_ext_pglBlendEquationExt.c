@@ -64,8 +64,17 @@ void gl_ext::VAIOBugCheck()
         VAIOBugCheck_count++;
 }
 
-/* the object's weak tail (linkonce copies), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/gl_ext_pglBlendEquationExt", _ZN6gl_ext13InitExtensionIPFvjEEEvRSt6vectorISsSaISsEERT_PKc);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/gl_ext_pglBlendEquationExt", _ZN6gl_ext13InitExtensionIPFvffffEEEvRSt6vectorISsSaISsEERT_PKc);
+/* the object's weak tail: InitExtension's instances (Initialize calls them: defined after it) */
+extern "C" const char D_001671A8[], D_001671D0[], D_001671D4[], D_001671E4[];
+extern const char ie_pf_j[] __asm__("_ZZN6gl_ext13InitExtensionIPFvjEEEvRSt6vectorISsSaISsEERT_PKcE19__PRETTY_FUNCTION__");
+extern const char ie_pf_ffff[] __asm__("_ZZN6gl_ext13InitExtensionIPFvffffEEEvRSt6vectorISsSaISsEERT_PKcE19__PRETTY_FUNCTION__");
+inline const char *ie_pf(void (**)(unsigned int)) { return ie_pf_j; }
+inline const char *ie_pf(void (**)(float, float, float, float)) { return ie_pf_ffff; }
+template<class F> void gl_ext::InitExtension(std::vector<std::string> &v, F &f, const char *name)
+{
+    v.push_back(name);
+    std::string s(D_001671A8);
+    s += name;
+    s += D_001671D0;
+    SCENE_WARN(f, D_001671D4, D_001671E4, D_001670D0, ie_pf(&f), 0x68, s.c_str());
+}
