@@ -879,6 +879,8 @@ public:
     virtual ~SphericalRGBFn();
     void saveCubeMap(const char *, textures::Texture **, unsigned int, int, float) const;
     void eval_b(float, float, float &, float &, float &, int, float) const;
+    void write_image_cube_face(FloatImage &, int, unsigned int, int, float) const;
+    void saveAngularMap(bool, const char *, textures::Texture *, unsigned int, int, float) const;
 };
 /* sh_DebugMap holds the out-of-line copies, after DebugMap's own: defined there below */
 #if !SGL_LINKONCE_SphericalRGBFn
