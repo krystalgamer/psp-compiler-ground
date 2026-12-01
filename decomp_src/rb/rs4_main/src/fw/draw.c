@@ -23,7 +23,171 @@ void consPrintf(const char *fmt, ...);
 int sceGuTerm(void);
 int sceGuStart(int list_mode, void *p, int size);
 void sceGuDrawBufferList(int fpf, void *fbp, int fbw);
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/draw", drawInit);
+extern unsigned char D_000FB840, D_000FB850, D_000FB8E4, D_000FB86C, D_000FB87C, D_000FB88C, D_000FB8AC, D_000FB8CC, D_000FB8D8, D_000FB8F4;
+extern float D_000FB934; extern const float D_000FB938, D_000FB93C, D_000FB940, D_000FB944;
+extern void *pDispList[2];
+extern int pMatStack;
+extern void *pDispKick;
+extern int GeStack[];
+extern int Env;
+typedef struct { void *buf; int width; int fmt; void *zbuf; int zbw; } DrawEnvI;
+void *_memAlloc(int, void *, int);
+void drawDispCallback(int a, int b);
+void drawGuCallback(int arg0);
+void sceGuInit(void);
+void sceGuCallMode(int);
+void sceGuSetCallback(int, void *);
+int sceGuDisplay(int);
+int drawStart(void);
+int drawSwap(void);
+void sceGuDrawBuffer(int, void *, int);
+void sceGuDispBuffer(int, int, void *, int);
+void sceGuDepthBuffer(void *, int);
+void sceGuDepthRange(int, int);
+void sceGuDepthOffset(unsigned int);
+void sceGuViewport(int, int, int, int);
+void sceGuOffset(unsigned int, unsigned int);
+void sceGuFrontFace(int);
+void sceGuShadeModel(int);
+void sceGuFog(float, float, unsigned int);
+void sceGuScissor(int, int, int, int);
+void sceGuAlphaFunc(int, int, int);
+void sceGuDepthFunc(int);
+void sceGuDepthMask(int);
+void sceGuBlendFunc(int, int, int, unsigned int, unsigned int);
+void sceGuStencilFunc(int, int, int);
+void sceGuStencilOp(int, int, int);
+void sceGuColorFunc(int, unsigned int, unsigned int);
+void sceGuLogicalOp(int);
+void sceGuPixelMask(unsigned int);
+void sceGuClearColor(unsigned int);
+void sceGuClearDepth(unsigned int);
+void sceGuClearStencil(unsigned int);
+void sceGuEnable(int);
+void sceGuDisable(int);
+void *memset(void *, int, unsigned int);
+void sceGuBoneMatrix(unsigned int, const float *);
+void sceGuMorphWeight(int, float);
+void sceGumSetMatrixStack(void *, int, int, int, int);
+void sceGumMatrixMode(int);
+void sceGumLoadIdentity(void);
+void sceGumPerspective(float, float, float, float);
+void sceGumStoreMatrix(float *);
+void sceGuSetMatrix(int, const float *);
+int sceGuFinish(void);
+int sceGuSendList(int, void *, int, int, void *);
+int sceGuSync(int, int);
+void sceGuClear(int);
+void drawInit(void)
+{
+	int e, i;
+	DrawEnvI *d, *c;
+	float m[16];
+	float one;
+
+	consPrintf("%s {\n", "drawInit");
+	pDispList[0] = _memAlloc(0x10000, &D_000FB840, 0xD6);
+	pDispList[1] = _memAlloc(0x10000, &D_000FB840, 0xD7);
+	if (pDispList[0] == NULL)
+		consPrintf(&D_000FB850, &D_000FB840, 0xD8, "drawInit", &D_000FB86C);
+	if (pDispList[1] == NULL)
+		consPrintf(&D_000FB850, &D_000FB840, 0xD9, "drawInit", &D_000FB87C);
+	consPrintf(&D_000FB88C, pDispList[0], 0x10000);
+	consPrintf(&D_000FB8AC, pDispList[1], 0x10000);
+	pMatStack = (int)_memAlloc(0xE00, &D_000FB840, 0xDD);
+	if (pMatStack == 0)
+		consPrintf(&D_000FB850, &D_000FB840, 0xDE, "drawInit", &D_000FB8CC);
+	sceDisplaySetVblankCallback(0, (int)drawDispCallback, 0x13);
+	sceGuInit();
+	sceGuCallMode(0);
+	sceGuSetCallback(4, (void *)drawGuCallback);
+	sceGuDisplay(0);
+	e = drawStart();
+	d = &((DrawEnvI *)((int *)&Env + 1))[e ^ 1];
+	c = &((DrawEnvI *)((int *)&Env + 1))[e];
+	sceGuDrawBuffer(d->fmt, d->buf, d->width);
+	sceGuDispBuffer(480, 272, c->buf, c->width);
+	sceGuDepthBuffer(d->zbuf, d->zbw);
+	sceGuDepthRange(0xFFFF, 0);
+	sceGuDepthOffset(0);
+	sceGuViewport(0x800, 0x800, 480, 272);
+	sceGuOffset(0x710, 0x778);
+	sceGuFrontFace(0);
+	sceGuShadeModel(1);
+	one = D_000FB934;
+	sceGuFog(0.0f, one, 0);
+	sceGuScissor(0, 0, 480, 272);
+	sceGuAlphaFunc(3, 0, 0xFF);
+	sceGuDepthFunc(7);
+	sceGuDepthMask(0);
+	sceGuBlendFunc(0, 2, 3, 0, 0);
+	sceGuStencilFunc(1, 0, 0);
+	sceGuStencilOp(0, 0, 0);
+	sceGuColorFunc(1, 0, 0);
+	sceGuLogicalOp(3);
+	sceGuPixelMask(0);
+	sceGuClearColor(0);
+	sceGuClearDepth(0);
+	sceGuClearStencil(0);
+	sceGuEnable(0);
+	sceGuEnable(1);
+	sceGuEnable(2);
+	sceGuDisable(3);
+	sceGuEnable(4);
+	sceGuDisable(5);
+	sceGuEnable(6);
+	sceGuDisable(7);
+	sceGuEnable(8);
+	sceGuDisable(9);
+	sceGuDisable(10);
+	sceGuDisable(11);
+	sceGuDisable(12);
+	sceGuDisable(13);
+	sceGuDisable(14);
+	sceGuDisable(15);
+	sceGuDisable(16);
+	sceGuDisable(17);
+	sceGuDisable(18);
+	sceGuDisable(19);
+	sceGuDisable(20);
+	sceGuDisable(21);
+	memset(m, 0, sizeof(m));
+	m[0] = one;
+	m[5] = one;
+	m[10] = one;
+	m[15] = one;
+	for (i = 0; i < 8; i++)
+		sceGuBoneMatrix(i, m);
+	sceGuMorphWeight(0, D_000FB934);
+	for (i = 1; i < 8; i++)
+		sceGuMorphWeight(i, 0.0f);
+	sceGumSetMatrixStack((void *)pMatStack, 8, 8, 32, 8);
+	sceGumMatrixMode(0);
+	sceGumLoadIdentity();
+	sceGumPerspective(D_000FB938, D_000FB93C, D_000FB940, D_000FB944);
+	sceGumStoreMatrix(m);
+	sceGuSetMatrix(0, m);
+	sceGumMatrixMode(2);
+	if (sceGuFinish() < 0)
+		consPrintf(&D_000FB850, &D_000FB840, 0x15B, "drawInit", &D_000FB8D8);
+	if (sceGuSendList(0, pDispKick, 0, 0x20, GeStack) != 0)
+		consPrintf(&D_000FB850, &D_000FB840, 0x160, "drawInit", &D_000FB8E4);
+	sceGuSync(0, 0);
+	drawSwap();
+	for (i = 2; i != 0; i--) {
+		drawStart();
+		sceGuClear(7);
+		if (sceGuFinish() < 0)
+			consPrintf(&D_000FB850, &D_000FB840, 0x172, "drawInit", &D_000FB8D8);
+		if (sceGuSendList(0, pDispKick, 0, 0x20, GeStack) != 0)
+			consPrintf(&D_000FB850, &D_000FB840, 0x177, "drawInit", &D_000FB8E4);
+		sceGuSync(0, 0);
+		drawSwap();
+	}
+	sceGuDisplay(1);
+	drawStart();
+	consPrintf(&D_000FB8F4);
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/draw", D_000FB840);
 
