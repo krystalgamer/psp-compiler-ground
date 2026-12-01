@@ -81,10 +81,12 @@ enum LineMode { };
 struct Position : math::vector_xyzw {
     Position() : math::vector_xyzw(0, 0, 0, SGL_POSITION_ONE) {}
     Position(float x, float y, float z, float w) : math::vector_xyzw(x, y, z, w) {}
+    explicit Position(const math::vector_xyzw &v) : math::vector_xyzw(v.x, v.y, v.z, SGL_POSITION_ONE) {}
 };
 struct Normal : math::vector_xyzw {
     Normal() : math::vector_xyzw(0, 0, 0, 0) {}
     Normal(float x, float y, float z) : math::vector_xyzw(x, y, z, 0) {}
+    explicit Normal(const math::vector_xyzw &v) : math::vector_xyzw(v.x, v.y, v.z, 0) {}
 };
 /* sgl::Color: demo/math.hpp */
 struct TexCoord : math::vector_xyzw {

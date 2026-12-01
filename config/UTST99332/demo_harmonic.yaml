@@ -462,7 +462,7 @@ segments:
       - [0x168AC0, .rodata, main_objs/scene_Material]
       - [0x168AF4, rodata, asm/rodata_168A74]
       - [0x168B58, .rodata, main_objs/scene_Mesh]
-      - [0x168B74, rodata, asm/rodata_168AF4]
+      - [0x168B7C, rodata, asm/rodata_168AFC]
       - [0x168ED0, .rodata, main_objs/scene_MeshData]
       - [0x168EEC, rodata, asm/rodata_168E6C]
       - [0x169588, .rodata, main_objs/draw_mesh_enabled]

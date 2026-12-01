@@ -512,7 +512,7 @@ rodata 0x166D34 main_objs/scene_Graph_2
 rodata 0x166D50 -
 bss 0x18BD1C main_objs/scene_Graph_2
 rodata 0x168AD8 main_objs/scene_Mesh
-rodata 0x168AF4 -
+rodata 0x168AFC -
 bss 0x18C43C main_objs/scene_Mesh
 rodata 0x168E50 main_objs/scene_MeshData
 rodata 0x168E6C -

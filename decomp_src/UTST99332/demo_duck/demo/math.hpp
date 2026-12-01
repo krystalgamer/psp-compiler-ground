@@ -65,6 +65,12 @@ inline float length(const vector_xyzw &v)
 {
     return sqrtf(dot(v, v));
 }
+inline vector_xyzw normalize(const vector_xyzw &v)
+{
+    float l = length(v);
+    float s = l == 0 ? 0 : 1.0f / l;
+    return v * s;
+}
 /* 16 bytes (RectanglePicking::setStart(vector_xy) copies 4 words) */
 struct vector_xy {
     float x, y, _pad[2];

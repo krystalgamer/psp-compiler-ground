@@ -16,6 +16,10 @@ extern const char scene_bvdata_notvalid[] __asm__("D_0016BA58");     /* "! valid
 extern const char scene_bvdata_file[] __asm__("D_0016BA64");         /* "../lib/scene/BVdata.h" */
 extern const char scene_bvdata_created[] __asm__("D_0016BA7C");      /* "bounding box already created" */
 extern const char scene_bvdata_create_name[] __asm__("_ZZN5scene6BVdata6createEN3sgl2BV4TypeEE19__PRETTY_FUNCTION___16BA2C");
+extern const char scene_bvdata_err[] __asm__("D_0016BB38");          /* " *** error " */
+extern const char scene_bvdata_valid[] __asm__("D_0016BC44");        /* "valid()" */
+extern const char scene_bvdata_sp[] __asm__("D_0016BB7C");           /* " " */
+extern const char scene_bvdata_get_name[] __asm__("_ZZN5scene6BVdata3getEvE19__PRETTY_FUNCTION___16BBCC");
 #define DEMO_TEMPLATE_DEFS
 #include "../main.hpp"
 
@@ -86,9 +90,52 @@ void scene::Mesh::draw(const TraversalVarStack &tvs)
         _interleaved.draw(tvs);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Mesh", _ZN5scene4Mesh7flattenERN4math14TransformStackE);
+extern const char mesh_flatten_name[] __asm__("_ZZN5scene4Mesh7flattenERN4math14TransformStackEE19__PRETTY_FUNCTION__");
+extern const char mesh_empty[] __asm__("D_0016BB44");
+extern const char mesh_instance[] __asm__("D_0016BB10");
+extern const char mesh_n3[] __asm__("D_0016BB80");
+extern const char mesh_unit[] __asm__("D_0016BB90");
+extern const char mesh_cpp[] __asm__("D_0016BB48");
+void scene::Mesh::flatten(math::TransformStack &ts)
+{
+    if (_m._f24 & 1) {
+        SCENE_ASSERT(false, scene_mesh_err, mesh_empty, mesh_cpp, mesh_flatten_name, 105, mesh_instance);
+        return;
+    }
+    _m._f24 |= 1;
+    math::matrix m = ts.top();
+    for (std::vector<sgl::Position>::iterator p = getData().getPositions().begin(); p != getData().getPositions().end(); ++p)
+        *p = sgl::Position(*p * m);
+    math::matrix n = ts.top().transpose().inverse();
+    for (std::vector<sgl::Normal>::iterator i = getData().getNormals().begin(); i != getData().getNormals().end(); ++i) {
+        SCENE_ASSERT((*i)[3] == 0.f, scene_mesh_err, mesh_n3, mesh_cpp, mesh_flatten_name, 127, scene_mesh_sp);
+        *i = sgl::Normal(*i * n);
+        *i = sgl::Normal(math::normalize(*i));
+        bool flattened_normal_has_unit_len = fabsf(math::length(*i) - 1.0f) < 1e-5f;
+        SCENE_WARN(flattened_normal_has_unit_len, scene_bvdata_warn, mesh_unit, mesh_cpp, mesh_flatten_name, 145, scene_mesh_sp);
+    }
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Mesh", _ZN5scene4Mesh6calcbvEv);
+extern const char mesh_calcbv_name[] __asm__("_ZZN5scene4Mesh6calcbvEvE19__PRETTY_FUNCTION__");
+extern const char mesh_noverts[] __asm__("D_0016BC4C");
+extern const char mesh_nl[] __asm__("D_0016BBEC");
+extern const char mesh_hx[] __asm__("D_0016BC28");
+extern const char mesh_hy[] __asm__("D_0016BC0C");
+extern const char mesh_hz[] __asm__("D_0016BBF0");
+void scene::Mesh::calcbv()
+{
+    SCENE_ASSERT(!getData().getVertices().empty(), scene_mesh_err, mesh_noverts, mesh_cpp, mesh_calcbv_name, 153, scene_mesh_sp);
+    common::Log() << mesh_calcbv_name << scene_mesh_sp << getName() << mesh_nl;
+    sgl::BV &bv = _bvdata.get();
+    bv.start();
+    for (unsigned int i = 0; i != getData().getVertices().size(); i++)
+        bv.add(getData().getVertexPosition(i));
+    bv.finish();
+    const float *h = bv._h;
+    SCENE_WARN(h[0] != 0.f, scene_bvdata_warn, mesh_hx, mesh_cpp, mesh_calcbv_name, 168, getName().c_str());
+    SCENE_WARN(h[1] != 0.f, scene_bvdata_warn, mesh_hy, mesh_cpp, mesh_calcbv_name, 169, getName().c_str());
+    SCENE_WARN(h[2] != 0.f, scene_bvdata_warn, mesh_hz, mesh_cpp, mesh_calcbv_name, 170, getName().c_str());
+}
 
 void scene::Mesh::format(unsigned int f)
 {
