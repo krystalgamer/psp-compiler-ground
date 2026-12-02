@@ -2,7 +2,7 @@
 #include "common.h"
 #include "m2c_macros.h"
 extern signed char D_0011AB50;
-M2C_UNK ShowResult();                               /* extern */
+void ShowResult();
 unsigned int sceUtilitySavedataGetStatus();                  /* extern */
 M2C_UNK sceUtilitySavedataShutdownStart();          /* extern */
 M2C_UNK sceUtilitySavedataUpdate(int);              /* extern */
@@ -326,7 +326,189 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/saveutil", D_00103
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/saveutil", D_00103BF4);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/saveutil", ShowResult);
+typedef struct { unsigned int cluster, freeCluster, freeKB; char freeStr[8]; } SrMsFree;
+typedef struct { char titleId[16]; char userId[20]; unsigned int cluster, sizeKB; char sizeStr[8]; unsigned int size32KB; char size32Str[8]; } SrMsData;
+typedef struct { unsigned int cluster, sizeKB; char sizeStr[8]; unsigned int size32KB; char size32Str[8]; } SrUtilData;
+typedef struct { unsigned short year, month, day, hour, minute, second; unsigned int usec; } SrTime;
+typedef struct { int mode; SrTime t[3]; char name[20]; } SrIdEntry;
+typedef struct { unsigned int max, count; SrIdEntry *entries; } SrIdList;
+typedef struct { int mode; int pad; long long size; SrTime ct, at, mt; char name[16]; } SrFileEntry;
+typedef struct { unsigned int maxSecure, maxNormal, maxSystem, secureCount, normalCount, systemCount; SrFileEntry *secure, *normal, *system; } SrFileList;
+typedef struct { int nList; void *list; unsigned int a, b, cluster, freeCluster, freeKB; char freeStr[8]; unsigned int needKB; char needStr[8]; unsigned int overKB; char overStr[8]; } SrSizeInfo;
+typedef struct {
+	char base[0x1C];
+	int result;
+	char base2[0x10];
+	int type;
+	unsigned int bind;
+	unsigned int overWriteMode;
+	char titleId[16];
+	char userId[20];
+	void *pUserIds;
+	char fileName[16];
+	void *pDataBuf;
+	unsigned int dataBufSize;
+	unsigned int dataFileSize;
+	char title[128];
+	char savedataTitle[128];
+	char detail[1024];
+	unsigned char parentalLev;
+	char pad581[3];
+	unsigned int icon0[4];
+	unsigned int icon1[4];
+	unsigned int pic1[4];
+	unsigned int snd0[4];
+	void *pNewData;
+	unsigned int initFocus;
+	int abortedStatus;
+	SrMsFree *pMs;
+	SrMsData *pMsData;
+	SrUtilData *pUtilityData;
+	char key[16];
+	unsigned int secureVersion;
+	int multiStatus;
+	SrIdList *pIdList;
+	SrFileList *pFileList;
+	SrSizeInfo *pSizeInfo;
+} SrParam;
+int sprintf(char *, const char *, ...);
+char *strcat(char *, const char *);
+unsigned int strlen(const char *);
+#define SR_PRINT(...) { char s_[256]; sprintf(s_, __VA_ARGS__); consPrintf("%s\n", s_); }
+#define SR_IS_LOAD(t) ((t) == 0 || (t) == 2 || (t) == 4 || (t) == 0xF || (t) == 0x10)
+#define SR_IS_SAVE(t) ((t) == 1 || (t) == 3 || (t) == 5 || (t) == 0x11 || (t) == 0x12 || (t) == 0xD || (t) == 0xE)
+void ShowResult(void)
+{
+	SrParam *p = (SrParam *)Get_Savedata();
+	int result = p->result;
+	char msg[256];
+	unsigned int i;
+
+	GetTypeName(p->type, msg, sizeof(msg));
+	consPrintf("%s\n", msg);
+	consPrintf("%s\n", "---------- savedata result ----------");
+	SR_PRINT("result = 0x%08x", p->result);
+	if (result < 0 && p->type != 8 && p->type != 0x16)
+		return;
+	if (result == 1) {
+		consPrintf("%s\n", "user canceled.");
+		return;
+	}
+	{
+		int bind = p->bind & 3;
+		char msg2[16];
+		if (bind == 1)
+			sprintf(msg, "bind : my psp data");
+		else if (bind == 2)
+			sprintf(msg, "bind : other psp data");
+		else if (bind == 3)
+			sprintf(msg, "bind : un supported");
+		else
+			sprintf(msg, "bind : un used");
+		sprintf(msg2, "(0x%x).\n", bind);
+		strcat(msg, msg2);
+		consPrintf("%s\n", msg);
+	}
+	if (p->titleId[0] && p->userId[0]) {
+		consPrintf("%s\n", "-- dir name --");
+		SR_PRINT("title id : %s", p->titleId);
+		SR_PRINT("user  id : %s", p->userId);
+	}
+	if (SR_IS_LOAD(p->type)) {
+		consPrintf("%s\n", "-- loaded data --");
+	} else if (SR_IS_SAVE(p->type)) {
+		consPrintf("%s\n", "-- saved data --");
+	} else if (p->type == 6 || p->type == 7 || p->type == 9 || p->type == 10) {
+		return;
+	} else if (p->type == 8) {
+		if (p->pMs) {
+			consPrintf("%s\n", "ms free size\n");
+			SR_PRINT("  cluster size(byte) : %d byte\n", p->pMs->cluster);
+			SR_PRINT("  free cluster num   : %d\n", p->pMs->freeCluster);
+			SR_PRINT("  free size(KB)      : %d KB\n", p->pMs->freeKB);
+			SR_PRINT("  free size(string)  : \"%s\"\n", p->pMs->freeStr);
+		}
+		if (p->pMsData) {
+			SR_PRINT("ms data size(titleId=%s, userId=%s)\n", p->pMsData->titleId, p->pMsData->userId);
+			SR_PRINT("  cluster num        : %d\n", p->pMsData->cluster);
+			SR_PRINT("  size (KB)          : %d KB\n", p->pMsData->sizeKB);
+			SR_PRINT("  size (string)      : \"%s\"\n", p->pMsData->sizeStr);
+			SR_PRINT("  size (32KB)        : %d KB\n", p->pMsData->size32KB);
+			SR_PRINT("  size (32KB string) : \"%s\"\n", p->pMsData->size32Str);
+		}
+		if (p->pUtilityData) {
+			consPrintf("%s\n", "utility data size\n");
+			SR_PRINT("  cluster num        : %d\n", p->pUtilityData->cluster);
+			SR_PRINT("  size (KB)          : %d KB\n", p->pUtilityData->sizeKB);
+			SR_PRINT("  size (string)      : \"%s\"\n", p->pUtilityData->sizeStr);
+			SR_PRINT("  size (32KB)        : %d KB\n", p->pUtilityData->size32KB);
+			SR_PRINT("  size (32KB string) : \"%s\"\n", p->pUtilityData->size32Str);
+		}
+		return;
+	} else if (p->type == 0xB) {
+		SrIdList *l = p->pIdList;
+		if (l) {
+			SR_PRINT("UserId List : %d", l->count);
+			unsigned int j;
+			for (j = 0; j < l->count; j++)
+				SR_PRINT(" %d) %s", j + 1, l->entries[j].name);
+		}
+		return;
+	} else if (p->type == 0xC) {
+		SrFileList *l = p->pFileList;
+		SrFileEntry *e;
+		char mode[16];
+		e = l->secure;
+		if (e) {
+			SR_PRINT("[ Secure File : %d ]", l->secureCount);
+			for (i = 0; i < l->secureCount; i++) {
+				MakeMode(e[i].mode, mode, 11);
+				SR_PRINT("%s %10d %2d/%2d %02d:%02d:%02d %s\n", mode, (int)e[i].size, e[i].mt.month, e[i].mt.day, e[i].mt.hour, e[i].mt.minute, e[i].mt.second, e[i].name);
+			}
+		}
+		e = l->normal;
+		if (e) {
+			SR_PRINT("[ Normal File : %d ]", l->normalCount);
+			for (i = 0; i < l->normalCount; i++) {
+				MakeMode(e[i].mode, mode, 11);
+				SR_PRINT("%s %10d %2d/%2d %02d:%02d:%02d %s\n", mode, (int)e[i].size, e[i].mt.month, e[i].mt.day, e[i].mt.hour, e[i].mt.minute, e[i].mt.second, e[i].name);
+			}
+		}
+		e = l->system;
+		if (e) {
+			SR_PRINT("[ System File : %d ]", l->systemCount);
+			for (i = 0; i < l->systemCount; i++) {
+				MakeMode(e[i].mode, mode, 11);
+				SR_PRINT("%s %10d %2d/%2d %02d:%02d:%02d %s\n", mode, (int)e[i].size, e[i].mt.month, e[i].mt.day, e[i].mt.hour, e[i].mt.minute, e[i].mt.second, e[i].name);
+			}
+		}
+		return;
+	} else if (p->type == 0x16) {
+		SrSizeInfo *s = p->pSizeInfo;
+		consPrintf("%s\n", "---------");
+		SR_PRINT("cluster size     : %d", s->cluster);
+		SR_PRINT("free cluster num : %d", s->freeCluster);
+		SR_PRINT("free size KB     : %d KB", s->freeKB);
+		SR_PRINT("free size Str    : %s", s->freeStr);
+		SR_PRINT("need create size KB    : %d KB", s->needKB);
+		SR_PRINT("need create size Str   : %s", s->needStr);
+		SR_PRINT("need overwrite size KB : %d KB", s->overKB);
+		SR_PRINT("need overwrite Str     : %s", s->overStr);
+	}
+	SR_PRINT("size : %d", p->dataFileSize);
+	if (SR_IS_LOAD(p->type)) {
+		consPrintf("%s\n", "-- PARAM.SFO string size --");
+		SR_PRINT("tilte          : %d", strlen(p->title));
+		SR_PRINT("savedata tilte : %d", strlen(p->savedataTitle));
+		SR_PRINT("detail         : %d", strlen(p->detail));
+		SR_PRINT("parental lock level : %d", p->parentalLev);
+		consPrintf("%s\n", "-- content files size --");
+		SR_PRINT("icon0 : %d", p->icon0[2]);
+		SR_PRINT("icon1 : %d", p->icon1[2]);
+		SR_PRINT("pic1  : %d", p->pic1[2]);
+		SR_PRINT("snd0  : %d", p->snd0[2]);
+	}
+}
 
 extern unsigned char D_001040A0, D_001040AC;
 /* STAND-IN: builtin memcpy for the variable-length copy, a real call for the 4-byte one (cf. SetData_Sizes) */
