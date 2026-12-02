@@ -23,7 +23,7 @@ void sgxVoCtrl(int v, int a, int b, int c);
 void sgxResUnlock(int arg0);
 int sgxResLock(int arg0);
 int sgxResFindAdsr(int id, int idx);
-int FadeAlloc(char *, char *, int, int, int, int);
+char *FadeAlloc(char *, short *, int, int, int, int);
 static inline char *PortListFirst(char *l) {
     char *n = *(char **)(l + 4);
     return (*(int *)(n + 8) < 0) ? NULL : n;
@@ -192,7 +192,65 @@ void sgxPortFree(int id) {
     SgxPNodeMove((SgxPNode *)&D_0011FEB8, (SgxPNode *)p);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", FadeAlloc);
+extern const float D_0010AEC8;
+extern const float D_0010AECC;
+char *FadeAlloc(char *list, short *attr, int idx, int val, int time, int rel)
+{
+	int cur, t, nv;
+	char *e;
+	FadeFreeByAttr(list, idx);
+	cur = AttrGetValue(attr, idx);
+	nv = rel ? cur + val : val;
+	t = nv;
+	switch (idx) {
+	case 0:
+	case 1:
+		break;
+	case 2:
+	case 3:
+	case 8:
+	case 12:
+		t = t < -0x1000 ? -0x1000 : (t > 0x1000 ? 0x1000 : t);
+		break;
+	case 5:
+		t = ((t + 0x1000) & 0x1FFF) - 0x1000;
+		break;
+	case 4:
+	case 6:
+	case 7:
+		if (nv >= 0) t = t < 0x1000 ? t : 0x1000; else t = 0;
+		break;
+	case 9:
+	case 10:
+		if (nv > 0) t = t < 0x4000 ? t : 0x4000; else t = 1;
+		break;
+	case 11:
+		t = t < -0x1800 ? -0x1800 : (t > 0x1800 ? 0x1800 : t);
+		break;
+	}
+	if (cur == t) return NULL;
+	if (time <= 0) {
+		AttrSetValue(attr, idx, t);
+		return NULL;
+	}
+	e = PortListFirst((char *)&D_0011FEE8);
+	if (e == NULL) {
+		if (gSgxDebugFlags & 2) sgxPrintfPref(gSgxPrefWarn, &D_0010AD00, 0x2C6, "empty port fade\n");
+		return NULL;
+	}
+	{
+		float f = (float)time * D_0010AEC8;
+		*(short **)(e + 0x10) = attr;
+		*(short *)(e + 0x14) = idx;
+		*(short *)(e + 0x16) = t;
+		*(short *)(e + 0x18) = cur;
+		*(int *)(e + 0x1C) = 0;
+		*(float *)(e + 0x20) = f;
+		*(float *)(e + 0x24) = D_0010AECC / f;
+	}
+	SgxPNodeMove((SgxPNode *)list, (SgxPNode *)e);
+	return e;
+}
 
 void FadeFree(char *f)
 {
@@ -443,7 +501,7 @@ void CmdCtrlID(char *port, int *cmd)
     int id = cmd[1], a = cmd[2], b = cmd[3], c = cmd[4], d = cmd[5];
     for (u = PortListFirst(port + 0x18); u != NULL; u = PortListNext(u)) {
         if (*(int *)(u + 8) == id)
-            FadeAlloc(u + 0x14, u + 0x54, a, b, c, d);
+            FadeAlloc(u + 0x14, (short *)(u + 0x54), a, b, c, d);
     }
 }
 
