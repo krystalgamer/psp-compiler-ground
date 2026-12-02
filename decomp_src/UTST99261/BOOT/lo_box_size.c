@@ -107,7 +107,112 @@ void calcInLineBoxSize(void *ctx, BOX *box)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_box_size", calcBlockBoxSize);
+/* calcBlockBoxSize: pad is reused for the percentage height (mult operand order); the h sum starts with the box field. */
+char *getDOMAttributeValue(void *node, void *name);
+int strcasecmp(const char *, const char *);
+extern unsigned char _DOMalign;
+void calcBlockBoxSize(void *ctx, BOX *box, int f)
+{
+    int pad;
+    int t;
+    int h;
+    BOX *fb;
+    BOX *p;
+    BOX *q;
+    int bottom;
+    char *s;
+    int x, y;
+    int dx, dy;
+    int ox, oy;
+    int ny;
+    BOXGEOM *g;
+
+    pad = box->style->unk30 + box->style->unk28 + box->style->unk2C + box->style->unk34;
+    if (box->html == 0x38 && M2C_FIELD(box, int *, 0x34) == 0)
+        M2C_FIELD(box, int *, 0x34) = box->child->height;
+    if (LBS_HTYPE(box) == 1) {
+        t = box->style->height - pad;
+        if (M2C_FIELD(box, int *, 0x34) < t)
+            M2C_FIELD(box, int *, 0x34) = t;
+    } else if (LBS_HTYPE(box) == 2) {
+        fb = getFixedHeightBox(box);
+        if (fb != NULL) {
+            h = fb->content == 1 ? M2C_FIELD(fb->geom, int *, 0xC) : fb->style->height;
+            pad = h * box->style->height / 100 - pad;
+            t = pad;
+            if (M2C_FIELD(box, int *, 0x34) < t)
+                M2C_FIELD(box, int *, 0x34) = t;
+        }
+    }
+    h = M2C_FIELD(box, int *, 0x34) + box->style->unk30 + box->style->unk28 + box->style->unk2C + box->style->unk34;
+    if (h == 0) {
+        if (box->style->unk20 >= box->style->unk24)
+            box->style->unk24 = 0;
+        else
+            box->style->unk24 -= box->style->unk20;
+        if (box->style->unk36 + box->style->unk2E + box->style->unk2A + box->style->unk32 == 0
+            && (box->style->unk26 > 0 || box->style->unk22 > 0)) {
+            box->style->unk26 = 0;
+            box->style->unk22 = 0;
+            for (p = box->parent; p != NULL; p = p->parent) {
+                if (p->content == 4 || p->content == 6 || p->content == 1)
+                    M2C_FIELD(p, u16 *, 0x40) |= 1;
+            }
+        }
+    }
+    h += box->style->unk20 + box->style->unk24;
+    if (box->height < h)
+        box->height = h;
+    if (box->html == 0x46 && box->style->unk24 > 0) {
+        for (q = box->parent; q != NULL; q = q->parent) {
+            if (q->content == 6)
+                break;
+            if (q->content == 5 || q->display == 0 || q->display == 3) {
+                q = NULL;
+                break;
+            }
+        }
+        if (q != NULL)
+            M2C_FIELD(q->geom, BOX **, 0x1C) = box;
+    }
+    if (box->html == 0x12 && box->prev != NULL && box->prev->content == 4) {
+        bottom = 1;
+        s = getDOMAttributeValue(M2C_FIELD(box, void **, 0x28), &_DOMalign);
+        if (s != NULL) {
+            if (strcasecmp(s, "BOTTOM") == 0)
+                bottom = 0;
+            MEM_free(0, s);
+        }
+        if (bottom) {
+            box->y -= box->prev->height;
+            moveBoxPositionChild(box, 0, -box->prev->height);
+            box->prev->y += box->height;
+            moveBoxPositionChild(box->prev, 0, box->height);
+        }
+    } else if (box->html == 0x68) {
+        box->width = box->child->width;
+    }
+    if (M2C_FIELD(box->style, s8 *, 0x71) != 0) {
+        ox = box->x;
+        oy = box->y;
+        getBaseBlockPosition(ctx, &x, &y);
+        lfm_addFloat(M2C_FIELD(ctx, void **, 0x10), M2C_FIELD(ctx, void **, 4), box->y - y, box->width, box->height, M2C_FIELD(box->style, s8 *, 0x71) == 1 ? 1 : 3, &dx, &dy);
+        if (x + dx != ox || y + dy != oy) {
+            box->x = x + dx;
+            box->y = y + dy;
+            moveBoxPositionChild(box, box->x - ox, box->y - oy);
+        }
+    } else if (box->style->unk72 < 2) {
+        if (box->html != 0x68 || M2C_FIELD(box->child->style, s8 *, 0x72) == 0 || M2C_FIELD(box->child->style, s8 *, 0x72) == 1)
+            M2C_FIELD(M2C_FIELD(ctx, void **, 4), int *, 0x34) += box->height;
+    } else {
+        ny = box->y + box->height;
+        g = M2C_FIELD(ctx, BOX **, 0)->geom;
+        if (M2C_FIELD(g, int *, 0x14) < ny)
+            M2C_FIELD(g, int *, 0x14) = ny;
+    }
+}
+
 
 void calcBodyBoxSize(void *ctx, BOX *box) {
     int h;
