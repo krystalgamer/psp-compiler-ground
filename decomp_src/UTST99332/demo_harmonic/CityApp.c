@@ -51,8 +51,9 @@ extern const char main_dl_size0[] __asm__("D_0015A1B0");
 extern const char main_dl_capacity[] __asm__("D_0015A1BC");
 extern const char main_dl_pf[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETTY_FUNCTION___15A184");
 #define DL_S(id, s) main_dl_##id
-#include "../demo_duck/demo/args.hpp"
+/* CityApp.cpp includes DisplayList.h before Args.h: finish()'s strings precede getArgs's "." in its .rodata */
 #include "../demo_duck/demo/displaylist.hpp"
+#include "../demo_duck/demo/args.hpp"
 #include "main.hpp"
 #include <sstream>
 
