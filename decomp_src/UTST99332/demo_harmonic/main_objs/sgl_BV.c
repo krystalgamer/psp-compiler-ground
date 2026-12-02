@@ -2,8 +2,14 @@
 /* cflags: -O3 -fno-exceptions */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define DEMO_STATICS_MATH
+#define DEMO_STATICS_IOSTREAM
 #define SGL_LINKONCE_KdTreeNode 1
 #include "../main.hpp"
+
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZN3sgl2BV7_pointsE");
+__asm__(".globl _GLOBAL__D__ZN3sgl2BV7_pointsE");
 
 extern const char D_0016A764[];     /* " " */
 extern const char D_0016A768[];     /* " *** error " */
@@ -12,7 +18,7 @@ extern const char D_0016A7B8[];     /* file */
 extern const char longestAxis_name[] __asm__("_ZZNK3sgl2BV11longestAxisEvE19__PRETTY_FUNCTION__");
 
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_BV", _Z41__static_initialization_and_destruction_0ii_9F58C);
+std::vector<math::vector_xyzw> sgl::BV::_points;
 
 sgl::BV::BV()
 {
@@ -138,21 +144,6 @@ bool sgl::BV::intersect(float &t, const math::vector_xyzw &o, const math::vector
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_BV", _ZNK3sgl2BV11longestAxisEv);
 
-extern "C" {
-void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_9F58C");
-void _GLOBAL__I__ZN3sgl2BV7_pointsE(void);
-void _GLOBAL__D__ZN3sgl2BV7_pointsE(void);
-}
-
-void _GLOBAL__I__ZN3sgl2BV7_pointsE(void)
-{
-    static_init(1, 0xFFFF);
-}
-
-void _GLOBAL__D__ZN3sgl2BV7_pointsE(void)
-{
-    static_init(0, 0xFFFF);
-}
 
 /* the original's .gnu.linkonce.t order */
 DEMO_LINKONCE_ORDER(DEMO_LINKONCE(_ZN3sgl6KdTreeIN4math11vector_xyzwEEC1ERSt6vectorIS2_SaIS2_EEif)

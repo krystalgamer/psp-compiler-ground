@@ -358,7 +358,7 @@ bss 0x18D748 main_objs/psp_DisplayList
 bss 0x191C40 main_objs/basic_file_parser_basic_file_parser
 bss 0x191C78 main_objs/sys_timer_GetDeltaTime
 bss 0x190200 main_objs/VertexColorEnv
-bss 0x190284 -
+bss 0x190284 main_objs/sgl_BV
 # common_FileDump, float_basic_parser_get, glutils_RectanglePicking, interp_KeyFrameSequence, scene_DefaultShader,
 # scene_HasBVdata, sgl_Edge: C++ static initializers; .rodata (float pools, strings, __PRETTY_FUNCTION__s; sgl_Edge's
 # ends with the discarded PrimitiveIndex<int>::countTrianglesInStrips copy's) and .bss (header statics, HasBVdata::enabled)
@@ -638,6 +638,6 @@ cst4 0x1763D4-0x17641C main_objs/textures_Texture
 # vertex_cache1 float pools
 rodata 0x166EA8 main_objs/glutils_vertex_cache1
 rodata 0x166F18 -
-# sgl_BV: the 1.0f pools of BV() (C2, C1), start(), add(float, float, float), finish()
-rodata 0x16D628 main_objs/sgl_BV
+# sgl_BV: the static init's float pool, the 1.0f pools of BV() (C2, C1), start(), add(float, float, float), finish()
+rodata 0x16D60C main_objs/sgl_BV
 rodata 0x16D644 -

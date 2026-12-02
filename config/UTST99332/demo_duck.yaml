@@ -499,7 +499,7 @@ segments:
       - [0x16D3D8, rodata, asm/rodata_16D358]
       - [0x16D660, .rodata, main_objs/VertexColorEnv]
       - [0x16D684, rodata, asm/rodata_16D604]
-      - [0x16D6A8, .rodata, main_objs/sgl_BV]
+      - [0x16D68C, .rodata, main_objs/sgl_BV]
       - [0x16D6C4, rodata, asm/rodata_16D644]
       - [0x16DBD4, .rodata, main_objs/BVH]
       - [0x16DBF0, .rodata, main_objs/sgl_Box]
@@ -746,7 +746,7 @@ segments:
       - { start: 0x18CFCC, type: .bss, vram: 0x1900FC, name: main_objs/scene_VertexArray }
       - { start: 0x18CFCC, type: bss, vram: 0x190200, name: bss_190200 }
       - { start: 0x18CFCC, type: .bss, vram: 0x190200, name: main_objs/VertexColorEnv }
-      - { start: 0x18CFCC, type: bss, vram: 0x190284, name: bss_190284 }
+      - { start: 0x18CFCC, type: .bss, vram: 0x190284, name: main_objs/sgl_BV }
       - { start: 0x18CFCC, type: .bss, vram: 0x190314, name: main_objs/BVH }
       - { start: 0x18CFCC, type: .bss, vram: 0x190398, name: main_objs/sgl_Box }
       - { start: 0x18CFCC, type: .bss, vram: 0x19041C, name: main_objs/sgl_Frustum }
