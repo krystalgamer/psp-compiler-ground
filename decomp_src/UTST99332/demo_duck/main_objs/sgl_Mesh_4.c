@@ -105,6 +105,13 @@ extern const char searchCommonPosPair_name[] __asm__("_ZZN3sgl4Mesh19searchCommo
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _Z41__static_initialization_and_destruction_0ii_B6290);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh6finishERKNS_10MeshParamsE);
+/* finish() (still asm) is expanded first in the original: its call makes quantizePositions uninlinable in the whole
+   object (DECL_UNINLINABLE), so calcNormals calls it */
+extern "C" void sgl_Mesh_4_finish_calls(sgl::Mesh *m) __attribute__((section(".discard.asm")));
+extern "C" void sgl_Mesh_4_finish_calls(sgl::Mesh *m)
+{
+    m->quantizePositions(true, 0);
+}
 
 void sgl::Mesh::print(std::string name)
 {
@@ -328,7 +335,108 @@ math::vector_xyzw sgl::ProjectOnPlane(const math::vector_xyzw &p, const math::ve
     return p + n * math::dot(q - p, n);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh11calcNormalsEf);
+extern const float D_0016EFF0;      /* 180.0f */
+extern const float D_0016EFF4;      /* 1.e-6f */
+extern const float D_0016EFF8;      /* 1.e-5f */
+extern const float D_0016EFFC;      /* degree (pi / 180) */
+extern const float D_0016F000;      /* 1.0f */
+extern const char D_0016F29C[];     /* "compute normals with crease angle=" */
+extern const char D_0016F304[];     /* "vertex index mismatch" */
+extern const char D_0016F31C[];     /* "fabsf( dot1 - dot2 ) < 1.e-6f" */
+extern const char D_0016F348[];     /* "count" */
+extern const char D_0016F350[];     /* "found" */
+extern const char D_0016F358[];     /* "dot1_pb_count=" */
+extern const char pf_calcNormals[] __asm__("_ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__");
+static inline math::vector_xyzw &operator+=(math::vector_xyzw &a, const math::vector_xyzw &b)
+{
+    a.x += b.x;
+    a.y += b.y;
+    a.z += b.z;
+    a.w += b.w;
+    return a;
+}
+static inline void cn_normalize(math::vector_xyzw &v)
+{
+    float l = math::length(v);
+    float s = l == 0 ? 0 : D_0016F000 / l;
+    v = v * s;
+}
+void sgl::Mesh::calcNormals(float crease_angle)
+{
+    FINISH_ASSERT(_finish, D_0016F164, pf_calcNormals, 422);
+    if (_vertices.empty())
+        return;
+    if (crease_angle < 0)
+        crease_angle = 0;
+    else if (crease_angle > D_0016EFF0)
+        crease_angle = D_0016EFF0;
+    common::Log() << D_0016F29C << crease_angle << D_0016F10C;
+    if (crease_angle == 0) {
+        setHardNormals(LocalAttr(1));
+        return;
+    }
+    quantizePositions(true, D_0016EFF4);
+    removeFlatTriangles(D_0016EFF8);
+    setHardNormals(LocalAttr(0));
+    VarlenListsList l;
+    makePositionsAdjacentTrianglesLists(l);
+    std::vector<Normal> hard_normals;
+    calcHardNormals(hard_normals);
+    int ti = 0;
+    int dot1_pb_count = 0;
+    for (std::vector<Triangle>::const_iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++ti) {
+        for (int j = 0; j != 3; j++) {
+            const Vertex &v = _vertices[(*t)[j]];
+            int p = v._attr[POS];
+            int ni = v._attr[NOR];
+            int count = 0;
+            bool found = false;
+            math::vector_xyzw n(0, 0, 0, 0);
+            for (unsigned int k = 0; k != l.getSize(p); k++) {
+                int tk = l.getElement(p, k);
+                const Triangle &tr = _triangles[tk];
+                if (tk == ti)
+                    found = true;
+                int a = getVertexAttributeIndex(tr[0], POS);
+                int b = getVertexAttributeIndex(tr[1], POS);
+                int c = getVertexAttributeIndex(tr[2], POS);
+                int p1 = 0, p2 = 0;
+                if (p == a) {
+                    p1 = b;
+                    p2 = c;
+                } else if (p == b) {
+                    p1 = c;
+                    p2 = a;
+                } else if (p == c) {
+                    p1 = a;
+                    p2 = b;
+                } else
+                    SGL_ASSERT(false, D_0016F0C0, D_0016F05C, D_0016F0D8, pf_calcNormals, 506, D_0016F304);
+                math::vector_xyzw n1 = hard_normals[ti];
+                math::vector_xyzw n2 = hard_normals[tk];
+                float dot1 = math::dot(n1, n2);
+                float dot2 = cosf(crease_angle * D_0016EFFC);
+                if (dot1 < dot2) {
+                    if (tk != ti)
+                        continue;
+                    dot1_pb_count++;
+                    FINISH_ASSERT(fabsf(dot1 - dot2) < D_0016EFF4, D_0016F31C, pf_calcNormals, 529);
+                }
+                count++;
+                math::vector_xyzw P = _positions[p];
+                math::vector_xyzw P1 = _positions[p1];
+                math::vector_xyzw P2 = _positions[p2];
+                float w = math::angle::BetweenTwoVectors(P1 - P, P2 - P);
+                n += n2 * w;
+            }
+            FINISH_ASSERT(found, D_0016F350, pf_calcNormals, 589);
+            FINISH_ASSERT(count, D_0016F348, pf_calcNormals, 590);
+            cn_normalize(n);
+            static_cast<math::vector_xyzw &>(_normals[ni]) = n;
+        }
+    }
+    common::Log() << D_0016F358 << dot1_pb_count << D_0016F10C;
+}
 
 void sgl::Mesh::quantizeVertices(bool remove)
 {

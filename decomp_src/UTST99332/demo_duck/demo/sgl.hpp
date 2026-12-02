@@ -518,6 +518,8 @@ public:
     void sync_positions_with_vertices();
     void calc_initial_edges();
     void calcEdges(unsigned int);
+    void calcNormals(float);
+    size_t removeFlatTriangles(float);
     void removeUnusedEdges();
     static void calcStencilShadowData(StencilShadowData &, const CoreMesh &);
     void draw(unsigned int) const;
