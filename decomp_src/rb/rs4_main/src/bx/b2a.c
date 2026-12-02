@@ -840,7 +840,58 @@ void B2A::Manager::getValue(float &out, KeyArray<LOOP> &ka, float t)
 
 extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueERiRNS_8KeyArrayINS_3PTNEEEf); }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueERfRNS_8KeyArrayINS_3FLTEEEf); }
+void B2A::Manager::getValue(float &out, KeyArray<FLT> &ka, float t)
+{
+	int last = ka.n - 1;
+	out = 0.0f;
+	if (last <= 0)
+		return;
+	if (t <= (float)ka.keys[1].frame) {
+		out = ka.keys[1].val;
+		return;
+	}
+	FLT *k = &ka.keys[last];
+	if ((float)k->frame <= t) {
+		out = k->val;
+		return;
+	}
+	int lo = 1, hi = last;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		FLT *m = &ka.keys[mid];
+		if ((float)m->frame < t)
+			lo = mid + 1;
+		else
+			hi = mid;
+	}
+	if (lo >= 2 && t < (float)ka[lo].frame)
+		lo--;
+	FLT *keys = ka.keys;
+	FLT *r = &keys[lo];
+	switch (r->type) {
+	case 1:
+		out = r->val;
+		break;
+	case 2:
+		if (lo == last) {
+			out = r->val;
+			return;
+		}
+		{
+			int j = lo + 1;
+			FLT *n = &keys[j];
+			float a, c;
+			a = r->val;
+			c = n->val;
+			float len = (float)n->frame - (float)r->frame;
+			float u = (t - (float)r->frame) / len;
+			out = (c - a) * u + a;
+		}
+		break;
+	case 3:
+		break;
+	}
+}
 
 extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueER4FVECRNS_8KeyArrayINS_3FXYEEEf); }
 
