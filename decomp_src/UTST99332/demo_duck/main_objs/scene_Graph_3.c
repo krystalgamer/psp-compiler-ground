@@ -38,7 +38,20 @@ extern const char D_0016B33C[];
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph_3", _ZN5scene5Graph4saveEPKc);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph_3", _ZN5scene8Material4saveERSo);
+extern const char D_0016B120[], D_0016B134[], D_0016B148[], D_0016B15C[], D_0016B170[], D_0016B184[];
+void scene::Material::save(std::ostream &os)
+{
+    const math::vector_xyzw &a = _material.ambient;
+    const math::vector_xyzw &d = _material.diffuse;
+    const math::vector_xyzw &s = _material.specular;
+    const math::vector_xyzw &e = _material.emission;
+    os << D_0016B120 << a.x << D_0016B020 << a.y << D_0016B020 << a.z << D_0016B020 << a.w << D_0016B054;
+    os << D_0016B134 << d.x << D_0016B020 << d.y << D_0016B020 << d.z << D_0016B020 << d.w << D_0016B054;
+    os << D_0016B148 << s.x << D_0016B020 << s.y << D_0016B020 << s.z << D_0016B020 << s.w << D_0016B054;
+    os << D_0016B15C << e.x << D_0016B020 << e.y << D_0016B020 << e.z << D_0016B020 << e.w << D_0016B054;
+    os << D_0016B170 << _material.shininess << D_0016B054;
+    os << D_0016B184 << _material.f44 << D_0016B054;
+}
 
 void scene::Group::save(std::ostream &) {
 }

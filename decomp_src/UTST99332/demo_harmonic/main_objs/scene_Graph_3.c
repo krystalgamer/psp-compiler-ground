@@ -38,7 +38,20 @@ extern const char D_00168414[];
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph_3", _ZN5scene5Graph4saveEPKc);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph_3", _ZN5scene8Material4saveERSo);
+extern const char D_001681F8[], D_0016820C[], D_00168220[], D_00168234[], D_00168248[], D_0016825C[];
+void scene::Material::save(std::ostream &os)
+{
+    const math::vector_xyzw &a = _material.ambient;
+    const math::vector_xyzw &d = _material.diffuse;
+    const math::vector_xyzw &s = _material.specular;
+    const math::vector_xyzw &e = _material.emission;
+    os << D_001681F8 << a.x << D_001680F8 << a.y << D_001680F8 << a.z << D_001680F8 << a.w << D_0016812C;
+    os << D_0016820C << d.x << D_001680F8 << d.y << D_001680F8 << d.z << D_001680F8 << d.w << D_0016812C;
+    os << D_00168220 << s.x << D_001680F8 << s.y << D_001680F8 << s.z << D_001680F8 << s.w << D_0016812C;
+    os << D_00168234 << e.x << D_001680F8 << e.y << D_001680F8 << e.z << D_001680F8 << e.w << D_0016812C;
+    os << D_00168248 << _material.shininess << D_0016812C;
+    os << D_0016825C << _material.f44 << D_0016812C;
+}
 
 void scene::Group::save(std::ostream &) {
 }
