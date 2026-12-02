@@ -709,4 +709,36 @@ int actLinkJumpInner(int lp, void *h, char *url, int a3, char *target, char *que
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/rnd_anim", actLinkJump);
+extern unsigned char _DOMtype;
+extern unsigned char _DOMtarget;
+extern unsigned char _DOMuid;
+int Node_getOwnerDocument(void *node);
+void *HST_searchDocumentHistoryNode(int doc);
+char *getDOMAttributeValue(void *node, void *name);
+int actLinkJump(int lp, void *node, char *query) {
+    RDOMSTR href;
+    char *url;
+    void *h;
+    char *type;
+    char *target;
+    int r;
+
+    Element_getAttribute(&href, (int)node, &_DOMhref);
+    if (href.len == 0 || (url = DOMStringtoUTF8(&href)) == NULL) {
+        return -1;
+    }
+    h = HST_searchDocumentHistoryNode(Node_getOwnerDocument(node));
+    type = getDOMAttributeValue(node, &_DOMtype);
+    target = getDOMAttributeValue(node, &_DOMtarget);
+    r = actLinkJumpInner(lp, h, url, (int)type, target, query, 0, 0, Element_hasAttribute(node, &_DOMuid) != 0);
+    if (type != NULL) {
+        MEM_free(0, type);
+    }
+    if (target != NULL) {
+        MEM_free(0, target);
+    }
+    if (url != NULL) {
+        MEM_free(0, url);
+    }
+    return r;
+}
