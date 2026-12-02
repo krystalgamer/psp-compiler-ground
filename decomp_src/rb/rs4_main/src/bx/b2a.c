@@ -17,8 +17,12 @@ struct GpPrim {
 	int pad[2];
 };
 
-struct FVEC {
-	float x, y, z, w;
+/* a union: member stores get alias set 0 (getValue(FXY) reloads ka.keys after the out.x store) */
+union FVEC {
+	struct {
+		float x, y, z, w;
+	};
+	float v[4];
 	void Set(float a, float b, float c, float d)
 	{
 		x = a;
@@ -195,7 +199,9 @@ struct FLT {
 	int type;
 	int frame;
 };
-struct FXY;
+struct FXY {
+	float x, y;
+};
 struct RGBA {
 	unsigned char r, g, b, a;
 } __attribute__((aligned(4)));
@@ -205,6 +211,17 @@ template <class T> struct KeyArray {
 	T *keys;
 	/* the keys load in a local: gives the orig `lw keys` first + `addu keys,ofs` order */
 	T &operator[](int i) { T *k = keys; return k[i]; }
+};
+struct FXYKey {
+	FXY val;
+	int type;
+	int frame;
+};
+template <> struct KeyArray<FXY> {
+	unsigned short obj;
+	short n;
+	FXYKey *keys;
+	FXYKey &operator[](int i) { FXYKey *k = keys; return k[i]; }
 };
 /* RGBA keys are {colour, type, frame} (12 bytes) while getValue's out is the bare colour */
 struct RGBAKey {
@@ -921,7 +938,66 @@ void B2A::Manager::getValue(float &out, KeyArray<FLT> &ka, float t)
 	}
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueER4FVECRNS_8KeyArrayINS_3FXYEEEf); }
+void B2A::Manager::getValue(FVEC &out, KeyArray<FXY> &ka, float t)
+{
+	int last = ka.n - 1;
+	FXY v;
+	if (last <= 0)
+		return;
+	FXYKey *k = &ka.keys[1];
+	if (t <= (float)k->frame) {
+		v = k->val;
+		out.Set(v.x, v.y, 0.0f, 0.0f);
+		return;
+	}
+	k = &ka.keys[last];
+	if ((float)k->frame <= t) {
+		v = k->val;
+		out.Set(v.x, v.y, 0.0f, 0.0f);
+		return;
+	}
+	int lo = 1, hi = last;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		FXYKey *m = &ka.keys[mid];
+		if ((float)m->frame < t)
+			lo = mid + 1;
+		else
+			hi = mid;
+	}
+	if (lo >= 2 && t < (float)ka[lo].frame)
+		lo--;
+	FXYKey *keys = ka.keys;
+	FXYKey *r = &keys[lo];
+	switch (r->type) {
+	case 1:
+		v = r->val;
+		out.Set(v.x, v.y, 0.0f, 0.0f);
+		break;
+	case 2:
+		if (lo == last) {
+			v = r->val;
+			out.Set(v.x, v.y, 0.0f, 0.0f);
+			return;
+		}
+		{
+			int j = lo + 1;
+			FXYKey *n = &keys[j];
+			float a, c;
+			a = r->val.x;
+			c = n->val.x;
+			float len = (float)n->frame - (float)r->frame;
+			float u = (t - (float)r->frame) / len;
+			out.x = (c - a) * u + a;
+			a = ka[lo].val.y;
+			c = ka[j].val.y;
+			out.y = (c - a) * u + a;
+		}
+		break;
+	case 3:
+		break;
+	}
+}
 
 void B2A::Manager::getValue(RGBA &out, KeyArray<RGBA> &ka, float t)
 {
