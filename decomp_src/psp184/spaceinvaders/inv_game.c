@@ -2632,7 +2632,43 @@ void bufo_in_anime(u8 *u)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", bufo_enemy_start);
+void bufo_enemy_start(void *p)
+{
+	BUFO_D *b = p;
+	EGROUP *g;
+	ENEMY *e;
+	int i, j, n;
+
+	b->f44 -= gmain.f10;
+	if (b->f44 > 0)
+		return;
+	b->f44 = 16;
+	g = &gmain.egroup[b->f1c];
+	n = 0;
+	if (g->x0 <= b->f48 && b->f48 <= g->x1) {
+		for (i = 0; i < 4; i++) {
+			for (j = 0; j < 11; j++) {
+				e = &g->e[i][j];
+				if (e->dead == 1) {
+					e->f10 = 0;
+					n++;
+					e->dead = 0;
+					e->f18 = 1;
+					e->f1c = 0;
+					e->ofs = *(L2V3 *)&e->fa8[3] = *(L2V3 *)b->pos;
+					if (b->f0 == 1 && (genrand_int32() & 1) == 0)
+						e->f18 = 4;
+					if (n >= 4)
+						break;
+				}
+			}
+			if (n >= 4)
+				break;
+		}
+	}
+	if (++b->f1c >= gmain.egroup_n)
+		b->f1c = 0;
+}
 
 typedef struct { int f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24, f28, f2c, f30, f34, mode, f3c, f40, f44; float x, vx, vmax, f54, vz, z, rot; L2V3 pos; L2V3 r; } BUFO_M2;
 extern const double D_0007E6E0;
