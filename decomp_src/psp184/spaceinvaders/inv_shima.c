@@ -879,7 +879,49 @@ int classic_inv_movechk(int start, int end)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_shotsub);
+typedef struct { int f[0x80 / 4]; } SPRW_T;
+void se_start(int no);
+void *SprAlloc(int pri);
+void classic_inv_shotsub(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
+{
+	SPRW_T *s, *t;
+
+	if (ztama[b].f0 != 0 || ztama[b].f10 != 0)
+		return;
+	se_start(2);
+	s = SprAlloc(c);
+	ztama[b].f10 = s;
+	s->f[0x8 / 4] = a;
+	if (b == 0)
+		classicwork.f2c++;
+	else
+		classicwork.f30++;
+	t = ztama[b].f10;
+	t->f[0x28 / 4] = d;
+	t->f[0xC / 4] |= 2;
+	t->f[0x2C / 4] = e;
+	t->f[0x38 / 4] = f;
+	t->f[0x3C / 4] = g;
+	t->f[0x14 / 4] = b;
+	t->f[0x78 / 4] = 0;
+	t->f[0x40 / 4] = 8;
+	t->f[0x44 / 4] = 8;
+	t->f[0x48 / 4] = h;
+	t->f[0x4C / 4] = i;
+	if (j) {
+		t->f[0x5C / 4] = 1;
+		t->f[0x54 / 4] = 3;
+		t->f[0x58 / 4] = 6;
+		t->f[0x50 / 4] = 0;
+	} else {
+		t->f[0x5C / 4] = 6;
+		t->f[0x50 / 4] = 3;
+		t->f[0x58 / 4] = 1;
+		t->f[0x54 / 4] = 0;
+	}
+	((SPRW_T *)ztama[b].f10)->f[0x60 / 4] = 100;
+	((SPRW_T *)ztama[b].f10)->f[0x64 / 4] = 100;
+}
 
 extern int nowplay;
 extern int screen_sw;
