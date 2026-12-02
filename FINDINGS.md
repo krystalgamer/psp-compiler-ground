@@ -856,8 +856,8 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   3.3.4–3.3.6 has shown: a 1.8.4 tree with both (`cc1-184ins` with
   3.3.6's expr.c) compiles every C unit of rs4_main (94 units, about
   1,300 functions: newlib, libgcc, SDK libraries, middleware, game code)
-  exactly like the 1.9.2 tree.  (navi's libpng and libjpeg do show three
-  more functions that need the rest of 3.3.6; see psp-gcc 1.11.0.)
+  exactly like the 1.9.2 tree.  (Other modules show a few more 3.3.4–3.3.6
+  changes; see "Upstream base" below.)
 - **Register ext/ins are on by default** (`-mext` in
   `config/compilers.txt`): 1.9.2's newlib and libgcc use them, and so does
   the SDK's libgim_picture although its Makefile (SDK 6.6.0
@@ -1092,10 +1092,9 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   game-sharing sample (adhoc_stick_server), SDK libgu/libgum/font from the
   preprocessed SDK sources at `-O3`, crt0/kernel_bridge, and newlib
   1.12.0/libgcc (54 of 81 units straight from upstream).  libgu, libgum and
-  font compile the same with the 1.9.2 and 1.11.0 trees; font's
-  `sceGuDebugPrint` matches only with unfixed VFPU vector registers
-  (the old fixed 1.9.2 and 1.8.4 give 0x1f4 instead of 0x1e8 bytes), a third
-  case for that finding.  newlib's line tables are locfix, libgcc's and the
+  font compile the same with the 1.9.2 and 1.11.0 trees (font's
+  `sceGuDebugPrint` misses with 1.8.4 because of the `ins` change, not the
+  VFPU registers: it is the same with them fixed or unfixed).  newlib's line tables are locfix, libgcc's and the
   application's are not (libgcc `__muldf3` matches only without locfix).
   Its libgu gets `ins`/`ext` from the builtins and the compiler's mask
   handling, as the tree does.
@@ -1234,11 +1233,10 @@ the exact matches and lists the module code that nothing covers
     - the `RAND_poll` replacement is probably the 4.0.3 object.
   - 1.8.4 and 1.7.1-orig miss 4 of blowfish's 8 `-O0` functions, which
     1.9.2 matches (the gcc-3.3.6 base again).
-  - libpng's `png_do_unshift` and `png_do_read_invert_alpha` and libjpeg's
-    `compress_data` match with the 1.9.2 tree but not with `cc1-184ins`
-    (gcc 3.3.3 with 3.3.6's expr.c).  compress_data's difference is the
-    order of its stack spill slots.  These are more upstream 3.3.4–3.3.6
-    changes besides PR14470.
+  - libpng's `png_do_unshift` and `png_do_read_invert_alpha` need
+    3.3.4's reload1.c PR11864 besides PR14470 (see "Upstream base").
+    libjpeg's `compress_data` needs no upstream change: the old
+    `cc1-184ins` result was the 176-register tree run without `-mext`.
 - **The one compiler change: the 32 VFPU vector registers are no longer
   fixed.**  All the functions the 1.9.2 tree misses differ the same way:
   1.11.0 hoists more loop invariants out of large loops.
@@ -1338,6 +1336,45 @@ the exact matches and lists the module code that nothing covers
   - psmf and libpsmfplayer (`.wos`) are prebuilt SDK modules with the
     newer 0x700000A1 relocation format and no sections.  They were not
     analysed.
+
+## Upstream base: 1.8.x is gcc 3.3.3, 1.9.2/1.11.0 are 3.3.6
+
+The 1.9.2 psp patch set was rebuilt on FSF 3.3.3, 3.3.4 and 3.3.5
+(`cc1-p333`/`p334`/`p335` and `cc1plus-*`) and every C/C++ unit of all 116
+modules (about 58,000 functions) compiled with each; differences were
+bisected to single upstream patches (`tmp/g33x/`).
+
+| Upstream change | Release | Functions that need it |
+|---|---|---|
+| expr.c PR middle-end/14470 | 3.3.4 | newlib `quorem`/`_dtoa_r` (nearly every 1.9.2+ module), `sceGimPictureLoad`, Hot Pixel Python, navi libjpeg (11), blowfish/RSA at `-O0` |
+| reload1.c PR11864 | 3.3.4 | navi `png_do_unshift`, `png_do_read_invert_alpha` |
+| reload1.c PR13472 | 3.3.4 | libstdc++ `time_get::_M_extract_num` |
+| cp/except.c c++/13944 | 3.3.4 | 9 libstdc++ `std::__throw_*` |
+| convert.c c/15549 (C++ `bool`) | 3.3.5 | `__do_dyncast`, `locale::name`, `locale::global`, `__verify_grouping` |
+| expr.c PR19068 (MIN/MAX) | 3.3.6 | Hot Pixel's C++ zlib `build_tree` only |
+
+- **1.9.2 and 1.11.0 are 3.3.6-based** (high that it is at least 3.3.5:
+  five C++ functions in two modules; medium-high for 3.3.6 itself: one
+  function, a clean single-patch bisect).
+- **1.8.3/1.8.4 are 3.3.3-based, not 3.3.4** (high): about 20 functions
+  (`quorem`, `_dtoa_r`, `__sseek`, `sf_memcpy`, spaceinvaders'
+  `efc_bom2_start`, ...) match only without the 3.3.4 patches.
+- Misidentifying a 3.3.6-based unit's compiler (12,005 functions): the
+  3.3.5 base misses 1, 3.3.4 misses 6, 3.3.3 52, 1.8.4 976 (mostly
+  `ins`/`ext`), 1.6.1 1,058, 1.5.1 3,781.  On older units 1.6.1 and 1.7.1
+  differ on nothing; 1.6.1 vs 1.8.4 on 252 (mostly the VFPU registers).
+  The per-function list is `tmp/g33x/discriminators.tsv`.
+- Fixed vs unfixed VFPU registers shows only in rs4_main's libwave (2),
+  `FreqMain`, `I3dPkDrawSphereMarkerA`, wipeout `recv_allpacket` and the
+  libwave VAG fetcher (9 modules).
+- The 1.9.2 tree's `andsi3` with `-mno-ext` is not 1.8.4's: 1.6.1's libgu
+  `sceGuClutLoad`/`sceGuTexImage` compile differently.
+- **1.13.0.internal** (God of War demo modules, DWARF): wipeout's SDK C
+  with the 1.11.0 tree matches 91 of 92 functions (crt0 `_start` is newer
+  source); 1.8.4 misses 16 (`ins`), so it is at least the 1.9.2 psp patch
+  level.  Nothing in it tests the upstream base or the VFPU registers.
+  **1.14.0.internal** (libsecure's md5/sha1): every compiler gives the
+  same code; no evidence.
 
 ## Symbol names decide some register ties (gcse hashes by name)
 
