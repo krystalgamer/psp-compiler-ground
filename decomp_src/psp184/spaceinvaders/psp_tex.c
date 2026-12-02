@@ -652,7 +652,125 @@ void set_packet_scr(int no)
 	sceGuEnable(9);
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/psp_tex", set_packet_3d);
+typedef struct __attribute__((packed)) { float u, v; float nx, ny, nz; float x, y, z; } BV3D_T;
+typedef struct {
+	int used, f4, tex, fc, f10, nearest, mode;
+	u8 alpha;
+	u8 pad1d[3];
+	float pos[3];
+	float rx, ry, rz;
+	float u1, v1, u0, v0, w, h, f50;
+	int r, g, b, a, f64;
+	BV3D_T pkt[2][4];
+} BILLP_T;
+typedef struct { u8 pad[0x14]; float rx, ry, rz; } CAMR_T;
+extern CAMR_T camera_r __asm__("camera");
+void sceGumPushMatrix(void);
+void sceGumPopMatrix(void);
+void sceGumTranslate(const float *v);
+void sceGumRotateX(float a);
+void sceGumRotateY(float a);
+void sceGumRotateZ(float a);
+void sceGuColor(unsigned int color);
+void sceGuDepthFunc(int f);
+void set_packet_3d(int no)
+{
+	BILLP_T *p = (BILLP_T *)&billbord[no];
+	TEX_FILE *t = &tex_file[p->tex];
+	BV3D_T *v;
+	float w, h;
+
+	p->used = 0;
+	sceGuDisable(10);
+	if (p->tex == -1)
+		sceGuDisable(9);
+	else
+		sceGuEnable(9);
+	sceGumPushMatrix();
+	sceGumTranslate(p->pos);
+	if (p->f10) {
+		sceGumRotateX(camera_r.rx * 3.1415927f / 180.0f);
+		sceGumRotateY(camera_r.ry * 3.1415927f / 180.0f);
+		sceGumRotateZ(camera_r.rz * 3.1415927f / 180.0f);
+	} else {
+		sceGumRotateZ(p->rz * 3.1415927f / 180.0f);
+		sceGumRotateY(p->ry * 3.1415927f / 180.0f);
+		sceGumRotateX(p->rx * 3.1415927f / 180.0f);
+	}
+	sceGuDisable(16);
+	sceGuColor(((u8)p->a << 24) | ((u8)p->b << 16) | ((u8)p->g << 8) | (u8)p->r);
+	if (p->mode == 0) {
+		sceGuDisable(4);
+	} else if (p->mode == 1) {
+		sceGuBlendFunc(0, 2, 3, 0, 0);
+		sceGuEnable(4);
+	} else if (p->mode == 2) {
+		sceGuBlendFunc(0, 10, 10, (p->alpha << 24) | (p->alpha << 16) | (p->alpha << 8) | p->alpha, -1);
+		sceGuEnable(4);
+	} else if (p->mode == 3) {
+		sceGuBlendFunc(4, 0, 0, 0, 0);
+		sceGuEnable(4);
+	} else if (p->mode == 4) {
+		sceGuBlendFunc(2, 10, 10, (p->alpha << 24) | (p->alpha << 16) | (p->alpha << 8) | p->alpha, -1);
+		sceGuEnable(4);
+	}
+	sceGuAlphaFunc(7, 0, 0xFF);
+	sceGuEnable(0);
+	if (p->fc == 0)
+		sceGuDisable(1);
+	if (p->nearest == 0)
+		sceGuTexFilter(1, 1);
+	else
+		sceGuTexFilter(0, 0);
+	v = p->pkt[0];
+	if (g_packet)
+		v = p->pkt[1];
+	v[0].u = p->u1 / t->f4;
+	v[0].v = p->v1 / t->f8;
+	v[1].u = p->u1 / t->f4;
+	v[1].v = (p->v1 + p->v0) / t->f8;
+	v[2].u = (p->u1 + p->u0) / t->f4;
+	v[2].v = p->v1 / t->f8;
+	v[3].u = (p->u1 + p->u0) / t->f4;
+	v[3].v = (p->v1 + p->v0) / t->f8;
+	v[0].nx = 0;
+	v[0].ny = 0;
+	v[0].nz = 1.0f;
+	v[1].nx = 0;
+	v[1].ny = 0;
+	v[1].nz = 1.0f;
+	v[2].nx = 0;
+	v[2].ny = 0;
+	v[2].nz = 1.0f;
+	v[3].nx = 0;
+	v[3].ny = 0;
+	v[3].nz = 1.0f;
+	w = p->w * 10.0f;
+	h = p->h * 10.0f;
+	v[0].x = -w;
+	v[0].y = h;
+	v[0].z = 0;
+	v[1].x = -w;
+	v[1].y = -h;
+	v[1].z = 0;
+	v[2].x = w;
+	v[2].y = h;
+	v[2].z = 0;
+	v[3].x = w;
+	v[3].y = -h;
+	v[3].z = 0;
+	sceKernelDcacheWritebackInvalidateRange(v, 0x80);
+	sceGumDrawArray(4, 0x1E3, 4, 0, v);
+	sceGumPopMatrix();
+	if (p->fc == 0) {
+		sceGuDepthFunc(7);
+		sceGuEnable(1);
+	}
+	if (p->f10 == 0)
+		sceGuEnable(16);
+	sceGuEnable(9);
+	sceGuEnable(10);
+}
 
 typedef struct { unsigned short u, v, x, y, z; } SBV_T;
 typedef struct { int on, z, mode, x, y, w, h, u, v, sx, sy, f2c, r, g, b, a; SBV_T vtx[2]; } SBLUR2_T;
