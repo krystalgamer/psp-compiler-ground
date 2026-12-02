@@ -714,15 +714,53 @@ loop_1:
     return var_a2;
 }
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxport", D_0010AE38);
+INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", LfoProc);
+
+extern short gaSgxLfoTbl[];
+extern const float D_0010AED8;
+int sgxCent128ToPitch(int);
+void LfoCalc(short *attr, char *lfo, float *t)
+{
+	int i;
+	for (i = 0; i < 4; i++) {
+		short *l = (short *)(lfo + i * 12 + 0x1A);
+		int depth = l[3];
+		int phase, wave, idx, a, v, dst, cur;
+		if (depth == 0) continue;
+		wave = l[1];
+		phase = l[2] + (int)(t[i] * D_0010AED8);
+		idx = wave * 129 + (phase >> 5);
+		a = gaSgxLfoTbl[idx];
+		v = a + (((gaSgxLfoTbl[idx + 1] - a) * (phase & 0x1F)) >> 5);
+		v = (v * depth) >> 12;
+		dst = *(short *)(lfo + i * 12 + 0x1A);
+		cur = AttrGetValue(attr, dst);
+		switch (dst) {
+		case 2: case 3: case 4: case 6: case 7: case 16: case 22: case 28: case 34:
+			v = (v + 0x1000) >> 1;
+			v = v - depth + 0x1000;
+			AttrSetValue(attr, dst, (cur * v) >> 12);
+			break;
+		case 5: case 8: case 11:
+			AttrSetValue(attr, dst, cur + v);
+			break;
+		case 9: case 10: case 17: case 23: case 29: case 35:
+			v = (v * 0xC00) >> 12;
+			v = sgxCent128ToPitch(v);
+			AttrSetValue(attr, dst, (cur * v) >> 12);
+			break;
+		}
+	}
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxport", D_0010AEC8);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxport", D_0010AECC);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", LfoProc);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", LfoCalc);
+/* STAND-IN: LfoProc's own constants (LfoProc is still asm), placed after LfoCalc's jump table */
+const float D_0010AED0_ __asm__("D_0010AED0") = 0.000244140625f;
+const float D_0010AED4_ __asm__("D_0010AED4") = 1000.0f;
+const float D_0010AED8 = 4096.0f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", UnitVolumeProc);
 
