@@ -1,23 +1,9 @@
 /* Python/exceptions.c: Python 2.4.1's Python/exceptions.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -239,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1027,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1313,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1852,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1916,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1927,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1974,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1993,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2018,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3560,20 +3569,14 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 static char module__doc____data[] __attribute__((section(".discard.data"), used)) = "Python's standard exception class hierarchy.\n\nBefore Python 1.5, the standard exceptions were all simple string objects.\nIn Python 1.5, the standard exceptions were converted to classes organized\ninto a relatively flat hierarchy.  String-based standard exceptions were\noptional, or used as a fallback if some problem occurred while importing\nthe exception module.  With Python 1.6, optional string-based standard\nexceptions were removed (along with the -X command line flag).\n\nThe class exceptions were implemented in such a way as to be almost\ncompletely backward compatible.  Some tricky uses of IOError could\npotentially have broken, but by Python 1.6, all of these should have\nbeen fixed.  As of Python 1.6, the class-based standard exceptions are\nnow implemented in C, and are guaranteed to exist in the Python\ninterpreter.\n\nHere is a rundown of the class hierarchy.  The classes found here are\ninserted into both the exceptions module and the `built-in' module.  It is\nrecommended that user defined class based exceptions be derived from the\n`Exception' class, although this is currently not enforced.\n" "\nException\n |\n +-- SystemExit\n +-- StopIteration\n +-- StandardError\n |    |\n |    +-- KeyboardInterrupt\n |    +-- ImportError\n |    +-- EnvironmentError\n |    |    |\n |    |    +-- IOError\n |    |    +-- OSError\n |    |         |\n |    |         +-- WindowsError\n |    |         +-- VMSError\n |    |\n |    +-- EOFError\n |    +-- RuntimeError\n |    |    |\n |    |    +-- NotImplementedError\n |    |\n |    +-- NameError\n |    |    |\n |    |    +-- UnboundLocalError\n |    |\n |    +-- AttributeError\n |    +-- SyntaxError\n |    |    |\n |    |    +-- IndentationError\n |    |         |\n |    |         +-- TabError\n |    |\n |    +-- TypeError\n |    +-- AssertionError\n |    +-- LookupError\n |    |    |\n |    |    +-- IndexError\n |    |    +-- KeyError\n |    |\n |    +-- ArithmeticError\n |    |    |\n |    |    +-- OverflowError\n |    |    +-- ZeroDivisionError\n |    |    +-- FloatingPointError\n |    |\n |    +-- ValueError\n |    |    |\n |    |    +-- UnicodeError\n |    |        |\n |    |        +-- UnicodeEncodeError\n |    |        +-- UnicodeDecodeError\n |    |        +-- UnicodeTranslateError\n |    |\n |    +-- ReferenceError\n |    +-- SystemError\n |    +-- MemoryError\n |\n +---Warning\n      |\n      +-- UserWarning\n      +-- DeprecationWarning\n      +-- PendingDeprecationWarning\n      +-- SyntaxWarning\n      +-- OverflowWarning\n      +-- RuntimeWarning\n      +-- FutureWarning";
 extern char module__doc__[sizeof module__doc____data / sizeof module__doc____data[0]];
 static int
-populate_methods(PyObject *klass, PyObject *dict, PyMethodDef *methods);
-static int
-populate_methods__c(PyObject *klass, PyObject *dict, PyMethodDef *methods) __attribute__((section(".discard.text")));
-static void populate_methods__asm(void) __attribute__((section(".discard.asm")));
-
-static int
-populate_methods__c(PyObject *klass, PyObject *dict, PyMethodDef *methods)
+populate_methods(PyObject *klass, PyObject *dict, PyMethodDef *methods)
 {
     PyObject *module;
     int status = -1;
@@ -3614,11 +3617,6 @@ populate_methods__c(PyObject *klass, PyObject *dict, PyMethodDef *methods)
     if ( --(module)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(module))))->tp_dealloc)((PyObject *)((PyObject *)(module))));
     return status;
 }
-static void populate_methods__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/exceptions", populate_methods);
-}
-
 
 
 
@@ -3907,16 +3905,10 @@ extern char ImportError__doc__[sizeof ImportError__doc____data / sizeof ImportEr
 
 static char EnvironmentError__doc____data[] __attribute__((section(".discard.data"), used)) = "Base class for I/O related errors.";
 extern char EnvironmentError__doc__[sizeof EnvironmentError__doc____data / sizeof EnvironmentError__doc____data[0]];
-static PyObject *
-EnvironmentError__init__(PyObject *self, PyObject *args);
-static PyObject *
-EnvironmentError__init____c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void EnvironmentError__init____asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static PyObject *
-EnvironmentError__init____c(PyObject *self, PyObject *args)
+EnvironmentError__init__(PyObject *self, PyObject *args)
 {
     PyObject *item0 = ((void *)0);
     PyObject *item1 = ((void *)0);
@@ -3990,21 +3982,10 @@ EnvironmentError__init____c(PyObject *self, PyObject *args)
     if ((subslice) == ((void *)0)) ; else if ( --(subslice)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(subslice))))->tp_dealloc)((PyObject *)((PyObject *)(subslice))));
     return rtnval;
 }
-static void EnvironmentError__init____asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/exceptions", EnvironmentError__init__);
-}
-
-static PyObject *
-EnvironmentError__str__(PyObject *self, PyObject *args);
-static PyObject *
-EnvironmentError__str____c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void EnvironmentError__str____asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static PyObject *
-EnvironmentError__str____c(PyObject *self, PyObject *args)
+EnvironmentError__str__(PyObject *self, PyObject *args)
 {
     PyObject *originalself = self;
     PyObject *filename;
@@ -4082,12 +4063,6 @@ EnvironmentError__str____c(PyObject *self, PyObject *args)
     if ((strerror) == ((void *)0)) ; else if ( --(strerror)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(strerror))))->tp_dealloc)((PyObject *)((PyObject *)(strerror))));
     return rtnval;
 }
-static void EnvironmentError__str____asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(Exception__str__));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/exceptions", EnvironmentError__str__);
-}
-
 
 
 static PyMethodDef EnvironmentError_methods__data[] __attribute__((section(".discard.data"), used)) = {
@@ -4242,16 +4217,10 @@ my_basename(char *name)
         }
         return result;
 }
-static PyObject *
-SyntaxError__str__(PyObject *self, PyObject *args);
-static PyObject *
-SyntaxError__str____c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void SyntaxError__str____asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static PyObject *
-SyntaxError__str____c(PyObject *self, PyObject *args)
+SyntaxError__str__(PyObject *self, PyObject *args)
 {
     PyObject *msg;
     PyObject *str;
@@ -4320,11 +4289,6 @@ SyntaxError__str____c(PyObject *self, PyObject *args)
     }
     return result;
 }
-static void SyntaxError__str____asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/exceptions", SyntaxError__str__);
-}
-
 
 
 static PyMethodDef SyntaxError_methods__data[] __attribute__((section(".discard.data"), used)) = {
@@ -5330,29 +5294,20 @@ _PyExc_Fini(void)
     }
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(populate_methods__asm), "i"(populate_methods__c));
-}
-void Python_exceptions__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_exceptions__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6" : : "i"(EnvironmentError__init____asm), "i"(EnvironmentError__init____c), "i"(EnvironmentError__str____asm), "i"(EnvironmentError__str____c), "i"(SyntaxError__str____asm), "i"(SyntaxError__str____c), "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl Exception__getitem__\n"
+    __asm__(".globl EnvironmentError__init__\n"
+            ".globl EnvironmentError__str__\n"
+            ".globl Exception__getitem__\n"
             ".globl Exception__init__\n"
             ".globl Exception__str__\n"
             ".globl KeyError__str__\n"
             ".globl SyntaxError__classinit__\n"
             ".globl SyntaxError__init__\n"
+            ".globl SyntaxError__str__\n"
             ".globl SystemExit__init__\n"
             ".globl UnicodeDecodeError__init__\n"
             ".globl UnicodeDecodeError__str__\n"
@@ -5363,6 +5318,7 @@ static void hotpixel_asm_names(void)
             ".globl UnicodeTranslateError__str__\n"
             ".globl make_Exception\n"
             ".globl make_class\n"
+            ".globl populate_methods\n"
             ".globl D_002F3940\nD_002F3940 = $LC5\n"
             ".globl D_002F394C\nD_002F394C = $LC6\n"
             ".globl D_002F3954\nD_002F3954 = $LC7\n"

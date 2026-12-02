@@ -1,24 +1,9 @@
 /* Parser/tokenizer.c: Python 2.4.1's Parser/tokenizer.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1035,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2006,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3772,17 +3773,11 @@ get_normal_name(char *s)
                  strncmp(buf, "iso-latin-1-", 12) == 0) return "iso-8859-1";
         else return s;
 }
-static char *
-get_coding_spec(const char *s, int size);
-static char *
-get_coding_spec__c(const char *s, int size) __attribute__((section(".discard.text")));
-static void get_coding_spec__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 static char *
-get_coding_spec__c(const char *s, int size)
+get_coding_spec(const char *s, int size)
 {
         int i;
 
@@ -3822,11 +3817,6 @@ get_coding_spec__c(const char *s, int size)
         }
         return ((void *)0);
 }
-static void get_coding_spec__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/tokenizer", get_coding_spec);
-}
-
 
 
 
@@ -3976,18 +3966,12 @@ static int fp_getc(struct tok_state *tok) {
 static void fp_ungetc(int c, struct tok_state *tok) {
         ungetc(c, tok->fp);
 }
-static char *
-decoding_fgets(char *s, int size, struct tok_state *tok);
-static char *
-decoding_fgets__c(char *s, int size, struct tok_state *tok) __attribute__((section(".discard.text")));
-static void decoding_fgets__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static char *
-decoding_fgets__c(char *s, int size, struct tok_state *tok)
+decoding_fgets(char *s, int size, struct tok_state *tok)
 {
         char *line = ((void *)0);
         int warn = 0, badchar = 0;
@@ -4046,12 +4030,6 @@ decoding_fgets__c(char *s, int size, struct tok_state *tok)
 
         return line;
 }
-static void decoding_fgets__asm(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(check_coding_spec), "i"(fp_getc), "i"(fp_readl), "i"(fp_setreadl), "i"(fp_ungetc));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/tokenizer", decoding_fgets);
-}
-
 
 static int
 decoding_feof(struct tok_state *tok)
@@ -4621,18 +4599,12 @@ indenterror(struct tok_state *tok)
         }
         return 0;
 }
-static int
-tok_get(register struct tok_state *tok, char **p_start, char **p_end);
-static int
-tok_get__c(register struct tok_state *tok, char **p_start, char **p_end) __attribute__((section(".discard.text")));
-static void tok_get__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static int
-tok_get__c(register struct tok_state *tok, char **p_start, char **p_end)
+tok_get(register struct tok_state *tok, char **p_start, char **p_end)
 {
         register int c;
         int blankline;
@@ -5036,12 +5008,6 @@ tok_get__c(register struct tok_state *tok, char **p_start, char **p_end)
         *p_end = tok->cur;
         return PyToken_OneChar(c);
 }
-static void tok_get__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(tok_nextc));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/tokenizer", tok_get);
-}
-
 
 int
 PyTokenizer_Get(struct tok_state *tok, char **p_start, char **p_end)
@@ -5052,24 +5018,6 @@ PyTokenizer_Get(struct tok_state *tok, char **p_start, char **p_end)
                 tok->done = 22;
         }
         return result;
-}
-
-static void hotpixel_keep_3(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_3(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_3(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(get_coding_spec__asm), "i"(get_coding_spec__c));
-}
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(decoding_fgets__asm), "i"(decoding_fgets__c), "i"(hotpixel_keep_3));
-}
-void Parser_tokenizer__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Parser_tokenizer__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(tok_get__asm), "i"(tok_get__c), "i"(hotpixel_keep_2));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -5083,10 +5031,13 @@ static void hotpixel_asm_names(void)
             ".globl check_coding_spec\n"
             ".globl decode_str\n"
             ".globl decoding_feof\n"
+            ".globl decoding_fgets\n"
             ".globl fp_getc\n"
             ".globl fp_readl\n"
             ".globl fp_setreadl\n"
             ".globl fp_ungetc\n"
+            ".globl get_coding_spec\n"
+            ".globl tok_get\n"
             ".globl tok_new\n"
             ".globl tok_nextc\n"
             ".globl tok_stdin_decode\n"

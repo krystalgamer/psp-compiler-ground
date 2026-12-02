@@ -3,7 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 
 __asm__(".include \"include/labels.inc\"\n");
 /* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
@@ -12,6 +12,8 @@ __asm__(".include \"include/labels.inc\"\n");
 __asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
 #define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
+/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
+#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
 /* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
 #define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
@@ -4305,13 +4307,7 @@ getline_via_fgets(FILE *fp)
 
 }
 static PyObject *
-get_line(PyFileObject *f, int n);
-static PyObject *
-get_line__c(PyFileObject *f, int n) __attribute__((section(".discard.text")));
-static void get_line__asm(void) __attribute__((section(".discard.asm")));
-
-static PyObject *
-get_line__c(PyFileObject *f, int n)
+get_line(PyFileObject *f, int n)
 {
         FILE *fp = f->f_fp;
         int c;
@@ -4413,12 +4409,6 @@ get_line__c(PyFileObject *f, int n)
                 _PyString_Resize(&v, used_v_size);
         return v;
 }
-static void get_line__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(getline_via_fgets));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/fileobject", get_line);
-}
-
 
 
 
@@ -4526,15 +4516,9 @@ file_readline(PyFileObject *f, PyObject *args)
                 n = 0;
         return get_line(f, n);
 }
-static PyObject *
-file_readlines(PyFileObject *f, PyObject *args);
-static PyObject *
-file_readlines__c(PyFileObject *f, PyObject *args) __attribute__((section(".discard.text")));
-static void file_readlines__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-file_readlines__c(PyFileObject *f, PyObject *args)
+file_readlines(PyFileObject *f, PyObject *args)
 {
         long sizehint = 0;
         PyObject *list;
@@ -4654,11 +4638,6 @@ file_readlines__c(PyFileObject *f, PyObject *args)
         if ((big_buffer) == ((void *)0)) ; else if ( --(big_buffer)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(big_buffer))))->tp_dealloc)((PyObject *)((PyObject *)(big_buffer))));
         return list;
 }
-static void file_readlines__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/fileobject", file_readlines);
-}
-
 
 static PyObject *
 file_write(PyFileObject *f, PyObject *args)
@@ -5170,6 +5149,7 @@ extern char file_doc[sizeof file_doc__data / sizeof file_doc__data[0]];
 
 
 
+extern PyTypeObject PyFile_Type;
 static PyTypeObject PyFile_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5213,7 +5193,6 @@ static PyTypeObject PyFile_Type__data __attribute__((section(".discard.data"), u
         file_new,
         PyObject_Free,
 };
-extern PyTypeObject PyFile_Type;
 
 
 
@@ -5550,7 +5529,6 @@ Py_UniversalNewlineFread(char *buf, size_t n,
 void Objects_fileobject__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Objects_fileobject__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(file_readlines__asm), "i"(file_readlines__c), "i"(get_line__asm), "i"(get_line__c));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -5571,6 +5549,7 @@ static void hotpixel_asm_names(void)
             ".globl file_read\n"
             ".globl file_readinto\n"
             ".globl file_readline\n"
+            ".globl file_readlines\n"
             ".globl file_repr\n"
             ".globl file_seek\n"
             ".globl file_tell\n"
@@ -5578,6 +5557,7 @@ static void hotpixel_asm_names(void)
             ".globl file_writelines\n"
             ".globl fill_file_fields\n"
             ".globl get_closed\n"
+            ".globl get_line\n"
             ".globl get_newlines\n"
             ".globl getline_via_fgets\n"
             ".globl open_the_file\n"

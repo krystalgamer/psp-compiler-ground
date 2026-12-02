@@ -3,22 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -3607,10 +3592,6 @@ static PyLongObject *mul1(PyLongObject *, wdigit);
 static PyLongObject *muladd1(PyLongObject *, wdigit, wdigit);
 static PyLongObject *divrem1(PyLongObject *, digit, digit *);
 static PyObject *long_format(PyObject *aa, int base, int addL);
-static PyObject *
-long_format__c(PyObject *aa, int base, int addL) __attribute__((section(".discard.text")));
-static void long_format__asm(void) __attribute__((section(".discard.asm")));
-
 static PyLongObject *
 long_normalize(register PyLongObject *v)
 {
@@ -4539,7 +4520,7 @@ divrem1(PyLongObject *a, digit n, digit *prem)
 
 
 static PyObject *
-long_format__c(PyObject *aa, int base, int addL)
+long_format(PyObject *aa, int base, int addL)
 {
         register PyLongObject *a = (PyLongObject *)aa;
         PyStringObject *str;
@@ -4684,17 +4665,6 @@ long_format__c(PyObject *aa, int base, int addL)
         }
         return (PyObject *)str;
 }
-static void long_format__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", long_format);
-}
-
-static PyLongObject *
-long_from_binary_base(char **str, int base);
-static PyLongObject *
-long_from_binary_base__c(char **str, int base) __attribute__((section(".discard.text")));
-static void long_from_binary_base__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -4703,7 +4673,7 @@ static void long_from_binary_base__asm(void) __attribute__((section(".discard.as
 
 
 static PyLongObject *
-long_from_binary_base__c(char **str, int base)
+long_from_binary_base(char **str, int base)
 {
         char *p = *str;
         char *start = p;
@@ -4784,11 +4754,6 @@ long_from_binary_base__c(char **str, int base)
                 *pdigit++ = 0;
         return long_normalize(z);
 }
-static void long_from_binary_base__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", long_from_binary_base);
-}
-
 
 PyObject *
 PyLong_FromString(char *str, char **pend, int base)
@@ -5085,15 +5050,9 @@ long_compare(PyLongObject *a, PyLongObject *b)
         }
         return sign < 0 ? -1 : sign > 0 ? 1 : 0;
 }
-static long
-long_hash(PyLongObject *v);
-static long
-long_hash__c(PyLongObject *v) __attribute__((section(".discard.text")));
-static void long_hash__asm(void) __attribute__((section(".discard.asm")));
-
 
 static long
-long_hash__c(PyLongObject *v)
+long_hash(PyLongObject *v)
 {
         long x;
         int i, sign;
@@ -5120,23 +5079,12 @@ long_hash__c(PyLongObject *v)
                 x = -2;
         return x;
 }
-static void long_hash__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", long_hash);
-}
-
-static PyLongObject *
-x_add(PyLongObject *a, PyLongObject *b);
-static PyLongObject *
-x_add__c(PyLongObject *a, PyLongObject *b) __attribute__((section(".discard.text")));
-static void x_add__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static PyLongObject *
-x_add__c(PyLongObject *a, PyLongObject *b)
+x_add(PyLongObject *a, PyLongObject *b)
 {
         int size_a = ((a->ob_size) < 0 ? -(a->ob_size) : (a->ob_size)), size_b = ((b->ob_size) < 0 ? -(b->ob_size) : (b->ob_size));
         PyLongObject *z;
@@ -5166,22 +5114,11 @@ x_add__c(PyLongObject *a, PyLongObject *b)
         z->ob_digit[i] = carry;
         return long_normalize(z);
 }
-static void x_add__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", x_add);
-}
-
-static PyLongObject *
-x_sub(PyLongObject *a, PyLongObject *b);
-static PyLongObject *
-x_sub__c(PyLongObject *a, PyLongObject *b) __attribute__((section(".discard.text")));
-static void x_sub__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 static PyLongObject *
-x_sub__c(PyLongObject *a, PyLongObject *b)
+x_sub(PyLongObject *a, PyLongObject *b)
 {
         int size_a = ((a->ob_size) < 0 ? -(a->ob_size) : (a->ob_size)), size_b = ((b->ob_size) < 0 ? -(b->ob_size) : (b->ob_size));
         PyLongObject *z;
@@ -5232,11 +5169,6 @@ x_sub__c(PyLongObject *a, PyLongObject *b)
                 z->ob_size = -(z->ob_size);
         return long_normalize(z);
 }
-static void x_sub__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", x_sub);
-}
-
 
 static PyObject *
 long_add(PyLongObject *v, PyLongObject *w)
@@ -5290,18 +5222,12 @@ long_sub(PyLongObject *v, PyLongObject *w)
         if ( --(b)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(b))))->tp_dealloc)((PyObject *)((PyObject *)(b))));
         return (PyObject *)z;
 }
-static PyLongObject *
-x_mul(PyLongObject *a, PyLongObject *b);
-static PyLongObject *
-x_mul__c(PyLongObject *a, PyLongObject *b) __attribute__((section(".discard.text")));
-static void x_mul__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static PyLongObject *
-x_mul__c(PyLongObject *a, PyLongObject *b)
+x_mul(PyLongObject *a, PyLongObject *b)
 {
         PyLongObject *z;
         int size_a = ((a->ob_size) < 0 ? -(a->ob_size) : (a->ob_size));
@@ -5383,11 +5309,6 @@ x_mul__c(PyLongObject *a, PyLongObject *b)
         }
         return long_normalize(z);
 }
-static void x_mul__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", x_mul);
-}
-
 static int
 kmul_split(PyLongObject *n, int size, PyLongObject **high, PyLongObject **low)
 {
@@ -6399,6 +6320,7 @@ extern PyMethodDef long_methods[sizeof long_methods__data / sizeof long_methods_
 
 static char long_doc__data[] __attribute__((section(".discard.data"), used)) = "long(x[, base]) -> integer\n\nConvert a string or number to a long integer, if possible.  A floating\npoint argument will be truncated towards zero (this does not include a\nstring representation of a floating point number!)  When converting a\nstring, use the optional base.  It is an error to supply a base when\nconverting a non-string.";
 extern char long_doc[sizeof long_doc__data / sizeof long_doc__data[0]];
+extern PyNumberMethods long_as_number;
 static PyNumberMethods long_as_number__data __attribute__((section(".discard.data"), used)) = {
         (binaryfunc) long_add,
         (binaryfunc) long_sub,
@@ -6439,8 +6361,8 @@ static PyNumberMethods long_as_number__data __attribute__((section(".discard.dat
         0,
         0,
 };
-extern PyNumberMethods long_as_number;
 
+extern PyTypeObject PyLong_Type;
 static PyTypeObject PyLong_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -6484,19 +6406,6 @@ static PyTypeObject PyLong_Type__data __attribute__((section(".discard.data"), u
         long_new,
         PyObject_Free,
 };
-extern PyTypeObject PyLong_Type;
-
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(long_format__asm), "i"(long_format__c), "i"(x_sub__asm), "i"(x_sub__c));
-}
-void Objects_longobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_longobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8" : : "i"(long_from_binary_base__asm), "i"(long_from_binary_base__c), "i"(long_hash__asm), "i"(long_hash__c), "i"(x_add__asm), "i"(x_add__c), "i"(x_mul__asm), "i"(x_mul__c), "i"(hotpixel_keep_2));
-}
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
@@ -6519,7 +6428,10 @@ static void hotpixel_asm_names(void)
             ".globl long_divmod\n"
             ".globl long_divrem\n"
             ".globl long_float\n"
+            ".globl long_format\n"
+            ".globl long_from_binary_base\n"
             ".globl long_getnewargs\n"
+            ".globl long_hash\n"
             ".globl long_hex\n"
             ".globl long_int\n"
             ".globl long_invert\n"
@@ -6541,7 +6453,10 @@ static void hotpixel_asm_names(void)
             ".globl long_subtype_new\n"
             ".globl long_true_divide\n"
             ".globl long_xor\n"
+            ".globl x_add\n"
             ".globl x_divrem\n"
+            ".globl x_mul\n"
+            ".globl x_sub\n"
             ".globl D_002EE4A0\nD_002EE4A0 = $LC1\n"
             ".globl D_002EE4C8\nD_002EE4C8 = $LC6\n"
             ".globl D_002EE4F0\nD_002EE4F0 = $LC5\n"

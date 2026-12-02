@@ -1,24 +1,9 @@
 /* Objects/stringobject.c: Python 2.4.1's Objects/stringobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -2022,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -4453,15 +4438,9 @@ string_concat(register PyStringObject *a, register PyObject *bb)
         return (PyObject *) op;
 
 }
-static PyObject *
-string_repeat(register PyStringObject *a, register int n);
-static PyObject *
-string_repeat__c(register PyStringObject *a, register int n) __attribute__((section(".discard.text")));
-static void string_repeat__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-string_repeat__c(register PyStringObject *a, register int n)
+string_repeat(register PyStringObject *a, register int n)
 {
         register int i;
         register int j;
@@ -4513,11 +4492,6 @@ string_repeat__c(register PyStringObject *a, register int n)
         }
         return (PyObject *) op;
 }
-static void string_repeat__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", string_repeat);
-}
-
 
 
 
@@ -4786,6 +4760,7 @@ string_buffer_getcharbuf(PyStringObject *self, int index, const char **ptr)
         return self->ob_size;
 }
 
+extern PySequenceMethods string_as_sequence;
 static PySequenceMethods string_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)string_length,
         (binaryfunc)string_concat,
@@ -4796,32 +4771,25 @@ static PySequenceMethods string_as_sequence__data __attribute__((section(".disca
         0,
         (objobjproc)string_contains
 };
-extern PySequenceMethods string_as_sequence;
 
+extern PyMappingMethods string_as_mapping;
 static PyMappingMethods string_as_mapping__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)string_length,
         (binaryfunc)string_subscript,
         0,
 };
-extern PyMappingMethods string_as_mapping;
 
+extern PyBufferProcs string_as_buffer;
 static PyBufferProcs string_as_buffer__data __attribute__((section(".discard.data"), used)) = {
         (getreadbufferproc)string_buffer_getreadbuf,
         (getwritebufferproc)string_buffer_getwritebuf,
         (getsegcountproc)string_buffer_getsegcount,
         (getcharbufferproc)string_buffer_getcharbuf,
 };
-extern PyBufferProcs string_as_buffer;
 static const char *stripformat__data[] __attribute__((section(".discard.data"), used)) = {"|O:lstrip", "|O:rstrip", "|O:strip"};
 extern const char *stripformat[sizeof stripformat__data / sizeof stripformat__data[0]] __asm__("stripformat_371644");
 static PyObject *
-split_whitespace(const char *s, int len, int maxsplit) __asm__("split_whitespace_A627C");
-static PyObject *
-split_whitespace__c(const char *s, int len, int maxsplit) __attribute__((section(".discard.text")));
-static void split_whitespace_A627C__asm(void) __attribute__((section(".discard.asm")));
-
-static PyObject *
-split_whitespace__c(const char *s, int len, int maxsplit)
+split_whitespace(const char *s, int len, int maxsplit)
 {
         int i, j;
         PyObject *str;
@@ -4853,20 +4821,9 @@ split_whitespace__c(const char *s, int len, int maxsplit)
         if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
         return ((void *)0);
 }
-static void split_whitespace_A627C__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", split_whitespace_A627C);
-}
 
 static PyObject *
-split_char(const char *s, int len, char ch, int maxcount) __asm__("split_char_A64E4");
-static PyObject *
-split_char__c(const char *s, int len, char ch, int maxcount) __attribute__((section(".discard.text")));
-static void split_char_A64E4__asm(void) __attribute__((section(".discard.asm")));
-
-
-static PyObject *
-split_char__c(const char *s, int len, char ch, int maxcount)
+split_char(const char *s, int len, char ch, int maxcount)
 {
         register int i, j;
         PyObject *str;
@@ -4893,11 +4850,6 @@ split_char__c(const char *s, int len, char ch, int maxcount)
         if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
         return ((void *)0);
 }
-static void split_char_A64E4__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", split_char_A64E4);
-}
-
 
 static char split__doc____data[] __attribute__((section(".discard.data"), used)) = "S.split([sep [,maxsplit]]) -> list of strings\n\nReturn a list of the words in the string S, using sep as the\ndelimiter string.  If maxsplit is given, at most maxsplit\nsplits are done. If sep is not specified or is None, any\nwhitespace string is a separator.";
 extern char split__doc__[sizeof split__doc____data / sizeof split__doc____data[0]] __asm__("split__doc___371650");
@@ -4975,15 +4927,9 @@ string_split(PyStringObject *self, PyObject *args)
         if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
         return ((void *)0);
 }
-static PyObject *
-rsplit_whitespace(const char *s, int len, int maxsplit) __asm__("rsplit_whitespace_A66C8");
-static PyObject *
-rsplit_whitespace__c(const char *s, int len, int maxsplit) __attribute__((section(".discard.text")));
-static void rsplit_whitespace_A66C8__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-rsplit_whitespace__c(const char *s, int len, int maxsplit)
+rsplit_whitespace(const char *s, int len, int maxsplit)
 {
         int i, j;
         PyObject *str;
@@ -5015,20 +4961,9 @@ rsplit_whitespace__c(const char *s, int len, int maxsplit)
         if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
         return ((void *)0);
 }
-static void rsplit_whitespace_A66C8__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", rsplit_whitespace_A66C8);
-}
 
 static PyObject *
-rsplit_char(const char *s, int len, char ch, int maxcount) __asm__("rsplit_char_A6940");
-static PyObject *
-rsplit_char__c(const char *s, int len, char ch, int maxcount) __attribute__((section(".discard.text")));
-static void rsplit_char_A6940__asm(void) __attribute__((section(".discard.asm")));
-
-
-static PyObject *
-rsplit_char__c(const char *s, int len, char ch, int maxcount)
+rsplit_char(const char *s, int len, char ch, int maxcount)
 {
         register int i, j;
         PyObject *str;
@@ -5055,11 +4990,6 @@ rsplit_char__c(const char *s, int len, char ch, int maxcount)
         if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
         return ((void *)0);
 }
-static void rsplit_char_A6940__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", rsplit_char_A6940);
-}
-
 
 static char rsplit__doc____data[] __attribute__((section(".discard.data"), used)) = "S.rsplit([sep [,maxsplit]]) -> list of strings\n\nReturn a list of the words in the string S, using sep as the\ndelimiter string, starting at the end of the string and working\nto the front.  If maxsplit is given, at most maxsplit splits are\ndone. If sep is not specified or is None, any whitespace string\nis a separator.";
 extern char rsplit__doc__[sizeof rsplit__doc____data / sizeof rsplit__doc____data[0]] __asm__("rsplit__doc___371754");
@@ -5264,15 +5194,9 @@ string_adjust_indices(int *start, int *end, int len)
         if (*start < 0)
                 *start = 0;
 }
-static long
-string_find_internal(PyStringObject *self, PyObject *args, int dir);
-static long
-string_find_internal__c(PyStringObject *self, PyObject *args, int dir) __attribute__((section(".discard.text")));
-static void string_find_internal__asm(void) __attribute__((section(".discard.asm")));
-
 
 static long
-string_find_internal__c(PyStringObject *self, PyObject *args, int dir)
+string_find_internal(PyStringObject *self, PyObject *args, int dir)
 {
         const char *s = (((PyStringObject *)(self))->ob_sval), *sub;
         int len = (((PyStringObject *)(self))->ob_size);
@@ -5315,11 +5239,6 @@ string_find_internal__c(PyStringObject *self, PyObject *args, int dir)
 
         return -1;
 }
-static void string_find_internal__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", string_find_internal);
-}
-
 
 
 static char find__doc____data[] __attribute__((section(".discard.data"), used)) = "S.find(sub [,start [,end]]) -> int\n\nReturn the lowest index in S where substring sub is found,\nsuch that sub is contained within s[start,end].  Optional\narguments start and end are interpreted as in slice notation.\n\nReturn -1 on failure.";
@@ -6701,12 +6620,6 @@ string_istitle(PyStringObject *self, PyObject *uncased)
 
 static char splitlines__doc____data[] __attribute__((section(".discard.data"), used)) = "S.splitlines([keepends]) -> list of strings\n\nReturn a list of the lines in S, breaking at line boundaries.\nLine breaks are not included in the resulting list unless keepends\nis given and true.";
 extern char splitlines__doc__[sizeof splitlines__doc____data / sizeof splitlines__doc____data[0]] __asm__("splitlines__doc___372FD4");
-static PyObject*
-string_splitlines(PyStringObject *self, PyObject *args);
-static PyObject*
-string_splitlines__c(PyStringObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void string_splitlines__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -6714,7 +6627,7 @@ static void string_splitlines__asm(void) __attribute__((section(".discard.asm"))
 
 
 static PyObject*
-string_splitlines__c(PyStringObject *self, PyObject *args)
+string_splitlines(PyStringObject *self, PyObject *args)
 {
     register int i;
     register int j;
@@ -6765,11 +6678,6 @@ string_splitlines__c(PyStringObject *self, PyObject *args)
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void string_splitlines__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/stringobject", string_splitlines);
-}
-
 
 
 
@@ -6894,6 +6802,7 @@ static char basestring_doc__data[] __attribute__((section(".discard.data"), used
 extern char basestring_doc[sizeof basestring_doc__data / sizeof basestring_doc__data[0]];
 
 
+extern PyNumberMethods string_as_number;
 static PyNumberMethods string_as_number__data __attribute__((section(".discard.data"), used)) = {
         0,
         0,
@@ -6901,9 +6810,9 @@ static PyNumberMethods string_as_number__data __attribute__((section(".discard.d
         0,
         string_mod,
 };
-extern PyNumberMethods string_as_number;
 
 
+extern PyTypeObject PyBaseString_Type;
 static PyTypeObject PyBaseString_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -6946,7 +6855,6 @@ static PyTypeObject PyBaseString_Type__data __attribute__((section(".discard.dat
         basestring_new,
         0,
 };
-extern PyTypeObject PyBaseString_Type;
 
 static char string_doc__data[] __attribute__((section(".discard.data"), used)) = "str(object) -> string\n\nReturn a nice string representation of the object.\nIf the argument is a string, the return value is the same object.";
 extern char string_doc[sizeof string_doc__data / sizeof string_doc__data[0]];
@@ -6955,6 +6863,7 @@ extern char string_doc[sizeof string_doc__data / sizeof string_doc__data[0]];
 
 
 
+extern PyTypeObject PyString_Type;
 static PyTypeObject PyString_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -6998,7 +6907,6 @@ static PyTypeObject PyString_Type__data __attribute__((section(".discard.data"),
         string_new,
         PyObject_Free,
 };
-extern PyTypeObject PyString_Type;
 
 void
 PyString_Concat(register PyObject **pv, register PyObject *w)
@@ -7854,18 +7762,6 @@ void _Py_ReleaseInternedStrings(void)
         interned = ((void *)0);
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9" : : "i"(rsplit_char_A6940__asm), "i"(rsplit_char__c), "i"(rsplit_whitespace_A66C8__asm), "i"(rsplit_whitespace__c), "i"(split_char_A64E4__asm), "i"(split_char__c), "i"(split_whitespace_A627C__asm), "i"(split_whitespace__c), "i"(string_find_internal__asm), "i"(string_find_internal__c));
-}
-void Objects_stringobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_stringobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(string_repeat__asm), "i"(string_repeat__c), "i"(string_splitlines__asm), "i"(string_splitlines__c), "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -7877,6 +7773,10 @@ static void hotpixel_asm_names(void)
             ".globl do_xstrip\n"
             ".globl formatint_A60A0\nformatint_A60A0 = formatint\n"
             ".globl mymemreplace_A7064\nmymemreplace_A7064 = mymemreplace\n"
+            ".globl rsplit_char_A6940\nrsplit_char_A6940 = rsplit_char\n"
+            ".globl rsplit_whitespace_A66C8\nrsplit_whitespace_A66C8 = rsplit_whitespace\n"
+            ".globl split_char_A64E4\nsplit_char_A64E4 = split_char\n"
+            ".globl split_whitespace_A627C\nsplit_whitespace_A627C = split_whitespace\n"
             ".globl string_buffer_getcharbuf\n"
             ".globl string_buffer_getreadbuf\n"
             ".globl string_buffer_getsegcount\n"
@@ -7892,6 +7792,7 @@ static void hotpixel_asm_names(void)
             ".globl string_endswith\n"
             ".globl string_expandtabs\n"
             ".globl string_find\n"
+            ".globl string_find_internal\n"
             ".globl string_getnewargs\n"
             ".globl string_hash\n"
             ".globl string_index\n"
@@ -7911,6 +7812,7 @@ static void hotpixel_asm_names(void)
             ".globl string_mod\n"
             ".globl string_new\n"
             ".globl string_print\n"
+            ".globl string_repeat\n"
             ".globl string_replace\n"
             ".globl string_repr\n"
             ".globl string_rfind\n"
@@ -7921,6 +7823,7 @@ static void hotpixel_asm_names(void)
             ".globl string_rstrip\n"
             ".globl string_slice\n"
             ".globl string_split\n"
+            ".globl string_splitlines\n"
             ".globl string_startswith\n"
             ".globl string_str\n"
             ".globl string_strip\n"

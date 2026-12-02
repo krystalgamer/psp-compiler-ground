@@ -1,28 +1,14 @@
 /* Objects/listobject.c: Python 2.4.1's Objects/listobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    list statistics: MAXFREELISTS 0 with free_lists a PyListObject ** (= NULL), static int num_max_allocs,
    num_max_freeLists, num_current_allocs = 0 (DWARF), counted in PyList_New/list_dealloc, printed by
    PyListExt_PrintFreeLists().  Blank lines keep the DWARF line numbers (__LINE__).  binarysort, listextend,
    listsort: not reproduced (asm). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1039,6 +1025,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1325,7 +1327,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1864,7 +1866,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1928,7 +1930,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1939,9 +1941,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1986,11 +1988,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -2005,10 +2007,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2030,10 +2032,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3572,9 +3574,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 static int
 list_resize(PyListObject *self, int newsize)
@@ -3614,18 +3616,18 @@ list_resize(PyListObject *self, int newsize)
 
 
 
-static PyListObject **free_lists__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyListObject **free_lists;
-static int num_free_lists__data __attribute__((section(".discard.data"), used)) = 0;
+static PyListObject **free_lists__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern int num_free_lists;
+static int num_free_lists__data __attribute__((section(".discard.data"), used)) = 0;
 
 
-static int num_max_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_max_allocs __asm__("num_max_allocs_42CDD0");
-static int num_max_freeLists__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_max_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_max_freeLists;
-static int num_current_allocs__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_max_freeLists__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_current_allocs __asm__("num_current_allocs_42CDD8");
+static int num_current_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 
 void PyListExt_PrintFreeLists(void)
 {
@@ -3711,8 +3713,8 @@ PyList_Size(PyObject *op)
                 return ((PyListObject *)op) -> ob_size;
 }
 
-static PyObject *indexerr__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyObject *indexerr;
+static PyObject *indexerr__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 
 PyObject *
 PyList_GetItem(PyObject *op, int i)
@@ -4310,15 +4312,9 @@ listappend(PyListObject *self, PyObject *v)
                 return ( ((&_Py_NoneStruct))->ob_refcnt++), (&_Py_NoneStruct);
         return ((void *)0);
 }
-static PyObject *
-listextend(PyListObject *self, PyObject *b);
-static PyObject *
-listextend__c(PyListObject *self, PyObject *b) __attribute__((section(".discard.text")));
-static void listextend__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-listextend__c(PyListObject *self, PyObject *b)
+listextend(PyListObject *self, PyObject *b)
 {
         PyObject *it;
         int m;
@@ -4425,11 +4421,6 @@ listextend__c(PyListObject *self, PyObject *b)
         if ( --(it)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(it))))->tp_dealloc)((PyObject *)((PyObject *)(it))));
         return ((void *)0);
 }
-static void listextend__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", listextend);
-}
-
 
 PyObject *
 _PyList_Extend(PyListObject *self, PyObject *b)
@@ -4541,13 +4532,7 @@ islt(PyObject *x, PyObject *y, PyObject *compare)
         return i < 0;
 }
 static int
-binarysort(PyObject **lo, PyObject **hi, PyObject **start, PyObject *compare);
-static int
-binarysort__c(PyObject **lo, PyObject **hi, PyObject **start, PyObject *compare) __attribute__((section(".discard.text")));
-static void binarysort__asm(void) __attribute__((section(".discard.asm")));
-
-static int
-binarysort__c(PyObject **lo, PyObject **hi, PyObject **start, PyObject *compare)
+binarysort(PyObject **lo, PyObject **hi, PyObject **start, PyObject *compare)
 
 {
         register int k;
@@ -4593,12 +4578,6 @@ binarysort__c(PyObject **lo, PyObject **hi, PyObject **start, PyObject *compare)
  fail:
         return -1;
 }
-static void binarysort__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(islt));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", binarysort);
-}
-
 static int
 count_run(PyObject **lo, PyObject **hi, PyObject *compare, int *descending)
 {
@@ -5269,6 +5248,7 @@ sortwrapper_dealloc(sortwrapperobject *so)
 static char sortwrapper_doc__data[] __attribute__((section(".discard.data"), used)) = "Object wrapper with a custom sort key.";
 extern char sortwrapper_doc[sizeof sortwrapper_doc__data / sizeof sortwrapper_doc__data[0]];
 
+extern PyTypeObject sortwrapper_type;
 static PyTypeObject sortwrapper_type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5298,7 +5278,6 @@ static PyTypeObject sortwrapper_type__data __attribute__((section(".discard.data
         0,
         (richcmpfunc)sortwrapper_richcompare,
 };
-extern PyTypeObject sortwrapper_type;
 
 
 
@@ -5369,6 +5348,7 @@ cmpwrapper_call(cmpwrapperobject *co, PyObject *args, PyObject *kwds)
 static char cmpwrapper_doc__data[] __attribute__((section(".discard.data"), used)) = "cmp() wrapper for sort with custom keys.";
 extern char cmpwrapper_doc[sizeof cmpwrapper_doc__data / sizeof cmpwrapper_doc__data[0]];
 
+extern PyTypeObject cmpwrapper_type;
 static PyTypeObject cmpwrapper_type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5394,7 +5374,6 @@ static PyTypeObject cmpwrapper_type__data __attribute__((section(".discard.data"
         ( (1L<<0) | (1L<<1) | (1L<<3) | (1L<<5) | (1L<<6) | (1L<<7) | (1L<<8) | 0 | 0),
         cmpwrapper_doc,
 };
-extern PyTypeObject cmpwrapper_type;
 
 static PyObject *
 build_cmpwrapper(PyObject *cmpfunc)
@@ -5408,12 +5387,6 @@ build_cmpwrapper(PyObject *cmpfunc)
         co->func = cmpfunc;
         return (PyObject *)co;
 }
-static PyObject *
-listsort(PyListObject *self, PyObject *args, PyObject *kwds);
-static PyObject *
-listsort__c(PyListObject *self, PyObject *args, PyObject *kwds) __attribute__((section(".discard.text")));
-static void listsort__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -5421,7 +5394,7 @@ static void listsort__asm(void) __attribute__((section(".discard.asm")));
 
 
 static PyObject *
-listsort__c(PyListObject *self, PyObject *args, PyObject *kwds)
+listsort(PyListObject *self, PyObject *args, PyObject *kwds)
 {
         MergeState ms;
         PyObject **lo, **hi;
@@ -5587,12 +5560,6 @@ dsu_fail:
         if ((result) == ((void *)0)) ; else ( (result)->ob_refcnt++);
         return result;
 }
-static void listsort__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(count_run), "i"(merge_at));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", listsort);
-}
-
 
 
 
@@ -5905,6 +5872,7 @@ static PyMethodDef list_methods__data[] __attribute__((section(".discard.data"),
 };
 extern PyMethodDef list_methods[sizeof list_methods__data / sizeof list_methods__data[0]];
 
+extern PySequenceMethods list_as_sequence;
 static PySequenceMethods list_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)list_length,
         (binaryfunc)list_concat,
@@ -5917,7 +5885,6 @@ static PySequenceMethods list_as_sequence__data __attribute__((section(".discard
         (binaryfunc)list_inplace_concat,
         (intargfunc)list_inplace_repeat,
 };
-extern PySequenceMethods list_as_sequence;
 
 static char list_doc__data[] __attribute__((section(".discard.data"), used)) = "list() -> new list\n" "list(sequence) -> new list initialized from sequence's items";
 extern char list_doc[sizeof list_doc__data / sizeof list_doc__data[0]];
@@ -6119,13 +6086,14 @@ list_ass_subscript(PyListObject* self, PyObject* item, PyObject* value)
         }
 }
 
+extern PyMappingMethods list_as_mapping;
 static PyMappingMethods list_as_mapping__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)list_length,
         (binaryfunc)list_subscript,
         (objobjargproc)list_ass_subscript
 };
-extern PyMappingMethods list_as_mapping;
 
+extern PyTypeObject PyList_Type;
 static PyTypeObject PyList_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -6169,7 +6137,6 @@ static PyTypeObject PyList_Type__data __attribute__((section(".discard.data"), u
         PyType_GenericNew,
         PyObject_GC_Del,
 };
-extern PyTypeObject PyList_Type;
 
 
 
@@ -6253,12 +6220,13 @@ listiter_len(listiterobject *it)
         return 0;
 }
 
+extern PySequenceMethods listiter_as_sequence;
 static PySequenceMethods listiter_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)listiter_len,
         0,
 };
-extern PySequenceMethods listiter_as_sequence;
 
+extern PyTypeObject PyListIter_Type;
 static PyTypeObject PyListIter_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -6297,7 +6265,6 @@ static PyTypeObject PyListIter_Type__data __attribute__((section(".discard.data"
         0,
         0,
 };
-extern PyTypeObject PyListIter_Type;
 
 
 
@@ -6371,12 +6338,13 @@ listreviter_len(listreviterobject *it)
         return len;
 }
 
+extern PySequenceMethods listreviter_as_sequence;
 static PySequenceMethods listreviter_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)listreviter_len,
         0,
 };
-extern PySequenceMethods listreviter_as_sequence;
 
+extern PyTypeObject PyListRevIter_Type;
 static PyTypeObject PyListRevIter_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -6409,19 +6377,6 @@ static PyTypeObject PyListRevIter_Type__data __attribute__((section(".discard.da
         (iternextfunc)listreviter_next,
         0,
 };
-extern PyTypeObject PyListRevIter_Type;
-
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(binarysort__asm), "i"(binarysort__c));
-}
-void Objects_listobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_listobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(listextend__asm), "i"(listextend__c), "i"(listsort__asm), "i"(listsort__c), "i"(hotpixel_keep_2));
-}
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
@@ -6429,6 +6384,7 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl app1\n"
+            ".globl binarysort\n"
             ".globl cmpwrapper_call\n"
             ".globl cmpwrapper_dealloc\n"
             ".globl count_run\n"
@@ -6460,6 +6416,7 @@ static void hotpixel_asm_names(void)
             ".globl list_traverse\n"
             ".globl listappend\n"
             ".globl listcount\n"
+            ".globl listextend\n"
             ".globl listindex\n"
             ".globl listinsert\n"
             ".globl listiter_dealloc\n"
@@ -6473,6 +6430,7 @@ static void hotpixel_asm_names(void)
             ".globl listreviter_len\n"
             ".globl listreviter_next\n"
             ".globl listreviter_traverse\n"
+            ".globl listsort\n"
             ".globl merge_at\n"
             ".globl merge_hi\n"
             ".globl merge_lo\n"

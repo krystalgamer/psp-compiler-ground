@@ -3,15 +3,9 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    load/noload's -1.0 constant pools (D_00302E90..9C) are emitted into .rodata.cst8 (zsrc/Modules/cPickle.cst8: after the object's .rodata, as in the original). */
-/* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
-   the C functions through the asm label, else cc1 would emit them again */
-extern char D_003023A4__s[] __asm__("D_003023A4");
-extern char D_003023D4__s[] __asm__("D_003023D4");
-extern char D_003023F0__s[] __asm__("D_003023F0");
-extern char D_00302404__s[] __asm__("D_00302404");
 
 __asm__(".include \"include/labels.inc\"\n");
 /* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
@@ -3758,7 +3752,7 @@ Pdata_New(void)
 static int
 stackUnderflow(void)
 {
-        PyErr_SetString(UnpicklingError, ((char *)D_003023D4__s));
+        PyErr_SetString(UnpicklingError, "unpickling stack underflow");
         return -1;
 }
 
@@ -4066,16 +4060,10 @@ read_file(Unpicklerobject *self, char **s, int n)
 
         return n;
 }
-static int
-readline_file(Unpicklerobject *self, char **s);
-static int
-readline_file__c(Unpicklerobject *self, char **s) __attribute__((section(".discard.text")));
-static void readline_file__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static int
-readline_file__c(Unpicklerobject *self, char **s)
+readline_file(Unpicklerobject *self, char **s)
 {
         int i;
 
@@ -4111,11 +4099,6 @@ readline_file__c(Unpicklerobject *self, char **s)
                 self->buf_size = bigger;
         }
 }
-static void readline_file__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", readline_file);
-}
-
 
 
 static int
@@ -4354,15 +4337,9 @@ put2(Picklerobject *self, PyObject *ob)
 
         return res;
 }
-static PyObject *
-whichmodule(PyObject *global, PyObject *global_name);
-static PyObject *
-whichmodule__c(PyObject *global, PyObject *global_name) __attribute__((section(".discard.text")));
-static void whichmodule__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-whichmodule__c(PyObject *global, PyObject *global_name)
+whichmodule(PyObject *global, PyObject *global_name)
 {
         int i, j;
         PyObject *module = 0, *modules_dict = 0,
@@ -4415,11 +4392,6 @@ whichmodule__c(PyObject *global, PyObject *global_name)
         ( (name)->ob_refcnt++);
         return name;
 }
-static void whichmodule__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", whichmodule);
-}
-
 
 
 static int
@@ -4441,7 +4413,8 @@ fast_save_enter(Picklerobject *self, PyObject *obj)
                 if (PyDict_GetItem(self->fast_memo, key)) {
                         if ( --(key)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(key))))->tp_dealloc)((PyObject *)((PyObject *)(key))));
                         PyErr_Format(PyExc_ValueError,
-                                     "fast mode: can't pickle cyclic objects including object type %s at %p",
+                                     "fast mode: can't pickle cyclic objects "
+                                     "including object type %s at %p",
                                      _PyExt_GetObjType((PyObject *)(obj))->tp_name, obj);
                         self->fast_container = -1;
                         return 0;
@@ -4586,7 +4559,8 @@ save_long(Picklerobject *self, PyObject *args)
                         goto finally;
                 nbytes = (nbits >> 3) + 1;
                 if ((int)nbytes < 0 || (size_t)(int)nbytes != nbytes) {
-                        PyErr_SetString(PyExc_OverflowError, "long too large to pickle");
+                        PyErr_SetString(PyExc_OverflowError, "long too large "
+                                "to pickle");
                         goto finally;
                 }
                 repr = PyString_FromStringAndSize(((void *)0), (int)nbytes);
@@ -4901,12 +4875,6 @@ store_tuple_elements(Picklerobject *self, PyObject *t, int len)
   finally:
         return res;
 }
-static int
-save_tuple(Picklerobject *self, PyObject *args);
-static int
-save_tuple__c(Picklerobject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void save_tuple__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -4915,7 +4883,7 @@ static void save_tuple__asm(void) __attribute__((section(".discard.asm")));
 
 
 static int
-save_tuple__c(Picklerobject *self, PyObject *args)
+save_tuple(Picklerobject *self, PyObject *args)
 {
         PyObject *py_tuple_id = ((void *)0);
         int len, i;
@@ -5016,18 +4984,6 @@ save_tuple__c(Picklerobject *self, PyObject *args)
         if ((py_tuple_id) == ((void *)0)) ; else if ( --(py_tuple_id)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(py_tuple_id))))->tp_dealloc)((PyObject *)((PyObject *)(py_tuple_id))));
         return res;
 }
-static void save_tuple__asm(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(get), "i"(put2), "i"(save));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", save_tuple);
-}
-
-static int
-batch_list(Picklerobject *self, PyObject *iter);
-static int
-batch_list__c(Picklerobject *self, PyObject *iter) __attribute__((section(".discard.text")));
-static void batch_list__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -5036,7 +4992,7 @@ static void batch_list__asm(void) __attribute__((section(".discard.asm")));
 
 
 static int
-batch_list__c(Picklerobject *self, PyObject *iter)
+batch_list(Picklerobject *self, PyObject *iter)
 {
         PyObject *obj;
         PyObject *slice[1000];
@@ -5111,12 +5067,6 @@ BatchFailed:
         }
         return -1;
 }
-static void batch_list__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(save));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", batch_list);
-}
-
 
 static int
 save_list(Picklerobject *self, PyObject *args)
@@ -5170,13 +5120,7 @@ save_list(Picklerobject *self, PyObject *args)
         return res;
 }
 static int
-batch_dict(Picklerobject *self, PyObject *iter);
-static int
-batch_dict__c(Picklerobject *self, PyObject *iter) __attribute__((section(".discard.text")));
-static void batch_dict__asm(void) __attribute__((section(".discard.asm")));
-
-static int
-batch_dict__c(Picklerobject *self, PyObject *iter)
+batch_dict(Picklerobject *self, PyObject *iter)
 {
         PyObject *p;
         PyObject *slice[1000];
@@ -5199,7 +5143,8 @@ batch_dict__c(Picklerobject *self, PyObject *iter)
                                 break;
                         }
                         if (!(_PyExt_GetObjType((PyObject *)((p))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((p))), (&PyTuple_Type))) || PyTuple_Size(p) != 2) {
-                                PyErr_SetString(PyExc_TypeError, "dict items iterator must return 2-tuples");
+                                PyErr_SetString(PyExc_TypeError, "dict items "
+                                        "iterator must return 2-tuples");
                                 return -1;
                         }
                         i = save(self, (((PyTupleObject *)(p))->ob_item[0]), 0);
@@ -5225,7 +5170,8 @@ batch_dict__c(Picklerobject *self, PyObject *iter)
                                 break;
                         }
                         if (!(_PyExt_GetObjType((PyObject *)((p))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((p))), (&PyTuple_Type))) || PyTuple_Size(p) != 2) {
-                                PyErr_SetString(PyExc_TypeError, "dict items iterator must return 2-tuples");
+                                PyErr_SetString(PyExc_TypeError, "dict items "
+                                        "iterator must return 2-tuples");
                                 goto BatchFailed;
                         }
                         slice[n] = p;
@@ -5267,12 +5213,6 @@ BatchFailed:
         }
         return -1;
 }
-static void batch_dict__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(save));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", batch_dict);
-}
-
 
 static int
 save_dict(Picklerobject *self, PyObject *args)
@@ -5324,16 +5264,10 @@ save_dict(Picklerobject *self, PyObject *args)
 
         return res;
 }
-static int
-save_inst(Picklerobject *self, PyObject *args);
-static int
-save_inst__c(Picklerobject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void save_inst__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static int
-save_inst__c(Picklerobject *self, PyObject *args)
+save_inst(Picklerobject *self, PyObject *args)
 {
         PyObject *class = 0, *module = 0, *name = 0, *state = 0,
                 *getinitargs_func = 0, *getstate_func = 0, *class_args = 0;
@@ -5478,12 +5412,6 @@ save_inst__c(Picklerobject *self, PyObject *args)
 
         return res;
 }
-static void save_inst__asm(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(fast_save_enter), "i"(put2), "i"(save));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", save_inst);
-}
-
 
 
 static int
@@ -5520,21 +5448,24 @@ save_global(Picklerobject *self, PyObject *args, PyObject *name)
         mod = PyImport_ImportModule(module_str);
         if (mod == ((void *)0)) {
                 cPickle_ErrFormat(PicklingError,
-                                  "Can't pickle %s: import of module %s failed",
+                                  "Can't pickle %s: import of module %s "
+                                  "failed",
                                   "OS", args, module);
                 goto finally;
         }
         klass = PyObject_GetAttrString(mod, name_str);
         if (klass == ((void *)0)) {
                 cPickle_ErrFormat(PicklingError,
-                                  "Can't pickle %s: attribute lookup %s.%s failed",
+                                  "Can't pickle %s: attribute lookup %s.%s "
+                                  "failed",
                                   "OSS", args, module, global_name);
                 goto finally;
         }
         if (klass != args) {
                 if ( --(klass)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(klass))))->tp_dealloc)((PyObject *)((PyObject *)(klass))));
                 cPickle_ErrFormat(PicklingError,
-                                  "Can't pickle %s: it's not the same object as %s.%s",
+                                  "Can't pickle %s: it's not the same object "
+                                        "as %s.%s",
                                   "OSS", args, module, global_name);
                 goto finally;
         }
@@ -5557,13 +5488,15 @@ save_global(Picklerobject *self, PyObject *args, PyObject *name)
 
 
                 if (!(_PyExt_GetObjType((PyObject *)((py_code))) == (&PyInt_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((py_code))), (&PyInt_Type)))) {
-                        cPickle_ErrFormat(PicklingError, "Can't pickle %s: extension code %s isn't an integer",
+                        cPickle_ErrFormat(PicklingError, "Can't pickle %s: "
+                                "extension code %s isn't an integer",
                                 "OO", args, py_code);
                         goto finally;
                 }
                 code = (((PyIntObject *)(py_code))->ob_ival);
                 if (code <= 0 || code > 0x7fffffffL) {
-                        cPickle_ErrFormat(PicklingError, "Can't pickle %s: extension code %ld is out of range",
+                        cPickle_ErrFormat(PicklingError, "Can't pickle %s: "
+                                "extension code %ld is out of range",
                                 "Ol", args, code);
                         goto finally;
                 }
@@ -5750,13 +5683,15 @@ save_reduce(Picklerobject *self, PyObject *args, PyObject *ob)
 
                 n = PyTuple_Size(argtup);
                 if (n < 1) {
-                        PyErr_SetString(PicklingError, "__newobj__ arglist is empty");
+                        PyErr_SetString(PicklingError, "__newobj__ arglist "
+                                "is empty");
                         return -1;
                 }
 
                 cls = (((PyTupleObject *)(argtup))->ob_item[0]);
                 if (! PyObject_HasAttrString(cls, "__new__")) {
-                        PyErr_SetString(PicklingError, "args[0] from __newobj__ args has no __new__");
+                        PyErr_SetString(PicklingError, "args[0] from "
+                                "__newobj__ args has no __new__");
                         return -1;
                 }
 
@@ -5775,7 +5710,8 @@ save_reduce(Picklerobject *self, PyObject *args, PyObject *ob)
                         i = ob_dot_class != cls;
                         if ((ob_dot_class) == ((void *)0)) ; else if ( --(ob_dot_class)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(ob_dot_class))))->tp_dealloc)((PyObject *)((PyObject *)(ob_dot_class))));
                         if (i) {
-                                PyErr_SetString(PicklingError, "args[0] from __newobj__ args has the wrong class");
+                                PyErr_SetString(PicklingError, "args[0] from "
+                                        "__newobj__ args has the wrong class");
                                 return -1;
                         }
                 }
@@ -6071,21 +6007,24 @@ save(Picklerobject *self, PyObject *args, int pers_save)
         }
 
         if (! (_PyExt_GetObjType((PyObject *)((t))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((t))), (&PyTuple_Type)))) {
-                cPickle_ErrFormat(PicklingError, "Value returned by %s must be string or tuple",
+                cPickle_ErrFormat(PicklingError, "Value returned by "
+                                "%s must be string or tuple",
                                 "O", __reduce__);
                 goto finally;
         }
 
         size = PyTuple_Size(t);
         if (size < 2 || size > 5) {
-                cPickle_ErrFormat(PicklingError, "tuple returned by %s must contain 2 through 5 elements",
+                cPickle_ErrFormat(PicklingError, "tuple returned by "
+                        "%s must contain 2 through 5 elements",
                         "O", __reduce__);
                 goto finally;
         }
 
         arg_tup = (((PyTupleObject *)(t))->ob_item[1]);
         if (!((_PyExt_GetObjType((PyObject *)((arg_tup))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg_tup))), (&PyTuple_Type))) || arg_tup == (&_Py_NoneStruct))) {
-                cPickle_ErrFormat(PicklingError, "Second element of tuple returned by %s must be a tuple",
+                cPickle_ErrFormat(PicklingError, "Second element of "
+                        "tuple returned by %s must be a tuple",
                         "O", __reduce__);
                 goto finally;
         }
@@ -6318,7 +6257,8 @@ newPicklerobject(PyObject *file, int proto)
         if (proto < 0)
                 proto = 2;
         if (proto > 2) {
-                PyErr_Format(PyExc_ValueError, "pickle protocol %d asked for; the highest available protocol is %d",
+                PyErr_Format(PyExc_ValueError, "pickle protocol %d asked for; "
+                             "the highest available protocol is %d",
                              proto, 2);
                 return ((void *)0);
         }
@@ -6378,7 +6318,8 @@ newPicklerobject(PyObject *file, int proto)
                         if (!self->write) {
                                 PyErr_Clear();
                                 PyErr_SetString(PyExc_TypeError,
-                                                "argument must have 'write' attribute");
+                                                "argument must have 'write' "
+                                                "attribute");
                                 goto err;
                         }
                 }
@@ -6624,7 +6565,8 @@ find_class(PyObject *py_module_name, PyObject *py_global_name, PyObject *fc)
 
         if (fc) {
                 if (fc==(&_Py_NoneStruct)) {
-                        PyErr_SetString(UnpicklingError, "Global and instance pickles are not supported.");
+                        PyErr_SetString(UnpicklingError, "Global and instance "
+                                        "pickles are not supported.");
                         return ((void *)0);
                 }
                 return PyObject_CallFunction(fc, "OO", py_module_name,
@@ -6652,7 +6594,7 @@ static int
 marker(Unpicklerobject *self)
 {
         if (self->num_marks < 1) {
-                PyErr_SetString(UnpicklingError, ((char *)D_003023F0__s));
+                PyErr_SetString(UnpicklingError, "could not find MARK");
                 return -1;
         }
 
@@ -6670,7 +6612,7 @@ load_none(Unpicklerobject *self)
 static int
 bad_readline(void)
 {
-        PyErr_SetString(UnpicklingError, ((char *)D_00302404__s));
+        PyErr_SetString(UnpicklingError, "pickle data was truncated");
         return -1;
 }
 
@@ -6842,7 +6784,8 @@ load_counted_long(Unpicklerobject *self, int size)
 
 
 
-                PyErr_SetString(UnpicklingError, "LONG pickle has negative byte count");
+                PyErr_SetString(UnpicklingError, "LONG pickle has negative "
+                                "byte count");
                 return -1;
         }
 
@@ -6916,15 +6859,9 @@ load_binfloat(Unpicklerobject *self)
         { if (((Pdata*)(self->stack))->length == ((Pdata*)(self->stack))->size && Pdata_grow((Pdata*)(self->stack)) < 0) { if ( --(py_float)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(py_float))))->tp_dealloc)((PyObject *)((PyObject *)(py_float)))); return -1; } ((Pdata*)(self->stack))->data[((Pdata*)(self->stack))->length++] = (py_float); };
         return 0;
 }
-static int
-load_string(Unpicklerobject *self);
-static int
-load_string__c(Unpicklerobject *self) __attribute__((section(".discard.text")));
-static void load_string__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-load_string__c(Unpicklerobject *self)
+load_string(Unpicklerobject *self)
 {
         PyObject *str = 0;
         int len, res = -1;
@@ -6963,11 +6900,6 @@ load_string__c(Unpicklerobject *self)
         PyErr_SetString(PyExc_ValueError,"insecure string pickle");
         return -1;
 }
-static void load_string__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", load_string);
-}
-
 
 
 static int
@@ -7071,15 +7003,9 @@ load_tuple(Unpicklerobject *self)
         { if (((Pdata*)(self->stack))->length == ((Pdata*)(self->stack))->size && Pdata_grow((Pdata*)(self->stack)) < 0) { if ( --(tup)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tup))))->tp_dealloc)((PyObject *)((PyObject *)(tup)))); return -1; } ((Pdata*)(self->stack))->data[((Pdata*)(self->stack))->length++] = (tup); };
         return 0;
 }
-static int
-load_counted_tuple(Unpicklerobject *self, int len);
-static int
-load_counted_tuple__c(Unpicklerobject *self, int len) __attribute__((section(".discard.text")));
-static void load_counted_tuple__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-load_counted_tuple__c(Unpicklerobject *self, int len)
+load_counted_tuple(Unpicklerobject *self, int len)
 {
         PyObject *tup = PyTuple_New(len);
 
@@ -7089,7 +7015,7 @@ load_counted_tuple__c(Unpicklerobject *self, int len)
         while (--len >= 0) {
                 PyObject *element;
 
-                { if ((self->stack)->length) (element) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (element) = ((void *)0); } };
+                { if ((self->stack)->length) (element) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (element) = ((void *)0); } };
                 if (element == ((void *)0))
                         return -1;
                 (((PyTupleObject *)(tup))->ob_item[len] = element);
@@ -7097,11 +7023,6 @@ load_counted_tuple__c(Unpicklerobject *self, int len)
         { if (((Pdata*)(self->stack))->length == ((Pdata*)(self->stack))->size && Pdata_grow((Pdata*)(self->stack)) < 0) { if ( --(tup)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tup))))->tp_dealloc)((PyObject *)((PyObject *)(tup)))); return -1; } ((Pdata*)(self->stack))->data[((Pdata*)(self->stack))->length++] = (tup); };
         return 0;
 }
-static void load_counted_tuple__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", load_counted_tuple);
-}
-
 
 static int
 load_empty_list(Unpicklerobject *self)
@@ -7227,7 +7148,7 @@ load_obj(Unpicklerobject *self)
 
         if ((i = marker(self)) < 0) return -1;
         if (!( tup=Pdata_popTuple(self->stack, i+1))) return -1;
-        { if ((self->stack)->length) (class) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (class) = ((void *)0); } };
+        { if ((self->stack)->length) (class) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (class) = ((void *)0); } };
         if (class) {
                 obj = Instance_New(class, tup);
                 if ( --(class)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(class))))->tp_dealloc)((PyObject *)((PyObject *)(class))));
@@ -7289,22 +7210,25 @@ load_newobj(Unpicklerobject *self)
 
 
 
-        { if ((self->stack)->length) (args) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (args) = ((void *)0); } };
+        { if ((self->stack)->length) (args) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (args) = ((void *)0); } };
         if (args == ((void *)0)) goto Fail;
         if (! (_PyExt_GetObjType((PyObject *)((args))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((args))), (&PyTuple_Type)))) {
-                PyErr_SetString(UnpicklingError, "NEWOBJ expected an arg tuple.");
+                PyErr_SetString(UnpicklingError, "NEWOBJ expected an arg "
+                                                 "tuple.");
                 goto Fail;
         }
 
-        { if ((self->stack)->length) (clsraw) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (clsraw) = ((void *)0); } };
+        { if ((self->stack)->length) (clsraw) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (clsraw) = ((void *)0); } };
         cls = (PyTypeObject *)clsraw;
         if (cls == ((void *)0)) goto Fail;
         if (! (_PyExt_GetObjType((PyObject *)((cls))) == (&PyType_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((cls))), (&PyType_Type)))) {
-                PyErr_SetString(UnpicklingError, "NEWOBJ class argument isn't a type object");
+                PyErr_SetString(UnpicklingError, "NEWOBJ class argument "
+                                                 "isn't a type object");
                 goto Fail;
         }
         if (cls->tp_new == ((void *)0)) {
-                PyErr_SetString(UnpicklingError, "NEWOBJ class argument has NULL tp_new");
+                PyErr_SetString(UnpicklingError, "NEWOBJ class argument "
+                                                 "has NULL tp_new");
                 goto Fail;
         }
 
@@ -7390,7 +7314,8 @@ load_persid(Unpicklerobject *self)
         }
         else {
                 PyErr_SetString(UnpicklingError,
-                                "A load persistent id instruction was encountered,\nbut no persistent_load function was specified.");
+                                "A load persistent id instruction was encountered,\n"
+                                "but no persistent_load function was specified.");
                 return -1;
         }
 }
@@ -7401,7 +7326,7 @@ load_binpersid(Unpicklerobject *self)
         PyObject *pid = 0;
 
         if (self->pers_func) {
-                { if ((self->stack)->length) (pid) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (pid) = ((void *)0); } };
+                { if ((self->stack)->length) (pid) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (pid) = ((void *)0); } };
                 if (! pid) return -1;
 
                 if ((_PyExt_GetObjType((PyObject *)((self->pers_func))) == (&PyList_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((self->pers_func))), (&PyList_Type)))) {
@@ -7425,7 +7350,8 @@ load_binpersid(Unpicklerobject *self)
         }
         else {
                 PyErr_SetString(UnpicklingError,
-                                "A load persistent id instruction was encountered,\nbut no persistent_load function was specified.");
+                                "A load persistent id instruction was encountered,\n"
+                                "but no persistent_load function was specified.");
                 return -1;
         }
 }
@@ -7614,7 +7540,8 @@ load_extension(Unpicklerobject *self, int nbytes)
         pair = PyDict_GetItem(inverted_registry, py_code);
         if (pair == ((void *)0)) {
                 if ( --(py_code)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(py_code))))->tp_dealloc)((PyObject *)((PyObject *)(py_code))));
-                PyErr_Format(PyExc_ValueError, "unregistered extension code %ld", code);
+                PyErr_Format(PyExc_ValueError, "unregistered extension "
+                             "code %ld", code);
                 return -1;
         }
 
@@ -7624,7 +7551,8 @@ load_extension(Unpicklerobject *self, int nbytes)
             !(_PyExt_GetObjType((PyObject *)((module_name = (((PyTupleObject *)(pair))->ob_item[0])))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((module_name = (((PyTupleObject *)(pair))->ob_item[0])))), (&PyString_Type))) ||
             !(_PyExt_GetObjType((PyObject *)((class_name = (((PyTupleObject *)(pair))->ob_item[1])))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((class_name = (((PyTupleObject *)(pair))->ob_item[1])))), (&PyString_Type)))) {
                 if ( --(py_code)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(py_code))))->tp_dealloc)((PyObject *)((PyObject *)(py_code))));
-                PyErr_Format(PyExc_ValueError, "_inverted_registry[%ld] isn't a 2-tuple of strings", code);
+                PyErr_Format(PyExc_ValueError, "_inverted_registry[%ld] "
+                             "isn't a 2-tuple of strings", code);
                 return -1;
         }
 
@@ -7834,7 +7762,7 @@ load_build(Unpicklerobject *self)
 
         if (self->stack->length < 2)
                 return stackUnderflow();
-        { if ((self->stack)->length) (state) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (state) = ((void *)0); } };
+        { if ((self->stack)->length) (state) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (state) = ((void *)0); } };
         if (state == ((void *)0))
                 return -1;
         inst = self->stack->data[self->stack->length - 1];
@@ -7877,7 +7805,8 @@ load_build(Unpicklerobject *self)
         if (state != (&_Py_NoneStruct)) {
                 PyObject *dict;
                 if (! (_PyExt_GetObjType((PyObject *)((state))) == (&PyDict_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((state))), (&PyDict_Type)))) {
-                        PyErr_SetString(UnpicklingError, "state is not a dictionary");
+                        PyErr_SetString(UnpicklingError, "state is not a "
+                                        "dictionary");
                         goto finally;
                 }
                 dict = PyObject_GetAttr(inst, __dict___str);
@@ -7895,7 +7824,8 @@ load_build(Unpicklerobject *self)
 
         if (slotstate != ((void *)0)) {
                 if (! (_PyExt_GetObjType((PyObject *)((slotstate))) == (&PyDict_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((slotstate))), (&PyDict_Type)))) {
-                        PyErr_SetString(UnpicklingError, "slot state is not a dictionary");
+                        PyErr_SetString(UnpicklingError, "slot state is not "
+                                        "a dictionary");
                         goto finally;
                 }
                 i = 0;
@@ -7948,9 +7878,9 @@ load_reduce(Unpicklerobject *self)
 {
         PyObject *callable = 0, *arg_tup = 0, *ob = 0;
 
-        { if ((self->stack)->length) (arg_tup) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (arg_tup) = ((void *)0); } };
+        { if ((self->stack)->length) (arg_tup) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (arg_tup) = ((void *)0); } };
         if (! arg_tup) return -1;
-        { if ((self->stack)->length) (callable) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (callable) = ((void *)0); } };
+        { if ((self->stack)->length) (callable) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (callable) = ((void *)0); } };
         if (callable) {
                 ob = Instance_New(callable, arg_tup);
                 if ( --(callable)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(callable))))->tp_dealloc)((PyObject *)((PyObject *)(callable))));
@@ -7987,25 +7917,310 @@ load_proto(Unpicklerobject *self)
         PyErr_Format(PyExc_ValueError, "unsupported pickle protocol: %d", i);
         return -1;
 }
+
 static PyObject *
-load(Unpicklerobject *self);
-static void load__asm(void) __attribute__((section(".discard.asm")));
-
-static void load__asm(void)
+load(Unpicklerobject *self)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18" : : "i"(cPickle_ErrFormat), "i"(do_append), "i"(load_binget), "i"(load_binpersid), "i"(load_build), "i"(load_counted_long), "i"(load_dict), "i"(load_extension), "i"(load_float), "i"(load_get), "i"(load_global), "i"(load_inst), "i"(load_int), "i"(load_long), "i"(load_long_binget), "i"(load_newobj), "i"(load_obj), "i"(load_persid), "i"(load_reduce));
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_003023A4);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_003023B4);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_003023D4);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_003023F0);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_00302404);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_00302420);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", D_00302438);
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", load);
-    __asm__(".pushsection .rodata.cst8,\"aM\",@progbits,8\n.align 3\n.globl D_00302E90\nD_00302E90:\n.word 0x00000000\n.popsection\n");
-    __asm__(".pushsection .rodata.cst8,\"aM\",@progbits,8\n.globl D_00302E94\nD_00302E94:\n.word 0xBFF00000\n.popsection\n");
-}
+        PyObject *err = 0, *val = 0;
+        char *s;
 
+        self->num_marks = 0;
+        if (self->stack->length) Pdata_clear(self->stack, 0);
+
+        while (1) {
+                if (self->read_func(self, &s, 1) < 0)
+                        break;
+
+                switch (s[0]) {
+                case 'N':
+                        if (load_none(self) < 0)
+                                break;
+                        continue;
+
+                case 'J':
+                        if (load_binint(self) < 0)
+                                break;
+                        continue;
+
+                case 'K':
+                        if (load_binint1(self) < 0)
+                                break;
+                        continue;
+
+                case 'M':
+                        if (load_binint2(self) < 0)
+                                break;
+                        continue;
+
+                case 'I':
+                        if (load_int(self) < 0)
+                                break;
+                        continue;
+
+                case 'L':
+                        if (load_long(self) < 0)
+                                break;
+                        continue;
+
+                case '\x8a':
+                        if (load_counted_long(self, 1) < 0)
+                                break;
+                        continue;
+
+                case '\x8b':
+                        if (load_counted_long(self, 4) < 0)
+                                break;
+                        continue;
+
+                case 'F':
+                        if (load_float(self) < 0)
+                                break;
+                        continue;
+
+                case 'G':
+                        if (load_binfloat(self) < 0)
+                                break;
+                        continue;
+
+                case 'T':
+                        if (load_binstring(self) < 0)
+                                break;
+                        continue;
+
+                case 'U':
+                        if (load_short_binstring(self) < 0)
+                                break;
+                        continue;
+
+                case 'S':
+                        if (load_string(self) < 0)
+                                break;
+                        continue;
+
+
+                case 'V':
+                        if (load_unicode(self) < 0)
+                                break;
+                        continue;
+
+                case 'X':
+                        if (load_binunicode(self) < 0)
+                                break;
+                        continue;
+
+
+                case ')':
+                        if (load_counted_tuple(self, 0) < 0)
+                                break;
+                        continue;
+
+                case '\x85':
+                        if (load_counted_tuple(self, 1) < 0)
+                                break;
+                        continue;
+
+                case '\x86':
+                        if (load_counted_tuple(self, 2) < 0)
+                                break;
+                        continue;
+
+                case '\x87':
+                        if (load_counted_tuple(self, 3) < 0)
+                                break;
+                        continue;
+
+                case 't':
+                        if (load_tuple(self) < 0)
+                                break;
+                        continue;
+
+                case ']':
+                        if (load_empty_list(self) < 0)
+                                break;
+                        continue;
+
+                case 'l':
+                        if (load_list(self) < 0)
+                                break;
+                        continue;
+
+                case '}':
+                        if (load_empty_dict(self) < 0)
+                                break;
+                        continue;
+
+                case 'd':
+                        if (load_dict(self) < 0)
+                                break;
+                        continue;
+
+                case 'o':
+                        if (load_obj(self) < 0)
+                                break;
+                        continue;
+
+                case 'i':
+                        if (load_inst(self) < 0)
+                                break;
+                        continue;
+
+                case '\x81':
+                        if (load_newobj(self) < 0)
+                                break;
+                        continue;
+
+                case 'c':
+                        if (load_global(self) < 0)
+                                break;
+                        continue;
+
+                case 'a':
+                        if (load_append(self) < 0)
+                                break;
+                        continue;
+
+                case 'e':
+                        if (load_appends(self) < 0)
+                                break;
+                        continue;
+
+                case 'b':
+                        if (load_build(self) < 0)
+                                break;
+                        continue;
+
+                case '2':
+                        if (load_dup(self) < 0)
+                                break;
+                        continue;
+
+                case 'h':
+                        if (load_binget(self) < 0)
+                                break;
+                        continue;
+
+                case 'j':
+                        if (load_long_binget(self) < 0)
+                                break;
+                        continue;
+
+                case 'g':
+                        if (load_get(self) < 0)
+                                break;
+                        continue;
+
+                case '\x82':
+                        if (load_extension(self, 1) < 0)
+                                break;
+                        continue;
+
+                case '\x83':
+                        if (load_extension(self, 2) < 0)
+                                break;
+                        continue;
+
+                case '\x84':
+                        if (load_extension(self, 4) < 0)
+                                break;
+                        continue;
+                case '(':
+                        if (load_mark(self) < 0)
+                                break;
+                        continue;
+
+                case 'q':
+                        if (load_binput(self) < 0)
+                                break;
+                        continue;
+
+                case 'r':
+                        if (load_long_binput(self) < 0)
+                                break;
+                        continue;
+
+                case 'p':
+                        if (load_put(self) < 0)
+                                break;
+                        continue;
+
+                case '0':
+                        if (load_pop(self) < 0)
+                                break;
+                        continue;
+
+                case '1':
+                        if (load_pop_mark(self) < 0)
+                                break;
+                        continue;
+
+                case 's':
+                        if (load_setitem(self) < 0)
+                                break;
+                        continue;
+
+                case 'u':
+                        if (load_setitems(self) < 0)
+                                break;
+                        continue;
+
+                case '.':
+                        break;
+
+                case 'P':
+                        if (load_persid(self) < 0)
+                                break;
+                        continue;
+
+                case 'Q':
+                        if (load_binpersid(self) < 0)
+                                break;
+                        continue;
+
+                case 'R':
+                        if (load_reduce(self) < 0)
+                                break;
+                        continue;
+
+                case '\x80':
+                        if (load_proto(self) < 0)
+                                break;
+                        continue;
+
+                case '\x88':
+                        if (load_bool(self, ((PyObject *) &_Py_TrueStruct)) < 0)
+                                break;
+                        continue;
+
+                case '\x89':
+                        if (load_bool(self, ((PyObject *) &_Py_ZeroStruct)) < 0)
+                                break;
+                        continue;
+
+                case '\0':
+
+                        PyErr_SetNone(PyExc_EOFError);
+                        break;
+
+                default:
+                        cPickle_ErrFormat(UnpicklingError,
+                                          "invalid load key, '%s'.",
+                                          "c", s[0]);
+                        return ((void *)0);
+                }
+
+                break;
+        }
+
+        if ((err = PyErr_Occurred())) {
+                if (err == PyExc_EOFError) {
+                        PyErr_SetNone(PyExc_EOFError);
+                }
+                return ((void *)0);
+        }
+
+        { if ((self->stack)->length) (val) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (val) = ((void *)0); } };
+        return val;
+}
 
 
 
@@ -8040,11 +8255,11 @@ noload_newobj(Unpicklerobject *self)
 {
         PyObject *obj;
 
-        { if ((self->stack)->length) (obj) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (obj) = ((void *)0); } };
+        { if ((self->stack)->length) (obj) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (obj) = ((void *)0); } };
         if (obj == ((void *)0)) return -1;
         if ( --(obj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(obj))))->tp_dealloc)((PyObject *)((PyObject *)(obj))));
 
-        { if ((self->stack)->length) (obj) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, ((char *)D_003023A4__s)); (obj) = ((void *)0); } };
+        { if ((self->stack)->length) (obj) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (obj) = ((void *)0); } };
         if (obj == ((void *)0)) return -1;
         if ( --(obj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(obj))))->tp_dealloc)((PyObject *)((PyObject *)(obj))));
 
@@ -8091,18 +8306,306 @@ noload_extension(Unpicklerobject *self, int nbytes)
         { if (((Pdata*)(self->stack))->length == ((Pdata*)(self->stack))->size && Pdata_grow((Pdata*)(self->stack)) < 0) return -1; ( ((&_Py_NoneStruct))->ob_refcnt++); ((Pdata*)(self->stack))->data[((Pdata*)(self->stack))->length++] = ((&_Py_NoneStruct)); };
         return 0;
 }
+
+
 static PyObject *
-noload(Unpicklerobject *self);
-static void noload__asm(void) __attribute__((section(".discard.asm")));
-
-static void noload__asm(void)
+noload(Unpicklerobject *self)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12" : : "i"(cPickle_ErrFormat), "i"(do_append), "i"(load_binget), "i"(load_binpersid), "i"(load_counted_long), "i"(load_dict), "i"(load_float), "i"(load_get), "i"(load_int), "i"(load_long), "i"(load_long_binget), "i"(load_persid), "i"(noload_newobj));
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", noload);
-    __asm__(".pushsection .rodata.cst8,\"aM\",@progbits,8\n.align 3\n.globl D_00302E98\nD_00302E98:\n.word 0x00000000\n.popsection\n");
-    __asm__(".pushsection .rodata.cst8,\"aM\",@progbits,8\n.globl D_00302E9C\nD_00302E9C:\n.word 0xBFF00000\n.popsection\n");
-}
+        PyObject *err = 0, *val = 0;
+        char *s;
 
+        self->num_marks = 0;
+        Pdata_clear(self->stack, 0);
+
+        while (1) {
+                if (self->read_func(self, &s, 1) < 0)
+                        break;
+
+                switch (s[0]) {
+                case 'N':
+                        if (load_none(self) < 0)
+                                break;
+                        continue;
+
+                case 'J':
+                        if (load_binint(self) < 0)
+                                break;
+                        continue;
+
+                case 'K':
+                        if (load_binint1(self) < 0)
+                                break;
+                        continue;
+
+                case 'M':
+                        if (load_binint2(self) < 0)
+                                break;
+                        continue;
+
+                case 'I':
+                        if (load_int(self) < 0)
+                                break;
+                        continue;
+
+                case 'L':
+                        if (load_long(self) < 0)
+                                break;
+                        continue;
+
+                case '\x8a':
+                        if (load_counted_long(self, 1) < 0)
+                                break;
+                        continue;
+
+                case '\x8b':
+                        if (load_counted_long(self, 4) < 0)
+                                break;
+                        continue;
+
+                case 'F':
+                        if (load_float(self) < 0)
+                                break;
+                        continue;
+
+                case 'G':
+                        if (load_binfloat(self) < 0)
+                                break;
+                        continue;
+
+                case 'T':
+                        if (load_binstring(self) < 0)
+                                break;
+                        continue;
+
+                case 'U':
+                        if (load_short_binstring(self) < 0)
+                                break;
+                        continue;
+
+                case 'S':
+                        if (load_string(self) < 0)
+                                break;
+                        continue;
+
+
+                case 'V':
+                        if (load_unicode(self) < 0)
+                                break;
+                        continue;
+
+                case 'X':
+                        if (load_binunicode(self) < 0)
+                                break;
+                        continue;
+
+
+                case ')':
+                        if (load_counted_tuple(self, 0) < 0)
+                                break;
+                        continue;
+
+                case '\x85':
+                        if (load_counted_tuple(self, 1) < 0)
+                                break;
+                        continue;
+
+                case '\x86':
+                        if (load_counted_tuple(self, 2) < 0)
+                                break;
+                        continue;
+
+                case '\x87':
+                        if (load_counted_tuple(self, 3) < 0)
+                                break;
+                        continue;
+
+                case 't':
+                        if (load_tuple(self) < 0)
+                                break;
+                        continue;
+
+                case ']':
+                        if (load_empty_list(self) < 0)
+                                break;
+                        continue;
+
+                case 'l':
+                        if (load_list(self) < 0)
+                                break;
+                        continue;
+
+                case '}':
+                        if (load_empty_dict(self) < 0)
+                                break;
+                        continue;
+
+                case 'd':
+                        if (load_dict(self) < 0)
+                                break;
+                        continue;
+
+                case 'o':
+                        if (noload_obj(self) < 0)
+                                break;
+                        continue;
+
+                case 'i':
+                        if (noload_inst(self) < 0)
+                                break;
+                        continue;
+
+                case '\x81':
+                        if (noload_newobj(self) < 0)
+                                break;
+                        continue;
+
+                case 'c':
+                        if (noload_global(self) < 0)
+                                break;
+                        continue;
+
+                case 'a':
+                        if (load_append(self) < 0)
+                                break;
+                        continue;
+
+                case 'e':
+                        if (load_appends(self) < 0)
+                                break;
+                        continue;
+
+                case 'b':
+                        if (noload_build(self) < 0)
+                                break;
+                        continue;
+
+                case '2':
+                        if (load_dup(self) < 0)
+                                break;
+                        continue;
+
+                case 'h':
+                        if (load_binget(self) < 0)
+                                break;
+                        continue;
+
+                case 'j':
+                        if (load_long_binget(self) < 0)
+                                break;
+                        continue;
+
+                case 'g':
+                        if (load_get(self) < 0)
+                                break;
+                        continue;
+
+                case '\x82':
+                        if (noload_extension(self, 1) < 0)
+                                break;
+                        continue;
+
+                case '\x83':
+                        if (noload_extension(self, 2) < 0)
+                                break;
+                        continue;
+
+                case '\x84':
+                        if (noload_extension(self, 4) < 0)
+                                break;
+                        continue;
+
+                case '(':
+                        if (load_mark(self) < 0)
+                                break;
+                        continue;
+
+                case 'q':
+                        if (load_binput(self) < 0)
+                                break;
+                        continue;
+
+                case 'r':
+                        if (load_long_binput(self) < 0)
+                                break;
+                        continue;
+
+                case 'p':
+                        if (load_put(self) < 0)
+                                break;
+                        continue;
+
+                case '0':
+                        if (load_pop(self) < 0)
+                                break;
+                        continue;
+
+                case '1':
+                        if (load_pop_mark(self) < 0)
+                                break;
+                        continue;
+
+                case 's':
+                        if (load_setitem(self) < 0)
+                                break;
+                        continue;
+
+                case 'u':
+                        if (load_setitems(self) < 0)
+                                break;
+                        continue;
+
+                case '.':
+                        break;
+
+                case 'P':
+                        if (load_persid(self) < 0)
+                                break;
+                        continue;
+
+                case 'Q':
+                        if (load_binpersid(self) < 0)
+                                break;
+                        continue;
+
+                case 'R':
+                        if (noload_reduce(self) < 0)
+                                break;
+                        continue;
+
+                case '\x80':
+                        if (load_proto(self) < 0)
+                                break;
+                        continue;
+
+                case '\x88':
+                        if (load_bool(self, ((PyObject *) &_Py_TrueStruct)) < 0)
+                                break;
+                        continue;
+
+                case '\x89':
+                        if (load_bool(self, ((PyObject *) &_Py_ZeroStruct)) < 0)
+                                break;
+                        continue;
+                default:
+                        cPickle_ErrFormat(UnpicklingError,
+                                          "invalid load key, '%s'.",
+                                          "c", s[0]);
+                        return ((void *)0);
+                }
+
+                break;
+        }
+
+        if ((err = PyErr_Occurred())) {
+                if (err == PyExc_EOFError) {
+                        PyErr_SetNone(PyExc_EOFError);
+                }
+                return ((void *)0);
+        }
+
+        { if ((self->stack)->length) (val) = (self->stack)->data[--((self->stack)->length)]; else { PyErr_SetString(UnpicklingError, "bad pickle data"); (val) = ((void *)0); } };
+        return val;
+}
 
 
 static PyObject *
@@ -8195,7 +8698,8 @@ newUnpicklerobject(PyObject *f)
                        (self->read = PyObject_GetAttr(f, read_str)))) {
                         PyErr_Clear();
                         PyErr_SetString( PyExc_TypeError,
-                                         "argument must have 'read' and 'readline' attributes" );
+                                         "argument must have 'read' and "
+                                         "'readline' attributes" );
                         goto err;
                 }
         }
@@ -8537,7 +9041,7 @@ static struct PyMethodDef cPickle_methods__data[] __attribute__((section(".disca
    "loads(string) -- Load a pickle from the given string"},
 
   {"Pickler", (PyCFunction)get_Pickler, 0x0001 | 0x0002,
-   "Pickler(file, protocol=0) -- Create a pickler.\n" "\n" "This takes a file-like object for writing a pickle data stream.\n" "The optional proto argument tells the pickler to use the given\n" "protocol; supported protocols are 0, 1, 2.  The default\n" "protocol is 0, to be backwards compatible.  (Protocol 0 is the\nonly protocol that can be written to a file opened in text\nmode and read back successfully.  When using a protocol higher\nthan 0, make sure the file is opened in binary mode, both when\npickling and unpickling.)\n\nProtocol 1 is more efficient than protocol 0; protocol 2 is\nmore efficient than protocol 1.\n\nSpecifying a negative protocol version selects the highest\nprotocol version supported.  The higher the protocol used, the\nmore recent the version of Python needed to read the pickle\nproduced.\n\nThe file parameter must have a write() method that accepts a single\nstring argument.  It can thus be an open file object, a StringIO\nobject, or any other custom object that meets this interface.\n"
+   "Pickler(file, protocol=0) -- Create a pickler.\n" "\n" "This takes a file-like object for writing a pickle data stream.\n" "The optional proto argument tells the pickler to use the given\n" "protocol; supported protocols are 0, 1, 2.  The default\n" "protocol is 0, to be backwards compatible.  (Protocol 0 is the\n" "only protocol that can be written to a file opened in text\n" "mode and read back successfully.  When using a protocol higher\n" "than 0, make sure the file is opened in binary mode, both when\n" "pickling and unpickling.)\n" "\n" "Protocol 1 is more efficient than protocol 0; protocol 2 is\n" "more efficient than protocol 1.\n" "\n" "Specifying a negative protocol version selects the highest\n" "protocol version supported.  The higher the protocol used, the\n" "more recent the version of Python needed to read the pickle\n" "produced.\n" "\n" "The file parameter must have a write() method that accepts a single\n" "string argument.  It can thus be an open file object, a StringIO\n" "object, or any other custom object that meets this interface.\n"
   },
 
   {"Unpickler", (PyCFunction)get_Unpickler, 0x0001,
@@ -8617,7 +9121,9 @@ init_stuff(PyObject *module_dict)
 
         if (!( t=PyDict_New())) return -1;
         if (!( r=PyRun_String(
-                       "def __init__(self, *args): self.args=args\n\ndef __str__(self):\n  return self.args and ('%s' % self.args[0]) or '(what)'\n",
+                       "def __init__(self, *args): self.args=args\n\n"
+                       "def __str__(self):\n"
+                       "  return self.args and ('%s' % self.args[0]) or '(what)'\n",
                        257,
                        module_dict, t) )) return -1;
         if ( --(r)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(r))))->tp_dealloc)((PyObject *)((PyObject *)(r))));
@@ -8635,7 +9141,11 @@ init_stuff(PyObject *module_dict)
 
         if (!( t=PyDict_New())) return -1;
         if (!( r=PyRun_String(
-                       "def __init__(self, *args): self.args=args\n\ndef __str__(self):\n  a=self.args\n  a=a and type(a[0]) or '(what)'\n  return 'Cannot pickle %s objects' % a\n"
+                       "def __init__(self, *args): self.args=args\n\n"
+                       "def __str__(self):\n"
+                       "  a=self.args\n"
+                       "  a=a and type(a[0]) or '(what)'\n"
+                       "  return 'Cannot pickle %s objects' % a\n"
                        , 257,
                        module_dict, t) )) return -1;
         if ( --(r)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(r))))->tp_dealloc)((PyObject *)((PyObject *)(r))));
@@ -8750,22 +9260,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", initcPickle)
 
 
 
-static void hotpixel_keep_3(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_3(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_3(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5" : : "i"(load_counted_tuple__asm), "i"(load_counted_tuple__c), "i"(load_string__asm), "i"(load_string__c), "i"(readline_file__asm), "i"(readline_file__c));
-}
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8" : : "i"(batch_dict__asm), "i"(batch_dict__c), "i"(batch_list__asm), "i"(batch_list__c), "i"(load__asm), "i"(noload__asm), "i"(whichmodule__asm), "i"(whichmodule__c), "i"(hotpixel_keep_3));
-}
 void Modules_cPickle__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules_cPickle__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5" : : "i"(init_stuff), "i"(save_inst__asm), "i"(save_inst__c), "i"(save_tuple__asm), "i"(save_tuple__c), "i"(hotpixel_keep_2));
+    __asm__ volatile ("# %0" : : "i"(init_stuff));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -8794,6 +9292,8 @@ static void hotpixel_asm_names(void)
             ".globl Unpickler_noload\n"
             ".globl Unpickler_setattr\n"
             ".globl Unpickler_traverse\n"
+            ".globl batch_dict\n"
+            ".globl batch_list\n"
             ".globl cPickle_ErrFormat\n"
             ".globl cpm_dump\n"
             ".globl cpm_dumps\n"
@@ -8806,10 +9306,12 @@ static void hotpixel_asm_names(void)
             ".globl get_Pickler\n"
             ".globl get_Unpickler\n"
             ".globl init_stuff\n"
+            ".globl load\n"
             ".globl load_binget\n"
             ".globl load_binpersid\n"
             ".globl load_build\n"
             ".globl load_counted_long\n"
+            ".globl load_counted_tuple\n"
             ".globl load_dict\n"
             ".globl load_extension\n"
             ".globl load_float\n"
@@ -8823,26 +9325,32 @@ static void hotpixel_asm_names(void)
             ".globl load_obj\n"
             ".globl load_persid\n"
             ".globl load_reduce\n"
+            ".globl load_string\n"
             ".globl modified_EncodeRawUnicodeEscape\n"
             ".globl newPicklerobject\n"
             ".globl newUnpicklerobject\n"
+            ".globl noload\n"
             ".globl noload_newobj\n"
             ".globl put2\n"
             ".globl read_cStringIO\n"
             ".globl read_file\n"
             ".globl read_other\n"
             ".globl readline_cStringIO\n"
+            ".globl readline_file\n"
             ".globl readline_other\n"
             ".globl save\n"
             ".globl save_dict\n"
             ".globl save_global\n"
+            ".globl save_inst\n"
             ".globl save_int\n"
             ".globl save_list\n"
             ".globl save_long\n"
             ".globl save_pers\n"
             ".globl save_reduce\n"
             ".globl save_string\n"
+            ".globl save_tuple\n"
             ".globl save_unicode\n"
+            ".globl whichmodule\n"
             ".globl write_cStringIO\n"
             ".globl write_file\n"
             ".globl write_none\n"
@@ -8858,49 +9366,49 @@ static void hotpixel_asm_names(void)
             ".globl D_0030124C\nD_0030124C = $LC35\n"
             ".globl D_0030127C\nD_0030127C = $LC34\n"
             ".globl D_00301284\nD_00301284 = $LC31\n"
-            ".globl D_00301348\nD_00301348 = $LC43\n"
-            ".globl D_00301350\nD_00301350 = $LC44\n"
-            ".globl D_003013A0\nD_003013A0 = $LC45\n"
-            ".globl D_003013AC\nD_003013AC = $LC46\n"
-            ".globl D_003013D4\nD_003013D4 = $LC47\n"
-            ".globl D_003013E0\nD_003013E0 = $LC48\n"
-            ".globl D_00301414\nD_00301414 = $LC52\n"
-            ".globl D_0030141C\nD_0030141C = $LC53\n"
-            ".globl D_00301424\nD_00301424 = $LC54\n"
-            ".globl D_00301434\nD_00301434 = $LC55\n"
-            ".globl D_00301448\nD_00301448 = $LC56\n"
-            ".globl D_00301450\nD_00301450 = $LC57\n"
-            ".globl D_00301460\nD_00301460 = $LC58\n"
-            ".globl D_00301470\nD_00301470 = $LC73\n"
-            ".globl D_00301478\nD_00301478 = $LC74\n"
-            ".globl D_00301490\nD_00301490 = $LC75\n"
-            ".globl D_00301498\nD_00301498 = $LC76\n"
-            ".globl D_003015BC\nD_003015BC = $LC83\n"
-            ".globl D_003015D0\nD_003015D0 = $LC84\n"
-            ".globl D_0030166C\nD_0030166C = $LC85\n"
-            ".globl D_00301674\nD_00301674 = $LC86\n"
-            ".globl D_0030170C\nD_0030170C = $LC87\n"
-            ".globl D_0030173C\nD_0030173C = $LC88\n"
-            ".globl D_00301744\nD_00301744 = $LC89\n"
-            ".globl D_0030177C\nD_0030177C = $LC90\n"
-            ".globl D_00301784\nD_00301784 = $LC91\n"
-            ".globl D_00301B60\nD_00301B60 = $LC92\n"
-            ".globl D_00301B6C\nD_00301B6C = $LC93\n"
-            ".globl D_00301B94\nD_00301B94 = $LC128\n"
-            ".globl D_00301B9C\nD_00301B9C = $LC127\n"
-            ".globl D_00301BA4\nD_00301BA4 = $LC129\n"
-            ".globl D_00301BB0\nD_00301BB0 = $LC130\n"
-            ".globl D_00301BC4\nD_00301BC4 = $LC131\n"
-            ".globl D_00301BC8\nD_00301BC8 = $LC135\n"
-            ".globl D_00301BCC\nD_00301BCC = $LC132\n"
-            ".globl D_00301BD4\nD_00301BD4 = $LC133\n"
-            ".globl D_00301BD8\nD_00301BD8 = $LC134\n"
-            ".globl D_00301BDC\nD_00301BDC = $LC136\n"
-            ".globl D_00301BE0\nD_00301BE0 = $LC137\n"
-            ".globl D_00301BF0\nD_00301BF0 = $LC138\n"
-            ".globl D_00301C04\nD_00301C04 = $LC140\n"
-            ".globl D_00301C0C\nD_00301C0C = $LC141\n"
-            ".globl D_00301C18\nD_00301C18 = $LC149\n"
+            ".globl D_00301348\nD_00301348 = $LC44\n"
+            ".globl D_00301350\nD_00301350 = $LC45\n"
+            ".globl D_003013A0\nD_003013A0 = $LC46\n"
+            ".globl D_003013AC\nD_003013AC = $LC47\n"
+            ".globl D_003013D4\nD_003013D4 = $LC48\n"
+            ".globl D_003013E0\nD_003013E0 = $LC49\n"
+            ".globl D_00301414\nD_00301414 = $LC53\n"
+            ".globl D_0030141C\nD_0030141C = $LC54\n"
+            ".globl D_00301424\nD_00301424 = $LC55\n"
+            ".globl D_00301434\nD_00301434 = $LC56\n"
+            ".globl D_00301448\nD_00301448 = $LC57\n"
+            ".globl D_00301450\nD_00301450 = $LC58\n"
+            ".globl D_00301460\nD_00301460 = $LC59\n"
+            ".globl D_00301470\nD_00301470 = $LC82\n"
+            ".globl D_00301478\nD_00301478 = $LC83\n"
+            ".globl D_00301490\nD_00301490 = $LC84\n"
+            ".globl D_00301498\nD_00301498 = $LC85\n"
+            ".globl D_003015BC\nD_003015BC = $LC92\n"
+            ".globl D_003015D0\nD_003015D0 = $LC93\n"
+            ".globl D_0030166C\nD_0030166C = $LC94\n"
+            ".globl D_00301674\nD_00301674 = $LC95\n"
+            ".globl D_0030170C\nD_0030170C = $LC96\n"
+            ".globl D_0030173C\nD_0030173C = $LC97\n"
+            ".globl D_00301744\nD_00301744 = $LC98\n"
+            ".globl D_0030177C\nD_0030177C = $LC99\n"
+            ".globl D_00301784\nD_00301784 = $LC100\n"
+            ".globl D_00301B60\nD_00301B60 = $LC101\n"
+            ".globl D_00301B6C\nD_00301B6C = $LC102\n"
+            ".globl D_00301B94\nD_00301B94 = $LC137\n"
+            ".globl D_00301B9C\nD_00301B9C = $LC136\n"
+            ".globl D_00301BA4\nD_00301BA4 = $LC138\n"
+            ".globl D_00301BB0\nD_00301BB0 = $LC139\n"
+            ".globl D_00301BC4\nD_00301BC4 = $LC140\n"
+            ".globl D_00301BC8\nD_00301BC8 = $LC144\n"
+            ".globl D_00301BCC\nD_00301BCC = $LC141\n"
+            ".globl D_00301BD4\nD_00301BD4 = $LC142\n"
+            ".globl D_00301BD8\nD_00301BD8 = $LC143\n"
+            ".globl D_00301BDC\nD_00301BDC = $LC145\n"
+            ".globl D_00301BE0\nD_00301BE0 = $LC146\n"
+            ".globl D_00301BF0\nD_00301BF0 = $LC147\n"
+            ".globl D_00301C04\nD_00301C04 = $LC149\n"
+            ".globl D_00301C0C\nD_00301C0C = $LC150\n"
+            ".globl D_00301C18\nD_00301C18 = $LC157\n"
             ".globl D_00301C1C\nD_00301C1C = $LC3\n"
             ".globl D_00301C24\nD_00301C24 = $LC2\n"
             ".globl D_00301C48\nD_00301C48 = $LC8\n"
@@ -8928,77 +9436,90 @@ static void hotpixel_asm_names(void)
             ".globl D_00301E5C\nD_00301E5C = $LC41\n"
             ".globl D_00301E70\nD_00301E70 = $LC42\n"
             ".globl D_00301E94\nD_00301E94 = $LC40\n"
-            ".globl D_00301EC4\nD_00301EC4 = $LC139\n"
-            ".globl D_00301ED0\nD_00301ED0 = $LC142\n"
-            ".globl D_00301EDC\nD_00301EDC = $LC143\n"
-            ".globl D_00301EE8\nD_00301EE8 = $LC81\n"
-            ".globl D_00301F0C\nD_00301F0C = $LC82\n"
-            ".globl D_00301F28\nD_00301F28 = $LC146\n"
-            ".globl D_00301F30\nD_00301F30 = $LC147\n"
-            ".globl D_00301F38\nD_00301F38 = $LC148\n"
-            ".globl D_00301F44\nD_00301F44 = $LC78\n"
-            ".globl D_00301F54\nD_00301F54 = $LC79\n"
-            ".globl D_00301F60\nD_00301F60 = $LC80\n"
-            ".globl D_00301F70\nD_00301F70 = $LC150\n"
-            ".globl D_00301F78\nD_00301F78 = $LC151\n"
-            ".globl D_00301F84\nD_00301F84 = $LC152\n"
-            ".globl D_00301F8C\nD_00301F8C = $LC153\n"
-            ".globl D_00301F94\nD_00301F94 = $LC94\n"
-            ".globl D_00301FA0\nD_00301FA0 = $LC95\n"
-            ".globl D_00301FB0\nD_00301FB0 = $LC96\n"
-            ".globl D_00301FBC\nD_00301FBC = $LC97\n"
-            ".globl D_00301FCC\nD_00301FCC = $LC98\n"
-            ".globl D_00301FDC\nD_00301FDC = $LC99\n"
-            ".globl D_00301FE8\nD_00301FE8 = $LC100\n"
-            ".globl D_00301FF4\nD_00301FF4 = $LC101\n"
-            ".globl D_00302000\nD_00302000 = $LC102\n"
-            ".globl D_00302010\nD_00302010 = $LC103\n"
-            ".globl D_00302018\nD_00302018 = $LC104\n"
-            ".globl D_00302020\nD_00302020 = $LC105\n"
-            ".globl D_00302028\nD_00302028 = $LC106\n"
-            ".globl D_00302034\nD_00302034 = $LC107\n"
-            ".globl D_00302040\nD_00302040 = $LC108\n"
-            ".globl D_00302050\nD_00302050 = $LC109\n"
-            ".globl D_00302060\nD_00302060 = $LC110\n"
-            ".globl D_00302074\nD_00302074 = $LC111\n"
-            ".globl D_00302088\nD_00302088 = $LC112\n"
-            ".globl D_0030209C\nD_0030209C = $LC113\n"
-            ".globl D_003020A8\nD_003020A8 = $LC114\n"
-            ".globl D_003020B8\nD_003020B8 = $LC115\n"
-            ".globl D_00302130\nD_00302130 = $LC116\n"
-            ".globl D_00302144\nD_00302144 = $LC117\n"
-            ".globl D_0030215C\nD_0030215C = $LC118\n"
-            ".globl D_003021F4\nD_003021F4 = $LC119\n"
-            ".globl D_00302210\nD_00302210 = $LC120\n"
-            ".globl D_00302228\nD_00302228 = $LC121\n"
-            ".globl D_00302240\nD_00302240 = $LC122\n"
-            ".globl D_0030224C\nD_0030224C = $LC123\n"
-            ".globl D_00302260\nD_00302260 = $LC124\n"
-            ".globl D_00302270\nD_00302270 = $LC125\n"
-            ".globl D_0030227C\nD_0030227C = $LC126\n"
+            ".globl D_00301EC4\nD_00301EC4 = $LC148\n"
+            ".globl D_00301ED0\nD_00301ED0 = $LC151\n"
+            ".globl D_00301EDC\nD_00301EDC = $LC152\n"
+            ".globl D_00301EE8\nD_00301EE8 = $LC90\n"
+            ".globl D_00301F0C\nD_00301F0C = $LC91\n"
+            ".globl D_00301F28\nD_00301F28 = $LC154\n"
+            ".globl D_00301F30\nD_00301F30 = $LC155\n"
+            ".globl D_00301F38\nD_00301F38 = $LC156\n"
+            ".globl D_00301F44\nD_00301F44 = $LC87\n"
+            ".globl D_00301F54\nD_00301F54 = $LC88\n"
+            ".globl D_00301F60\nD_00301F60 = $LC89\n"
+            ".globl D_00301F70\nD_00301F70 = $LC158\n"
+            ".globl D_00301F78\nD_00301F78 = $LC159\n"
+            ".globl D_00301F84\nD_00301F84 = $LC160\n"
+            ".globl D_00301F8C\nD_00301F8C = $LC161\n"
+            ".globl D_00301F94\nD_00301F94 = $LC103\n"
+            ".globl D_00301FA0\nD_00301FA0 = $LC104\n"
+            ".globl D_00301FB0\nD_00301FB0 = $LC105\n"
+            ".globl D_00301FBC\nD_00301FBC = $LC106\n"
+            ".globl D_00301FCC\nD_00301FCC = $LC107\n"
+            ".globl D_00301FDC\nD_00301FDC = $LC108\n"
+            ".globl D_00301FE8\nD_00301FE8 = $LC109\n"
+            ".globl D_00301FF4\nD_00301FF4 = $LC110\n"
+            ".globl D_00302000\nD_00302000 = $LC111\n"
+            ".globl D_00302010\nD_00302010 = $LC112\n"
+            ".globl D_00302018\nD_00302018 = $LC113\n"
+            ".globl D_00302020\nD_00302020 = $LC114\n"
+            ".globl D_00302028\nD_00302028 = $LC115\n"
+            ".globl D_00302034\nD_00302034 = $LC116\n"
+            ".globl D_00302040\nD_00302040 = $LC117\n"
+            ".globl D_00302050\nD_00302050 = $LC118\n"
+            ".globl D_00302060\nD_00302060 = $LC119\n"
+            ".globl D_00302074\nD_00302074 = $LC120\n"
+            ".globl D_00302088\nD_00302088 = $LC121\n"
+            ".globl D_0030209C\nD_0030209C = $LC122\n"
+            ".globl D_003020A8\nD_003020A8 = $LC123\n"
+            ".globl D_003020B8\nD_003020B8 = $LC124\n"
+            ".globl D_00302130\nD_00302130 = $LC125\n"
+            ".globl D_00302144\nD_00302144 = $LC126\n"
+            ".globl D_0030215C\nD_0030215C = $LC127\n"
+            ".globl D_003021F4\nD_003021F4 = $LC128\n"
+            ".globl D_00302210\nD_00302210 = $LC129\n"
+            ".globl D_00302228\nD_00302228 = $LC130\n"
+            ".globl D_00302240\nD_00302240 = $LC131\n"
+            ".globl D_0030224C\nD_0030224C = $LC132\n"
+            ".globl D_00302260\nD_00302260 = $LC133\n"
+            ".globl D_00302270\nD_00302270 = $LC134\n"
+            ".globl D_0030227C\nD_0030227C = $LC135\n"
             ".globl D_0030228C\nD_0030228C = $LC4\n"
             ".globl D_00302290\nD_00302290 = $LC5\n"
             ".globl D_0030229C\nD_0030229C = $LC6\n"
             ".globl D_003022A4\nD_003022A4 = $LC7\n"
             ".globl D_003022EC\nD_003022EC = $LC11\n"
-            ".globl D_00302318\nD_00302318 = $LC50\n"
-            ".globl D_00302338\nD_00302338 = $LC51\n"
-            ".globl D_00302360\nD_00302360 = $LC49\n"
-            ".globl D_00302C2C\nD_00302C2C = $LC77\n"
-            ".globl D_00302C60\nD_00302C60 = $LC60\n"
-            ".globl D_00302C80\nD_00302C80 = $LC61\n"
-            ".globl D_00302CA4\nD_00302CA4 = $LC62\n"
-            ".globl D_00302CC8\nD_00302CC8 = $LC63\n"
-            ".globl D_00302CE0\nD_00302CE0 = $LC66\n"
-            ".globl D_00302D08\nD_00302D08 = $LC65\n"
-            ".globl D_00302D34\nD_00302D34 = $LC64\n"
-            ".globl D_00302D54\nD_00302D54 = $LC67\n"
-            ".globl D_00302DB8\nD_00302DB8 = $LC70\n"
-            ".globl D_00302DEC\nD_00302DEC = $LC69\n"
-            ".globl D_00302E0C\nD_00302E0C = $LC68\n"
-            ".globl D_00302E24\nD_00302E24 = $LC72\n"
-            ".globl D_00302E44\nD_00302E44 = $LC71\n"
-            ".globl D_00302E60\nD_00302E60 = $LC59\n"
+            ".globl D_00302318\nD_00302318 = $LC51\n"
+            ".globl D_00302338\nD_00302338 = $LC52\n"
+            ".globl D_00302360\nD_00302360 = $LC50\n"
+            ".globl D_003023A4\nD_003023A4 = $LC66\n"
+            ".globl D_003023B4\nD_003023B4 = $LC78\n"
+            ".globl D_003023D4\nD_003023D4 = $LC43\n"
+            ".globl D_003023F0\nD_003023F0 = $LC67\n"
+            ".globl D_00302404\nD_00302404 = $LC61\n"
+            ".globl D_00302420\nD_00302420 = $LC79\n"
+            ".globl D_00302438\nD_00302438 = $LC80\n"
+            ".globl D_00302C2C\nD_00302C2C = $LC86\n"
+            ".globl D_00302C60\nD_00302C60 = $LC62\n"
+            ".globl D_00302C80\nD_00302C80 = $LC63\n"
+            ".globl D_00302CA4\nD_00302CA4 = $LC64\n"
+            ".globl D_00302CC8\nD_00302CC8 = $LC65\n"
+            ".globl D_00302CE0\nD_00302CE0 = $LC70\n"
+            ".globl D_00302D08\nD_00302D08 = $LC69\n"
+            ".globl D_00302D34\nD_00302D34 = $LC68\n"
+            ".globl D_00302D54\nD_00302D54 = $LC71\n"
+            ".globl D_00302DB8\nD_00302DB8 = $LC74\n"
+            ".globl D_00302DEC\nD_00302DEC = $LC73\n"
+            ".globl D_00302E0C\nD_00302E0C = $LC72\n"
+            ".globl D_00302E24\nD_00302E24 = $LC76\n"
+            ".globl D_00302E44\nD_00302E44 = $LC75\n"
+            ".globl D_00302E60\nD_00302E60 = $LC60\n"
             ".globl D_003012A8\nD_003012A8 = $LC31 + 36\n"
-            ".globl D_003012F8\nD_003012F8 = $LC31 + 116\n");
+            ".globl D_003012F8\nD_003012F8 = $LC31 + 116\n"
+            ".globl D_0030243C\nD_0030243C = $LC80 + 4\n"
+            ".globl D_00302834\nD_00302834 = $LC80 + 1020\n"
+            ".globl D_00302E90\nD_00302E90 = $LC60 + 48\n"
+            ".globl D_00302E94\nD_00302E94 = $LC60 + 52\n"
+            ".globl D_00302E98\nD_00302E98 = $LC60 + 56\n"
+            ".globl D_00302E9C\nD_00302E9C = $LC60 + 60\n");
 }

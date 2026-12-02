@@ -1,18 +1,9 @@
 /* Modules/binascii.c: Python 2.4.1's Modules/binascii.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -234,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1022,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1308,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1847,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1911,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2013,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,12 +3569,13 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 extern PyObject *Error __asm__("Error_42EE14");
 extern PyObject *Incomplete;
+extern unsigned char table_a2b_hqx[256];
 static unsigned char table_a2b_hqx__data[256] __attribute__((section(".discard.data"), used)) = {
 
         0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D,
@@ -3611,7 +3626,6 @@ static unsigned char table_a2b_hqx__data[256] __attribute__((section(".discard.d
         0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D,
         0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D,
 };
-extern unsigned char table_a2b_hqx[256];
 
 static unsigned char table_b2a_hqx__data[] __attribute__((section(".discard.data"), used)) =
 "!\"#$%&'()*+,-012345689@ABCDEFGHIJKLMNPQRSTUVXYZ[`abcdefhijklmpqr";
@@ -3640,6 +3654,7 @@ extern unsigned char table_b2a_base64[sizeof table_b2a_base64__data / sizeof tab
 
 
 
+extern unsigned short crctab_hqx[256];
 static unsigned short crctab_hqx__data[256] __attribute__((section(".discard.data"), used)) = {
         0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50a5, 0x60c6, 0x70e7,
         0x8108, 0x9129, 0xa14a, 0xb16b, 0xc18c, 0xd1ad, 0xe1ce, 0xf1ef,
@@ -3674,19 +3689,12 @@ static unsigned short crctab_hqx__data[256] __attribute__((section(".discard.dat
         0xef1f, 0xff3e, 0xcf5d, 0xdf7c, 0xaf9b, 0xbfba, 0x8fd9, 0x9ff8,
         0x6e17, 0x7e36, 0x4e55, 0x5e74, 0x2e93, 0x3eb2, 0x0ed1, 0x1ef0,
 };
-extern unsigned short crctab_hqx[256];
 
 static char doc_a2b_uu__data[] __attribute__((section(".discard.data"), used)) = "(ascii) -> bin. Decode a line of uuencoded data";
 extern char doc_a2b_uu[sizeof doc_a2b_uu__data / sizeof doc_a2b_uu__data[0]];
-static PyObject *
-binascii_a2b_uu(PyObject *self, PyObject *args);
-static PyObject *
-binascii_a2b_uu__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void binascii_a2b_uu__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-binascii_a2b_uu__c(PyObject *self, PyObject *args)
+binascii_a2b_uu(PyObject *self, PyObject *args)
 {
         unsigned char *ascii_data, *bin_data;
         int leftbits = 0;
@@ -3758,11 +3766,6 @@ binascii_a2b_uu__c(PyObject *self, PyObject *args)
         }
         return rv;
 }
-static void binascii_a2b_uu__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_a2b_uu);
-}
-
 
 static char doc_b2a_uu__data[] __attribute__((section(".discard.data"), used)) = "(bin) -> ascii. Uuencode line of data";
 extern char doc_b2a_uu[sizeof doc_b2a_uu__data / sizeof doc_b2a_uu__data[0]];
@@ -3843,15 +3846,9 @@ binascii_find_valid(unsigned char *s, int slen, int num)
 
 static char doc_a2b_base64__data[] __attribute__((section(".discard.data"), used)) = "(ascii) -> bin. Decode a line of base64 data";
 extern char doc_a2b_base64[sizeof doc_a2b_base64__data / sizeof doc_a2b_base64__data[0]];
-static PyObject *
-binascii_a2b_base64(PyObject *self, PyObject *args);
-static PyObject *
-binascii_a2b_base64__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void binascii_a2b_base64__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-binascii_a2b_base64__c(PyObject *self, PyObject *args)
+binascii_a2b_base64(PyObject *self, PyObject *args)
 {
         unsigned char *ascii_data, *bin_data;
         int leftbits = 0;
@@ -3938,11 +3935,6 @@ binascii_a2b_base64__c(PyObject *self, PyObject *args)
         }
         return rv;
 }
-static void binascii_a2b_base64__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_a2b_base64);
-}
-
 
 static char doc_b2a_base64__data[] __attribute__((section(".discard.data"), used)) = "(bin) -> ascii. Base64-code line of data";
 extern char doc_b2a_base64[sizeof doc_b2a_base64__data / sizeof doc_b2a_base64__data[0]];
@@ -4156,15 +4148,9 @@ binascii_b2a_hqx(PyObject *self, PyObject *args)
 
 static char doc_rledecode_hqx__data[] __attribute__((section(".discard.data"), used)) = "Decode hexbin RLE-coded string";
 extern char doc_rledecode_hqx[sizeof doc_rledecode_hqx__data / sizeof doc_rledecode_hqx__data[0]];
-static PyObject *
-binascii_rledecode_hqx(PyObject *self, PyObject *args);
-static PyObject *
-binascii_rledecode_hqx__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void binascii_rledecode_hqx__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-binascii_rledecode_hqx__c(PyObject *self, PyObject *args)
+binascii_rledecode_hqx(PyObject *self, PyObject *args)
 {
         unsigned char *in_data, *out_data;
         unsigned char in_byte, in_repeat;
@@ -4224,24 +4210,13 @@ binascii_rledecode_hqx__c(PyObject *self, PyObject *args)
                                (unsigned char *)PyString_AsString(rv)));
         return rv;
 }
-static void binascii_rledecode_hqx__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_rledecode_hqx);
-}
-
 
 static char doc_crc_hqx__data[] __attribute__((section(".discard.data"), used)) = "(data, oldcrc) -> newcrc. Compute hqx CRC incrementally";
 extern char doc_crc_hqx[sizeof doc_crc_hqx__data / sizeof doc_crc_hqx__data[0]];
-static PyObject *
-binascii_crc_hqx(PyObject *self, PyObject *args);
-static PyObject *
-binascii_crc_hqx__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void binascii_crc_hqx__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static PyObject *
-binascii_crc_hqx__c(PyObject *self, PyObject *args)
+binascii_crc_hqx(PyObject *self, PyObject *args)
 {
         unsigned char *bin_data;
         unsigned int crc;
@@ -4256,14 +4231,10 @@ binascii_crc_hqx__c(PyObject *self, PyObject *args)
 
         return Py_BuildValue("i", crc);
 }
-static void binascii_crc_hqx__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_crc_hqx);
-}
-
 
 static char doc_crc32__data[] __attribute__((section(".discard.data"), used)) = "(data, oldcrc = 0) -> newcrc. Compute CRC-32 incrementally";
 extern char doc_crc32[sizeof doc_crc32__data / sizeof doc_crc32__data[0]];
+extern unsigned long crc_32_tab[256];
 static unsigned long crc_32_tab__data[256] __attribute__((section(".discard.data"), used)) = {
 0x00000000UL, 0x77073096UL, 0xee0e612cUL, 0x990951baUL, 0x076dc419UL,
 0x706af48fUL, 0xe963a535UL, 0x9e6495a3UL, 0x0edb8832UL, 0x79dcb8a4UL,
@@ -4318,7 +4289,6 @@ static unsigned long crc_32_tab__data[256] __attribute__((section(".discard.data
 0x5d681b02UL, 0x2a6f2b94UL, 0xb40bbe37UL, 0xc30c8ea1UL, 0x5a05df1bUL,
 0x2d02ef8dUL
 };
-extern unsigned long crc_32_tab[256];
 
 static PyObject *
 binascii_crc32(PyObject *self, PyObject *args)
@@ -4455,6 +4425,7 @@ extern char doc_unhexlify[sizeof doc_unhexlify__data / sizeof doc_unhexlify__dat
 
 
 
+extern int table_hex[128];
 static int table_hex__data[128] __attribute__((section(".discard.data"), used)) = {
   -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1,
   -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1,
@@ -4465,7 +4436,6 @@ static int table_hex__data[128] __attribute__((section(".discard.data"), used)) 
   -1,10,11,12, 13,14,15,-1, -1,-1,-1,-1, -1,-1,-1,-1,
   -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1
 };
-extern int table_hex[128];
 
 
 
@@ -4791,26 +4761,24 @@ initbinascii(void)
         PyDict_SetItemString(d, "Incomplete", Incomplete);
 }
 
-void Modules_binascii__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_binascii__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7" : : "i"(binascii_a2b_base64__asm), "i"(binascii_a2b_base64__c), "i"(binascii_a2b_uu__asm), "i"(binascii_a2b_uu__c), "i"(binascii_crc_hqx__asm), "i"(binascii_crc_hqx__c), "i"(binascii_rledecode_hqx__asm), "i"(binascii_rledecode_hqx__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl binascii_a2b_hqx\n"
+    __asm__(".globl binascii_a2b_base64\n"
+            ".globl binascii_a2b_hqx\n"
             ".globl binascii_a2b_qp\n"
+            ".globl binascii_a2b_uu\n"
             ".globl binascii_b2a_base64\n"
             ".globl binascii_b2a_hqx\n"
             ".globl binascii_b2a_qp\n"
             ".globl binascii_b2a_uu\n"
             ".globl binascii_crc32\n"
+            ".globl binascii_crc_hqx\n"
             ".globl binascii_hexlify\n"
             ".globl binascii_rlecode_hqx\n"
+            ".globl binascii_rledecode_hqx\n"
             ".globl binascii_unhexlify\n"
             ".globl D_002FFBEC\nD_002FFBEC = $LC22\n"
             ".globl D_002FFBF4\nD_002FFBF4 = $LC23\n"

@@ -1,18 +1,9 @@
 /* Objects/structseq.c: Python 2.4.1's Objects/structseq.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -234,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1022,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1308,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1847,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1911,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2013,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,9 +3569,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 struct memberlist {
 
@@ -3613,8 +3627,8 @@ extern char unnamed_fields_key[sizeof unnamed_fields_key__data / sizeof unnamed_
 
 
 
-static char *PyStructSequence_UnnamedField__data __attribute__((section(".discard.data"), used)) = "unnamed field";
 extern char *PyStructSequence_UnnamedField;
+static char *PyStructSequence_UnnamedField__data __attribute__((section(".discard.data"), used)) = "unnamed field";
 PyObject *
 PyStructSequence_New(PyTypeObject *type)
 {
@@ -3677,15 +3691,9 @@ structseq_slice(PyStructSequence *obj, int low, int high)
         }
         return (PyObject *) np;
 }
-static PyObject *
-structseq_new(PyTypeObject *type, PyObject *args, PyObject *kwds) __asm__("structseq_new_18FEA0");
-static PyObject *
-structseq_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds) __attribute__((section(".discard.text")));
-static void structseq_new_18FEA0__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-structseq_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds)
+structseq_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
 {
         PyObject *arg = ((void *)0);
         PyObject *dict = ((void *)0);
@@ -3768,11 +3776,6 @@ structseq_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds)
         if ( --(arg)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(arg))))->tp_dealloc)((PyObject *)((PyObject *)(arg))));
         return (PyObject*) res;
 }
-static void structseq_new_18FEA0__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_new_18FEA0);
-}
-
 
 static PyObject *
 make_tuple(PyStructSequence *obj)
@@ -3841,15 +3844,9 @@ structseq_richcompare(PyObject *obj, PyObject *o2, int op)
         if ( --(tup)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tup))))->tp_dealloc)((PyObject *)((PyObject *)(tup))));
         return result;
 }
-static PyObject *
-structseq_reduce(PyStructSequence* self);
-static PyObject *
-structseq_reduce__c(PyStructSequence* self) __attribute__((section(".discard.text")));
-static void structseq_reduce__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-structseq_reduce__c(PyStructSequence* self)
+structseq_reduce(PyStructSequence* self)
 {
         PyObject* tup;
         PyObject* dict;
@@ -3889,12 +3886,8 @@ structseq_reduce__c(PyStructSequence* self)
 
         return result;
 }
-static void structseq_reduce__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_reduce);
-}
 
-
+extern PySequenceMethods structseq_as_sequence;
 static PySequenceMethods structseq_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)structseq_length,
         (binaryfunc)structseq_concat,
@@ -3905,7 +3898,6 @@ static PySequenceMethods structseq_as_sequence__data __attribute__((section(".di
         0,
         (objobjproc)structseq_contains,
 };
-extern PySequenceMethods structseq_as_sequence;
 
 static PyMethodDef structseq_methods__data[] __attribute__((section(".discard.data"), used)) = {
         {"__reduce__", (PyCFunction)structseq_reduce,
@@ -3914,6 +3906,7 @@ static PyMethodDef structseq_methods__data[] __attribute__((section(".discard.da
 };
 extern PyMethodDef structseq_methods[sizeof structseq_methods__data / sizeof structseq_methods__data[0]];
 
+extern PyTypeObject _struct_sequence_template;
 static PyTypeObject _struct_sequence_template__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -3955,7 +3948,6 @@ static PyTypeObject _struct_sequence_template__data __attribute__((section(".dis
         0,
         structseq_new,
 };
-extern PyTypeObject _struct_sequence_template;
 
 void
 PyStructSequence_InitType(PyTypeObject *type, PyStructSequence_Desc *desc)
@@ -4009,12 +4001,6 @@ PyStructSequence_InitType(PyTypeObject *type, PyStructSequence_Desc *desc)
                        PyInt_FromLong((long) n_unnamed_members));
 }
 
-void Objects_structseq__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_structseq__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(structseq_new_18FEA0__asm), "i"(structseq_new__c), "i"(structseq_reduce__asm), "i"(structseq_reduce__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4026,6 +4012,8 @@ static void hotpixel_asm_names(void)
             ".globl structseq_hash\n"
             ".globl structseq_item\n"
             ".globl structseq_length\n"
+            ".globl structseq_new_18FEA0\nstructseq_new_18FEA0 = structseq_new\n"
+            ".globl structseq_reduce\n"
             ".globl structseq_repeat\n"
             ".globl structseq_repr\n"
             ".globl structseq_richcompare\n"

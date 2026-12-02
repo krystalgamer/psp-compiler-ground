@@ -1,24 +1,9 @@
 /* Modules/_randommodule.c: Python 2.4.1's Modules/_randommodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1035,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2006,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3580,13 +3581,7 @@ typedef struct {
 
 extern PyTypeObject Random_Type;
 static unsigned long
-genrand_int32(RandomObject *self);
-static unsigned long
-genrand_int32__c(RandomObject *self) __attribute__((section(".discard.text")));
-static void genrand_int32__asm(void) __attribute__((section(".discard.asm")));
-
-static unsigned long
-genrand_int32__c(RandomObject *self)
+genrand_int32(RandomObject *self)
 {
         unsigned long y;
         static unsigned long mag01__data[2] __attribute__((section(".discard.data"), used)) ={0x0UL, 0x9908b0dfUL};
@@ -3619,11 +3614,6 @@ genrand_int32__c(RandomObject *self)
     y ^= (y >> 18);
     return y;
 }
-static void genrand_int32__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_randommodule", genrand_int32);
-}
-
 static PyObject *
 random_random(RandomObject *self)
 {
@@ -3653,18 +3643,12 @@ init_genrand(RandomObject *self, unsigned long s)
         self->index = mti;
         return;
 }
-static PyObject *
-init_by_array(RandomObject *self, unsigned long init_key[], unsigned long key_length);
-static PyObject *
-init_by_array__c(RandomObject *self, unsigned long init_key[], unsigned long key_length) __attribute__((section(".discard.text")));
-static void init_by_array__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static PyObject *
-init_by_array__c(RandomObject *self, unsigned long init_key[], unsigned long key_length)
+init_by_array(RandomObject *self, unsigned long init_key[], unsigned long key_length)
 {
         unsigned int i, j, k;
         unsigned long *mt;
@@ -3693,17 +3677,6 @@ init_by_array__c(RandomObject *self, unsigned long init_key[], unsigned long key
     ( ((&_Py_NoneStruct))->ob_refcnt++);
     return (&_Py_NoneStruct);
 }
-static void init_by_array__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_randommodule", init_by_array);
-}
-
-static PyObject *
-random_seed(RandomObject *self, PyObject *args);
-static PyObject *
-random_seed__c(RandomObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void random_seed__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -3711,7 +3684,7 @@ static void random_seed__asm(void) __attribute__((section(".discard.asm")));
 
 
 static PyObject *
-random_seed__c(RandomObject *self, PyObject *args)
+random_seed(RandomObject *self, PyObject *args)
 {
         PyObject *result = ((void *)0);
         PyObject *masklower = ((void *)0);
@@ -3805,11 +3778,6 @@ Done:
         PyMem_Free(key);
         return result;
 }
-static void random_seed__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_randommodule", random_seed);
-}
-
 
 static PyObject *
 random_getstate(RandomObject *self)
@@ -3993,6 +3961,7 @@ static char random_doc__data[] __attribute__((section(".discard.data"), used)) =
 extern char random_doc[sizeof random_doc__data / sizeof random_doc__data[0]];
 
 
+extern PyTypeObject Random_Type;
 static PyTypeObject Random_Type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -4037,7 +4006,6 @@ static PyTypeObject Random_Type__data __attribute__((section(".discard.data"), u
         PyObject_Free,
         0,
 };
-extern PyTypeObject Random_Type;
 
 static char module_doc__data[] __attribute__((section(".discard.data"), used)) = "Module implements the Mersenne Twister random number generator.";
 extern char module_doc[sizeof module_doc__data / sizeof module_doc__data[0]] __asm__("module_doc_386CA4");
@@ -4055,28 +4023,19 @@ init_random(void)
         PyModule_AddObject(m, "Random", (PyObject *)&Random_Type);
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(genrand_int32__asm), "i"(genrand_int32__c), "i"(init_by_array__asm), "i"(init_by_array__c));
-}
-void Modules__randommodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules__randommodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(random_seed__asm), "i"(random_seed__c), "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl random_getrandbits\n"
+    __asm__(".globl genrand_int32\n"
+            ".globl init_by_array\n"
+            ".globl random_getrandbits\n"
             ".globl random_getstate\n"
             ".globl random_jumpahead\n"
             ".globl random_new\n"
             ".globl random_random\n"
+            ".globl random_seed\n"
             ".globl random_setstate\n"
             ".globl D_002FDA04\nD_002FDA04 = $LC6\n"
             ".globl D_002FDA0C\nD_002FDA0C = $LC7\n"

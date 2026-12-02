@@ -4,7 +4,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    STAND-IN: the cst8 constants 1.0/-1.0 come first in the original object's rodata: included as asm first (complexobject.pre) and referenced by name in the C (zsrc/Objects/complexobject.py); _Py_c_pow and complex_coerce then differ (asm). Py_complex keeps its double members. */
 /* the object's .rodata.cst8 (1.0, -1.0) comes first in the original: asm (see the STAND-IN in the source) */

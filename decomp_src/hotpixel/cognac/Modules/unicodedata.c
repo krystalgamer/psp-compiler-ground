@@ -1,24 +1,9 @@
 /* Modules/unicodedata.c: Python 2.4.1's Modules/unicodedata.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1035,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2006,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -7839,13 +7840,7 @@ get_decomp_record(Py_UCS4 code, int *index, int *prefix, int *count)
     (*index)++;
 }
 static PyObject*
-nfd_nfkd(PyObject *input, int k);
-static PyObject*
-nfd_nfkd__c(PyObject *input, int k) __attribute__((section(".discard.text")));
-static void nfd_nfkd__asm(void) __attribute__((section(".discard.asm")));
-
-static PyObject*
-nfd_nfkd__c(PyObject *input, int k)
+nfd_nfkd(PyObject *input, int k)
 {
     PyObject *result;
     Py_UNICODE *i, *end, *o;
@@ -7943,11 +7938,6 @@ nfd_nfkd__c(PyObject *input, int k)
     }
     return result;
 }
-static void nfd_nfkd__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/unicodedata", nfd_nfkd);
-}
-
 
 static int
 find_nfc_index(struct reindex* nfc, Py_UNICODE code)
@@ -7964,15 +7954,9 @@ find_nfc_index(struct reindex* nfc, Py_UNICODE code)
     }
     return -1;
 }
-static PyObject*
-nfc_nfkc(PyObject *input, int k);
-static PyObject*
-nfc_nfkc__c(PyObject *input, int k) __attribute__((section(".discard.text")));
-static void nfc_nfkc__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject*
-nfc_nfkc__c(PyObject *input, int k)
+nfc_nfkc(PyObject *input, int k)
 {
     PyObject *result;
     Py_UNICODE *i, *i1, *o, *end;
@@ -8074,11 +8058,6 @@ nfc_nfkc__c(PyObject *input, int k)
         PyUnicodeUCS2_Resize(&result, o - (((PyUnicodeObject *)(result))->str));
     return result;
 }
-static void nfc_nfkc__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/unicodedata", nfc_nfkc);
-}
-
 
 static PyObject*
 unicodedata_normalize(PyObject *self, PyObject *args)
@@ -18567,15 +18546,9 @@ find_syllable(const char *str, int *len, int *pos, int count, int column)
         *pos = -1;
     }
 }
-static int
-_getcode(const char* name, int namelen, Py_UCS4* code);
-static int
-_getcode__c(const char* name, int namelen, Py_UCS4* code) __attribute__((section(".discard.text")));
-static void _getcode__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-_getcode__c(const char* name, int namelen, Py_UCS4* code)
+_getcode(const char* name, int namelen, Py_UCS4* code)
 {
     unsigned int h, v;
     unsigned int mask = 16384 -1;
@@ -18653,12 +18626,6 @@ _getcode__c(const char* name, int namelen, Py_UCS4* code)
             incr = incr ^ 16427;
     }
 }
-static void _getcode__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(_getucname));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/unicodedata", _getcode);
-}
-
 
 static const _PyUnicode_Name_CAPI hashAPI =
 {
@@ -18765,24 +18732,15 @@ initunicodedata(void)
         PyModule_AddObject(m, "ucnhash_CAPI", v);
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(nfc_nfkc__asm), "i"(nfc_nfkc__c), "i"(nfd_nfkd__asm), "i"(nfd_nfkd__c));
-}
-void Modules_unicodedata__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_unicodedata__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(_getcode__asm), "i"(_getcode__c), "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl _getucname\n"
+    __asm__(".globl _getcode\n"
+            ".globl _getucname\n"
+            ".globl nfc_nfkc\n"
+            ".globl nfd_nfkd\n"
             ".globl unicodedata_bidirectional\n"
             ".globl unicodedata_category\n"
             ".globl unicodedata_combining\n"

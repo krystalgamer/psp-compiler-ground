@@ -1,18 +1,9 @@
 /* Modules/collectionsmodule.c: Python 2.4.1's Modules/collectionsmodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -234,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1022,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1308,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1847,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1911,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2013,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,9 +3569,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 struct memberlist {
 
@@ -3775,15 +3789,9 @@ deque_popleft(dequeobject *deque, PyObject *unused)
 
 static char popleft_doc__data[] __attribute__((section(".discard.data"), used)) = "Remove and return the leftmost element.";
 extern char popleft_doc[sizeof popleft_doc__data / sizeof popleft_doc__data[0]];
-static PyObject *
-deque_extend(dequeobject *deque, PyObject *iterable);
-static PyObject *
-deque_extend__c(dequeobject *deque, PyObject *iterable) __attribute__((section(".discard.text")));
-static void deque_extend__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-deque_extend__c(dequeobject *deque, PyObject *iterable)
+deque_extend(dequeobject *deque, PyObject *iterable)
 {
         PyObject *it, *item;
 
@@ -3815,24 +3823,13 @@ deque_extend__c(dequeobject *deque, PyObject *iterable)
                 return ((void *)0);
         return ( ((&_Py_NoneStruct))->ob_refcnt++), (&_Py_NoneStruct);
 }
-static void deque_extend__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/collectionsmodule", deque_extend);
-}
-
 
 static char extend_doc__data[] __attribute__((section(".discard.data"), used)) = "Extend the right side of the deque with elements from the iterable";
 extern char extend_doc[sizeof extend_doc__data / sizeof extend_doc__data[0]] __asm__("extend_doc_386D98");
-static PyObject *
-deque_extendleft(dequeobject *deque, PyObject *iterable);
-static PyObject *
-deque_extendleft__c(dequeobject *deque, PyObject *iterable) __attribute__((section(".discard.text")));
-static void deque_extendleft__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static PyObject *
-deque_extendleft__c(dequeobject *deque, PyObject *iterable)
+deque_extendleft(dequeobject *deque, PyObject *iterable)
 {
         PyObject *it, *item;
 
@@ -3864,11 +3861,6 @@ deque_extendleft__c(dequeobject *deque, PyObject *iterable)
                 return ((void *)0);
         return ( ((&_Py_NoneStruct))->ob_refcnt++), (&_Py_NoneStruct);
 }
-static void deque_extendleft__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/collectionsmodule", deque_extendleft);
-}
-
 
 static char extendleft_doc__data[] __attribute__((section(".discard.data"), used)) = "Extend the left side of the deque with elements from the iterable";
 extern char extendleft_doc[sizeof extendleft_doc__data / sizeof extendleft_doc__data[0]];
@@ -3948,15 +3940,9 @@ deque_clear(dequeobject *deque)
 
         return 0;
 }
-static PyObject *
-deque_item(dequeobject *deque, int i);
-static PyObject *
-deque_item__c(dequeobject *deque, int i) __attribute__((section(".discard.text")));
-static void deque_item__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-deque_item__c(dequeobject *deque, int i)
+deque_item(dequeobject *deque, int i)
 {
         block *b;
         PyObject *item;
@@ -3993,11 +3979,6 @@ deque_item__c(dequeobject *deque, int i)
         ( (item)->ob_refcnt++);
         return item;
 }
-static void deque_item__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/collectionsmodule", deque_item);
-}
-
 static int
 deque_del_item(dequeobject *deque, int i)
 {
@@ -4013,15 +3994,9 @@ deque_del_item(dequeobject *deque, int i)
 
         return _deque_rotate(deque, i);
 }
-static int
-deque_ass_item(dequeobject *deque, int i, PyObject *v);
-static int
-deque_ass_item__c(dequeobject *deque, int i, PyObject *v) __attribute__((section(".discard.text")));
-static void deque_ass_item__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-deque_ass_item__c(dequeobject *deque, int i, PyObject *v)
+deque_ass_item(dequeobject *deque, int i, PyObject *v)
 {
         PyObject *old_value;
         block *b;
@@ -4054,12 +4029,6 @@ deque_ass_item__c(dequeobject *deque, int i, PyObject *v)
         if ( --(old_value)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(old_value))))->tp_dealloc)((PyObject *)((PyObject *)(old_value))));
         return 0;
 }
-static void deque_ass_item__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(_deque_rotate), "i"(deque_popleft));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/collectionsmodule", deque_ass_item);
-}
-
 
 static PyObject *
 deque_clearmethod(dequeobject *deque)
@@ -4320,6 +4289,7 @@ deque_init(dequeobject *deque, PyObject *args, PyObject *kwds)
         return 0;
 }
 
+extern PySequenceMethods deque_as_sequence;
 static PySequenceMethods deque_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)deque_len,
         0,
@@ -4328,7 +4298,6 @@ static PySequenceMethods deque_as_sequence__data __attribute__((section(".discar
         0,
         (intobjargproc)deque_ass_item,
 };
-extern PySequenceMethods deque_as_sequence;
 
 
 
@@ -4371,6 +4340,7 @@ extern char deque_doc[sizeof deque_doc__data / sizeof deque_doc__data[0]];
 
 
 
+extern PyTypeObject deque_type;
 static PyTypeObject deque_type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -4415,7 +4385,6 @@ static PyTypeObject deque_type__data __attribute__((section(".discard.data"), us
         deque_new,
         PyObject_GC_Del,
 };
-extern PyTypeObject deque_type;
 
 
 
@@ -4489,12 +4458,13 @@ dequeiter_len(dequeiterobject *it)
         return it->counter;
 }
 
+extern PySequenceMethods dequeiter_as_sequence;
 static PySequenceMethods dequeiter_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)dequeiter_len,
         0,
 };
-extern PySequenceMethods dequeiter_as_sequence;
 
+extern PyTypeObject dequeiter_type;
 static PyTypeObject dequeiter_type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -4527,7 +4497,6 @@ static PyTypeObject dequeiter_type__data __attribute__((section(".discard.data")
         (iternextfunc)dequeiter_next,
         0,
 };
-extern PyTypeObject dequeiter_type;
 
 
 
@@ -4578,6 +4547,7 @@ dequereviter_next(dequeiterobject *it)
         return item;
 }
 
+extern PyTypeObject dequereviter_type;
 static PyTypeObject dequereviter_type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -4610,7 +4580,6 @@ static PyTypeObject dequereviter_type__data __attribute__((section(".discard.dat
         (iternextfunc)dequereviter_next,
         0,
 };
-extern PyTypeObject dequereviter_type;
 
 
 
@@ -4640,12 +4609,6 @@ initcollections(void)
         return;
 }
 
-void Modules_collectionsmodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_collectionsmodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7" : : "i"(deque_ass_item__asm), "i"(deque_ass_item__c), "i"(deque_extend__asm), "i"(deque_extend__c), "i"(deque_extendleft__asm), "i"(deque_extendleft__c), "i"(deque_item__asm), "i"(deque_item__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4654,11 +4617,15 @@ static void hotpixel_asm_names(void)
     __asm__(".globl _deque_rotate\n"
             ".globl deque_append\n"
             ".globl deque_appendleft\n"
+            ".globl deque_ass_item\n"
             ".globl deque_clear\n"
             ".globl deque_clearmethod\n"
             ".globl deque_copy\n"
             ".globl deque_dealloc\n"
+            ".globl deque_extend\n"
+            ".globl deque_extendleft\n"
             ".globl deque_init\n"
+            ".globl deque_item\n"
             ".globl deque_iter\n"
             ".globl deque_len\n"
             ".globl deque_new\n"

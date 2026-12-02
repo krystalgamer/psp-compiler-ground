@@ -3,7 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    com_node: asm (it inlines com_addop_name only through another inlined callee). Mixed-scheme helpers: zsrc/Python/compile.asm, .redirect (D_002F5340). */
 /* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
@@ -24,6 +24,8 @@ __asm__(".include \"include/labels.inc\"\n");
 __asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
 #define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
+/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
+#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
 /* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
 #define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
@@ -4077,15 +4079,269 @@ markblocks(unsigned char *code, int len)
         return blocks;
 }
 static PyObject *
-optimize_code(PyObject *code, PyObject* consts, PyObject *names, PyObject *lineno_obj);
-static void optimize_code__asm(void) __attribute__((section(".discard.asm")));
-
-static void optimize_code__asm(void)
+optimize_code(PyObject *code, PyObject* consts, PyObject *names, PyObject *lineno_obj)
 {
-    __asm__ volatile ("# %0 %1" : : "i"(markblocks), "i"(tuple_of_constants));
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", optimize_code);
-}
+        int i, j, codelen, nops, h, adj;
+        int tgt, tgttgt, opcode;
+        unsigned char *codestr = ((void *)0);
+        unsigned char *lineno;
+        int *addrmap = ((void *)0);
+        int new_line, cum_orig_line, last_line, tabsiz;
+        int cumlc=0, lastlc=0;
+        unsigned int *blocks = ((void *)0);
+        char *name;
 
+
+        if (PyErr_Occurred())
+                goto exitUnchanged;
+
+
+        ((void)0);
+        lineno = (((PyStringObject *)(lineno_obj))->ob_sval);
+        tabsiz = (((PyStringObject *)(lineno_obj))->ob_size);
+        if (memchr(lineno, 255, tabsiz) != ((void *)0))
+                goto exitUnchanged;
+
+
+        ((void)0);
+        codelen = PyString_Size(code);
+        if (codelen > 32700)
+                goto exitUnchanged;
+
+
+        codestr = PyMem_Malloc(codelen);
+        if (codestr == ((void *)0))
+                goto exitUnchanged;
+        codestr = memcpy(codestr, (((PyStringObject *)(code))->ob_sval), codelen);
+
+
+        addrmap = PyMem_Malloc(codelen * sizeof(int));
+        if (addrmap == ((void *)0))
+                goto exitUnchanged;
+
+        blocks = markblocks(codestr, codelen);
+        if (blocks == ((void *)0))
+                goto exitUnchanged;
+        ((void)0);
+
+        for (i=0 ; i<codelen ; i += (((codestr[i]) >= 90) ? 3 : 1)) {
+                opcode = codestr[i];
+
+                lastlc = cumlc;
+                cumlc = 0;
+
+                switch (opcode) {
+
+
+
+                case 12:
+                        if (codestr[i+1] != 111 ||
+                            codestr[i+4] != 1 ||
+                            !(blocks[i]==blocks[i+5 -1]))
+                                continue;
+                        tgt = (((int)((codestr[(i+1)+2]<<8) + codestr[(i+1)+1])) + ((codestr[(i+1)]==113 || codestr[(i+1)]==119) ? 0 : (i+1)+3));
+                        if (codestr[tgt] != 1)
+                                continue;
+                        j = ((int)((codestr[i+1 +2]<<8) + codestr[i+1 +1])) + 1;
+                        codestr[i] = 112;
+                        codestr[i+2] = j>>8; codestr[i+1] = j & 255;
+                        codestr[i+3] = 1;
+                        codestr[i+4] = 9;
+                        break;
+
+
+
+
+
+                case 106:
+                        j = ((int)((codestr[i+2]<<8) + codestr[i+1]));
+                        if (j < 6 || j > 9 ||
+                            codestr[i+3] != 12 ||
+                            !(blocks[i]==blocks[i+4 -1]))
+                                continue;
+                        codestr[i+2] = (j^1)>>8; codestr[i+1] = (j^1) & 255;
+                        codestr[i+3] = 9;
+                        break;
+
+
+                case 101:
+                case 116:
+                        j = ((int)((codestr[i+2]<<8) + codestr[i+1]));
+                        name = PyString_AsString((((PyTupleObject *)(names))->ob_item[j]));
+                        if (name == ((void *)0) || strcmp(name, "None") != 0)
+                                continue;
+                        for (j=0 ; j < (((PyListObject *)(consts))->ob_size) ; j++) {
+                                if ((((PyListObject *)(consts))->ob_item[j]) == (&_Py_NoneStruct)) {
+                                        codestr[i] = 100;
+                                        codestr[i+2] = j>>8; codestr[i+1] = j & 255;
+                                        cumlc = lastlc + 1;
+                                        break;
+                                }
+                        }
+                        break;
+
+
+                case 100:
+                        cumlc = lastlc + 1;
+                        j = ((int)((codestr[i+2]<<8) + codestr[i+1]));
+                        if (codestr[i+3] != 111 ||
+                            codestr[i+6] != 1 ||
+                            !(blocks[i]==blocks[i+7 -1]) ||
+                            !PyObject_IsTrue((((PyListObject *)(consts))->ob_item[j])))
+                                continue;
+                        memset(codestr+i, 9, 7);
+                        cumlc = 0;
+                        break;
+
+
+
+
+
+                case 102:
+                        j = ((int)((codestr[i+2]<<8) + codestr[i+1]));
+                        h = i - 3 * j;
+                        if (h >= 0 &&
+                            j <= lastlc &&
+                            codestr[h] == 100 &&
+                            (blocks[h]==blocks[h+3*(j+1)-1]) &&
+                            tuple_of_constants(&codestr[h], j, consts)) {
+                                ((void)0);
+                                cumlc = 1;
+                                break;
+                        }
+
+                case 103:
+                        j = ((int)((codestr[i+2]<<8) + codestr[i+1]));
+                        if (codestr[i+3] != 92 ||
+                            !(blocks[i]==blocks[i+6 -1]) ||
+                            j != ((int)((codestr[i+3 +2]<<8) + codestr[i+3 +1])))
+                                continue;
+                        if (j == 1) {
+                                memset(codestr+i, 9, 6);
+                        } else if (j == 2) {
+                                codestr[i] = 2;
+                                memset(codestr+i+1, 9, 5);
+                        } else if (j == 3) {
+                                codestr[i] = 3;
+                                codestr[i+1] = 2;
+                                memset(codestr+i+2, 9, 4);
+                        }
+                        break;
+                case 111:
+                case 112:
+                        tgt = (((int)((codestr[i+2]<<8) + codestr[i+1])) + ((codestr[i]==113 || codestr[i]==119) ? 0 : i+3));
+                        j = codestr[tgt];
+                        if (j == 111 || j == 112) {
+                                if (j == opcode) {
+                                        tgttgt = (((int)((codestr[tgt+2]<<8) + codestr[tgt+1])) + ((codestr[tgt]==113 || codestr[tgt]==119) ? 0 : tgt+3)) - i - 3;
+                                        codestr[i+2] = tgttgt>>8; codestr[i+1] = tgttgt & 255;
+                                } else {
+                                        tgt -= i;
+                                        codestr[i+2] = tgt>>8; codestr[i+1] = tgt & 255;
+                                }
+                                break;
+                        }
+
+
+
+                case 93:
+                case 110:
+                case 113:
+                case 119:
+                case 120:
+                case 121:
+                case 122:
+                        tgt = (((int)((codestr[i+2]<<8) + codestr[i+1])) + ((codestr[i]==113 || codestr[i]==119) ? 0 : i+3));
+                        if (!(codestr[tgt]==113 || codestr[tgt]==110))
+                                continue;
+                        tgttgt = (((int)((codestr[tgt+2]<<8) + codestr[tgt+1])) + ((codestr[tgt]==113 || codestr[tgt]==119) ? 0 : tgt+3));
+                        if (opcode == 110)
+                                opcode = 113;
+                        if (!(opcode==113 || opcode==119))
+                                tgttgt -= i + 3;
+                        if (tgttgt < 0)
+                                 continue;
+                        codestr[i] = opcode;
+                        codestr[i+2] = tgttgt>>8; codestr[i+1] = tgttgt & 255;
+                        break;
+
+                case 143:
+                        goto exitUnchanged;
+
+
+                case 83:
+                        if (i+4 >= codelen ||
+                           codestr[i+4] != 83 ||
+                           !(blocks[i]==blocks[i+5 -1]))
+                               continue;
+                        memset(codestr+i+1, 9, 4);
+                        break;
+                }
+        }
+
+
+        for (i=0, nops=0 ; i<codelen ; i += (((codestr[i]) >= 90) ? 3 : 1)) {
+                addrmap[i] = i - nops;
+                if (codestr[i] == 9)
+                        nops++;
+        }
+        cum_orig_line = 0;
+        last_line = 0;
+        for (i=0 ; i < tabsiz ; i+=2) {
+                cum_orig_line += lineno[i];
+                new_line = addrmap[cum_orig_line];
+                ((void)0);
+                lineno[i] =((unsigned char)(new_line - last_line));
+                last_line = new_line;
+        }
+
+
+        for (i=0, h=0 ; i<codelen ; ) {
+                opcode = codestr[i];
+                switch (opcode) {
+                        case 9:
+                                i++;
+                                continue;
+
+                        case 113:
+                        case 119:
+                                j = addrmap[((int)((codestr[i+2]<<8) + codestr[i+1]))];
+                                codestr[i+2] = j>>8; codestr[i+1] = j & 255;
+                                break;
+
+                        case 93:
+                        case 110:
+                        case 111:
+                        case 112:
+                        case 120:
+                        case 121:
+                        case 122:
+                                j = addrmap[((int)((codestr[i+2]<<8) + codestr[i+1])) + i + 3] - addrmap[i] - 3;
+                                codestr[i+2] = j>>8; codestr[i+1] = j & 255;
+                                break;
+                }
+                adj = (((opcode) >= 90) ? 3 : 1);
+                while (adj--)
+                        codestr[h++] = codestr[i++];
+        }
+        ((void)0);
+
+        code = PyString_FromStringAndSize((char *)codestr, h);
+        PyMem_Free(addrmap);
+        PyMem_Free(codestr);
+        PyMem_Free(blocks);
+        return code;
+
+exitUnchanged:
+        if (blocks != ((void *)0))
+                PyMem_Free(blocks);
+        if (addrmap != ((void *)0))
+                PyMem_Free(addrmap);
+        if (codestr != ((void *)0))
+                PyMem_Free(codestr);
+        ( (code)->ob_refcnt++);
+        return code;
+}
 
 
 
@@ -4302,10 +4558,6 @@ static int com_add(struct compiling *, PyObject *, PyObject *, PyObject *);
 static int com_addconst(struct compiling *, PyObject *);
 static int com_addname(struct compiling *, PyObject *);
 static void com_addopname(struct compiling *, int, node *);
-static void
-com_addopname__c(struct compiling *c, int op, node *n) __attribute__((section(".discard.text")));
-static void com_addopname__asm(void) __attribute__((section(".discard.asm")));
-
 static void com_test(struct compiling *c, node *n);
 static void com_list(struct compiling *, node *, int);
 static void com_list_iter(struct compiling *, node *, node *, char *);
@@ -4525,15 +4777,9 @@ com_add_lnotab(struct compiling *c, int addr, int line)
         *p++ = line;
         c->c_lnotab_next += 2;
 }
-static void
-com_set_lineno(struct compiling *c, int lineno);
-static void
-com_set_lineno__c(struct compiling *c, int lineno) __attribute__((section(".discard.text")));
-static void com_set_lineno__asm(void) __attribute__((section(".discard.asm")));
-
 
 static void
-com_set_lineno__c(struct compiling *c, int lineno)
+com_set_lineno(struct compiling *c, int lineno)
 {
         c->c_lineno = lineno;
         if (c->c_firstlineno == 0) {
@@ -4558,11 +4804,6 @@ com_set_lineno__c(struct compiling *c, int lineno)
                 c->c_last_line = lineno;
         }
 }
-static void com_set_lineno__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_set_lineno);
-}
-
 
 static void
 com_strip_lnotab(struct compiling *c)
@@ -4697,15 +4938,9 @@ _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen)
         strcpy(buffer+1+plen, name);
         return 1;
 }
-static void
-com_addop_name(struct compiling *c, int op, char *name);
-static void
-com_addop_name__c(struct compiling *c, int op, char *name) __attribute__((section(".discard.text")));
-static void com_addop_name__asm(void) __attribute__((section(".discard.asm")));
-
 
 static void
-com_addop_name__c(struct compiling *c, int op, char *name)
+com_addop_name(struct compiling *c, int op, char *name)
 {
         PyObject *v;
         int i;
@@ -4723,12 +4958,6 @@ com_addop_name__c(struct compiling *c, int op, char *name)
         }
         com_addoparg(c, op, i);
 }
-static void com_addop_name__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(com_add), "i"(com_addoparg));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_addop_name);
-}
-
 
 
 
@@ -4759,19 +4988,124 @@ none_assignment_check(struct compiling *c, char *name, int assigning)
         }
         return 0;
 }
-static void
-com_addop_varname(struct compiling *c, int kind, char *name);
-static void com_addop_varname__asm(void) __attribute__((section(".discard.asm")));
 
-static void com_addop_varname__asm(void)
+static void
+com_addop_varname(struct compiling *c, int kind, char *name)
 {
-    __asm__ volatile ("# %0 %1 %2" : : "i"(com_add), "i"(com_error), "i"(get_ref_type));
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_addop_varname);
+        PyObject *v;
+        int i, reftype;
+        int scope = 2;
+        int op = 0;
+        char buffer[256];
+
+        if (kind != 0 &&
+            none_assignment_check(c, name, kind == 1))
+        {
+                i = 255;
+                goto done;
+        }
+        if (_Py_Mangle(c->c_private, name, buffer, sizeof(buffer)))
+                name = buffer;
+        if (name == ((void *)0) || (v = PyString_InternFromString(name)) == ((void *)0)) {
+                c->c_errors++;
+                i = 255;
+                goto done;
+        }
+
+        reftype = get_ref_type(c, name);
+        switch (reftype) {
+        case 1:
+                if (c->c_symtable->st_cur->ste_type == 1)
+                        scope = 0;
+                break;
+        case 2:
+                scope = 1;
+                break;
+        case 3:
+                if (c->c_flags & 0x0001)
+                        scope = 1;
+                break;
+        case 4:
+        case 5:
+                scope = 3;
+                break;
+        }
+
+        i = com_addname(c, v);
+        if (scope == 0)
+                i = com_lookup_arg(c->c_locals, v);
+        else if (reftype == 4)
+                i = com_lookup_arg(c->c_freevars, v);
+        else if (reftype == 5)
+                i = com_lookup_arg(c->c_cellvars, v);
+        if (i == -1) {
+                c->c_errors++;
+                i = 255;
+                goto done;
+        }
+        if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+
+        switch (kind) {
+        case 0:
+                switch (scope) {
+                case 0:
+                        op = 124;
+                        break;
+                case 1:
+                        op = 116;
+                        break;
+                case 2:
+                        op = 101;
+                        break;
+                case 3:
+                        op = 136;
+                        break;
+                }
+                break;
+        case 1:
+                switch (scope) {
+                case 0:
+                        op = 125;
+                        break;
+                case 1:
+                        op = 97;
+                        break;
+                case 2:
+                        op = 90;
+                        break;
+                case 3:
+                        op = 137;
+                        break;
+                }
+                break;
+        case 2:
+                switch (scope) {
+                case 0:
+                        op = 126;
+                        break;
+                case 1:
+                        op = 98;
+                        break;
+                case 2:
+                        op = 91;
+                        break;
+                case 3: {
+                        char buf[500];
+                        PyOS_snprintf(buf, sizeof(buf),
+                                      "can not delete variable '%.400s' referenced in nested scope", name);
+                        com_error(c, PyExc_SyntaxError, buf);
+                        i = 255;
+                        break;
+                }
+                }
+                break;
+        }
+done:
+        com_addoparg(c, op, i);
 }
 
-
 static void
-com_addopname__c(struct compiling *c, int op, node *n)
+com_addopname(struct compiling *c, int op, node *n)
 {
         char *name;
         char buffer[1000];
@@ -4802,14 +5136,8 @@ com_addopname__c(struct compiling *c, int op, node *n)
                 ((void)0);
                 name = ((n)->n_str);
         }
-        com_addop_name__c(c, op, name);
+        com_addop_name(c, op, name);
 }
-static void com_addopname__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(com_add), "i"(com_error));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_addopname);
-}
-
 
 static PyObject *
 parsenumber(struct compiling *c, char *s)
@@ -5529,15 +5857,9 @@ com_argument(struct compiling *c, node *n, PyObject **pkeywords)
         }
         com_node(c, (&(n)->n_child[2]));
 }
-static void
-com_call_function(struct compiling *c, node *n);
-static void
-com_call_function__c(struct compiling *c, node *n) __attribute__((section(".discard.text")));
-static void com_call_function__asm(void) __attribute__((section(".discard.asm")));
-
 
 static void
-com_call_function__c(struct compiling *c, node *n)
+com_call_function(struct compiling *c, node *n)
 {
         if (((n)->n_type) == 8) {
                 com_addoparg(c, 131, 0);
@@ -5591,27 +5913,15 @@ com_call_function__c(struct compiling *c, node *n)
                 com_pop(c, na + 2*nk + star_flag + starstar_flag);
         }
 }
-static void com_call_function__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(com_argument), "i"(com_error));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_call_function);
-}
-
 
 static void
 com_select_member(struct compiling *c, node *n)
 {
         com_addopname(c, 105, n);
 }
-static void
-com_sliceobj(struct compiling *c, node *n);
-static void
-com_sliceobj__c(struct compiling *c, node *n) __attribute__((section(".discard.text")));
-static void com_sliceobj__asm(void) __attribute__((section(".discard.asm")));
-
 
 static void
-com_sliceobj__c(struct compiling *c, node *n)
+com_sliceobj(struct compiling *c, node *n)
 {
         int i=0;
         int ns=2;
@@ -5654,12 +5964,6 @@ com_sliceobj__c(struct compiling *c, node *n)
         com_addoparg(c, 133, ns);
         com_pop(c, 1 + (ns == 3));
 }
-static void com_sliceobj__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(com_add));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_sliceobj);
-}
-
 
 static void
 com_subscript(struct compiling *c, node *n)
@@ -6594,15 +6898,9 @@ com_assert_stmt(struct compiling *c, node *n)
         com_backpatch(c, a);
         com_addbyte(c, 1);
 }
-static void
-com_print_stmt(struct compiling *c, node *n);
-static void
-com_print_stmt__c(struct compiling *c, node *n) __attribute__((section(".discard.text")));
-static void com_print_stmt__asm(void) __attribute__((section(".discard.asm")));
-
 
 static void
-com_print_stmt__c(struct compiling *c, node *n)
+com_print_stmt(struct compiling *c, node *n)
 {
         int i = 1;
         node* stream = ((void *)0);
@@ -6660,11 +6958,6 @@ com_print_stmt__c(struct compiling *c, node *n)
                         com_addbyte(c, 72);
         }
 }
-static void com_print_stmt__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_print_stmt);
-}
-
 
 static void
 com_return_stmt(struct compiling *c, node *n)
@@ -7437,15 +7730,9 @@ com_decorators(struct compiling *c, node *n)
 
         return nch;
 }
-static void
-com_funcdef(struct compiling *c, node *n);
-static void
-com_funcdef__c(struct compiling *c, node *n) __attribute__((section(".discard.text")));
-static void com_funcdef__asm(void) __attribute__((section(".discard.asm")));
-
 
 static void
-com_funcdef__c(struct compiling *c, node *n)
+com_funcdef(struct compiling *c, node *n)
 {
         PyObject *co;
         int ndefs, ndecorators;
@@ -7490,12 +7777,6 @@ com_funcdef__c(struct compiling *c, node *n)
                 if ( --(co)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(co))))->tp_dealloc)((PyObject *)((PyObject *)(co))));
         }
 }
-static void com_funcdef__asm(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5" : : "i"(com_add), "i"(com_argdefs), "i"(com_make_closure), "i"(icompile), "i"(symtable_enter_scope), "i"(symtable_exit_scope));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_funcdef);
-}
-
 
 static void
 com_bases(struct compiling *c, node *n)
@@ -7791,26 +8072,65 @@ compile_generator_expression(struct compiling *c, node *n)
         com_addbyte(c, 83);
         com_pop(c, 1);
 }
+
 static void
-compile_node(struct compiling *c, node *n);
-static void compile_node__asm(void) __attribute__((section(".discard.asm")));
-
-static void compile_node__asm(void)
+compile_node(struct compiling *c, node *n)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5" : : "i"(com_add), "i"(com_arglist), "i"(com_error), "i"(com_gen_for), "i"(get_rawdocstring), "i"(parsestrplus));
-    __asm__(".pushsection .rodata\n.align 2\n.popsection");
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E54);
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", compile_node);
-    __asm__(".pushsection .rodata\n.align 2\n.popsection");
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E68);
-    __asm__(".pushsection .rodata\n.align 2\n.popsection");
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E74);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E80);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5EA4);
-    __asm__(".pushsection .rodata\n.align 2\n.popsection");
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5EBC);
-}
+        com_set_lineno(c, n->n_lineno);
 
+        switch (((n)->n_type)) {
+
+        case 256:
+
+                c->c_interactive++;
+                n = (&(n)->n_child[0]);
+                if (((n)->n_type) != 4)
+                        com_node(c, n);
+                com_strip_lnotab(c);
+                com_addoparg(c, 100, com_addconst(c, (&_Py_NoneStruct)));
+                com_push(c, 1);
+                com_addbyte(c, 83);
+                com_pop(c, 1);
+                c->c_interactive--;
+                break;
+
+        case 257:
+                com_file_input(c, n);
+                com_strip_lnotab(c);
+                com_addoparg(c, 100, com_addconst(c, (&_Py_NoneStruct)));
+                com_push(c, 1);
+                com_addbyte(c, 83);
+                com_pop(c, 1);
+                break;
+
+        case 258:
+                com_node(c, (&(n)->n_child[0]));
+                com_addbyte(c, 83);
+                com_pop(c, 1);
+                break;
+
+        case 314:
+                compile_lambdef(c, n);
+                break;
+
+        case 261:
+                compile_funcdef(c, n);
+                break;
+
+        case 323:
+                compile_classdef(c, n);
+                break;
+
+        case 313:
+        case 325:
+                compile_generator_expression(c, n);
+                break;
+
+        default:
+                com_error(c, PyExc_SystemError,
+                          "compile_node: unexpected node type");
+        }
+}
 
 static PyObject *
 dict_keys_inorder(PyObject *dict, int offset)
@@ -9435,17 +9755,10 @@ symtable_assign(struct symtable *st, node *n, int def_flag)
         }
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(com_addop_name__asm), "i"(com_addop_name__c), "i"(com_sliceobj__asm), "i"(com_sliceobj__c));
-}
 void Python_compile__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Python_compile__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22 %23 %24 %25 %26 %27 %28 %29" : : "i"(com_add), "i"(com_addop_varname__asm), "i"(com_addopname__asm), "i"(com_addopname__c), "i"(com_arith_expr), "i"(com_assign), "i"(com_atom), "i"(com_backpatch), "i"(com_call_function__asm), "i"(com_call_function__c), "i"(com_classdef), "i"(com_comparison), "i"(com_continue_stmt), "i"(com_error), "i"(com_expr_stmt), "i"(com_factor), "i"(com_funcdef__asm), "i"(com_funcdef__c), "i"(com_if_stmt), "i"(com_import_stmt), "i"(com_list), "i"(com_not_test), "i"(com_print_stmt__asm), "i"(com_print_stmt__c), "i"(com_set_lineno__asm), "i"(com_set_lineno__c), "i"(com_shift_expr), "i"(com_subscriptlist), "i"(com_term), "i"(com_test));
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(com_try_except), "i"(com_xor_expr), "i"(compile_node__asm), "i"(optimize_code__asm), "i"(hotpixel_keep_2));
+    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22 %23 %24 %25" : : "i"(com_add), "i"(com_addopname), "i"(com_arith_expr), "i"(com_assign), "i"(com_atom), "i"(com_backpatch), "i"(com_call_function), "i"(com_classdef), "i"(com_comparison), "i"(com_continue_stmt), "i"(com_error), "i"(com_expr_stmt), "i"(com_factor), "i"(com_funcdef), "i"(com_if_stmt), "i"(com_import_stmt), "i"(com_list), "i"(com_not_test), "i"(com_print_stmt), "i"(com_set_lineno), "i"(com_shift_expr), "i"(com_subscriptlist), "i"(com_term), "i"(com_test), "i"(com_try_except), "i"(com_xor_expr));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -9462,7 +9775,10 @@ static void hotpixel_asm_names(void)
             ".globl com_add\n"
             ".globl com_addfwref\n"
             ".globl com_addint\n"
+            ".globl com_addop_name\n"
+            ".globl com_addop_varname\n"
             ".globl com_addoparg\n"
+            ".globl com_addopname\n"
             ".globl com_and_expr\n"
             ".globl com_argdefs\n"
             ".globl com_arglist\n"
@@ -9473,6 +9789,7 @@ static void hotpixel_asm_names(void)
             ".globl com_augassign\n"
             ".globl com_augassign_slice\n"
             ".globl com_backpatch\n"
+            ".globl com_call_function\n"
             ".globl com_classdef\n"
             ".globl com_comparison\n"
             ".globl com_continue_stmt\n"
@@ -9481,6 +9798,7 @@ static void hotpixel_asm_names(void)
             ".globl com_factor\n"
             ".globl com_fpdef\n"
             ".globl com_free\n"
+            ".globl com_funcdef\n"
             ".globl com_gen_for\n"
             ".globl com_gen_iter\n"
             ".globl com_if_stmt\n"
@@ -9493,13 +9811,17 @@ static void hotpixel_asm_names(void)
             ".globl com_list_iter\n"
             ".globl com_make_closure\n"
             ".globl com_not_test\n"
+            ".globl com_print_stmt\n"
+            ".globl com_set_lineno\n"
             ".globl com_shift_expr\n"
             ".globl com_slice\n"
+            ".globl com_sliceobj\n"
             ".globl com_subscriptlist\n"
             ".globl com_term\n"
             ".globl com_test\n"
             ".globl com_try_except\n"
             ".globl com_xor_expr\n"
+            ".globl compile_node\n"
             ".globl get_rawdocstring\n"
             ".globl get_ref_type\n"
             ".globl icompile\n"
@@ -9508,6 +9830,7 @@ static void hotpixel_asm_names(void)
             ".globl look_for_offending_return\n"
             ".globl look_for_yield\n"
             ".globl markblocks\n"
+            ".globl optimize_code\n"
             ".globl parsenumber\n"
             ".globl parsestr\n"
             ".globl parsestrplus\n"
@@ -9553,98 +9876,108 @@ static void hotpixel_asm_names(void)
             ".globl D_002F4CE4\nD_002F4CE4 = $LC12\n"
             ".globl D_002F4CF4\nD_002F4CF4 = $LC13\n"
             ".globl D_002F4D00\nD_002F4D00 = $LC18\n"
-            ".globl D_002F4D08\nD_002F4D08 = $LC21\n"
-            ".globl D_002F4D48\nD_002F4D48 = $LC19\n"
-            ".globl D_002F4D5C\nD_002F4D5C = $LC20\n"
-            ".globl D_002F4D7C\nD_002F4D7C = $LC34\n"
-            ".globl D_002F4D98\nD_002F4D98 = $LC47\n"
-            ".globl D_002F4DC0\nD_002F4DC0 = $LC46\n"
-            ".globl D_002F4EB8\nD_002F4EB8 = $LC52\n"
-            ".globl D_002F4EE4\nD_002F4EE4 = $LC53\n"
-            ".globl D_002F4EF8\nD_002F4EF8 = $LC33\n"
-            ".globl D_002F4F18\nD_002F4F18 = $LC54\n"
-            ".globl D_002F4F20\nD_002F4F20 = $LC56\n"
-            ".globl D_002F4F58\nD_002F4F58 = $LC55\n"
-            ".globl D_002F4F84\nD_002F4F84 = $LC57\n"
-            ".globl D_002F4FA0\nD_002F4FA0 = $LC60\n"
-            ".globl D_002F4FB8\nD_002F4FB8 = $LC58\n"
-            ".globl D_002F4FD4\nD_002F4FD4 = $LC59\n"
-            ".globl D_002F4FF4\nD_002F4FF4 = $LC41\n"
-            ".globl D_002F4FFC\nD_002F4FFC = $LC42\n"
-            ".globl D_002F5010\nD_002F5010 = $LC43\n"
-            ".globl D_002F5020\nD_002F5020 = $LC62\n"
-            ".globl D_002F5068\nD_002F5068 = $LC61\n"
-            ".globl D_002F507C\nD_002F507C = $LC66\n"
-            ".globl D_002F5094\nD_002F5094 = $LC65\n"
-            ".globl D_002F50B8\nD_002F50B8 = $LC64\n"
-            ".globl D_002F50F8\nD_002F50F8 = $LC63\n"
-            ".globl D_002F510C\nD_002F510C = $LC67\n"
-            ".globl D_002F5124\nD_002F5124 = $LC68\n"
-            ".globl D_002F52F8\nD_002F52F8 = $LC78\n"
-            ".globl D_002F5610\nD_002F5610 = $LC31\n"
-            ".globl D_002F5618\nD_002F5618 = $LC80\n"
-            ".globl D_002F562C\nD_002F562C = $LC81\n"
-            ".globl D_002F5680\nD_002F5680 = $LC82\n"
-            ".globl D_002F5688\nD_002F5688 = $LC83\n"
-            ".globl D_002F5698\nD_002F5698 = $LC89\n"
-            ".globl D_002F56D4\nD_002F56D4 = $LC90\n"
-            ".globl D_002F5704\nD_002F5704 = $LC73\n"
-            ".globl D_002F5824\nD_002F5824 = $LC79\n"
-            ".globl D_002F5828\nD_002F5828 = $LC91\n"
-            ".globl D_002F5850\nD_002F5850 = $LC93\n"
-            ".globl D_002F5884\nD_002F5884 = $LC92\n"
-            ".globl D_002F58BC\nD_002F58BC = $LC36\n"
-            ".globl D_002F58C4\nD_002F58C4 = $LC35\n"
-            ".globl D_002F58D0\nD_002F58D0 = $LC32\n"
-            ".globl D_002F58E4\nD_002F58E4 = $LC94\n"
-            ".globl D_002F58F0\nD_002F58F0 = $LC96\n"
-            ".globl D_002F5918\nD_002F5918 = $LC95\n"
-            ".globl D_002F5958\nD_002F5958 = $LC74\n"
-            ".globl D_002F5964\nD_002F5964 = $LC97\n"
+            ".globl D_002F4D08\nD_002F4D08 = $LC22\n"
+            ".globl D_002F4D48\nD_002F4D48 = $LC20\n"
+            ".globl D_002F4D5C\nD_002F4D5C = $LC21\n"
+            ".globl D_002F4D7C\nD_002F4D7C = $LC38\n"
+            ".globl D_002F4D98\nD_002F4D98 = $LC48\n"
+            ".globl D_002F4DC0\nD_002F4DC0 = $LC47\n"
+            ".globl D_002F4EB8\nD_002F4EB8 = $LC53\n"
+            ".globl D_002F4EE4\nD_002F4EE4 = $LC54\n"
+            ".globl D_002F4EF8\nD_002F4EF8 = $LC37\n"
+            ".globl D_002F4F18\nD_002F4F18 = $LC55\n"
+            ".globl D_002F4F20\nD_002F4F20 = $LC57\n"
+            ".globl D_002F4F58\nD_002F4F58 = $LC56\n"
+            ".globl D_002F4F84\nD_002F4F84 = $LC58\n"
+            ".globl D_002F4FA0\nD_002F4FA0 = $LC61\n"
+            ".globl D_002F4FB8\nD_002F4FB8 = $LC59\n"
+            ".globl D_002F4FD4\nD_002F4FD4 = $LC60\n"
+            ".globl D_002F4FF4\nD_002F4FF4 = $LC19\n"
+            ".globl D_002F4FFC\nD_002F4FFC = $LC25\n"
+            ".globl D_002F5010\nD_002F5010 = $LC26\n"
+            ".globl D_002F5020\nD_002F5020 = $LC63\n"
+            ".globl D_002F5068\nD_002F5068 = $LC62\n"
+            ".globl D_002F507C\nD_002F507C = $LC67\n"
+            ".globl D_002F5094\nD_002F5094 = $LC66\n"
+            ".globl D_002F50B8\nD_002F50B8 = $LC65\n"
+            ".globl D_002F50F8\nD_002F50F8 = $LC64\n"
+            ".globl D_002F510C\nD_002F510C = $LC68\n"
+            ".globl D_002F5124\nD_002F5124 = $LC69\n"
+            ".globl D_002F52F8\nD_002F52F8 = $LC79\n"
+            ".globl D_002F5610\nD_002F5610 = $LC35\n"
+            ".globl D_002F5618\nD_002F5618 = $LC87\n"
+            ".globl D_002F562C\nD_002F562C = $LC88\n"
+            ".globl D_002F5680\nD_002F5680 = $LC89\n"
+            ".globl D_002F5688\nD_002F5688 = $LC90\n"
+            ".globl D_002F5698\nD_002F5698 = $LC96\n"
+            ".globl D_002F56D4\nD_002F56D4 = $LC97\n"
+            ".globl D_002F5704\nD_002F5704 = $LC74\n"
+            ".globl D_002F5824\nD_002F5824 = $LC80\n"
+            ".globl D_002F5828\nD_002F5828 = $LC98\n"
+            ".globl D_002F5850\nD_002F5850 = $LC100\n"
+            ".globl D_002F5884\nD_002F5884 = $LC99\n"
+            ".globl D_002F58BC\nD_002F58BC = $LC40\n"
+            ".globl D_002F58C4\nD_002F58C4 = $LC39\n"
+            ".globl D_002F58D0\nD_002F58D0 = $LC36\n"
+            ".globl D_002F58E4\nD_002F58E4 = $LC101\n"
+            ".globl D_002F58F0\nD_002F58F0 = $LC103\n"
+            ".globl D_002F5918\nD_002F5918 = $LC102\n"
+            ".globl D_002F5958\nD_002F5958 = $LC75\n"
+            ".globl D_002F5964\nD_002F5964 = $LC104\n"
             ".globl D_002F5980\nD_002F5980 = $LC15\n"
             ".globl D_002F599C\nD_002F599C = $LC17\n"
             ".globl D_002F59C0\nD_002F59C0 = $LC16\n"
-            ".globl D_002F59E4\nD_002F59E4 = $LC98\n"
-            ".globl D_002F59E8\nD_002F59E8 = $LC99\n"
-            ".globl D_002F5C2C\nD_002F5C2C = $LC22\n"
-            ".globl D_002F5C34\nD_002F5C34 = $LC23\n"
-            ".globl D_002F5C38\nD_002F5C38 = $LC24\n"
-            ".globl D_002F5C3C\nD_002F5C3C = $LC25\n"
-            ".globl D_002F5CA8\nD_002F5CA8 = $LC37\n"
-            ".globl D_002F5D34\nD_002F5D34 = $LC45\n"
-            ".globl D_002F5D4C\nD_002F5D4C = $LC48\n"
-            ".globl D_002F5D74\nD_002F5D74 = $LC51\n"
-            ".globl D_002F5D9C\nD_002F5D9C = $LC72\n"
-            ".globl D_002F5DA0\nD_002F5DA0 = $LC71\n"
-            ".globl D_002F5DDC\nD_002F5DDC = $LC70\n"
-            ".globl D_002F5DE0\nD_002F5DE0 = $LC75\n"
-            ".globl D_002F5E00\nD_002F5E00 = $LC76\n"
-            ".globl D_002F5E20\nD_002F5E20 = $LC77\n"
-            ".globl D_002F5FD4\nD_002F5FD4 = $LC87\n"
-            ".globl D_002F6024\nD_002F6024 = $LC85\n"
-            ".globl D_002F6054\nD_002F6054 = $LC86\n"
-            ".globl D_002F6090\nD_002F6090 = $LC84\n"
-            ".globl D_002F60CC\nD_002F60CC = $LC88\n"
+            ".globl D_002F59E4\nD_002F59E4 = $LC105\n"
+            ".globl D_002F59E8\nD_002F59E8 = $LC106\n"
+            ".globl D_002F5C2C\nD_002F5C2C = $LC23\n"
+            ".globl D_002F5C34\nD_002F5C34 = $LC24\n"
+            ".globl D_002F5C38\nD_002F5C38 = $LC28\n"
+            ".globl D_002F5C3C\nD_002F5C3C = $LC29\n"
+            ".globl D_002F5C54\nD_002F5C54 = $LC27\n"
+            ".globl D_002F5CA8\nD_002F5CA8 = $LC41\n"
+            ".globl D_002F5D34\nD_002F5D34 = $LC46\n"
+            ".globl D_002F5D4C\nD_002F5D4C = $LC49\n"
+            ".globl D_002F5D74\nD_002F5D74 = $LC52\n"
+            ".globl D_002F5D9C\nD_002F5D9C = $LC73\n"
+            ".globl D_002F5DA0\nD_002F5DA0 = $LC72\n"
+            ".globl D_002F5DDC\nD_002F5DDC = $LC71\n"
+            ".globl D_002F5DE0\nD_002F5DE0 = $LC76\n"
+            ".globl D_002F5E00\nD_002F5E00 = $LC77\n"
+            ".globl D_002F5E20\nD_002F5E20 = $LC78\n"
+            ".globl D_002F5E54\nD_002F5E54 = $LC81\n"
+            ".globl D_002F5E5C\nD_002F5E5C = $LC82\n"
+            ".globl D_002F5E68\nD_002F5E68 = $LC83\n"
+            ".globl D_002F5E74\nD_002F5E74 = $LC84\n"
+            ".globl D_002F5E80\nD_002F5E80 = $LC86\n"
+            ".globl D_002F5EA4\nD_002F5EA4 = $LC85\n"
+            ".globl D_002F5FD4\nD_002F5FD4 = $LC94\n"
+            ".globl D_002F6024\nD_002F6024 = $LC92\n"
+            ".globl D_002F6054\nD_002F6054 = $LC93\n"
+            ".globl D_002F6090\nD_002F6090 = $LC91\n"
+            ".globl D_002F60CC\nD_002F60CC = $LC95\n"
             ".globl D_002F60E4\nD_002F60E4 = $LC14\n"
-            ".globl D_002F6190\nD_002F6190 = $LC102\n"
-            ".globl D_002F61AC\nD_002F61AC = $LC27\n"
-            ".globl D_002F61B8\nD_002F61B8 = $LC29\n"
-            ".globl D_002F61C4\nD_002F61C4 = $LC30\n"
-            ".globl D_002F61D0\nD_002F61D0 = $LC28\n"
-            ".globl D_002F61D8\nD_002F61D8 = $LC26\n"
-            ".globl D_002F61F4\nD_002F61F4 = $LC39\n"
-            ".globl D_002F6218\nD_002F6218 = $LC40\n"
-            ".globl D_002F6238\nD_002F6238 = $LC44\n"
-            ".globl D_002F6254\nD_002F6254 = $LC38\n"
-            ".globl D_002F6278\nD_002F6278 = $LC49\n"
-            ".globl D_002F627C\nD_002F627C = $LC50\n"
-            ".globl D_002F6300\nD_002F6300 = $LC69\n"
-            ".globl D_002F4DC4\nD_002F4DC4 = $LC46 + 4\n"
-            ".globl D_002F513C\nD_002F513C = $LC68 + 24\n"
-            ".globl D_002F51C8\nD_002F51C8 = $LC68 + 164\n"
-            ".globl D_002F5714\nD_002F5714 = $LC73 + 16\n"
-            ".globl D_002F5CC8\nD_002F5CC8 = $LC37 + 32\n"
+            ".globl D_002F6190\nD_002F6190 = $LC109\n"
+            ".globl D_002F61AC\nD_002F61AC = $LC31\n"
+            ".globl D_002F61B8\nD_002F61B8 = $LC33\n"
+            ".globl D_002F61C4\nD_002F61C4 = $LC34\n"
+            ".globl D_002F61D0\nD_002F61D0 = $LC32\n"
+            ".globl D_002F61D8\nD_002F61D8 = $LC30\n"
+            ".globl D_002F61F4\nD_002F61F4 = $LC43\n"
+            ".globl D_002F6218\nD_002F6218 = $LC44\n"
+            ".globl D_002F6238\nD_002F6238 = $LC45\n"
+            ".globl D_002F6254\nD_002F6254 = $LC42\n"
+            ".globl D_002F6278\nD_002F6278 = $LC50\n"
+            ".globl D_002F627C\nD_002F627C = $LC51\n"
+            ".globl D_002F6300\nD_002F6300 = $LC70\n"
+            ".globl D_002F4DC4\nD_002F4DC4 = $LC47 + 4\n"
+            ".globl D_002F513C\nD_002F513C = $LC69 + 24\n"
+            ".globl D_002F51C8\nD_002F51C8 = $LC69 + 164\n"
+            ".globl D_002F5714\nD_002F5714 = $LC74 + 16\n"
+            ".globl D_002F5A1C\nD_002F5A1C = $LC106 + 52\n"
+            ".globl D_002F5C90\nD_002F5C90 = $LC27 + 60\n"
+            ".globl D_002F5CC8\nD_002F5CC8 = $LC41 + 32\n"
+            ".globl D_002F5EBC\nD_002F5EBC = $LC85 + 24\n"
             ".globl D_002F6118\nD_002F6118 = $LC14 + 52\n"
-            ".globl D_002F6280\nD_002F6280 = $LC50 + 4\n"
-            ".globl D_002F631C\nD_002F631C = $LC69 + 28\n");
+            ".globl D_002F6280\nD_002F6280 = $LC51 + 4\n"
+            ".globl D_002F631C\nD_002F631C = $LC70 + 28\n");
 }

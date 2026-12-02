@@ -1,28 +1,14 @@
 /* Objects/dictobject.c: Python 2.4.1's Objects/dictobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    dict statistics: MAXFREEDICTS 0 with free_dicts a PyDictObject ** (= NULL), static int num_max_allocs,
    num_max_freeDicts, num_current_allocs, current_tables_byte_size = 0 (DWARF), counted in PyDict_New/dict_dealloc
    (and the table bytes in dictresize/PyDict_Clear/dict_dealloc), printed by PyDictExt_PrintFreeLists().
    Blank lines keep the DWARF line numbers (__LINE__).  dict_popitem: not reproduced (asm). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1039,6 +1025,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1325,7 +1327,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1864,7 +1866,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1928,7 +1930,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1939,9 +1941,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1986,11 +1988,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -2005,10 +2007,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2030,10 +2032,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3572,9 +3574,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef PyDictEntry dictentry;
 typedef PyDictObject dictobject;
@@ -3583,20 +3585,20 @@ extern PyObject *dummy;
 
 static dictentry *
 lookdict_string(dictobject *mp, PyObject *key, long hash);
-static PyDictObject **free_dicts__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyDictObject **free_dicts;
-static int num_free_dicts__data __attribute__((section(".discard.data"), used)) = 0;
+static PyDictObject **free_dicts__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern int num_free_dicts;
+static int num_free_dicts__data __attribute__((section(".discard.data"), used)) = 0;
 
 
-static int num_max_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_max_allocs __asm__("num_max_allocs_42CDE8");
-static int num_max_freeDicts__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_max_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_max_freeDicts;
-static int num_current_allocs__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_max_freeDicts__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_current_allocs __asm__("num_current_allocs_42CDF0");
-static int current_tables_byte_size__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_current_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int current_tables_byte_size;
+static int current_tables_byte_size__data __attribute__((section(".discard.data"), used)) = 0;
 
 void PyDictExt_PrintFreeLists(void)
 {
@@ -4315,12 +4317,12 @@ dict_ass_sub(dictobject *mp, PyObject *v, PyObject *w)
                 return PyDict_SetItem((PyObject *)mp, v, w);
 }
 
+extern PyMappingMethods dict_as_mapping;
 static PyMappingMethods dict_as_mapping__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)dict_length,
         (binaryfunc)dict_subscript,
         (objobjargproc)dict_ass_sub,
 };
-extern PyMappingMethods dict_as_mapping;
 
 static PyObject *
 dict_keys(register dictobject *mp)
@@ -5039,15 +5041,9 @@ dict_pop(dictobject *mp, PyObject *args)
         if ( --(old_key)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(old_key))))->tp_dealloc)((PyObject *)((PyObject *)(old_key))));
         return old_value;
 }
-static PyObject *
-dict_popitem(dictobject *mp);
-static PyObject *
-dict_popitem__c(dictobject *mp) __attribute__((section(".discard.text")));
-static void dict_popitem__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-dict_popitem__c(dictobject *mp)
+dict_popitem(dictobject *mp)
 {
         int i = 0;
         dictentry *ep;
@@ -5093,11 +5089,6 @@ dict_popitem__c(dictobject *mp)
         mp->ma_table[0].me_hash = i + 1;
         return res;
 }
-static void dict_popitem__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dict_popitem);
-}
-
 
 static int
 dict_traverse(PyObject *op, visitproc visit, void *arg)
@@ -5275,6 +5266,7 @@ PyDict_Contains(PyObject *op, PyObject *key)
 }
 
 
+extern PySequenceMethods dict_as_sequence;
 static PySequenceMethods dict_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         0,
         0,
@@ -5287,7 +5279,6 @@ static PySequenceMethods dict_as_sequence__data __attribute__((section(".discard
         0,
         0,
 };
-extern PySequenceMethods dict_as_sequence;
 
 static PyObject *
 dict_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
@@ -5330,6 +5321,7 @@ dict_iter(dictobject *dict)
 
 static char dictionary_doc__data[] __attribute__((section(".discard.data"), used)) = "dict() -> new empty dictionary.\n" "dict(mapping) -> new dictionary initialized from a mapping object's\n" "    (key, value) pairs.\n" "dict(seq) -> new dictionary initialized as if via:\n" "    d = {}\n" "    for k, v in seq:\n" "        d[k] = v\n" "dict(**kwargs) -> new dictionary initialized with the name=value pairs\n" "    in the keyword argument list.  For example:  dict(one=1, two=2)";
 extern char dictionary_doc[sizeof dictionary_doc__data / sizeof dictionary_doc__data[0]];
+extern PyTypeObject PyDict_Type;
 static PyTypeObject PyDict_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5373,7 +5365,6 @@ static PyTypeObject PyDict_Type__data __attribute__((section(".discard.data"), u
         dict_new,
         PyObject_GC_Del,
 };
-extern PyTypeObject PyDict_Type;
 
 
 
@@ -5467,11 +5458,11 @@ dictiter_len(dictiterobject *di)
         return 0;
 }
 
+extern PySequenceMethods dictiter_as_sequence;
 static PySequenceMethods dictiter_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)dictiter_len,
         0,
 };
-extern PySequenceMethods dictiter_as_sequence;
 
 static PyObject *dictiter_iternextkey(dictiterobject *di)
 {
@@ -5512,6 +5503,7 @@ fail:
         return ((void *)0);
 }
 
+extern PyTypeObject PyDictIterKey_Type;
 static PyTypeObject PyDictIterKey_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5543,7 +5535,6 @@ static PyTypeObject PyDictIterKey_Type__data __attribute__((section(".discard.da
         PyObject_SelfIter,
         (iternextfunc)dictiter_iternextkey,
 };
-extern PyTypeObject PyDictIterKey_Type;
 
 static PyObject *dictiter_iternextvalue(dictiterobject *di)
 {
@@ -5584,6 +5575,7 @@ fail:
         return ((void *)0);
 }
 
+extern PyTypeObject PyDictIterValue_Type;
 static PyTypeObject PyDictIterValue_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5615,7 +5607,6 @@ static PyTypeObject PyDictIterValue_Type__data __attribute__((section(".discard.
         PyObject_SelfIter,
         (iternextfunc)dictiter_iternextvalue,
 };
-extern PyTypeObject PyDictIterValue_Type;
 
 static PyObject *dictiter_iternextitem(dictiterobject *di)
 {
@@ -5670,6 +5661,7 @@ fail:
         return ((void *)0);
 }
 
+extern PyTypeObject PyDictIterItem_Type;
 static PyTypeObject PyDictIterItem_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -5701,13 +5693,6 @@ static PyTypeObject PyDictIterItem_Type__data __attribute__((section(".discard.d
         PyObject_SelfIter,
         (iternextfunc)dictiter_iternextitem,
 };
-extern PyTypeObject PyDictIterItem_Type;
-
-void Objects_dictobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_dictobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(dict_popitem__asm), "i"(dict_popitem__c));
-}
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
@@ -5735,6 +5720,7 @@ static void hotpixel_asm_names(void)
             ".globl dict_new\n"
             ".globl dict_nohash\n"
             ".globl dict_pop\n"
+            ".globl dict_popitem\n"
             ".globl dict_print\n"
             ".globl dict_repr\n"
             ".globl dict_richcompare\n"

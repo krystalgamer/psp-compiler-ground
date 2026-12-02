@@ -3,7 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
    the C functions through the asm label, else cc1 would emit them again */
 extern char D_0030043C__s[] __asm__("D_0030043C");
@@ -4261,17 +4261,9 @@ static int validate_node(node *tree);
 static int validate_class(node *tree); static int validate_node(node *tree);
 static int validate_parameters(node *tree); static int validate_suite(node *tree);
 static int validate_testlist(node *tree); static int validate_varargslist(node *tree);
-static int
-validate_varargslist__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_varargslist__asm(void) __attribute__((section(".discard.asm")));
-
 static int validate_fpdef(node *tree); static int validate_fplist(node *tree);
 static int validate_stmt(node *tree); static int validate_simple_stmt(node *tree);
 static int validate_expr_stmt(node *tree); static int validate_power(node *tree);
-static int
-validate_power__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_power__asm(void) __attribute__((section(".discard.asm")));
-
 static int validate_print_stmt(node *tree); static int validate_del_stmt(node *tree);
 static int validate_return_stmt(node *tree); static int validate_list_iter(node *tree);
 static int validate_raise_stmt(node *tree); static int validate_import_stmt(node *tree);
@@ -4280,38 +4272,18 @@ static int validate_global_stmt(node *tree); static int validate_list_if(node *t
 static int validate_assert_stmt(node *tree); static int validate_list_for(node *tree);
 static int validate_exec_stmt(node *tree); static int validate_compound_stmt(node *tree);
 static int validate_while(node *tree); static int validate_for(node *tree);
-static int validate_try(node *tree);
-static int
-validate_try__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_try__asm(void) __attribute__((section(".discard.asm")));
- static int validate_except_clause(node *tree);
+static int validate_try(node *tree); static int validate_except_clause(node *tree);
 static int validate_test(node *tree); static int validate_and_test(node *tree);
 static int validate_not_test(node *tree); static int validate_comparison(node *tree);
 static int validate_comp_op(node *tree); static int validate_expr(node *tree);
 static int validate_xor_expr(node *tree); static int validate_and_expr(node *tree);
 static int validate_shift_expr(node *tree); static int validate_arith_expr(node *tree);
-static int
-validate_arith_expr__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_arith_expr__asm(void) __attribute__((section(".discard.asm")));
-
-static int validate_term(node *tree);
-static int
-validate_term__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_term__asm(void) __attribute__((section(".discard.asm")));
- static int validate_factor(node *tree);
-static int
-validate_factor__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_factor__asm(void) __attribute__((section(".discard.asm")));
-
+static int validate_term(node *tree); static int validate_factor(node *tree);
 static int validate_atom(node *tree); static int validate_lambdef(node *tree);
 static int validate_trailer(node *tree); static int validate_subscript(node *tree);
 static int validate_subscriptlist(node *tree); static int validate_sliceop(node *tree);
 static int validate_exprlist(node *tree); static int validate_dictmaker(node *tree);
-static int validate_arglist(node *tree);
-static int
-validate_arglist__c(node *tree) __attribute__((section(".discard.text")));
-static void validate_arglist__asm(void) __attribute__((section(".discard.asm")));
- static int validate_argument(node *tree);
+static int validate_arglist(node *tree); static int validate_argument(node *tree);
 static int validate_listmaker(node *tree); static int validate_yield_stmt(node *tree);
 static int validate_testlist1(node *tree); static int validate_gen_for(node *tree);
 static int validate_gen_iter(node *tree); static int validate_gen_if(node *tree);
@@ -4565,7 +4537,7 @@ validate_varargslist_trailer(node *tree, int start)
     return res;
 }
 static int
-validate_varargslist__c(node *tree)
+validate_varargslist(node *tree)
 {
     int nch = ((tree)->n_nchildren);
     int res = validate_ntype(tree, 263) && (nch != 0);
@@ -4661,13 +4633,6 @@ validate_varargslist__c(node *tree)
     }
     return res;
 }
-static void validate_varargslist__asm_mark(void);
-static void validate_varargslist__asm(void)
-{
-    validate_varargslist__asm_mark();
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_varargslist);
-}
-
 
 
 
@@ -5363,7 +5328,7 @@ validate_for(node *tree)
 
 
 static int
-validate_try__c(node *tree)
+validate_try(node *tree)
 {
     int nch = ((tree)->n_nchildren);
     int pos = 3;
@@ -5416,13 +5381,6 @@ validate_try__c(node *tree)
     }
     return (res);
 }
-static void validate_try__asm_mark(void);
-static void validate_try__asm(void)
-{
-    validate_try__asm_mark();
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_try);
-}
-
 
 
 static int
@@ -5644,20 +5602,15 @@ validate_shift_expr(node *tree)
 
 
 static int
-validate_arith_expr__c(node *tree)
+validate_arith_expr(node *tree)
 {
     return (validate_ntype(tree, 307)
             && validate_chain_two_ops(tree, validate_term, 14, 15));
 }
-static void validate_arith_expr__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_arith_expr);
-}
-
 
 
 static int
-validate_term__c(node *tree)
+validate_term(node *tree)
 {
     int pos = 1;
     int nch = ((tree)->n_nchildren);
@@ -5674,13 +5627,6 @@ validate_term__c(node *tree)
 
     return (res);
 }
-static void validate_term__asm_mark(void);
-static void validate_term__asm(void)
-{
-    validate_term__asm_mark();
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_term);
-}
-
 
 
 
@@ -5688,7 +5634,7 @@ static void validate_term__asm(void)
 
 
 static int
-validate_factor__c(node *tree)
+validate_factor(node *tree)
 {
     int nch = ((tree)->n_nchildren);
     int res = (validate_ntype(tree, 309)
@@ -5698,16 +5644,9 @@ validate_factor__c(node *tree)
                         || ((((&(tree)->n_child[0]))->n_type) == 32))
                     && validate_factor((&(tree)->n_child[1])))
                    || ((nch == 1)
-                       && validate_power__c((&(tree)->n_child[0])))));
+                       && validate_power((&(tree)->n_child[0])))));
     return (res);
 }
-static void validate_factor__asm_mark(void);
-static void validate_factor__asm(void)
-{
-    validate_factor__asm_mark();
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_factor);
-}
-
 
 
 
@@ -5715,7 +5654,7 @@ static void validate_factor__asm(void)
 
 
 static int
-validate_power__c(node *tree)
+validate_power(node *tree)
 {
     int pos = 1;
     int nch = ((tree)->n_nchildren);
@@ -5735,13 +5674,6 @@ validate_power__c(node *tree)
     }
     return (res);
 }
-static void validate_power__asm_mark(void);
-static void validate_power__asm(void)
-{
-    validate_power__asm_mark();
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_power);
-}
-
 
 
 static int
@@ -5966,7 +5898,7 @@ validate_lambdef(node *tree)
 
 
 static int
-validate_arglist__c(node *tree)
+validate_arglist(node *tree)
 {
     int nch = ((tree)->n_nchildren);
     int i = 0;
@@ -6041,13 +5973,6 @@ validate_arglist__c(node *tree)
     }
     return (ok);
 }
-static void validate_arglist__asm_mark(void);
-static void validate_arglist__asm(void)
-{
-    validate_arglist__asm_mark();
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_arglist);
-}
-
 
 
 
@@ -6518,41 +6443,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", initpar
 
 
 
-static void validate_arglist__asm_mark(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(validate_argument), "i"(validate_test));
-}
-
-static void validate_factor__asm_mark(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(validate_atom), "i"(validate_trailer));
-}
-
-static void validate_power__asm_mark(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(validate_atom), "i"(validate_trailer));
-}
-
-static void validate_term__asm_mark(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(validate_atom), "i"(validate_trailer));
-}
-
-static void validate_try__asm_mark(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(validate_except_clause), "i"(validate_simple_stmt), "i"(validate_small_stmt));
-}
-
-static void validate_varargslist__asm_mark(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(validate_fpdef), "i"(validate_test));
-}
-
 void Modules_parsermodule__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules_parsermodule__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22 %23 %24 %25 %26 %27 %28 %29" : : "i"(validate_and_expr), "i"(validate_and_test), "i"(validate_arglist__asm), "i"(validate_arglist__c), "i"(validate_arith_expr__asm), "i"(validate_arith_expr__c), "i"(validate_atom), "i"(validate_comp_op), "i"(validate_comparison), "i"(validate_compound_stmt), "i"(validate_expr), "i"(validate_exprlist), "i"(validate_factor__asm), "i"(validate_factor__c), "i"(validate_import_as_name), "i"(validate_not_test), "i"(validate_power__asm), "i"(validate_power__c), "i"(validate_print_stmt), "i"(validate_repeating_list), "i"(validate_shift_expr), "i"(validate_simple_stmt), "i"(validate_small_stmt), "i"(validate_suite), "i"(validate_term__asm), "i"(validate_term__c), "i"(validate_test), "i"(validate_trailer), "i"(validate_try__asm), "i"(validate_try__c));
-    __asm__ volatile ("# %0 %1 %2" : : "i"(validate_varargslist__asm), "i"(validate_varargslist__c), "i"(validate_xor_expr));
+    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22 %23 %24" : : "i"(validate_and_expr), "i"(validate_and_test), "i"(validate_arglist), "i"(validate_atom), "i"(validate_comp_op), "i"(validate_comparison), "i"(validate_compound_stmt), "i"(validate_expr), "i"(validate_exprlist), "i"(validate_factor), "i"(validate_import_as_name), "i"(validate_not_test), "i"(validate_power), "i"(validate_print_stmt), "i"(validate_repeating_list), "i"(validate_shift_expr), "i"(validate_simple_stmt), "i"(validate_small_stmt), "i"(validate_suite), "i"(validate_term), "i"(validate_test), "i"(validate_trailer), "i"(validate_try), "i"(validate_varargslist), "i"(validate_xor_expr));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -6578,7 +6472,9 @@ static void hotpixel_asm_names(void)
             ".globl parser_tuple2st\n"
             ".globl validate_and_expr\n"
             ".globl validate_and_test\n"
+            ".globl validate_arglist\n"
             ".globl validate_argument\n"
+            ".globl validate_arith_expr\n"
             ".globl validate_atom\n"
             ".globl validate_comp_op\n"
             ".globl validate_comparison\n"
@@ -6589,6 +6485,7 @@ static void hotpixel_asm_names(void)
             ".globl validate_expr\n"
             ".globl validate_expr_tree\n"
             ".globl validate_exprlist\n"
+            ".globl validate_factor\n"
             ".globl validate_file_input\n"
             ".globl validate_fpdef\n"
             ".globl validate_fplist\n"
@@ -6600,6 +6497,7 @@ static void hotpixel_asm_names(void)
             ".globl validate_list_iter\n"
             ".globl validate_listmaker\n"
             ".globl validate_not_test\n"
+            ".globl validate_power\n"
             ".globl validate_print_stmt\n"
             ".globl validate_repeating_list\n"
             ".globl validate_shift_expr\n"
@@ -6609,9 +6507,12 @@ static void hotpixel_asm_names(void)
             ".globl validate_subscript\n"
             ".globl validate_subscriptlist\n"
             ".globl validate_suite\n"
+            ".globl validate_term\n"
             ".globl validate_test\n"
             ".globl validate_testlist_gexp\n"
             ".globl validate_trailer\n"
+            ".globl validate_try\n"
+            ".globl validate_varargslist\n"
             ".globl validate_xor_expr\n"
             ".globl D_002FFEB4\nD_002FFEB4 = $LC1\n"
             ".globl D_002FFEC0\nD_002FFEC0 = $LC2\n"

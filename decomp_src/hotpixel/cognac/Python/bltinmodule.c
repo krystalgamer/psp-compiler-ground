@@ -1,28 +1,11 @@
 /* Python/bltinmodule.c: Python 2.4.1's Python/bltinmodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
-   builtin_eval/builtin_input: the `while (*str == ' ' || *str == '\t') str++;` loops are written in a non-rotated
-   form (STAND-IN, see the comment there).
-   builtin_raw_input: asm (zslide's copy was inlinable, i.e. deferred: <= 30 statements; upstream's has 36). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+   builtin_raw_input: asm (zslide's copy was inlinable, i.e. deferred: <= 30 statements; upstream's has 89 tree statements). */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1039,6 +1022,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2010,8 +2009,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3589,8 +3588,8 @@ int PyNode_AddChild(node *n, int type,
                                       char *str, int lineno);
 void PyNode_Free(node *n);
 void PyNode_ListTree(node *);
-static const char *Py_FileSystemDefaultEncoding__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern const char *Py_FileSystemDefaultEncoding;
+static const char *Py_FileSystemDefaultEncoding__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 
 
 
@@ -4043,8 +4042,8 @@ builtin_eval(PyObject *self, PyObject *args)
 
         if (PyString_AsStringAndSize(cmd, &str, ((void *)0)))
                 return ((void *)0);
-        for (;;) { if (*str == ' ' || *str == '\t') str++; else break; }
-
+        while (*str == ' ' || *str == '\t')
+                str++;
 
         (void)PyEval_MergeCompilerFlags(&cf);
         result = PyRun_StringFlags(str, 258, globals, locals, &cf);
@@ -4497,10 +4496,6 @@ extern char hex_doc[sizeof hex_doc__data / sizeof hex_doc__data[0]];
 
 
 static PyObject *builtin_raw_input(PyObject *, PyObject *);
-static PyObject *
-builtin_raw_input__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void builtin_raw_input__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
 builtin_input(PyObject *self, PyObject *args)
@@ -4516,8 +4511,8 @@ builtin_input(PyObject *self, PyObject *args)
                 return line;
         if (!PyArg_Parse(line, "s;embedded '\\0' in input line", &str))
                 return ((void *)0);
-        for (;;) { if (*str == ' ' || *str == '\t') str++; else break; }
-
+        while (*str == ' ' || *str == '\t')
+                        str++;
         globals = PyEval_GetGlobals();
         locals = PyEval_GetLocals();
         if (PyDict_GetItemString(globals, "__builtins__") == ((void *)0)) {
@@ -5043,7 +5038,7 @@ builtin_range(PyObject *self, PyObject *args)
 static char range_doc__data[] __attribute__((section(".discard.data"), used)) = "range([start,] stop[, step]) -> list of integers\n\nReturn a list containing an arithmetic progression of integers.\nrange(i, j) returns [i, i+1, i+2, ..., j-1]; start (!) defaults to 0.\nWhen step is given, it specifies the increment (or decrement).\nFor example, range(4) returns [0, 1, 2, 3].  The end point is omitted!\nThese are exactly the valid indices for a list of 4 elements.";
 extern char range_doc[sizeof range_doc__data / sizeof range_doc__data[0]] __asm__("range_doc_3F352C");
 static PyObject *
-builtin_raw_input__c(PyObject *self, PyObject *args)
+builtin_raw_input(PyObject *self, PyObject *args)
 {
         PyObject *v = ((void *)0);
         PyObject *fin = PySys_GetObject("stdin");
@@ -5116,11 +5111,6 @@ builtin_raw_input__c(PyObject *self, PyObject *args)
         }
         return PyFile_GetLine(fin, -1);
 }
-static void builtin_raw_input__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/bltinmodule", builtin_raw_input);
-}
-
 
 static char raw_input_doc__data[] __attribute__((section(".discard.data"), used)) = "raw_input([prompt]) -> string\n\nRead a string from standard input.  The trailing newline is stripped.\nIf the user hits EOF (Unix: Ctl-D, Windows: Ctl-Z+Return), raise EOFError.\nOn Unix, GNU readline is used if enabled.  The prompt string, if given,\nis printed without a trailing newline before reading.";
 extern char raw_input_doc[sizeof raw_input_doc__data / sizeof raw_input_doc__data[0]];
@@ -5928,12 +5918,6 @@ Fail_1:
         return ((void *)0);
 }
 
-void Python_bltinmodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_bltinmodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(builtin_raw_input__asm), "i"(builtin_raw_input__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -5973,6 +5957,7 @@ static void hotpixel_asm_names(void)
             ".globl builtin_ord\n"
             ".globl builtin_pow\n"
             ".globl builtin_range\n"
+            ".globl builtin_raw_input\n"
             ".globl builtin_reduce\n"
             ".globl builtin_reload\n"
             ".globl builtin_repr\n"
@@ -5989,96 +5974,96 @@ static void hotpixel_asm_names(void)
             ".globl get_len_of_range_longs\n"
             ".globl handle_range_longs\n"
             ".globl min_max\n"
-            ".globl D_00306610\nD_00306610 = $LC49\n"
-            ".globl D_0030661C\nD_0030661C = $LC50\n"
-            ".globl D_00306620\nD_00306620 = $LC51\n"
-            ".globl D_00306624\nD_00306624 = $LC52\n"
-            ".globl D_0030662C\nD_0030662C = $LC58\n"
-            ".globl D_00306638\nD_00306638 = $LC59\n"
+            ".globl D_00306610\nD_00306610 = $LC48\n"
+            ".globl D_0030661C\nD_0030661C = $LC49\n"
+            ".globl D_00306620\nD_00306620 = $LC50\n"
+            ".globl D_00306624\nD_00306624 = $LC51\n"
+            ".globl D_0030662C\nD_0030662C = $LC57\n"
+            ".globl D_00306638\nD_00306638 = $LC58\n"
             ".globl D_0030663C\nD_0030663C = $LC0\n"
-            ".globl D_00306644\nD_00306644 = $LC60\n"
-            ".globl D_00306650\nD_00306650 = $LC61\n"
-            ".globl D_00306654\nD_00306654 = $LC62\n"
-            ".globl D_0030665C\nD_0030665C = $LC63\n"
-            ".globl D_00306664\nD_00306664 = $LC64\n"
-            ".globl D_0030666C\nD_0030666C = $LC65\n"
-            ".globl D_00306670\nD_00306670 = $LC66\n"
+            ".globl D_00306644\nD_00306644 = $LC59\n"
+            ".globl D_00306650\nD_00306650 = $LC60\n"
+            ".globl D_00306654\nD_00306654 = $LC61\n"
+            ".globl D_0030665C\nD_0030665C = $LC62\n"
+            ".globl D_00306664\nD_00306664 = $LC63\n"
+            ".globl D_0030666C\nD_0030666C = $LC64\n"
+            ".globl D_00306670\nD_00306670 = $LC65\n"
             ".globl D_00306678\nD_00306678 = $LC7\n"
-            ".globl D_00306680\nD_00306680 = $LC67\n"
+            ".globl D_00306680\nD_00306680 = $LC66\n"
             ".globl D_0030668C\nD_0030668C = $LC3\n"
             ".globl D_00306694\nD_00306694 = $LC19\n"
-            ".globl D_0030669C\nD_0030669C = $LC68\n"
+            ".globl D_0030669C\nD_0030669C = $LC67\n"
             ".globl D_003066A4\nD_003066A4 = $LC21\n"
-            ".globl D_003066AC\nD_003066AC = $LC69\n"
-            ".globl D_003066B4\nD_003066B4 = $LC70\n"
-            ".globl D_003066B8\nD_003066B8 = $LC71\n"
-            ".globl D_003066BC\nD_003066BC = $LC72\n"
-            ".globl D_003066C4\nD_003066C4 = $LC73\n"
-            ".globl D_003066CC\nD_003066CC = $LC74\n"
-            ".globl D_003066D8\nD_003066D8 = $LC75\n"
-            ".globl D_003066E4\nD_003066E4 = $LC76\n"
-            ".globl D_003066EC\nD_003066EC = $LC77\n"
-            ".globl D_003066F0\nD_003066F0 = $LC78\n"
-            ".globl D_003066F8\nD_003066F8 = $LC79\n"
-            ".globl D_003066FC\nD_003066FC = $LC26\n"
-            ".globl D_00306700\nD_00306700 = $LC25\n"
-            ".globl D_00306704\nD_00306704 = $LC80\n"
-            ".globl D_00306708\nD_00306708 = $LC81\n"
-            ".globl D_0030670C\nD_0030670C = $LC82\n"
-            ".globl D_00306710\nD_00306710 = $LC30\n"
-            ".globl D_00306718\nD_00306718 = $LC83\n"
-            ".globl D_00306724\nD_00306724 = $LC46\n"
-            ".globl D_0030672C\nD_0030672C = $LC84\n"
-            ".globl D_00306734\nD_00306734 = $LC85\n"
-            ".globl D_0030673C\nD_0030673C = $LC86\n"
-            ".globl D_00306744\nD_00306744 = $LC87\n"
-            ".globl D_0030674C\nD_0030674C = $LC88\n"
-            ".globl D_00306754\nD_00306754 = $LC55\n"
-            ".globl D_00306758\nD_00306758 = $LC89\n"
-            ".globl D_00306760\nD_00306760 = $LC90\n"
-            ".globl D_00306768\nD_00306768 = $LC91\n"
-            ".globl D_0030676C\nD_0030676C = $LC92\n"
-            ".globl D_00306778\nD_00306778 = $LC93\n"
-            ".globl D_00306780\nD_00306780 = $LC94\n"
-            ".globl D_0030678C\nD_0030678C = $LC95\n"
-            ".globl D_0030679C\nD_0030679C = $LC96\n"
-            ".globl D_003067A4\nD_003067A4 = $LC97\n"
-            ".globl D_003067AC\nD_003067AC = $LC98\n"
-            ".globl D_003067B8\nD_003067B8 = $LC99\n"
-            ".globl D_003067C0\nD_003067C0 = $LC100\n"
-            ".globl D_003067C8\nD_003067C8 = $LC101\n"
-            ".globl D_003067D4\nD_003067D4 = $LC102\n"
-            ".globl D_003067DC\nD_003067DC = $LC103\n"
-            ".globl D_003067E4\nD_003067E4 = $LC104\n"
-            ".globl D_003067F0\nD_003067F0 = $LC105\n"
-            ".globl D_003067F8\nD_003067F8 = $LC106\n"
-            ".globl D_00306804\nD_00306804 = $LC107\n"
-            ".globl D_00306810\nD_00306810 = $LC108\n"
-            ".globl D_00306814\nD_00306814 = $LC109\n"
-            ".globl D_0030681C\nD_0030681C = $LC110\n"
-            ".globl D_00306824\nD_00306824 = $LC111\n"
-            ".globl D_0030682C\nD_0030682C = $LC112\n"
-            ".globl D_00306838\nD_00306838 = $LC113\n"
-            ".globl D_0030683C\nD_0030683C = $LC114\n"
-            ".globl D_00306844\nD_00306844 = $LC115\n"
-            ".globl D_00306854\nD_00306854 = $LC116\n"
-            ".globl D_00306858\nD_00306858 = $LC117\n"
-            ".globl D_00306860\nD_00306860 = $LC118\n"
-            ".globl D_00306868\nD_00306868 = $LC119\n"
-            ".globl D_00306870\nD_00306870 = $LC120\n"
-            ".globl D_00306878\nD_00306878 = $LC121\n"
-            ".globl D_00306880\nD_00306880 = $LC122\n"
-            ".globl D_00306888\nD_00306888 = $LC123\n"
-            ".globl D_00306890\nD_00306890 = $LC124\n"
-            ".globl D_0030689C\nD_0030689C = $LC125\n"
-            ".globl D_003068BC\nD_003068BC = $LC126\n"
-            ".globl D_003068FC\nD_003068FC = $LC127\n"
-            ".globl D_00306944\nD_00306944 = $LC128\n"
+            ".globl D_003066AC\nD_003066AC = $LC68\n"
+            ".globl D_003066B4\nD_003066B4 = $LC69\n"
+            ".globl D_003066B8\nD_003066B8 = $LC70\n"
+            ".globl D_003066BC\nD_003066BC = $LC71\n"
+            ".globl D_003066C4\nD_003066C4 = $LC72\n"
+            ".globl D_003066CC\nD_003066CC = $LC73\n"
+            ".globl D_003066D8\nD_003066D8 = $LC74\n"
+            ".globl D_003066E4\nD_003066E4 = $LC75\n"
+            ".globl D_003066EC\nD_003066EC = $LC76\n"
+            ".globl D_003066F0\nD_003066F0 = $LC77\n"
+            ".globl D_003066F8\nD_003066F8 = $LC78\n"
+            ".globl D_003066FC\nD_003066FC = $LC25\n"
+            ".globl D_00306700\nD_00306700 = $LC24\n"
+            ".globl D_00306704\nD_00306704 = $LC79\n"
+            ".globl D_00306708\nD_00306708 = $LC80\n"
+            ".globl D_0030670C\nD_0030670C = $LC81\n"
+            ".globl D_00306710\nD_00306710 = $LC29\n"
+            ".globl D_00306718\nD_00306718 = $LC82\n"
+            ".globl D_00306724\nD_00306724 = $LC45\n"
+            ".globl D_0030672C\nD_0030672C = $LC83\n"
+            ".globl D_00306734\nD_00306734 = $LC84\n"
+            ".globl D_0030673C\nD_0030673C = $LC85\n"
+            ".globl D_00306744\nD_00306744 = $LC86\n"
+            ".globl D_0030674C\nD_0030674C = $LC87\n"
+            ".globl D_00306754\nD_00306754 = $LC54\n"
+            ".globl D_00306758\nD_00306758 = $LC88\n"
+            ".globl D_00306760\nD_00306760 = $LC89\n"
+            ".globl D_00306768\nD_00306768 = $LC90\n"
+            ".globl D_0030676C\nD_0030676C = $LC91\n"
+            ".globl D_00306778\nD_00306778 = $LC92\n"
+            ".globl D_00306780\nD_00306780 = $LC93\n"
+            ".globl D_0030678C\nD_0030678C = $LC94\n"
+            ".globl D_0030679C\nD_0030679C = $LC95\n"
+            ".globl D_003067A4\nD_003067A4 = $LC96\n"
+            ".globl D_003067AC\nD_003067AC = $LC97\n"
+            ".globl D_003067B8\nD_003067B8 = $LC98\n"
+            ".globl D_003067C0\nD_003067C0 = $LC99\n"
+            ".globl D_003067C8\nD_003067C8 = $LC100\n"
+            ".globl D_003067D4\nD_003067D4 = $LC101\n"
+            ".globl D_003067DC\nD_003067DC = $LC102\n"
+            ".globl D_003067E4\nD_003067E4 = $LC103\n"
+            ".globl D_003067F0\nD_003067F0 = $LC104\n"
+            ".globl D_003067F8\nD_003067F8 = $LC105\n"
+            ".globl D_00306804\nD_00306804 = $LC106\n"
+            ".globl D_00306810\nD_00306810 = $LC107\n"
+            ".globl D_00306814\nD_00306814 = $LC108\n"
+            ".globl D_0030681C\nD_0030681C = $LC109\n"
+            ".globl D_00306824\nD_00306824 = $LC110\n"
+            ".globl D_0030682C\nD_0030682C = $LC111\n"
+            ".globl D_00306838\nD_00306838 = $LC112\n"
+            ".globl D_0030683C\nD_0030683C = $LC113\n"
+            ".globl D_00306844\nD_00306844 = $LC114\n"
+            ".globl D_00306854\nD_00306854 = $LC115\n"
+            ".globl D_00306858\nD_00306858 = $LC116\n"
+            ".globl D_00306860\nD_00306860 = $LC117\n"
+            ".globl D_00306868\nD_00306868 = $LC118\n"
+            ".globl D_00306870\nD_00306870 = $LC119\n"
+            ".globl D_00306878\nD_00306878 = $LC120\n"
+            ".globl D_00306880\nD_00306880 = $LC121\n"
+            ".globl D_00306888\nD_00306888 = $LC122\n"
+            ".globl D_00306890\nD_00306890 = $LC123\n"
+            ".globl D_0030689C\nD_0030689C = $LC124\n"
+            ".globl D_003068BC\nD_003068BC = $LC125\n"
+            ".globl D_003068FC\nD_003068FC = $LC126\n"
+            ".globl D_00306944\nD_00306944 = $LC127\n"
             ".globl D_00306958\nD_00306958 = $LC2\n"
             ".globl D_00306984\nD_00306984 = $LC1\n"
-            ".globl D_003069B0\nD_003069B0 = $LC129\n"
-            ".globl D_003069B8\nD_003069B8 = $LC130\n"
-            ".globl D_003069D4\nD_003069D4 = $LC131\n"
+            ".globl D_003069B0\nD_003069B0 = $LC128\n"
+            ".globl D_003069B8\nD_003069B8 = $LC129\n"
+            ".globl D_003069D4\nD_003069D4 = $LC130\n"
             ".globl D_003069E0\nD_003069E0 = $LC4\n"
             ".globl D_003069F0\nD_003069F0 = $LC6\n"
             ".globl D_003069F8\nD_003069F8 = $LC10\n"
@@ -6096,45 +6081,45 @@ static void hotpixel_asm_names(void)
             ".globl D_00306B88\nD_00306B88 = $LC20\n"
             ".globl D_00306BB4\nD_00306BB4 = $LC22\n"
             ".globl D_00306BE0\nD_00306BE0 = $LC23\n"
-            ".globl D_00306C04\nD_00306C04 = $LC132\n"
-            ".globl D_00306C30\nD_00306C30 = $LC133\n"
-            ".globl D_00306C5C\nD_00306C5C = $LC38\n"
-            ".globl D_00306C64\nD_00306C64 = $LC39\n"
-            ".globl D_00306C6C\nD_00306C6C = $LC40\n"
-            ".globl D_00306C78\nD_00306C78 = $LC43\n"
-            ".globl D_00306C7C\nD_00306C7C = $LC44\n"
-            ".globl D_00306C80\nD_00306C80 = $LC45\n"
-            ".globl D_00306C9C\nD_00306C9C = $LC42\n"
-            ".globl D_00306CBC\nD_00306CBC = $LC41\n"
-            ".globl D_00306CD8\nD_00306CD8 = $LC24\n"
+            ".globl D_00306C04\nD_00306C04 = $LC131\n"
+            ".globl D_00306C30\nD_00306C30 = $LC132\n"
+            ".globl D_00306C5C\nD_00306C5C = $LC37\n"
+            ".globl D_00306C64\nD_00306C64 = $LC38\n"
+            ".globl D_00306C6C\nD_00306C6C = $LC39\n"
+            ".globl D_00306C78\nD_00306C78 = $LC42\n"
+            ".globl D_00306C7C\nD_00306C7C = $LC43\n"
+            ".globl D_00306C80\nD_00306C80 = $LC44\n"
+            ".globl D_00306C9C\nD_00306C9C = $LC41\n"
+            ".globl D_00306CBC\nD_00306CBC = $LC40\n"
+            ".globl D_00306CD8\nD_00306CD8 = $LC133\n"
             ".globl D_00306CF8\nD_00306CF8 = $LC134\n"
             ".globl D_00306D04\nD_00306D04 = $LC135\n"
             ".globl D_00306D24\nD_00306D24 = $LC136\n"
             ".globl D_00306D44\nD_00306D44 = $LC137\n"
             ".globl D_00306D70\nD_00306D70 = $LC138\n"
-            ".globl D_00306D9C\nD_00306D9C = $LC29\n"
-            ".globl D_00306DD8\nD_00306DD8 = $LC28\n"
-            ".globl D_00306E0C\nD_00306E0C = $LC37\n"
-            ".globl D_00306E34\nD_00306E34 = $LC35\n"
-            ".globl D_00306E58\nD_00306E58 = $LC34\n"
-            ".globl D_00306E80\nD_00306E80 = $LC36\n"
-            ".globl D_00306EA8\nD_00306EA8 = $LC48\n"
-            ".globl D_00306EDC\nD_00306EDC = $LC47\n"
+            ".globl D_00306D9C\nD_00306D9C = $LC28\n"
+            ".globl D_00306DD8\nD_00306DD8 = $LC27\n"
+            ".globl D_00306E0C\nD_00306E0C = $LC36\n"
+            ".globl D_00306E34\nD_00306E34 = $LC34\n"
+            ".globl D_00306E58\nD_00306E58 = $LC33\n"
+            ".globl D_00306E80\nD_00306E80 = $LC35\n"
+            ".globl D_00306EA8\nD_00306EA8 = $LC47\n"
+            ".globl D_00306EDC\nD_00306EDC = $LC46\n"
             ".globl D_00306F04\nD_00306F04 = $LC139\n"
-            ".globl D_00306F10\nD_00306F10 = $LC53\n"
-            ".globl D_00306F20\nD_00306F20 = $LC54\n"
+            ".globl D_00306F10\nD_00306F10 = $LC52\n"
+            ".globl D_00306F20\nD_00306F20 = $LC53\n"
             ".globl D_00306F28\nD_00306F28 = $LC144\n"
             ".globl D_00306F34\nD_00306F34 = $LC143\n"
             ".globl D_00306F48\nD_00306F48 = $LC145\n"
-            ".globl D_00306F78\nD_00306F78 = $LC56\n"
-            ".globl D_00306FAC\nD_00306FAC = $LC57\n"
-            ".globl D_00306FD4\nD_00306FD4 = $LC27\n"
-            ".globl D_00306FF4\nD_00306FF4 = $LC33\n"
-            ".globl D_00307024\nD_00307024 = $LC32\n"
-            ".globl D_00307054\nD_00307054 = $LC31\n"
-            ".globl D_00307088\nD_00307088 = $LC31 + 52\n"
-            ".globl D_00307090\nD_00307090 = $LC31 + 60\n"
-            ".globl D_00307094\nD_00307094 = $LC31 + 64\n"
-            ".globl D_00307098\nD_00307098 = $LC31 + 68\n"
-            ".globl D_0030709C\nD_0030709C = $LC31 + 72\n");
+            ".globl D_00306F78\nD_00306F78 = $LC55\n"
+            ".globl D_00306FAC\nD_00306FAC = $LC56\n"
+            ".globl D_00306FD4\nD_00306FD4 = $LC26\n"
+            ".globl D_00306FF4\nD_00306FF4 = $LC32\n"
+            ".globl D_00307024\nD_00307024 = $LC31\n"
+            ".globl D_00307054\nD_00307054 = $LC30\n"
+            ".globl D_00307088\nD_00307088 = $LC30 + 52\n"
+            ".globl D_00307090\nD_00307090 = $LC30 + 60\n"
+            ".globl D_00307094\nD_00307094 = $LC30 + 64\n"
+            ".globl D_00307098\nD_00307098 = $LC30 + 68\n"
+            ".globl D_0030709C\nD_0030709C = $LC30 + 72\n");
 }

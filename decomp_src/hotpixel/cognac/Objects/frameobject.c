@@ -1,27 +1,13 @@
 /* Objects/frameobject.c: Python 2.4.1's Objects/frameobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    frame statistics: MAXFREELIST 0, static int num_max_allocs, num_max_freeFrames, num_current_allocs = 0
    (DWARF), counted in PyFrame_New/frame_dealloc, printed by PyFrameExt_PrintFreeLists().  frame_setlineno: not
    reproduced (asm). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1038,6 +1024,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1324,7 +1326,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1863,7 +1865,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1927,7 +1929,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1938,9 +1940,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1985,11 +1987,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -2004,10 +2006,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2029,10 +2031,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3571,9 +3573,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef struct {
     int b_type;
@@ -3696,13 +3698,7 @@ frame_getlineno(PyFrameObject *f, void *closure)
         return PyInt_FromLong(lineno);
 }
 static int
-frame_setlineno(PyFrameObject *f, PyObject* p_new_lineno);
-static int
-frame_setlineno__c(PyFrameObject *f, PyObject* p_new_lineno) __attribute__((section(".discard.text")));
-static void frame_setlineno__asm(void) __attribute__((section(".discard.asm")));
-
-static int
-frame_setlineno__c(PyFrameObject *f, PyObject* p_new_lineno)
+frame_setlineno(PyFrameObject *f, PyObject* p_new_lineno)
 {
         int new_lineno = 0;
         int new_lasti = 0;
@@ -3916,11 +3912,6 @@ frame_setlineno__c(PyFrameObject *f, PyObject* p_new_lineno)
         f->f_lasti = new_lasti;
         return 0;
 }
-static void frame_setlineno__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/frameobject", frame_setlineno);
-}
-
 
 static PyObject *
 frame_gettrace(PyFrameObject *f, void *closure)
@@ -3961,21 +3952,21 @@ static PyGetSetDef frame_getsetlist__data[] __attribute__((section(".discard.dat
         {0}
 };
 extern PyGetSetDef frame_getsetlist[sizeof frame_getsetlist__data / sizeof frame_getsetlist__data[0]];
-static PyFrameObject *free_list__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyFrameObject *free_list __asm__("free_list_42F0A0");
-static int numfree__data __attribute__((section(".discard.data"), used)) = 0;
+static PyFrameObject *free_list__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern int numfree;
+static int numfree__data __attribute__((section(".discard.data"), used)) = 0;
 
 
 
 
 
-static int num_max_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_max_allocs __asm__("num_max_allocs_42F0A8");
-static int num_max_freeFrames__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_max_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_max_freeFrames;
-static int num_current_allocs__data __attribute__((section(".discard.data"), used)) = 0;
+static int num_max_freeFrames__data __attribute__((section(".discard.data"), used)) = 0;
 extern int num_current_allocs __asm__("num_current_allocs_42F0B0");
+static int num_current_allocs__data __attribute__((section(".discard.data"), used)) = 0;
 
 void PyFrameExt_PrintFreeLists(void)
 {
@@ -4113,6 +4104,7 @@ frame_clear(PyFrameObject *f)
 }
 
 
+extern PyTypeObject PyFrame_Type;
 static PyTypeObject PyFrame_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -4148,7 +4140,6 @@ static PyTypeObject PyFrame_Type__data __attribute__((section(".discard.data"), 
         0,
         0,
 };
-extern PyTypeObject PyFrame_Type;
 
 extern PyObject *builtin_object;
 
@@ -4447,12 +4438,6 @@ PyFrame_Fini(void)
         builtin_object = ((void *)0);
 }
 
-void Objects_frameobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_frameobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(frame_setlineno__asm), "i"(frame_setlineno__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4464,6 +4449,7 @@ static void hotpixel_asm_names(void)
             ".globl frame_getlineno\n"
             ".globl frame_getlocals\n"
             ".globl frame_gettrace\n"
+            ".globl frame_setlineno\n"
             ".globl frame_settrace\n"
             ".globl frame_traverse\n"
             ".globl D_003059F4\nD_003059F4 = $LC0\n"

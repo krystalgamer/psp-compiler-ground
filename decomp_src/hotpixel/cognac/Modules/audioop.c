@@ -1,24 +1,11 @@
 /* Modules/audioop.c: Python 2.4.1's Modules/audioop.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
+/* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
+   audioop_ratecv: asm with its rodata (its float constant pool). */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -2022,8 +2009,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3591,6 +3578,7 @@ int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef int Py_Int32;
 typedef unsigned int Py_UInt32;
 static unsigned char st_linear_to_ulaw(int sample);
+extern int ulaw_table[256];
 static int ulaw_table__data[256] __attribute__((section(".discard.data"), used)) = {
         -32124, -31100, -30076, -29052, -28028, -27004, -25980, -24956,
         -23932, -22908, -21884, -20860, -19836, -18812, -17788, -16764,
@@ -3624,7 +3612,6 @@ static int ulaw_table__data[256] __attribute__((section(".discard.data"), used))
         244, 228, 212, 196, 180, 164, 148, 132,
         120, 112, 104, 96, 88, 80, 72, 64,
         56, 48, 40, 32, 24, 16, 8, 0 };
-extern int ulaw_table[256];
 
 
 
@@ -3672,12 +3659,13 @@ st_linear_to_ulaw(int sample)
 
 
 
+extern int indexTable[16];
 static int indexTable__data[16] __attribute__((section(".discard.data"), used)) = {
         -1, -1, -1, -1, 2, 4, 6, 8,
         -1, -1, -1, -1, 2, 4, 6, 8,
 };
-extern int indexTable[16];
 
+extern int stepsizeTable[89];
 static int stepsizeTable__data[89] __attribute__((section(".discard.data"), used)) = {
         7, 8, 9, 10, 11, 12, 13, 14, 16, 17,
         19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
@@ -3689,7 +3677,6 @@ static int stepsizeTable__data[89] __attribute__((section(".discard.data"), used
         5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
         15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767
 };
-extern int stepsizeTable[89];
 
 
 
@@ -4412,27 +4399,186 @@ gcd(int a, int b)
         }
         return a;
 }
+
 static PyObject *
-audioop_ratecv(PyObject *self, PyObject *args);
-static void audioop_ratecv__asm(void) __attribute__((section(".discard.asm")));
-
-static void audioop_ratecv__asm(void)
+audioop_ratecv(PyObject *self, PyObject *args)
 {
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF650);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF664);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF690);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF69C);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF6A0);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF6A8);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF6CC);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF6E4);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF6FC);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF71C);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF74C);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", D_002FF774);
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/audioop", audioop_ratecv);
-}
+        char *cp, *ncp;
+        int len, size, nchannels, inrate, outrate, weightA, weightB;
+        int chan, d, *prev_i, *cur_i, cur_o;
+        PyObject *state, *samps, *str, *rv = ((void *)0);
+        int bytes_per_frame;
 
+        weightA = 1;
+        weightB = 0;
+        if (!PyArg_ParseTuple(args, "s#iiiiO|ii:ratecv", &cp, &len, &size, &nchannels,
+                              &inrate, &outrate, &state, &weightA, &weightB))
+                return ((void *)0);
+        if (size != 1 && size != 2 && size != 4) {
+                PyErr_SetString(AudioopError, "Size should be 1, 2 or 4");
+                return ((void *)0);
+        }
+        if (nchannels < 1) {
+                PyErr_SetString(AudioopError, "# of channels should be >= 1");
+                return ((void *)0);
+        }
+        bytes_per_frame = size * nchannels;
+        if (bytes_per_frame / nchannels != size) {
+
+
+
+                PyErr_SetString(PyExc_OverflowError,
+                                "width * nchannels too big for a C int");
+                return ((void *)0);
+        }
+        if (weightA < 1 || weightB < 0) {
+                PyErr_SetString(AudioopError,
+                        "weightA should be >= 1, weightB should be >= 0");
+                return ((void *)0);
+        }
+        if (len % bytes_per_frame != 0) {
+                PyErr_SetString(AudioopError, "not a whole number of frames");
+                return ((void *)0);
+        }
+        if (inrate <= 0 || outrate <= 0) {
+                PyErr_SetString(AudioopError, "sampling rate not > 0");
+                return ((void *)0);
+        }
+
+        d = gcd(inrate, outrate);
+        inrate /= d;
+        outrate /= d;
+
+        prev_i = (int *) malloc(nchannels * sizeof(int));
+        cur_i = (int *) malloc(nchannels * sizeof(int));
+        if (prev_i == ((void *)0) || cur_i == ((void *)0)) {
+                (void) PyErr_NoMemory();
+                goto exit;
+        }
+
+        len /= bytes_per_frame;
+
+        if (state == (&_Py_NoneStruct)) {
+                d = -outrate;
+                for (chan = 0; chan < nchannels; chan++)
+                        prev_i[chan] = cur_i[chan] = 0;
+        }
+        else {
+                if (!PyArg_ParseTuple(state,
+                                "iO!;audioop.ratecv: illegal state argument",
+                                &d, &PyTuple_Type, &samps))
+                        goto exit;
+                if (PyTuple_Size(samps) != nchannels) {
+                        PyErr_SetString(AudioopError,
+                                        "illegal state argument");
+                        goto exit;
+                }
+                for (chan = 0; chan < nchannels; chan++) {
+                        if (!PyArg_ParseTuple(PyTuple_GetItem(samps, chan),
+                                              "ii:ratecv",&prev_i[chan],&cur_i[chan]))
+                                goto exit;
+                }
+        }
+
+
+        {
+
+
+
+
+
+                int ceiling;
+                int nbytes;
+                int q = len / inrate;
+
+
+
+
+
+
+                ceiling = (q+1) * outrate;
+                nbytes = ceiling * bytes_per_frame;
+
+                if (q+1 < 0 ||
+                    ceiling / outrate != q+1 ||
+                    nbytes / bytes_per_frame != ceiling)
+                        str = ((void *)0);
+                else
+                        str = PyString_FromStringAndSize(((void *)0), nbytes);
+
+                if (str == ((void *)0)) {
+                        PyErr_SetString(PyExc_MemoryError,
+                                "not enough memory for output buffer");
+                        goto exit;
+                }
+        }
+        ncp = PyString_AsString(str);
+
+        for (;;) {
+                while (d < 0) {
+                        if (len == 0) {
+                                samps = PyTuple_New(nchannels);
+                                for (chan = 0; chan < nchannels; chan++)
+                                        PyTuple_SetItem(samps, chan,
+                                                Py_BuildValue("(ii)",
+                                                              prev_i[chan],
+                                                              cur_i[chan]));
+                                if (PyErr_Occurred())
+                                        goto exit;
+                                len = ncp - PyString_AsString(str);
+                                if (len == 0) {
+
+                                        rv = PyString_FromStringAndSize("", 0);
+                                        if ( --(str)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(str))))->tp_dealloc)((PyObject *)((PyObject *)(str))));
+                                        str = rv;
+                                } else if (_PyString_Resize(&str, len) < 0)
+                                        goto exit;
+                                rv = Py_BuildValue("(O(iO))", str, d, samps);
+                                if ( --(samps)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(samps))))->tp_dealloc)((PyObject *)((PyObject *)(samps))));
+                                if ( --(str)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(str))))->tp_dealloc)((PyObject *)((PyObject *)(str))));
+                                goto exit;
+                        }
+                        for (chan = 0; chan < nchannels; chan++) {
+                                prev_i[chan] = cur_i[chan];
+                                if (size == 1)
+                                    cur_i[chan] = ((int)*((signed char *)(cp+0))) << 8;
+                                else if (size == 2)
+                                    cur_i[chan] = (int)*((short *)(cp+0));
+                                else if (size == 4)
+                                    cur_i[chan] = ((int)*((Py_Int32 *)(cp+0))) >> 16;
+                                cp += size;
+
+                                cur_i[chan] =
+                                        (weightA * cur_i[chan] +
+                                         weightB * prev_i[chan]) /
+                                        (weightA + weightB);
+                        }
+                        len--;
+                        d += outrate;
+                }
+                while (d >= 0) {
+                        for (chan = 0; chan < nchannels; chan++) {
+                                cur_o = (prev_i[chan] * d +
+                                         cur_i[chan] * (outrate - d)) /
+                                        outrate;
+                                if (size == 1)
+                                    *((signed char *)(ncp+0)) = (signed char)(cur_o >> 8);
+                                else if (size == 2)
+                                    *((short *)(ncp+0)) = (short)(cur_o);
+                                else if (size == 4)
+                                    *((Py_Int32 *)(ncp+0)) = (Py_Int32)(cur_o<<16);
+                                ncp += size;
+                        }
+                        d -= inrate;
+                }
+        }
+  exit:
+        if (prev_i != ((void *)0))
+                free(prev_i);
+        if (cur_i != ((void *)0))
+                free(cur_i);
+        return rv;
+}
 
 static PyObject *
 audioop_lin2ulaw(PyObject *self, PyObject *args)
@@ -4730,12 +4876,6 @@ initaudioop(void)
              PyDict_SetItemString(d,"error",AudioopError);
 }
 
-void Modules_audioop__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_audioop__keep(void)
-{
-    __asm__ volatile ("# %0" : : "i"(audioop_ratecv__asm));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4758,39 +4898,40 @@ static void hotpixel_asm_names(void)
             ".globl audioop_maxpp\n"
             ".globl audioop_minmax\n"
             ".globl audioop_mul\n"
+            ".globl audioop_ratecv\n"
             ".globl audioop_reverse\n"
             ".globl audioop_rms\n"
             ".globl audioop_tomono\n"
             ".globl audioop_tostereo\n"
             ".globl audioop_ulaw2lin\n"
-            ".globl D_002FF468\nD_002FF468 = $LC24\n"
-            ".globl D_002FF46C\nD_002FF46C = $LC25\n"
-            ".globl D_002FF474\nD_002FF474 = $LC26\n"
-            ".globl D_002FF478\nD_002FF478 = $LC27\n"
-            ".globl D_002FF480\nD_002FF480 = $LC28\n"
-            ".globl D_002FF488\nD_002FF488 = $LC29\n"
-            ".globl D_002FF48C\nD_002FF48C = $LC30\n"
-            ".globl D_002FF494\nD_002FF494 = $LC31\n"
-            ".globl D_002FF49C\nD_002FF49C = $LC32\n"
-            ".globl D_002FF4A8\nD_002FF4A8 = $LC33\n"
-            ".globl D_002FF4B0\nD_002FF4B0 = $LC34\n"
-            ".globl D_002FF4B4\nD_002FF4B4 = $LC35\n"
-            ".globl D_002FF4B8\nD_002FF4B8 = $LC36\n"
-            ".globl D_002FF4C0\nD_002FF4C0 = $LC37\n"
-            ".globl D_002FF4CC\nD_002FF4CC = $LC38\n"
-            ".globl D_002FF4D8\nD_002FF4D8 = $LC39\n"
-            ".globl D_002FF4E0\nD_002FF4E0 = $LC40\n"
-            ".globl D_002FF4EC\nD_002FF4EC = $LC41\n"
-            ".globl D_002FF4F8\nD_002FF4F8 = $LC42\n"
-            ".globl D_002FF500\nD_002FF500 = $LC43\n"
-            ".globl D_002FF50C\nD_002FF50C = $LC44\n"
-            ".globl D_002FF518\nD_002FF518 = $LC45\n"
-            ".globl D_002FF520\nD_002FF520 = $LC46\n"
-            ".globl D_002FF528\nD_002FF528 = $LC49\n"
-            ".globl D_002FF530\nD_002FF530 = $LC50\n"
-            ".globl D_002FF540\nD_002FF540 = $LC51\n"
+            ".globl D_002FF468\nD_002FF468 = $LC36\n"
+            ".globl D_002FF46C\nD_002FF46C = $LC37\n"
+            ".globl D_002FF474\nD_002FF474 = $LC38\n"
+            ".globl D_002FF478\nD_002FF478 = $LC39\n"
+            ".globl D_002FF480\nD_002FF480 = $LC40\n"
+            ".globl D_002FF488\nD_002FF488 = $LC41\n"
+            ".globl D_002FF48C\nD_002FF48C = $LC42\n"
+            ".globl D_002FF494\nD_002FF494 = $LC43\n"
+            ".globl D_002FF49C\nD_002FF49C = $LC44\n"
+            ".globl D_002FF4A8\nD_002FF4A8 = $LC45\n"
+            ".globl D_002FF4B0\nD_002FF4B0 = $LC46\n"
+            ".globl D_002FF4B4\nD_002FF4B4 = $LC47\n"
+            ".globl D_002FF4B8\nD_002FF4B8 = $LC48\n"
+            ".globl D_002FF4C0\nD_002FF4C0 = $LC49\n"
+            ".globl D_002FF4CC\nD_002FF4CC = $LC50\n"
+            ".globl D_002FF4D8\nD_002FF4D8 = $LC51\n"
+            ".globl D_002FF4E0\nD_002FF4E0 = $LC52\n"
+            ".globl D_002FF4EC\nD_002FF4EC = $LC53\n"
+            ".globl D_002FF4F8\nD_002FF4F8 = $LC54\n"
+            ".globl D_002FF500\nD_002FF500 = $LC55\n"
+            ".globl D_002FF50C\nD_002FF50C = $LC56\n"
+            ".globl D_002FF518\nD_002FF518 = $LC57\n"
+            ".globl D_002FF520\nD_002FF520 = $LC58\n"
+            ".globl D_002FF528\nD_002FF528 = $LC61\n"
+            ".globl D_002FF530\nD_002FF530 = $LC62\n"
+            ".globl D_002FF540\nD_002FF540 = $LC63\n"
             ".globl D_002FF548\nD_002FF548 = $LC21\n"
-            ".globl D_002FF550\nD_002FF550 = $LC47\n"
+            ".globl D_002FF550\nD_002FF550 = $LC59\n"
             ".globl D_002FF564\nD_002FF564 = $LC1\n"
             ".globl D_002FF580\nD_002FF580 = $LC0\n"
             ".globl D_002FF588\nD_002FF588 = $LC2\n"
@@ -4798,21 +4939,33 @@ static void hotpixel_asm_names(void)
             ".globl D_002FF598\nD_002FF598 = $LC4\n"
             ".globl D_002FF5B8\nD_002FF5B8 = $LC6\n"
             ".globl D_002FF5C0\nD_002FF5C0 = $LC5\n"
-            ".globl D_002FF5E0\nD_002FF5E0 = $LC48\n"
+            ".globl D_002FF5E0\nD_002FF5E0 = $LC60\n"
             ".globl D_002FF5FC\nD_002FF5FC = $LC7\n"
             ".globl D_002FF61C\nD_002FF61C = $LC8\n"
             ".globl D_002FF624\nD_002FF624 = $LC12\n"
             ".globl D_002FF62C\nD_002FF62C = $LC19\n"
             ".globl D_002FF634\nD_002FF634 = $LC20\n"
-            ".globl D_002FF794\nD_002FF794 = $LC22\n"
-            ".globl D_002FF79C\nD_002FF79C = $LC23\n"
-            ".globl D_002FF7A4\nD_002FF7A4 = $LC23 + 8\n"
-            ".globl D_002FF7A8\nD_002FF7A8 = $LC23 + 12\n"
-            ".globl D_002FF7AC\nD_002FF7AC = $LC23 + 16\n"
-            ".globl D_002FF7B0\nD_002FF7B0 = $LC23 + 20\n"
-            ".globl D_002FF7B4\nD_002FF7B4 = $LC23 + 24\n"
-            ".globl D_002FF7B8\nD_002FF7B8 = $LC23 + 28\n"
-            ".globl D_002FF7BC\nD_002FF7BC = $LC23 + 32\n"
-            ".globl D_002FF7C0\nD_002FF7C0 = $LC23 + 36\n"
-            ".globl D_002FF7C4\nD_002FF7C4 = $LC23 + 40\n");
+            ".globl D_002FF650\nD_002FF650 = $LC22\n"
+            ".globl D_002FF664\nD_002FF664 = $LC28\n"
+            ".globl D_002FF690\nD_002FF690 = $LC30\n"
+            ".globl D_002FF69C\nD_002FF69C = $LC32\n"
+            ".globl D_002FF6A0\nD_002FF6A0 = $LC33\n"
+            ".globl D_002FF6A8\nD_002FF6A8 = $LC31\n"
+            ".globl D_002FF6CC\nD_002FF6CC = $LC29\n"
+            ".globl D_002FF6E4\nD_002FF6E4 = $LC27\n"
+            ".globl D_002FF6FC\nD_002FF6FC = $LC26\n"
+            ".globl D_002FF71C\nD_002FF71C = $LC25\n"
+            ".globl D_002FF74C\nD_002FF74C = $LC24\n"
+            ".globl D_002FF774\nD_002FF774 = $LC23\n"
+            ".globl D_002FF794\nD_002FF794 = $LC34\n"
+            ".globl D_002FF79C\nD_002FF79C = $LC35\n"
+            ".globl D_002FF7A4\nD_002FF7A4 = $LC35 + 8\n"
+            ".globl D_002FF7A8\nD_002FF7A8 = $LC35 + 12\n"
+            ".globl D_002FF7AC\nD_002FF7AC = $LC35 + 16\n"
+            ".globl D_002FF7B0\nD_002FF7B0 = $LC35 + 20\n"
+            ".globl D_002FF7B4\nD_002FF7B4 = $LC35 + 24\n"
+            ".globl D_002FF7B8\nD_002FF7B8 = $LC35 + 28\n"
+            ".globl D_002FF7BC\nD_002FF7BC = $LC35 + 32\n"
+            ".globl D_002FF7C0\nD_002FF7C0 = $LC35 + 36\n"
+            ".globl D_002FF7C4\nD_002FF7C4 = $LC35 + 40\n");
 }

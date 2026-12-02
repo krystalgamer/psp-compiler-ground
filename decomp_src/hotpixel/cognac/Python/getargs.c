@@ -1,15 +1,11 @@
 /* Python/getargs.c: Python 2.4.1's Python/getargs.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    convertbuffer: asm with its rodata (its C copy is deferred once convertsimple is asm; the original outputs it at its definition). */
-/* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
-   the C functions through the asm label, else cc1 would emit them again */
-extern char D_002F6CA0__s[] __asm__("D_002F6CA0");
-extern char D_002F6FFC__s[] __asm__("D_002F6FFC");
 
 __asm__(".include \"include/labels.inc\"\n");
 /* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
@@ -18,6 +14,8 @@ __asm__(".include \"include/labels.inc\"\n");
 __asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
 #define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
+/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
+#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
 /* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
 #define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
@@ -2028,8 +2026,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3613,7 +3611,6 @@ static char *converttuple(PyObject *, char **, va_list *,
                           int *, char *, size_t, int, PyObject **);
 static char *convertsimple(PyObject *, char **, va_list *, char *,
                            size_t, PyObject **);
-
 static int convertbuffer(PyObject *, void **p, char **);
 
 
@@ -3926,7 +3923,7 @@ converttuple(PyObject *arg, char **p_format, va_list *p_va, int *levels,
                               toplevel ? "expected %d arguments, not %.50s" :
                                       "must be %d-item sequence, not %.50s",
                               n,
-                              arg == (&_Py_NoneStruct) ? ((char *)D_002F6CA0__s) : _PyExt_GetObjType((PyObject *)(arg))->tp_name);
+                              arg == (&_Py_NoneStruct) ? "None" : _PyExt_GetObjType((PyObject *)(arg))->tp_name);
                 return msgbuf;
         }
 
@@ -3992,7 +3989,7 @@ converterr(char *expected, PyObject *arg, char *msgbuf, size_t bufsize)
         ((void)0);
         PyOS_snprintf(msgbuf, bufsize,
                       "must be %.50s, not %.50s", expected,
-                      arg == (&_Py_NoneStruct) ? ((char *)D_002F6CA0__s) : _PyExt_GetObjType((PyObject *)(arg))->tp_name);
+                      arg == (&_Py_NoneStruct) ? "None" : _PyExt_GetObjType((PyObject *)(arg))->tp_name);
         return msgbuf;
 }
 
@@ -4010,52 +4007,619 @@ float_argument_error(PyObject *arg)
         else
                 return 0;
 }
-RO_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", convertsimple);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6CA0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6CA8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6CB4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6CD0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6CFC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D08);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D14);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D20);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D2C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D38);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D40);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D50);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D58);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D60);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D68);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D74);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6D98);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6DBC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6DD0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6DE0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6DF4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6E0C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6E30);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6E44);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6E68);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6E7C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6E88);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6EB8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6EC4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6EF0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6EFC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6F08);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6F14);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6F30);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6F4C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6F70);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6F98);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6FC4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6FD8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F6FFC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F7018);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F703C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", D_002F704C);
+static char *
+convertsimple(PyObject *arg, char **p_format, va_list *p_va, char *msgbuf,
+              size_t bufsize, PyObject **freelist)
+{
+        char *format = *p_format;
+        char c = *format++;
+
+        PyObject *uarg;
 
 
+        switch (c) {
+
+        case 'b': {
+                char *p = __builtin_va_arg(*p_va,char *);
+                long ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<b>", arg, msgbuf, bufsize);
+                ival = PyInt_AsLong(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<b>", arg, msgbuf, bufsize);
+                else if (ival < 0) {
+                        PyErr_SetString(PyExc_OverflowError,
+                        "unsigned byte integer is less than minimum");
+                        return converterr("integer<b>", arg, msgbuf, bufsize);
+                }
+                else if (ival > (127 * 2 + 1)) {
+                        PyErr_SetString(PyExc_OverflowError,
+                        "unsigned byte integer is greater than maximum");
+                        return converterr("integer<b>", arg, msgbuf, bufsize);
+                }
+                else
+                        *p = (unsigned char) ival;
+                break;
+        }
+
+        case 'B': {
+
+                char *p = __builtin_va_arg(*p_va,char *);
+                long ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<B>", arg, msgbuf, bufsize);
+                ival = PyInt_AsUnsignedLongMask(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<B>", arg, msgbuf, bufsize);
+                else
+                        *p = (unsigned char) ival;
+                break;
+        }
+
+        case 'h': {
+                short *p = __builtin_va_arg(*p_va,short *);
+                long ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<h>", arg, msgbuf, bufsize);
+                ival = PyInt_AsLong(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<h>", arg, msgbuf, bufsize);
+                else if (ival < (-32767 - 1)) {
+                        PyErr_SetString(PyExc_OverflowError,
+                        "signed short integer is less than minimum");
+                        return converterr("integer<h>", arg, msgbuf, bufsize);
+                }
+                else if (ival > 32767) {
+                        PyErr_SetString(PyExc_OverflowError,
+                        "signed short integer is greater than maximum");
+                        return converterr("integer<h>", arg, msgbuf, bufsize);
+                }
+                else
+                        *p = (short) ival;
+                break;
+        }
+
+        case 'H': {
+
+                unsigned short *p = __builtin_va_arg(*p_va,unsigned short *);
+                long ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<H>", arg, msgbuf, bufsize);
+                ival = PyInt_AsUnsignedLongMask(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<H>", arg, msgbuf, bufsize);
+                else
+                        *p = (unsigned short) ival;
+                break;
+        }
+
+        case 'i': {
+                int *p = __builtin_va_arg(*p_va,int *);
+                long ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<i>", arg, msgbuf, bufsize);
+                ival = PyInt_AsLong(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<i>", arg, msgbuf, bufsize);
+                else if (ival > 2147483647) {
+                        PyErr_SetString(PyExc_OverflowError,
+                                "signed integer is greater than maximum");
+                        return converterr("integer<i>", arg, msgbuf, bufsize);
+                }
+                else if (ival < (-2147483647 - 1)) {
+                        PyErr_SetString(PyExc_OverflowError,
+                                "signed integer is less than minimum");
+                        return converterr("integer<i>", arg, msgbuf, bufsize);
+                }
+                else
+                        *p = ival;
+                break;
+        }
+
+        case 'I': {
+
+                unsigned int *p = __builtin_va_arg(*p_va,unsigned int *);
+                unsigned int ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<I>", arg, msgbuf, bufsize);
+                ival = PyInt_AsUnsignedLongMask(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<I>", arg, msgbuf, bufsize);
+                else
+                        *p = ival;
+                break;
+        }
+
+        case 'l': {
+                long *p = __builtin_va_arg(*p_va,long *);
+                long ival;
+                if (float_argument_error(arg))
+                        return converterr("integer<l>", arg, msgbuf, bufsize);
+                ival = PyInt_AsLong(arg);
+                if (ival == -1 && PyErr_Occurred())
+                        return converterr("integer<l>", arg, msgbuf, bufsize);
+                else
+                        *p = ival;
+                break;
+        }
+
+        case 'k': {
+                unsigned long *p = __builtin_va_arg(*p_va,unsigned long *);
+                unsigned long ival;
+                if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyInt_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyInt_Type))))
+                        ival = PyInt_AsUnsignedLongMask(arg);
+                else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyLong_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyLong_Type))))
+                        ival = PyLong_AsUnsignedLongMask(arg);
+                else
+                        return converterr("integer<k>", arg, msgbuf, bufsize);
+                *p = ival;
+                break;
+        }
+
+
+        case 'L': {
+                long long *p = __builtin_va_arg(*p_va,long long *);
+                long long ival = PyLong_AsLongLong( arg );
+                if( ival == (long long)-1 && PyErr_Occurred() ) {
+                        return converterr("long<L>", arg, msgbuf, bufsize);
+                } else {
+                        *p = ival;
+                }
+                break;
+        }
+
+        case 'K': {
+                unsigned long long *p = __builtin_va_arg(*p_va,unsigned long long *);
+                unsigned long long ival;
+                if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyInt_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyInt_Type))))
+                        ival = PyInt_AsUnsignedLongMask(arg);
+                else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyLong_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyLong_Type))))
+                        ival = PyLong_AsUnsignedLongLongMask(arg);
+                else
+                        return converterr("integer<K>", arg, msgbuf, bufsize);
+                *p = ival;
+                break;
+        }
+
+
+        case 'f': {
+                float *p = __builtin_va_arg(*p_va,float *);
+                float dval = PyFloat_AsDouble(arg);
+                if (PyErr_Occurred())
+                        return converterr("float<f>", arg, msgbuf, bufsize);
+                else
+                        *p = (float) dval;
+                break;
+        }
+
+        case 'd': {
+                float *p = __builtin_va_arg(*p_va,float *);
+                float dval = PyFloat_AsDouble(arg);
+                if (PyErr_Occurred())
+                        return converterr("float<d>", arg, msgbuf, bufsize);
+                else
+                        *p = dval;
+                break;
+        }
+
+
+        case 'D': {
+                Py_complex *p = __builtin_va_arg(*p_va,Py_complex *);
+                Py_complex cval;
+                cval = PyComplex_AsCComplex(arg);
+                if (PyErr_Occurred())
+                        return converterr("complex<D>", arg, msgbuf, bufsize);
+                else
+                        *p = cval;
+                break;
+        }
+
+
+        case 'c': {
+                char *p = __builtin_va_arg(*p_va,char *);
+                if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type))) && PyString_Size(arg) == 1)
+                        *p = (((PyStringObject *)(arg))->ob_sval)[0];
+                else
+                        return converterr("char", arg, msgbuf, bufsize);
+                break;
+        }
+
+        case 's': {
+                if (*format == '#') {
+                        void **p = (void **)__builtin_va_arg(*p_va,char **);
+                        int *q = __builtin_va_arg(*p_va,int *);
+
+                        if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type)))) {
+                                *p = (((PyStringObject *)(arg))->ob_sval);
+                                *q = (((PyStringObject *)(arg))->ob_size);
+                        }
+
+                        else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type)))) {
+                                uarg = _PyUnicodeUCS2_AsDefaultEncodedString(arg, ((void *)0));
+                                if (uarg == ((void *)0))
+                                        return converterr("(unicode conversion error)",
+                                                          arg, msgbuf, bufsize);
+                                *p = (((PyStringObject *)(uarg))->ob_sval);
+                                *q = (((PyStringObject *)(uarg))->ob_size);
+                        }
+
+                        else {
+                                char *buf;
+                                int count = convertbuffer(arg, p, &buf);
+                                if (count < 0)
+                                        return converterr(buf, arg, msgbuf, bufsize);
+                                *q = count;
+                        }
+                        format++;
+                } else {
+                        char **p = __builtin_va_arg(*p_va,char **);
+
+                        if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type))))
+                                *p = (((PyStringObject *)(arg))->ob_sval);
+
+                        else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type)))) {
+                                uarg = _PyUnicodeUCS2_AsDefaultEncodedString(arg, ((void *)0));
+                                if (uarg == ((void *)0))
+                                        return converterr("(unicode conversion error)",
+                                                          arg, msgbuf, bufsize);
+                                *p = (((PyStringObject *)(uarg))->ob_sval);
+                        }
+
+                        else
+                                return converterr("string", arg, msgbuf, bufsize);
+                        if ((int)strlen(*p) != PyString_Size(arg))
+                                return converterr("string without null bytes",
+                                                  arg, msgbuf, bufsize);
+                }
+                break;
+        }
+
+        case 'z': {
+                if (*format == '#') {
+                        void **p = (void **)__builtin_va_arg(*p_va,char **);
+                        int *q = __builtin_va_arg(*p_va,int *);
+
+                        if (arg == (&_Py_NoneStruct)) {
+                                *p = 0;
+                                *q = 0;
+                        }
+                        else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type)))) {
+                                *p = (((PyStringObject *)(arg))->ob_sval);
+                                *q = (((PyStringObject *)(arg))->ob_size);
+                        }
+
+                        else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type)))) {
+                                uarg = _PyUnicodeUCS2_AsDefaultEncodedString(arg, ((void *)0));
+                                if (uarg == ((void *)0))
+                                        return converterr("(unicode conversion error)",
+                                                          arg, msgbuf, bufsize);
+                                *p = (((PyStringObject *)(uarg))->ob_sval);
+                                *q = (((PyStringObject *)(uarg))->ob_size);
+                        }
+
+                        else {
+                                char *buf;
+                                int count = convertbuffer(arg, p, &buf);
+                                if (count < 0)
+                                        return converterr(buf, arg, msgbuf, bufsize);
+                                *q = count;
+                        }
+                        format++;
+                } else {
+                        char **p = __builtin_va_arg(*p_va,char **);
+
+                        if (arg == (&_Py_NoneStruct))
+                                *p = 0;
+                        else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type))))
+                                *p = (((PyStringObject *)(arg))->ob_sval);
+
+                        else if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type)))) {
+                                uarg = _PyUnicodeUCS2_AsDefaultEncodedString(arg, ((void *)0));
+                                if (uarg == ((void *)0))
+                                        return converterr("(unicode conversion error)",
+                                                          arg, msgbuf, bufsize);
+                                *p = (((PyStringObject *)(uarg))->ob_sval);
+                        }
+
+                        else
+                                return converterr("string or None",
+                                                  arg, msgbuf, bufsize);
+                        if (*format == '#') {
+                                int *q = __builtin_va_arg(*p_va,int *);
+                                if (arg == (&_Py_NoneStruct))
+                                        *q = 0;
+                                else
+                                        *q = PyString_Size(arg);
+                                format++;
+                        }
+                        else if (*p != ((void *)0) &&
+                                 (int)strlen(*p) != PyString_Size(arg))
+                                return converterr(
+                                        "string without null bytes or None",
+                                        arg, msgbuf, bufsize);
+                }
+                break;
+        }
+
+        case 'e': {
+                char **buffer;
+                const char *encoding;
+                PyObject *s;
+                int size, recode_strings;
+
+
+                encoding = (const char *)__builtin_va_arg(*p_va,const char *);
+
+                if (encoding == ((void *)0))
+                        encoding = PyUnicodeUCS2_GetDefaultEncoding();
+
+
+
+
+
+
+                if (*format == 's')
+                        recode_strings = 1;
+                else if (*format == 't')
+                        recode_strings = 0;
+                else
+                        return converterr(
+                                "(unknown parser marker combination)",
+                                arg, msgbuf, bufsize);
+                buffer = (char **)__builtin_va_arg(*p_va,char **);
+                format++;
+                if (buffer == ((void *)0))
+                        return converterr("(buffer is NULL)",
+                                          arg, msgbuf, bufsize);
+
+
+                if (!recode_strings && (_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type)))) {
+                        s = arg;
+                        ( (s)->ob_refcnt++);
+                }
+                else {
+
+                        PyObject *u;
+
+
+                        u = PyUnicodeUCS2_FromObject(arg);
+                        if (u == ((void *)0))
+                                return converterr(
+                                        "string or unicode or text buffer",
+                                        arg, msgbuf, bufsize);
+
+
+                        s = PyUnicodeUCS2_AsEncodedString(u,
+                                                      encoding,
+                                                      ((void *)0));
+                        if ( --(u)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(u))))->tp_dealloc)((PyObject *)((PyObject *)(u))));
+                        if (s == ((void *)0))
+                                return converterr("(encoding failed)",
+                                                  arg, msgbuf, bufsize);
+                        if (!(_PyExt_GetObjType((PyObject *)((s))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((s))), (&PyString_Type)))) {
+                                if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                return converterr(
+                                        "(encoder failed to return a string)",
+                                        arg, msgbuf, bufsize);
+                        }
+
+
+
+                }
+                size = (((PyStringObject *)(s))->ob_size);
+
+
+                if (*format == '#') {
+                        int *buffer_len = __builtin_va_arg(*p_va,int *);
+
+                        format++;
+                        if (buffer_len == ((void *)0)) {
+                                if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                return converterr(
+                                        "(buffer_len is NULL)",
+                                        arg, msgbuf, bufsize);
+                        }
+                        if (*buffer == ((void *)0)) {
+                                *buffer = ( (char *) malloc(((size + 1) * sizeof(char)) ? ((size + 1) * sizeof(char)) : 1) );
+                                if (*buffer == ((void *)0)) {
+                                        if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                        return converterr(
+                                                "(memory error)",
+                                                arg, msgbuf, bufsize);
+                                }
+                                if(addcleanup(*buffer, freelist)) {
+                                        if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                        return converterr(
+                                                "(cleanup problem)",
+                                                arg, msgbuf, bufsize);
+                                }
+                        } else {
+                                if (size + 1 > *buffer_len) {
+                                        if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                        return converterr(
+                                                "(buffer overflow)",
+                                                arg, msgbuf, bufsize);
+                                }
+                        }
+                        memcpy(*buffer,
+                               (((PyStringObject *)(s))->ob_sval),
+                               size + 1);
+                        *buffer_len = size;
+                } else {
+                        if ((int)strlen((((PyStringObject *)(s))->ob_sval)) != size) {
+                                if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                return converterr(
+                                        "(encoded string without NULL bytes)",
+                                        arg, msgbuf, bufsize);
+                        }
+                        *buffer = ( (char *) malloc(((size + 1) * sizeof(char)) ? ((size + 1) * sizeof(char)) : 1) );
+                        if (*buffer == ((void *)0)) {
+                                if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                return converterr("(memory error)",
+                                                  arg, msgbuf, bufsize);
+                        }
+                        if(addcleanup(*buffer, freelist)) {
+                                if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                                return converterr("(cleanup problem)",
+                                                arg, msgbuf, bufsize);
+                        }
+                        memcpy(*buffer,
+                               (((PyStringObject *)(s))->ob_sval),
+                               size + 1);
+                }
+                if ( --(s)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(s))))->tp_dealloc)((PyObject *)((PyObject *)(s))));
+                break;
+        }
+
+
+        case 'u': {
+                if (*format == '#') {
+                        void **p = (void **)__builtin_va_arg(*p_va,char **);
+                        int *q = __builtin_va_arg(*p_va,int *);
+                        if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type)))) {
+                                *p = (((PyUnicodeObject *)(arg))->str);
+                                *q = (((PyUnicodeObject *)(arg))->length);
+                        }
+                        else {
+                        char *buf;
+                        int count = convertbuffer(arg, p, &buf);
+                        if (count < 0)
+                                return converterr(buf, arg, msgbuf, bufsize);
+                        *q = count/(sizeof(Py_UNICODE));
+                        }
+                        format++;
+                } else {
+                        Py_UNICODE **p = __builtin_va_arg(*p_va,Py_UNICODE **);
+                        if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type))))
+                                *p = (((PyUnicodeObject *)(arg))->str);
+                        else
+                                return converterr("unicode", arg, msgbuf, bufsize);
+                }
+                break;
+        }
+
+
+        case 'S': {
+                PyObject **p = __builtin_va_arg(*p_va,PyObject **);
+                if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyString_Type))))
+                        *p = arg;
+                else
+                        return converterr("string", arg, msgbuf, bufsize);
+                break;
+        }
+
+
+        case 'U': {
+                PyObject **p = __builtin_va_arg(*p_va,PyObject **);
+                if ((_PyExt_GetObjType((PyObject *)((arg))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((arg))), (&PyUnicode_Type))))
+                        *p = arg;
+                else
+                        return converterr("unicode", arg, msgbuf, bufsize);
+                break;
+        }
+
+
+        case 'O': {
+                PyTypeObject *type;
+                PyObject **p;
+                if (*format == '!') {
+                        type = __builtin_va_arg(*p_va,PyTypeObject*);
+                        p = __builtin_va_arg(*p_va,PyObject **);
+                        format++;
+                        if (PyType_IsSubtype(_PyExt_GetObjType((PyObject *)(arg)), type))
+                                *p = arg;
+                        else
+                                return converterr(type->tp_name, arg, msgbuf, bufsize);
+
+                }
+                else if (*format == '?') {
+                        inquiry pred = __builtin_va_arg(*p_va,inquiry);
+                        p = __builtin_va_arg(*p_va,PyObject **);
+                        format++;
+                        if ((*pred)(arg))
+                                *p = arg;
+                        else
+                                return converterr("(unspecified)",
+                                                  arg, msgbuf, bufsize);
+
+                }
+                else if (*format == '&') {
+                        typedef int (*converter)(PyObject *, void *);
+                        converter convert = __builtin_va_arg(*p_va,converter);
+                        void *addr = __builtin_va_arg(*p_va,void *);
+                        format++;
+                        if (! (*convert)(arg, addr))
+                                return converterr("(unspecified)",
+                                                  arg, msgbuf, bufsize);
+                }
+                else {
+                        p = __builtin_va_arg(*p_va,PyObject **);
+                        *p = arg;
+                }
+                break;
+        }
+
+
+        case 'w': {
+                void **p = __builtin_va_arg(*p_va,void **);
+                PyBufferProcs *pb = _PyExt_GetObjType((PyObject *)(arg))->tp_as_buffer;
+                int count;
+
+                if (pb == ((void *)0) ||
+                    pb->bf_getwritebuffer == ((void *)0) ||
+                    pb->bf_getsegcount == ((void *)0))
+                        return converterr("read-write buffer", arg, msgbuf, bufsize);
+                if ((*pb->bf_getsegcount)(arg, ((void *)0)) != 1)
+                        return converterr("single-segment read-write buffer",
+                                          arg, msgbuf, bufsize);
+                if ((count = pb->bf_getwritebuffer(arg, 0, p)) < 0)
+                        return converterr("(unspecified)", arg, msgbuf, bufsize);
+                if (*format == '#') {
+                        int *q = __builtin_va_arg(*p_va,int *);
+
+                        *q = count;
+                        format++;
+                }
+                break;
+        }
+
+        case 't': {
+                const char **p = __builtin_va_arg(*p_va,const char **);
+                PyBufferProcs *pb = _PyExt_GetObjType((PyObject *)(arg))->tp_as_buffer;
+                int count;
+
+                if (*format++ != '#')
+                        return converterr(
+                                "invalid use of 't' format character",
+                                arg, msgbuf, bufsize);
+                if (!(((_PyExt_GetObjType((PyObject *)(arg)))->tp_flags & ((1L<<0))) != 0) ||
+
+                    pb == ((void *)0) || pb->bf_getcharbuffer == ((void *)0) ||
+                    pb->bf_getsegcount == ((void *)0))
+                        return converterr(
+                                "string or read-only character buffer",
+                                arg, msgbuf, bufsize);
+
+                if (pb->bf_getsegcount(arg, ((void *)0)) != 1)
+                        return converterr(
+                                "string or single-segment read-only buffer",
+                                arg, msgbuf, bufsize);
+
+                count = pb->bf_getcharbuffer(arg, 0, p);
+                if (count < 0)
+                        return converterr("(unspecified)", arg, msgbuf, bufsize);
+                *__builtin_va_arg(*p_va,int *) = count;
+                break;
+        }
+
+        default:
+                return converterr("impossible<bad format char>", arg, msgbuf, bufsize);
+
+        }
+
+        *p_format = format;
+        return ((void *)0);
+}
 RO_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", convertbuffer);
 
 
@@ -4443,7 +5007,7 @@ skipitem(char **p_format, va_list *p_va)
                 }
 
         default:
-                return ((char *)D_002F6FFC__s);
+                return "impossible<bad format char>";
 
         }
 
@@ -4514,7 +5078,6 @@ PyArg_UnpackTuple(PyObject *args, char *name, int min, int max, ...)
 void Python_getargs__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Python_getargs__keep(void)
 {
-    __asm__ volatile ("# %0" : : "i"(addcleanup));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -4524,6 +5087,7 @@ static void hotpixel_asm_names(void)
 {
     __asm__(".globl addcleanup\n"
             ".globl convertitem\n"
+            ".globl convertsimple\n"
             ".globl converttuple\n"
             ".globl seterror\n"
             ".globl skipitem\n"
@@ -4549,22 +5113,67 @@ static void hotpixel_asm_names(void)
             ".globl D_002F6C28\nD_002F6C28 = $LC17\n"
             ".globl D_002F6C34\nD_002F6C34 = $LC19\n"
             ".globl D_002F6C3C\nD_002F6C3C = $LC18\n"
-            ".globl D_002F714C\nD_002F714C = $LC24\n"
-            ".globl D_002F7160\nD_002F7160 = $LC29\n"
-            ".globl D_002F718C\nD_002F718C = $LC31\n"
-            ".globl D_002F71C4\nD_002F71C4 = $LC30\n"
-            ".globl D_002F71E0\nD_002F71E0 = $LC28\n"
-            ".globl D_002F721C\nD_002F721C = $LC27\n"
-            ".globl D_002F7250\nD_002F7250 = $LC25\n"
-            ".globl D_002F7284\nD_002F7284 = $LC26\n"
-            ".globl D_002F739C\nD_002F739C = $LC34\n"
-            ".globl D_002F73A8\nD_002F73A8 = $LC33\n"
-            ".globl D_002F73CC\nD_002F73CC = $LC35\n"
-            ".globl D_002F7404\nD_002F7404 = $LC36\n"
-            ".globl D_002F7410\nD_002F7410 = $LC32\n"
-            ".globl D_002F7444\nD_002F7444 = $LC20\n"
-            ".globl D_002F7468\nD_002F7468 = $LC21\n"
-            ".globl D_002F748C\nD_002F748C = $LC22\n"
-            ".globl D_002F74AC\nD_002F74AC = $LC23\n"
-            ".globl D_002F72B8\nD_002F72B8 = $LC26 + 52\n");
+            ".globl D_002F6C48\nD_002F6C48 = $LC25\n"
+            ".globl D_002F6C70\nD_002F6C70 = $LC29\n"
+            ".globl D_002F6CA0\nD_002F6CA0 = $LC20\n"
+            ".globl D_002F6CA8\nD_002F6CA8 = $LC26\n"
+            ".globl D_002F6CB4\nD_002F6CB4 = $LC27\n"
+            ".globl D_002F6CD0\nD_002F6CD0 = $LC28\n"
+            ".globl D_002F6CFC\nD_002F6CFC = $LC30\n"
+            ".globl D_002F6D08\nD_002F6D08 = $LC45\n"
+            ".globl D_002F6D14\nD_002F6D14 = $LC34\n"
+            ".globl D_002F6D20\nD_002F6D20 = $LC38\n"
+            ".globl D_002F6D2C\nD_002F6D2C = $LC42\n"
+            ".globl D_002F6D38\nD_002F6D38 = $LC41\n"
+            ".globl D_002F6D40\nD_002F6D40 = $LC63\n"
+            ".globl D_002F6D50\nD_002F6D50 = $LC48\n"
+            ".globl D_002F6D58\nD_002F6D58 = $LC62\n"
+            ".globl D_002F6D60\nD_002F6D60 = $LC46\n"
+            ".globl D_002F6D68\nD_002F6D68 = $LC44\n"
+            ".globl D_002F6D74\nD_002F6D74 = $LC52\n"
+            ".globl D_002F6D98\nD_002F6D98 = $LC61\n"
+            ".globl D_002F6DBC\nD_002F6DBC = $LC59\n"
+            ".globl D_002F6DD0\nD_002F6DD0 = $LC58\n"
+            ".globl D_002F6DE0\nD_002F6DE0 = $LC60\n"
+            ".globl D_002F6DF4\nD_002F6DF4 = $LC57\n"
+            ".globl D_002F6E0C\nD_002F6E0C = $LC56\n"
+            ".globl D_002F6E30\nD_002F6E30 = $LC55\n"
+            ".globl D_002F6E44\nD_002F6E44 = $LC54\n"
+            ".globl D_002F6E68\nD_002F6E68 = $LC53\n"
+            ".globl D_002F6E7C\nD_002F6E7C = $LC43\n"
+            ".globl D_002F6E88\nD_002F6E88 = $LC33\n"
+            ".globl D_002F6EB8\nD_002F6EB8 = $LC31\n"
+            ".globl D_002F6EC4\nD_002F6EC4 = $LC32\n"
+            ".globl D_002F6EF0\nD_002F6EF0 = $LC35\n"
+            ".globl D_002F6EFC\nD_002F6EFC = $LC40\n"
+            ".globl D_002F6F08\nD_002F6F08 = $LC39\n"
+            ".globl D_002F6F14\nD_002F6F14 = $LC49\n"
+            ".globl D_002F6F30\nD_002F6F30 = $LC47\n"
+            ".globl D_002F6F4C\nD_002F6F4C = $LC66\n"
+            ".globl D_002F6F70\nD_002F6F70 = $LC67\n"
+            ".globl D_002F6F98\nD_002F6F98 = $LC68\n"
+            ".globl D_002F6FC4\nD_002F6FC4 = $LC64\n"
+            ".globl D_002F6FD8\nD_002F6FD8 = $LC65\n"
+            ".globl D_002F6FFC\nD_002F6FFC = $LC69\n"
+            ".globl D_002F7018\nD_002F7018 = $LC51\n"
+            ".globl D_002F703C\nD_002F703C = $LC50\n"
+            ".globl D_002F714C\nD_002F714C = $LC70\n"
+            ".globl D_002F7160\nD_002F7160 = $LC75\n"
+            ".globl D_002F718C\nD_002F718C = $LC77\n"
+            ".globl D_002F71C4\nD_002F71C4 = $LC76\n"
+            ".globl D_002F71E0\nD_002F71E0 = $LC74\n"
+            ".globl D_002F721C\nD_002F721C = $LC73\n"
+            ".globl D_002F7250\nD_002F7250 = $LC71\n"
+            ".globl D_002F7284\nD_002F7284 = $LC72\n"
+            ".globl D_002F739C\nD_002F739C = $LC80\n"
+            ".globl D_002F73A8\nD_002F73A8 = $LC79\n"
+            ".globl D_002F73CC\nD_002F73CC = $LC81\n"
+            ".globl D_002F7404\nD_002F7404 = $LC82\n"
+            ".globl D_002F7410\nD_002F7410 = $LC78\n"
+            ".globl D_002F7444\nD_002F7444 = $LC21\n"
+            ".globl D_002F7468\nD_002F7468 = $LC22\n"
+            ".globl D_002F748C\nD_002F748C = $LC23\n"
+            ".globl D_002F74AC\nD_002F74AC = $LC24\n"
+            ".globl D_002F704C\nD_002F704C = $LC50 + 16\n"
+            ".globl D_002F72B8\nD_002F72B8 = $LC72 + 52\n");
 }

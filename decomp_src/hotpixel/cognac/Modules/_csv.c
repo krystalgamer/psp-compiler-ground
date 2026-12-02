@@ -1,14 +1,9 @@
 /* Modules/_csv.c: Python 2.4.1's Modules/_csv.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -230,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1018,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1304,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1843,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1907,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1918,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1965,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1984,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2009,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3551,9 +3569,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 struct memberlist {
 
@@ -3946,6 +3964,7 @@ extern char Dialect_Type_doc[sizeof Dialect_Type_doc__data / sizeof Dialect_Type
 
 
 
+extern PyTypeObject Dialect_Type;
 static PyTypeObject Dialect_Type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -3989,7 +4008,6 @@ static PyTypeObject Dialect_Type__data __attribute__((section(".discard.data"), 
         dialect_new,
         0,
 };
-extern PyTypeObject Dialect_Type;
 
 static void
 parse_save_field(ReaderObj *self)
@@ -4192,16 +4210,93 @@ Reader_getiter(ReaderObj *self)
         ( (self)->ob_refcnt++);
         return (PyObject *)self;
 }
+
 static PyObject *
-Reader_iternext(ReaderObj *self);
-static void Reader_iternext__asm(void) __attribute__((section(".discard.asm")));
-
-static void Reader_iternext__asm(void)
+Reader_iternext(ReaderObj *self)
 {
-    __asm__ volatile ("# %0" : : "i"(parse_process_char));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_csv", Reader_iternext);
-}
+        PyObject *lineobj;
+        PyObject *fields;
+        char *line;
 
+        do {
+                lineobj = PyIter_Next(self->input_iter);
+                if (lineobj == ((void *)0)) {
+
+                        if (!PyErr_Occurred() && self->field_len != 0)
+                                return PyErr_Format(error_obj,
+                                                    "newline inside string");
+                        return ((void *)0);
+                }
+
+                if (self->had_parse_error) {
+                        if (self->fields) {
+                                if ((self->fields) == ((void *)0)) ; else if ( --(self->fields)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(self->fields))))->tp_dealloc)((PyObject *)((PyObject *)(self->fields))));
+                        }
+                        self->fields = PyList_New(0);
+                        self->field_len = 0;
+                        self->state = START_RECORD;
+                        self->had_parse_error = 0;
+                }
+                line = PyString_AsString(lineobj);
+
+                if (line == ((void *)0)) {
+                        if ( --(lineobj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lineobj))))->tp_dealloc)((PyObject *)((PyObject *)(lineobj))));
+                        return ((void *)0);
+                }
+                if (strlen(line) < (size_t)(((PyStringObject *)(lineobj))->ob_size)) {
+                        self->had_parse_error = 1;
+                        if ( --(lineobj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lineobj))))->tp_dealloc)((PyObject *)((PyObject *)(lineobj))));
+                        return PyErr_Format(error_obj,
+                                            "string with NUL bytes");
+                }
+
+
+
+
+                while (*line) {
+                        char c;
+
+                        c = *line++;
+                        if (c == '\r') {
+                                c = *line++;
+                                if (c == '\0')
+
+                                        break;
+                                if (c == '\n') {
+                                        c = *line++;
+                                        if (c == '\0')
+
+                                                break;
+                                }
+                                self->had_parse_error = 1;
+                                if ( --(lineobj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lineobj))))->tp_dealloc)((PyObject *)((PyObject *)(lineobj))));
+                                return PyErr_Format(error_obj,
+                                                    "newline inside string");
+                        }
+                        if (c == '\n') {
+                                c = *line++;
+                                if (c == '\0')
+
+                                        break;
+                                self->had_parse_error = 1;
+                                if ( --(lineobj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lineobj))))->tp_dealloc)((PyObject *)((PyObject *)(lineobj))));
+                                return PyErr_Format(error_obj,
+                                                    "newline inside string");
+                        }
+                        parse_process_char(self, c);
+                        if (PyErr_Occurred()) {
+                                if ( --(lineobj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lineobj))))->tp_dealloc)((PyObject *)((PyObject *)(lineobj))));
+                                return ((void *)0);
+                        }
+                }
+                parse_process_char(self, '\n');
+                if ( --(lineobj)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lineobj))))->tp_dealloc)((PyObject *)((PyObject *)(lineobj))));
+        } while (self->state != START_RECORD);
+
+        fields = self->fields;
+        self->fields = PyList_New(0);
+        return fields;
+}
 
 static void
 Reader_dealloc(ReaderObj *self)
@@ -4255,6 +4350,7 @@ static struct PyMethodDef Reader_methods__data[] __attribute__((section(".discar
 };
 extern struct PyMethodDef Reader_methods[sizeof Reader_methods__data / sizeof Reader_methods__data[0]];
 
+extern PyTypeObject Reader_Type;
 static PyTypeObject Reader_Type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -4291,7 +4387,6 @@ static PyTypeObject Reader_Type__data __attribute__((section(".discard.data"), u
         0,
 
 };
-extern PyTypeObject Reader_Type;
 
 static PyObject *
 csv_reader(PyObject *module, PyObject *args, PyObject *keyword_args)
@@ -4710,6 +4805,7 @@ extern char Writer_Type_doc[sizeof Writer_Type_doc__data / sizeof Writer_Type_do
 
 
 
+extern PyTypeObject Writer_Type;
 static PyTypeObject Writer_Type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -4745,7 +4841,6 @@ static PyTypeObject Writer_Type__data __attribute__((section(".discard.data"), u
         Writer_memberlist,
         0,
 };
-extern PyTypeObject Writer_Type;
 
 static PyObject *
 csv_writer(PyObject *module, PyObject *args, PyObject *keyword_args)
@@ -4956,12 +5051,6 @@ init_csv(void)
         PyModule_AddObject(module, "Error", error_obj);
 }
 
-void Modules__csv__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules__csv__keep(void)
-{
-    __asm__ volatile ("# %0" : : "i"(Reader_iternext__asm));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4977,6 +5066,7 @@ static void hotpixel_asm_names(void)
             ".globl Reader_clear\n"
             ".globl Reader_dealloc\n"
             ".globl Reader_getiter\n"
+            ".globl Reader_iternext\n"
             ".globl Reader_traverse\n"
             ".globl Writer_clear\n"
             ".globl Writer_dealloc\n"
@@ -5008,40 +5098,42 @@ static void hotpixel_asm_names(void)
             ".globl D_002FF1A8\nD_002FF1A8 = $LC11\n"
             ".globl D_002FF1B0\nD_002FF1B0 = $LC17\n"
             ".globl D_002FF1C0\nD_002FF1C0 = $LC14\n"
-            ".globl D_002FF1C8\nD_002FF1C8 = $LC19\n"
-            ".globl D_002FF1D4\nD_002FF1D4 = $LC28\n"
-            ".globl D_002FF1E0\nD_002FF1E0 = $LC29\n"
-            ".globl D_002FF1EC\nD_002FF1EC = $LC30\n"
-            ".globl D_002FF1F8\nD_002FF1F8 = $LC35\n"
-            ".globl D_002FF200\nD_002FF200 = $LC36\n"
-            ".globl D_002FF208\nD_002FF208 = $LC37\n"
-            ".globl D_002FF218\nD_002FF218 = $LC38\n"
-            ".globl D_002FF22C\nD_002FF22C = $LC39\n"
-            ".globl D_002FF240\nD_002FF240 = $LC40\n"
-            ".globl D_002FF24C\nD_002FF24C = $LC41\n"
-            ".globl D_002FF254\nD_002FF254 = $LC42\n"
-            ".globl D_002FF260\nD_002FF260 = $LC43\n"
-            ".globl D_002FF264\nD_002FF264 = $LC44\n"
-            ".globl D_002FF270\nD_002FF270 = $LC45\n"
-            ".globl D_002FF278\nD_002FF278 = $LC46\n"
-            ".globl D_002FF284\nD_002FF284 = $LC47\n"
-            ".globl D_002FF28C\nD_002FF28C = $LC48\n"
+            ".globl D_002FF1C8\nD_002FF1C8 = $LC21\n"
+            ".globl D_002FF1D4\nD_002FF1D4 = $LC30\n"
+            ".globl D_002FF1E0\nD_002FF1E0 = $LC31\n"
+            ".globl D_002FF1EC\nD_002FF1EC = $LC32\n"
+            ".globl D_002FF1F8\nD_002FF1F8 = $LC37\n"
+            ".globl D_002FF200\nD_002FF200 = $LC38\n"
+            ".globl D_002FF208\nD_002FF208 = $LC39\n"
+            ".globl D_002FF218\nD_002FF218 = $LC40\n"
+            ".globl D_002FF22C\nD_002FF22C = $LC41\n"
+            ".globl D_002FF240\nD_002FF240 = $LC42\n"
+            ".globl D_002FF24C\nD_002FF24C = $LC43\n"
+            ".globl D_002FF254\nD_002FF254 = $LC44\n"
+            ".globl D_002FF260\nD_002FF260 = $LC45\n"
+            ".globl D_002FF264\nD_002FF264 = $LC46\n"
+            ".globl D_002FF270\nD_002FF270 = $LC47\n"
+            ".globl D_002FF278\nD_002FF278 = $LC48\n"
+            ".globl D_002FF284\nD_002FF284 = $LC49\n"
+            ".globl D_002FF28C\nD_002FF28C = $LC50\n"
             ".globl D_002FF2A4\nD_002FF2A4 = $LC12\n"
             ".globl D_002FF2A8\nD_002FF2A8 = $LC13\n"
             ".globl D_002FF2AC\nD_002FF2AC = $LC16\n"
             ".globl D_002FF2C8\nD_002FF2C8 = $LC15\n"
-            ".globl D_002FF308\nD_002FF308 = $LC21\n"
-            ".globl D_002FF30C\nD_002FF30C = $LC22\n"
-            ".globl D_002FF310\nD_002FF310 = $LC20\n"
-            ".globl D_002FF330\nD_002FF330 = $LC25\n"
-            ".globl D_002FF344\nD_002FF344 = $LC26\n"
-            ".globl D_002FF34C\nD_002FF34C = $LC27\n"
-            ".globl D_002FF374\nD_002FF374 = $LC31\n"
-            ".globl D_002FF37C\nD_002FF37C = $LC32\n"
-            ".globl D_002FF3B0\nD_002FF3B0 = $LC34\n"
-            ".globl D_002FF3B8\nD_002FF3B8 = $LC33\n"
+            ".globl D_002FF2D8\nD_002FF2D8 = $LC19\n"
+            ".globl D_002FF2F0\nD_002FF2F0 = $LC20\n"
+            ".globl D_002FF308\nD_002FF308 = $LC23\n"
+            ".globl D_002FF30C\nD_002FF30C = $LC24\n"
+            ".globl D_002FF310\nD_002FF310 = $LC22\n"
+            ".globl D_002FF330\nD_002FF330 = $LC27\n"
+            ".globl D_002FF344\nD_002FF344 = $LC28\n"
+            ".globl D_002FF34C\nD_002FF34C = $LC29\n"
+            ".globl D_002FF374\nD_002FF374 = $LC33\n"
+            ".globl D_002FF37C\nD_002FF37C = $LC34\n"
+            ".globl D_002FF3B0\nD_002FF3B0 = $LC36\n"
+            ".globl D_002FF3B8\nD_002FF3B8 = $LC35\n"
             ".globl D_002FF3E4\nD_002FF3E4 = $LC18\n"
-            ".globl D_002FF418\nD_002FF418 = $LC23\n"
-            ".globl D_002FF43C\nD_002FF43C = $LC24\n"
+            ".globl D_002FF418\nD_002FF418 = $LC25\n"
+            ".globl D_002FF43C\nD_002FF43C = $LC26\n"
             ".globl D_002FF3FC\nD_002FF3FC = $LC18 + 24\n");
 }

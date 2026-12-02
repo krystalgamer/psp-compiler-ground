@@ -1,8 +1,9 @@
 /* Modules/_sre.c: Python 2.4.1's Modules/_sre.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 
 __asm__(".include \"include/labels.inc\"\n");
 /* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
@@ -11,6 +12,8 @@ __asm__(".include \"include/labels.inc\"\n");
 __asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
 #define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
+/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
+#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
 /* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
 #define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
@@ -242,6 +245,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1030,6 +1040,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1316,7 +1342,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1855,7 +1881,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1919,7 +1945,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1930,9 +1956,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1977,11 +2003,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1996,10 +2022,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2021,10 +2047,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3563,9 +3589,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 struct memberlist {
 
@@ -3658,6 +3684,7 @@ typedef struct {
     PyObject* pattern;
     SRE_STATE state;
 } ScannerObject;
+extern char sre_char_info[128];
 static char sre_char_info__data[128] __attribute__((section(".discard.data"), used)) = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 2,
 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 25, 25, 25, 25, 25, 25,
@@ -3665,8 +3692,8 @@ static char sre_char_info__data[128] __attribute__((section(".discard.data"), us
 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 0, 0,
 0, 0, 16, 0, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 0, 0, 0, 0, 0 };
-extern char sre_char_info[128];
 
+extern char sre_char_lower[128];
 static char sre_char_lower__data[128] __attribute__((section(".discard.data"), used)) = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
@@ -3676,7 +3703,6 @@ static char sre_char_lower__data[128] __attribute__((section(".discard.data"), u
 122, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119,
 120, 121, 122, 123, 124, 125, 126, 127 };
-extern char sre_char_lower[128];
 static unsigned int sre_lower(unsigned int ch)
 {
     return ((ch) < 128 ? (unsigned int)sre_char_lower[ch] : ch);
@@ -3953,16 +3979,92 @@ sre_charset(unsigned short* set, unsigned short ch)
 }
 
 static int sre_match(SRE_STATE* state, unsigned short* pattern);
+
 static int
-sre_count(SRE_STATE* state, unsigned short* pattern, int maxcount);
-static void sre_count__asm(void) __attribute__((section(".discard.asm")));
-
-static void sre_count__asm(void)
+sre_count(SRE_STATE* state, unsigned short* pattern, int maxcount)
 {
-    __asm__ volatile ("# %0 %1" : : "i"(sre_charset), "i"(sre_match));
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", sre_count);
-}
+    unsigned short chr;
+    unsigned char* ptr = state->ptr;
+    unsigned char* end = state->end;
+    int i;
 
+
+    if (maxcount < end - ptr && maxcount != 65535)
+        end = ptr + maxcount;
+
+    switch (pattern[0]) {
+
+    case 15:
+
+        ;
+        while (ptr < end && sre_charset(pattern + 2, *ptr))
+            ptr++;
+        break;
+
+    case 2:
+
+        ;
+        while (ptr < end && !((*ptr) < 128 ? (sre_char_info[(*ptr)] & 4) : 0))
+            ptr++;
+        break;
+
+    case 3:
+
+
+        ;
+        ptr = end;
+        break;
+
+    case 19:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) *ptr == chr)
+            ptr++;
+        break;
+
+    case 20:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) state->lower(*ptr) == chr)
+            ptr++;
+        break;
+
+    case 24:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) *ptr != chr)
+            ptr++;
+        break;
+
+    case 25:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) state->lower(*ptr) != chr)
+            ptr++;
+        break;
+
+    default:
+
+        ;
+        while ((unsigned char*) state->ptr < end) {
+            i = sre_match(state, pattern);
+            if (i < 0)
+                return i;
+            if (!i)
+                break;
+        }
+        ;
+
+        return (unsigned char*) state->ptr - ptr;
+    }
+
+    ;
+    return ptr - (unsigned char*) state->ptr;
+}
 typedef struct {
     int last_ctx_pos;
     int jump;
@@ -4634,15 +4736,9 @@ exit:
 
     return ret;
 }
-static int
-sre_search(SRE_STATE* state, unsigned short* pattern);
-static int
-sre_search__c(SRE_STATE* state, unsigned short* pattern) __attribute__((section(".discard.text")));
-static void sre_search__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-sre_search__c(SRE_STATE* state, unsigned short* pattern)
+sre_search(SRE_STATE* state, unsigned short* pattern)
 {
     unsigned char* ptr = state->start;
     unsigned char* end = state->end;
@@ -4770,12 +4866,6 @@ sre_search__c(SRE_STATE* state, unsigned short* pattern)
 
     return status;
 }
-static void sre_search__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(sre_charset), "i"(sre_match));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", sre_search);
-}
-
 
 static int
 sre_literal_template(unsigned char* ptr, int len)
@@ -4967,16 +5057,92 @@ sre_ucharset(unsigned short* set, unsigned short ch)
 }
 
 static int sre_umatch(SRE_STATE* state, unsigned short* pattern);
+
 static int
-sre_ucount(SRE_STATE* state, unsigned short* pattern, int maxcount);
-static void sre_ucount__asm(void) __attribute__((section(".discard.asm")));
-
-static void sre_ucount__asm(void)
+sre_ucount(SRE_STATE* state, unsigned short* pattern, int maxcount)
 {
-    __asm__ volatile ("# %0 %1" : : "i"(sre_ucharset), "i"(sre_umatch));
-    RO_DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", sre_ucount);
-}
+    unsigned short chr;
+    Py_UNICODE* ptr = state->ptr;
+    Py_UNICODE* end = state->end;
+    int i;
 
+
+    if (maxcount < end - ptr && maxcount != 65535)
+        end = ptr + maxcount;
+
+    switch (pattern[0]) {
+
+    case 15:
+
+        ;
+        while (ptr < end && sre_ucharset(pattern + 2, *ptr))
+            ptr++;
+        break;
+
+    case 2:
+
+        ;
+        while (ptr < end && !((*ptr) < 128 ? (sre_char_info[(*ptr)] & 4) : 0))
+            ptr++;
+        break;
+
+    case 3:
+
+
+        ;
+        ptr = end;
+        break;
+
+    case 19:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) *ptr == chr)
+            ptr++;
+        break;
+
+    case 20:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) state->lower(*ptr) == chr)
+            ptr++;
+        break;
+
+    case 24:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) *ptr != chr)
+            ptr++;
+        break;
+
+    case 25:
+
+        chr = pattern[1];
+        ;
+        while (ptr < end && (unsigned short) state->lower(*ptr) != chr)
+            ptr++;
+        break;
+
+    default:
+
+        ;
+        while ((Py_UNICODE*) state->ptr < end) {
+            i = sre_umatch(state, pattern);
+            if (i < 0)
+                return i;
+            if (!i)
+                break;
+        }
+        ;
+
+        return (Py_UNICODE*) state->ptr - ptr;
+    }
+
+    ;
+    return ptr - (Py_UNICODE*) state->ptr;
+}
 typedef struct {
     int last_ctx_pos;
     int jump;
@@ -5648,15 +5814,9 @@ exit:
 
     return ret;
 }
-static int
-sre_usearch(SRE_STATE* state, unsigned short* pattern);
-static int
-sre_usearch__c(SRE_STATE* state, unsigned short* pattern) __attribute__((section(".discard.text")));
-static void sre_usearch__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-sre_usearch__c(SRE_STATE* state, unsigned short* pattern)
+sre_usearch(SRE_STATE* state, unsigned short* pattern)
 {
     Py_UNICODE* ptr = state->start;
     Py_UNICODE* end = state->end;
@@ -5784,12 +5944,6 @@ sre_usearch__c(SRE_STATE* state, unsigned short* pattern)
 
     return status;
 }
-static void sre_usearch__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(sre_ucharset), "i"(sre_umatch));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", sre_usearch);
-}
-
 
 static int
 sre_uliteral_template(Py_UNICODE* ptr, int len)
@@ -6335,15 +6489,9 @@ join_list(PyObject* list, PyObject* pattern)
 
     return result;
 }
-static PyObject*
-pattern_findall(PatternObject* self, PyObject* args, PyObject* kw);
-static PyObject*
-pattern_findall__c(PatternObject* self, PyObject* args, PyObject* kw) __attribute__((section(".discard.text")));
-static void pattern_findall__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject*
-pattern_findall__c(PatternObject* self, PyObject* args, PyObject* kw)
+pattern_findall(PatternObject* self, PyObject* args, PyObject* kw)
 {
     SRE_STATE state;
     PyObject* list;
@@ -6442,12 +6590,6 @@ error:
     return ((void *)0);
 
 }
-static void pattern_findall__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(state_init));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", pattern_findall);
-}
-
 
 
 static PyObject*
@@ -6912,6 +7054,7 @@ pattern_getattr(PatternObject* self, char* name)
     return ((void *)0);
 }
 
+extern PyTypeObject Pattern_Type;
 static PyTypeObject Pattern_Type__data __attribute__((section(".discard.data"), used)) = {
     1, ((void *)0),
     0, "_" "sre" ".SRE_Pattern",
@@ -6938,7 +7081,6 @@ static PyTypeObject Pattern_Type__data __attribute__((section(".discard.data"), 
     0,
     ((size_t) &((PatternObject *)0)->weakreflist),
 };
-extern PyTypeObject Pattern_Type;
 
 
 
@@ -7352,6 +7494,7 @@ match_getattr(MatchObject* self, char* name)
 
 
 
+extern PyTypeObject Match_Type;
 static PyTypeObject Match_Type__data __attribute__((section(".discard.data"), used)) = {
     1, ((void *)0),
     0, "_" "sre" ".SRE_Match",
@@ -7360,7 +7503,6 @@ static PyTypeObject Match_Type__data __attribute__((section(".discard.data"), us
     0,
     (getattrfunc)match_getattr
 };
-extern PyTypeObject Match_Type;
 
 
 
@@ -7464,6 +7606,7 @@ scanner_getattr(ScannerObject* self, char* name)
     return ((void *)0);
 }
 
+extern PyTypeObject Scanner_Type;
 static PyTypeObject Scanner_Type__data __attribute__((section(".discard.data"), used)) = {
     1, ((void *)0),
     0, "_" "sre" ".SRE_Scanner",
@@ -7472,7 +7615,6 @@ static PyTypeObject Scanner_Type__data __attribute__((section(".discard.data"), 
     0,
     (getattrfunc)scanner_getattr,
 };
-extern PyTypeObject Scanner_Type;
 
 static PyMethodDef _functions__data[] __attribute__((section(".discard.data"), used)) = {
     {"compile", _compile, 0x0001},
@@ -7524,16 +7666,9 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", init_sre);
 
 
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(sre_search__asm), "i"(sre_search__c), "i"(sre_usearch__asm), "i"(sre_usearch__c));
-}
 void Modules__sre__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules__sre__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(pattern_findall__asm), "i"(pattern_findall__c), "i"(sre_count__asm), "i"(sre_ucount__asm), "i"(hotpixel_keep_2));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -7558,6 +7693,7 @@ static void hotpixel_asm_names(void)
             ".globl pattern_copy\n"
             ".globl pattern_dealloc\n"
             ".globl pattern_deepcopy\n"
+            ".globl pattern_findall\n"
             ".globl pattern_finditer\n"
             ".globl pattern_getattr\n"
             ".globl pattern_match\n"
@@ -7576,14 +7712,18 @@ static void hotpixel_asm_names(void)
             ".globl sre_category\n"
             ".globl sre_charset\n"
             ".globl sre_codesize\n"
+            ".globl sre_count\n"
             ".globl sre_getlower\n"
             ".globl sre_lower\n"
             ".globl sre_lower_locale\n"
             ".globl sre_lower_unicode\n"
             ".globl sre_match\n"
+            ".globl sre_search\n"
             ".globl sre_uat\n"
             ".globl sre_ucharset\n"
+            ".globl sre_ucount\n"
             ".globl sre_umatch\n"
+            ".globl sre_usearch\n"
             ".globl state_init\n"
             ".globl D_002FA480\nD_002FA480 = $LC7\n"
             ".globl D_002FA488\nD_002FA488 = $LC8\n"
@@ -7662,6 +7802,8 @@ static void hotpixel_asm_names(void)
             ".globl D_002FA5DC\nD_002FA5DC = $LC59 + 8\n"
             ".globl D_002FA624\nD_002FA624 = $LC59 + 80\n"
             ".globl D_002FA654\nD_002FA654 = $LC59 + 128\n"
+            ".globl D_002FA6C4\nD_002FA6C4 = $LC59 + 240\n"
             ".globl D_002FA72C\nD_002FA72C = $LC59 + 344\n"
-            ".globl D_002FA75C\nD_002FA75C = $LC59 + 392\n");
+            ".globl D_002FA75C\nD_002FA75C = $LC59 + 392\n"
+            ".globl D_002FA7CC\nD_002FA7CC = $LC59 + 504\n");
 }

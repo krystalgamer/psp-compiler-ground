@@ -1,24 +1,9 @@
 /* Python/ceval.c: Python 2.4.1's Python/ceval.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -2022,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3689,17 +3674,7 @@ static PyObject *fast_function(PyObject *, PyObject ***, int, int, int);
 static PyObject *do_call(PyObject *, PyObject ***, int, int);
 static PyObject *ext_do_call(PyObject *, PyObject ***, int, int, int);
 static PyObject *update_keyword_args(PyObject *, int, PyObject ***,PyObject *);
-static PyObject *
-update_keyword_args__c(PyObject *orig_kwdict, int nk, PyObject ***pp_stack,
-                    PyObject *func) __attribute__((section(".discard.text")));
-static void update_keyword_args__asm(void) __attribute__((section(".discard.asm")));
-
 static PyObject *update_star_args(int, int, PyObject *, PyObject ***);
-static PyObject *
-update_star_args__c(int nstack, int nstar, PyObject *stararg,
-                 PyObject ***pp_stack) __attribute__((section(".discard.text")));
-static void update_star_args__asm(void) __attribute__((section(".discard.asm")));
-
 static PyObject *load_args(PyObject ***, int);
 
 
@@ -3767,12 +3742,12 @@ struct hotpixel_anon0 {
         void *arg;
 };
 extern struct hotpixel_anon0 pendingcalls[32];
-static volatile int pendingfirst__data __attribute__((section(".discard.data"), used)) = 0;
 extern volatile int pendingfirst;
-static volatile int pendinglast__data __attribute__((section(".discard.data"), used)) = 0;
+static volatile int pendingfirst__data __attribute__((section(".discard.data"), used)) = 0;
 extern volatile int pendinglast;
-static volatile int things_to_do__data __attribute__((section(".discard.data"), used)) = 0;
+static volatile int pendinglast__data __attribute__((section(".discard.data"), used)) = 0;
 extern volatile int things_to_do;
+static volatile int things_to_do__data __attribute__((section(".discard.data"), used)) = 0;
 
 int
 Py_AddPendingCall(int (*func)(void *), void *arg)
@@ -3839,10 +3814,10 @@ Py_MakePendingCalls(void)
 
 
 
-static int recursion_limit__data __attribute__((section(".discard.data"), used)) = 1000;
 extern int recursion_limit;
-static int _Py_CheckRecursionLimit__data __attribute__((section(".discard.data"), used)) = 1000;
+static int recursion_limit__data __attribute__((section(".discard.data"), used)) = 1000;
 extern int _Py_CheckRecursionLimit;
+static int _Py_CheckRecursionLimit__data __attribute__((section(".discard.data"), used)) = 1000;
 
 int
 Py_GetRecursionLimit(void)
@@ -3893,10 +3868,10 @@ static int unpack_iterable(PyObject *, int, PyObject **);
 
 
 
-static int _Py_CheckInterval__data __attribute__((section(".discard.data"), used)) = 100;
 extern int _Py_CheckInterval;
-static volatile int _Py_Ticker__data __attribute__((section(".discard.data"), used)) = 100;
+static int _Py_CheckInterval__data __attribute__((section(".discard.data"), used)) = 100;
 extern volatile int _Py_Ticker;
+static volatile int _Py_Ticker__data __attribute__((section(".discard.data"), used)) = 100;
 
 PyObject *
 PyEval_EvalCode(PyCodeObject *co, PyObject *globals, PyObject *locals)
@@ -6561,7 +6536,7 @@ fast_function(PyObject *func, PyObject ***pp_stack, int n, int na, int nk)
 }
 
 static PyObject *
-update_keyword_args__c(PyObject *orig_kwdict, int nk, PyObject ***pp_stack,
+update_keyword_args(PyObject *orig_kwdict, int nk, PyObject ***pp_stack,
                     PyObject *func)
 {
         PyObject *kwdict = ((void *)0);
@@ -6599,14 +6574,9 @@ update_keyword_args__c(PyObject *orig_kwdict, int nk, PyObject ***pp_stack,
         }
         return kwdict;
 }
-static void update_keyword_args__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/ceval", update_keyword_args);
-}
-
 
 static PyObject *
-update_star_args__c(int nstack, int nstar, PyObject *stararg,
+update_star_args(int nstack, int nstar, PyObject *stararg,
                  PyObject ***pp_stack)
 {
         PyObject *callargs, *w;
@@ -6629,11 +6599,6 @@ update_star_args__c(int nstack, int nstar, PyObject *stararg,
         }
         return callargs;
 }
-static void update_star_args__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/ceval", update_star_args);
-}
-
 
 static PyObject *
 load_args(PyObject ***pp_stack, int na)
@@ -7189,12 +7154,6 @@ string_concatenate(PyObject *v, PyObject *w,
         }
 }
 
-void Python_ceval__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_ceval__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(update_keyword_args__asm), "i"(update_keyword_args__c), "i"(update_star_args__asm), "i"(update_star_args__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -7222,6 +7181,8 @@ static void hotpixel_asm_names(void)
             ".globl set_exc_info\n"
             ".globl string_concatenate\n"
             ".globl unpack_iterable\n"
+            ".globl update_keyword_args\n"
+            ".globl update_star_args\n"
             ".globl D_002F4190\nD_002F4190 = $LC2\n"
             ".globl D_002F41C8\nD_002F41C8 = $LC25\n"
             ".globl D_002F41EC\nD_002F41EC = $LC16\n"

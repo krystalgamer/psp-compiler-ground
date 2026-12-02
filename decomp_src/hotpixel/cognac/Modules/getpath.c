@@ -3,9 +3,9 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
-   Built with the cygwin Makefile's PYTHONPATH ":plat-cygwin:lib-tk", PREFIX/EXEC_PREFIX "/usr/local", VPATH ""; Python/dynload_stub's _PyImport_DynLoadFiletab and Modules/config's module-name strings (data-only objects linked before getpath) are included as asm first (zsrc/Modules/getpath.pre). */
+   Built with DELIM ';' (pyconfig), the cygwin Makefile's PYTHONPATH ":plat-cygwin:lib-tk", PREFIX/EXEC_PREFIX "/usr/local", VPATH ""; Python/dynload_stub's _PyImport_DynLoadFiletab and Modules/config's module-name strings (data-only objects linked before getpath) are included as asm first (zsrc/Modules/getpath.pre). */
 /* Modules/config's module-name strings (_PyImport_Inittab, a data-only object linked before getpath): asm */
 __asm__(".include \"include/labels.inc\"\n");
 #define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
@@ -48,21 +48,6 @@ INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", D_002F9A0
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", D_002F9A18);
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", D_002F9A1C);
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", D_002F9A28);
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -3748,18 +3733,12 @@ absolutize(char *path)
     copy_absolute(buffer, path);
     strcpy(path, buffer);
 }
-static int
-search_for_prefix(char *argv0_path, char *home);
-static int
-search_for_prefix__c(char *argv0_path, char *home) __attribute__((section(".discard.text")));
-static void search_for_prefix__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static int
-search_for_prefix__c(char *argv0_path, char *home)
+search_for_prefix(char *argv0_path, char *home)
 {
     size_t n;
     char *vpath;
@@ -3812,24 +3791,13 @@ search_for_prefix__c(char *argv0_path, char *home)
 
     return 0;
 }
-static void search_for_prefix__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", search_for_prefix);
-}
-
-static int
-search_for_exec_prefix(char *argv0_path, char *home);
-static int
-search_for_exec_prefix__c(char *argv0_path, char *home) __attribute__((section(".discard.text")));
-static void search_for_exec_prefix__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static int
-search_for_exec_prefix__c(char *argv0_path, char *home)
+search_for_exec_prefix(char *argv0_path, char *home)
 {
     size_t n;
 
@@ -3876,11 +3844,6 @@ search_for_exec_prefix__c(char *argv0_path, char *home)
 
     return 0;
 }
-static void search_for_exec_prefix__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", search_for_exec_prefix);
-}
-
 
 
 static void
@@ -4117,24 +4080,14 @@ Py_GetProgramFullPath(void)
     return progpath;
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(search_for_exec_prefix__asm), "i"(search_for_exec_prefix__c), "i"(search_for_prefix__asm), "i"(search_for_prefix__c));
-}
-void Modules_getpath__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_getpath__keep(void)
-{
-    __asm__ volatile ("# %0" : : "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl calculate_path\n"
+            ".globl search_for_exec_prefix\n"
+            ".globl search_for_prefix\n"
             ".globl D_002F9A2C\nD_002F9A2C = $LC11\n"
             ".globl D_002F9A34\nD_002F9A34 = $LC9\n"
             ".globl D_002F9A48\nD_002F9A48 = $LC0\n"

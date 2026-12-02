@@ -1,18 +1,9 @@
 /* Objects/setobject.c: Python 2.4.1's Objects/setobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -234,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1022,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1308,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1847,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1911,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2013,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,9 +3569,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 struct memberlist {
 
@@ -3805,15 +3819,9 @@ set_ior(PySetObject *so, PyObject *other)
         ( (so)->ob_refcnt++);
         return (PyObject *)so;
 }
-static PyObject *
-set_intersection(PySetObject *so, PyObject *other);
-static PyObject *
-set_intersection__c(PySetObject *so, PyObject *other) __attribute__((section(".discard.text")));
-static void set_intersection__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-set_intersection__c(PySetObject *so, PyObject *other)
+set_intersection(PySetObject *so, PyObject *other)
 {
         PySetObject *result;
         PyObject *item, *selfdata, *tgtdata, *it, *tmp;
@@ -3871,12 +3879,6 @@ set_intersection__c(PySetObject *so, PyObject *other)
         }
         return (PyObject *)result;
 }
-static void set_intersection__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(make_new_set));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/setobject", set_intersection);
-}
-
 
 static char intersection_doc__data[] __attribute__((section(".discard.data"), used)) = "Return the intersection of two sets as a new set.\n\n(i.e. all elements that are in both sets.)";
 extern char intersection_doc[sizeof intersection_doc__data / sizeof intersection_doc__data[0]];
@@ -4055,15 +4057,9 @@ set_isub(PySetObject *so, PyObject *other)
         ( (so)->ob_refcnt++);
         return (PyObject *)so;
 }
-static PyObject *
-set_symmetric_difference_update(PySetObject *so, PyObject *other);
-static PyObject *
-set_symmetric_difference_update__c(PySetObject *so, PyObject *other) __attribute__((section(".discard.text")));
-static void set_symmetric_difference_update__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-set_symmetric_difference_update__c(PySetObject *so, PyObject *other)
+set_symmetric_difference_update(PySetObject *so, PyObject *other)
 {
         PyObject *selfdata, *otherdata;
         PySetObject *otherset = ((void *)0);
@@ -4098,12 +4094,6 @@ set_symmetric_difference_update__c(PySetObject *so, PyObject *other)
         if ((otherset) == ((void *)0)) ; else if ( --(otherset)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(otherset))))->tp_dealloc)((PyObject *)((PyObject *)(otherset))));
         return ( ((&_Py_NoneStruct))->ob_refcnt++), (&_Py_NoneStruct);
 }
-static void set_symmetric_difference_update__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(make_new_set));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/setobject", set_symmetric_difference_update);
-}
-
 
 static char symmetric_difference_update_doc__data[] __attribute__((section(".discard.data"), used)) = "Update a set with the symmetric difference of itself and another.";
 extern char symmetric_difference_update_doc[sizeof symmetric_difference_update_doc__data / sizeof symmetric_difference_update_doc__data[0]];
@@ -4503,6 +4493,7 @@ set_init(PySetObject *self, PyObject *args, PyObject *kwds)
         return -1;
 }
 
+extern PySequenceMethods set_as_sequence;
 static PySequenceMethods set_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)set_len,
         0,
@@ -4513,7 +4504,6 @@ static PySequenceMethods set_as_sequence__data __attribute__((section(".discard.
         0,
         (objobjproc)set_contains,
 };
-extern PySequenceMethods set_as_sequence;
 
 
 
@@ -4558,6 +4548,7 @@ static PyMethodDef set_methods__data[] __attribute__((section(".discard.data"), 
 };
 extern PyMethodDef set_methods[sizeof set_methods__data / sizeof set_methods__data[0]];
 
+extern PyNumberMethods set_as_number;
 static PyNumberMethods set_as_number__data __attribute__((section(".discard.data"), used)) = {
         0,
         (binaryfunc)set_sub,
@@ -4594,7 +4585,6 @@ static PyNumberMethods set_as_number__data __attribute__((section(".discard.data
         (binaryfunc)set_ixor,
         (binaryfunc)set_ior,
 };
-extern PyNumberMethods set_as_number;
 
 static char set_doc__data[] __attribute__((section(".discard.data"), used)) = "set(iterable) --> set object\n\nBuild an unordered collection.";
 extern char set_doc[sizeof set_doc__data / sizeof set_doc__data[0]];
@@ -4602,6 +4592,7 @@ extern char set_doc[sizeof set_doc__data / sizeof set_doc__data[0]];
 
 
 
+extern PyTypeObject PySet_Type;
 static PyTypeObject PySet_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -4646,7 +4637,6 @@ static PyTypeObject PySet_Type__data __attribute__((section(".discard.data"), us
         set_new,
         PyObject_Free,
 };
-extern PyTypeObject PySet_Type;
 
 
 
@@ -4674,6 +4664,7 @@ static PyMethodDef frozenset_methods__data[] __attribute__((section(".discard.da
 };
 extern PyMethodDef frozenset_methods[sizeof frozenset_methods__data / sizeof frozenset_methods__data[0]];
 
+extern PyNumberMethods frozenset_as_number;
 static PyNumberMethods frozenset_as_number__data __attribute__((section(".discard.data"), used)) = {
         0,
         (binaryfunc)set_sub,
@@ -4693,7 +4684,6 @@ static PyNumberMethods frozenset_as_number__data __attribute__((section(".discar
         (binaryfunc)set_xor,
         (binaryfunc)set_or,
 };
-extern PyNumberMethods frozenset_as_number;
 
 static char frozenset_doc__data[] __attribute__((section(".discard.data"), used)) = "frozenset(iterable) --> frozenset object\n\nBuild an immutable unordered collection.";
 extern char frozenset_doc[sizeof frozenset_doc__data / sizeof frozenset_doc__data[0]];
@@ -4701,6 +4691,7 @@ extern char frozenset_doc[sizeof frozenset_doc__data / sizeof frozenset_doc__dat
 
 
 
+extern PyTypeObject PyFrozenSet_Type;
 static PyTypeObject PyFrozenSet_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -4745,13 +4736,6 @@ static PyTypeObject PyFrozenSet_Type__data __attribute__((section(".discard.data
         frozenset_new,
         PyObject_Free,
 };
-extern PyTypeObject PyFrozenSet_Type;
-
-void Objects_setobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_setobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(set_intersection__asm), "i"(set_intersection__c), "i"(set_symmetric_difference_update__asm), "i"(set_symmetric_difference_update__c));
-}
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
@@ -4774,6 +4758,7 @@ static void hotpixel_asm_names(void)
             ".globl set_discard\n"
             ".globl set_iand\n"
             ".globl set_init\n"
+            ".globl set_intersection\n"
             ".globl set_intersection_update\n"
             ".globl set_ior\n"
             ".globl set_issubset\n"
@@ -4793,6 +4778,7 @@ static void hotpixel_asm_names(void)
             ".globl set_richcompare\n"
             ".globl set_sub\n"
             ".globl set_symmetric_difference\n"
+            ".globl set_symmetric_difference_update\n"
             ".globl set_tp_print\n"
             ".globl set_union\n"
             ".globl set_update\n"

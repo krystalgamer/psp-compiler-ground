@@ -3,22 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -3898,13 +3883,7 @@ move_finalizer_reachable(PyGC_Head *finalizers)
         }
 }
 static int
-handle_weakrefs(PyGC_Head *unreachable, PyGC_Head *old);
-static int
-handle_weakrefs__c(PyGC_Head *unreachable, PyGC_Head *old) __attribute__((section(".discard.text")));
-static void handle_weakrefs__asm(void) __attribute__((section(".discard.asm")));
-
-static int
-handle_weakrefs__c(PyGC_Head *unreachable, PyGC_Head *old)
+handle_weakrefs(PyGC_Head *unreachable, PyGC_Head *old)
 {
         PyGC_Head *gc;
         PyObject *op;
@@ -3994,11 +3973,6 @@ handle_weakrefs__c(PyGC_Head *unreachable, PyGC_Head *old)
 
         return num_freed;
 }
-static void handle_weakrefs__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", handle_weakrefs);
-}
-
 
 static void
 debug_instance(char *msg, PyInstanceObject *inst)
@@ -4079,17 +4053,11 @@ delete_garbage(PyGC_Head *collectable, PyGC_Head *old)
                 }
         }
 }
-static long
-collect(int generation);
-static long
-collect__c(int generation) __attribute__((section(".discard.text")));
-static void collect__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 static long
-collect__c(int generation)
+collect(int generation)
 {
         int i;
         long m = 0;
@@ -4216,12 +4184,6 @@ collect__c(int generation)
         }
         return n+m;
 }
-static void collect__asm(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(delete_garbage), "i"(visit_decref), "i"(visit_move), "i"(visit_reachable));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", collect);
-}
-
 
 static long
 collect_generations(void)
@@ -4655,24 +4617,13 @@ _PyObject_GC_Del(PyObject *op)
     PyObject_GC_Del(op);
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(handle_weakrefs__asm), "i"(handle_weakrefs__c));
-}
-void Modules_gcmodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_gcmodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(collect__asm), "i"(collect__c), "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl delete_garbage\n"
+    __asm__(".globl collect\n"
+            ".globl delete_garbage\n"
             ".globl gc_collect\n"
             ".globl gc_disable\n"
             ".globl gc_enable\n"
@@ -4684,6 +4635,7 @@ static void hotpixel_asm_names(void)
             ".globl gc_isenabled\n"
             ".globl gc_set_debug\n"
             ".globl gc_set_thresh\n"
+            ".globl handle_weakrefs\n"
             ".globl referentsvisit\n"
             ".globl referrersvisit\n"
             ".globl visit_decref\n"

@@ -3,24 +3,9 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
-   null_error: printf("null_error") and a `break 1` trap before the error (STAND-IN form of the trap: asm). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+   null_error: printf("null_error") and a `break 1` trap before the error (STAND-IN form of the trap: `{ asm }`, a compound statement: its statement count keeps PySequence_Size (inlined null_error) over the inline limit, so PySequence_Length calls it). */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -3452,10 +3437,6 @@ extern struct _frozen * PyImport_FrozenModules;
      int PySequence_Check(PyObject *o);
      int PySequence_Size(PyObject *o);
      int PySequence_Length(PyObject *o);
-int
-PySequence_Length__c(PyObject *s) __attribute__((section(".discard.text")));
-void PySequence_Length__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
@@ -3644,7 +3625,7 @@ static PyObject *
 null_error(void)
 {
         printf("null_error");
-        __asm__ volatile ("break 1");
+        { __asm__ volatile ("break 1"); }
 
 
 
@@ -4026,20 +4007,6 @@ ternary_op(PyObject *v,
            PyObject *w,
            PyObject *z,
            const int op_slot,
-           const char *op_name);
-static PyObject *
-ternary_op__c(PyObject *v,
-           PyObject *w,
-           PyObject *z,
-           const int op_slot,
-           const char *op_name) __attribute__((section(".discard.text")));
-static void ternary_op__asm(void) __attribute__((section(".discard.asm")));
-
-static PyObject *
-ternary_op__c(PyObject *v,
-           PyObject *w,
-           PyObject *z,
-           const int op_slot,
            const char *op_name)
 {
         PyNumberMethods *mv, *mw, *mz;
@@ -4167,11 +4134,6 @@ ternary_op__c(PyObject *v,
                         _PyExt_GetObjType((PyObject *)(z))->tp_name);
         return ((void *)0);
 }
-static void ternary_op__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", ternary_op);
-}
-
 
 
 
@@ -4650,15 +4612,10 @@ PySequence_Size(PyObject *s)
 
 
 int
-PySequence_Length__c(PyObject *s)
+PySequence_Length(PyObject *s)
 {
         return PySequence_Size(s);
 }
-void PySequence_Length__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PySequence_Length);
-}
-
 
 
 PyObject *
@@ -5722,12 +5679,6 @@ PyIter_Next(PyObject *iter)
         return result;
 }
 
-void Objects_abstract__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_abstract__keep(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(ternary_op__asm), "i"(ternary_op__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -5738,6 +5689,7 @@ static void hotpixel_asm_names(void)
             ".globl binary_op1\n"
             ".globl recursive_isinstance\n"
             ".globl recursive_issubclass\n"
+            ".globl ternary_op\n"
             ".globl D_002EC5B8\nD_002EC5B8 = $LC0\n"
             ".globl D_002EC5C4\nD_002EC5C4 = $LC3\n"
             ".globl D_002EC5EC\nD_002EC5EC = $LC2\n"

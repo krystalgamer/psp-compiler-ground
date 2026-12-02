@@ -1,14 +1,9 @@
 /* Modules/stropmodule.c: Python 2.4.1's Modules/stropmodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -230,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1018,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1304,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1843,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1907,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1918,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1965,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1984,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2009,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3551,20 +3569,14 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 static char strop_module__doc____data[] __attribute__((section(".discard.data"), used)) = "Common string manipulations, optimized for speed.\n" "\n" "Always use \"import string\" rather than referencing\n" "this module directly.";
 extern char strop_module__doc__[sizeof strop_module__doc____data / sizeof strop_module__doc____data[0]];
 static PyObject *
-split_whitespace(char *s, int len, int maxsplit) __asm__("split_whitespace_13EB10");
-static PyObject *
-split_whitespace__c(char *s, int len, int maxsplit) __attribute__((section(".discard.text")));
-static void split_whitespace_13EB10__asm(void) __attribute__((section(".discard.asm")));
-
-static PyObject *
-split_whitespace__c(char *s, int len, int maxsplit)
+split_whitespace(char *s, int len, int maxsplit)
 {
         int i = 0, j, err;
         int countsplit = 0;
@@ -3616,11 +3628,6 @@ split_whitespace__c(char *s, int len, int maxsplit)
         if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
         return ((void *)0);
 }
-static void split_whitespace_13EB10__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", split_whitespace_13EB10);
-}
-
 
 
 static char splitfields__doc____data[] __attribute__((section(".discard.data"), used)) = "split(s [,sep [,maxsplit]]) -> list of strings\n" "splitfields(s [,sep [,maxsplit]]) -> list of strings\n" "\n" "Return a list of the words in the string s, using sep as the\n" "delimiter string.  If maxsplit is nonzero, splits into at most\n" "maxsplit words.  If sep is not specified, any whitespace string\n" "is a separator.  Maxsplit defaults to 0.\n" "\n" "(split and splitfields are synonymous)";
@@ -4247,40 +4254,135 @@ strop_swapcase(PyObject *self, PyObject *args)
 static char atoi__doc____data[] __attribute__((section(".discard.data"), used)) = "atoi(s [,base]) -> int\n" "\n" "Return the integer represented by the string s in the given\n" "base, which defaults to 10.  The string s must consist of one\n" "or more digits, possibly preceded by a sign.  If base is 0, it\n" "is chosen from the leading characters of s, 0 for octal, 0x or\n" "0X for hexadecimal.  If base is 16, a preceding 0x or 0X is\n" "accepted.";
 extern char atoi__doc__[sizeof atoi__doc____data / sizeof atoi__doc____data[0]];
 static PyObject *
-strop_atoi(PyObject *self, PyObject *args);
-static void strop_atoi__asm(void) __attribute__((section(".discard.asm")));
-
-static void strop_atoi__asm(void)
+strop_atoi(PyObject *self, PyObject *args)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", strop_atoi);
-}
+        char *s, *end;
+        int base = 10;
+        long x;
+        char buffer[256];
 
+        if (PyErr_Warn(PyExc_DeprecationWarning, "strop functions are obsolete; use string methods")) return ((void *)0);
+        if (!PyArg_ParseTuple(args, "s|i:atoi", &s, &base))
+                return ((void *)0);
+
+        if ((base != 0 && base < 2) || base > 36) {
+                PyErr_SetString(PyExc_ValueError, "invalid base for atoi()");
+                return ((void *)0);
+        }
+
+        while (*s && ((_ctype_+1)[(unsigned)(((*s) & 0xff))]&010))
+                s++;
+        (*__errno()) = 0;
+        if (base == 0 && s[0] == '0')
+                x = (long) PyOS_strtoul(s, &end, base);
+        else
+                x = PyOS_strtol(s, &end, base);
+        if (end == s || !((_ctype_+1)[(unsigned)((int)end[-1])]&(01|02|04)))
+                goto bad;
+        while (*end && ((_ctype_+1)[(unsigned)(((*end) & 0xff))]&010))
+                end++;
+        if (*end != '\0') {
+  bad:
+                PyOS_snprintf(buffer, sizeof(buffer),
+                              "invalid literal for atoi(): %.200s", s);
+                PyErr_SetString(PyExc_ValueError, buffer);
+                return ((void *)0);
+        }
+        else if ((*__errno()) != 0) {
+                PyOS_snprintf(buffer, sizeof(buffer),
+                              "atoi() literal too large: %.200s", s);
+                PyErr_SetString(PyExc_ValueError, buffer);
+                return ((void *)0);
+        }
+        return PyInt_FromLong(x);
+}
 
 
 static char atol__doc____data[] __attribute__((section(".discard.data"), used)) = "atol(s [,base]) -> long\n" "\n" "Return the long integer represented by the string s in the\n" "given base, which defaults to 10.  The string s must consist\n" "of one or more digits, possibly preceded by a sign.  If base\n" "is 0, it is chosen from the leading characters of s, 0 for\n" "octal, 0x or 0X for hexadecimal.  If base is 16, a preceding\n" "0x or 0X is accepted.  A trailing L or l is not accepted,\n" "unless base is 0.";
 extern char atol__doc__[sizeof atol__doc____data / sizeof atol__doc____data[0]];
 static PyObject *
-strop_atol(PyObject *self, PyObject *args);
-static void strop_atol__asm(void) __attribute__((section(".discard.asm")));
-
-static void strop_atol__asm(void)
+strop_atol(PyObject *self, PyObject *args)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", strop_atol);
-}
+        char *s, *end;
+        int base = 10;
+        PyObject *x;
+        char buffer[256];
 
+        if (PyErr_Warn(PyExc_DeprecationWarning, "strop functions are obsolete; use string methods")) return ((void *)0);
+        if (!PyArg_ParseTuple(args, "s|i:atol", &s, &base))
+                return ((void *)0);
+
+        if ((base != 0 && base < 2) || base > 36) {
+                PyErr_SetString(PyExc_ValueError, "invalid base for atol()");
+                return ((void *)0);
+        }
+
+        while (*s && ((_ctype_+1)[(unsigned)(((*s) & 0xff))]&010))
+                s++;
+        if (s[0] == '\0') {
+                PyErr_SetString(PyExc_ValueError, "empty string for atol()");
+                return ((void *)0);
+        }
+        x = PyLong_FromString(s, &end, base);
+        if (x == ((void *)0))
+                return ((void *)0);
+        if (base == 0 && (*end == 'l' || *end == 'L'))
+                end++;
+        while (*end && ((_ctype_+1)[(unsigned)(((*end) & 0xff))]&010))
+                end++;
+        if (*end != '\0') {
+                PyOS_snprintf(buffer, sizeof(buffer),
+                              "invalid literal for atol(): %.200s", s);
+                PyErr_SetString(PyExc_ValueError, buffer);
+                if ( --(x)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(x))))->tp_dealloc)((PyObject *)((PyObject *)(x))));
+                return ((void *)0);
+        }
+        return x;
+}
 
 
 static char atof__doc____data[] __attribute__((section(".discard.data"), used)) = "atof(s) -> float\n" "\n" "Return the floating point number represented by the string s.";
 extern char atof__doc__[sizeof atof__doc____data / sizeof atof__doc____data[0]];
+
+
+
+
 static PyObject *
-strop_atof(PyObject *self, PyObject *args);
-static void strop_atof__asm(void) __attribute__((section(".discard.asm")));
-
-static void strop_atof__asm(void)
+strop_atof(PyObject *self, PyObject *args)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", strop_atof);
-}
+        char *s, *end;
+        float x;
+        char buffer[256];
 
+        if (PyErr_Warn(PyExc_DeprecationWarning, "strop functions are obsolete; use string methods")) return ((void *)0);
+        if (!PyArg_ParseTuple(args, "s:atof", &s))
+                return ((void *)0);
+        while (*s && ((_ctype_+1)[(unsigned)(((*s) & 0xff))]&010))
+                s++;
+        if (s[0] == '\0') {
+                PyErr_SetString(PyExc_ValueError, "empty string for atof()");
+                return ((void *)0);
+        }
+        (*__errno()) = 0;
+       
+        x = PyOS_ascii_strtod(s, &end);
+       
+        while (*end && ((_ctype_+1)[(unsigned)(((*end) & 0xff))]&010))
+                end++;
+        if (*end != '\0') {
+                PyOS_snprintf(buffer, sizeof(buffer),
+                              "invalid literal for atof(): %.200s", s);
+                PyErr_SetString(PyExc_ValueError, buffer);
+                return ((void *)0);
+        }
+        else if ((*__errno()) != 0) {
+                PyOS_snprintf(buffer, sizeof(buffer),
+                              "atof() literal too large: %.200s", s);
+                PyErr_SetString(PyExc_ValueError, buffer);
+                return ((void *)0);
+        }
+        return PyFloat_FromDouble(x);
+}
 
 
 static char maketrans__doc____data[] __attribute__((section(".discard.data"), used)) = "maketrans(frm, to) -> string\n" "\n" "Return a translation table (a string of 256 bytes long)\n" "suitable for use in string.translate.  The strings frm and to\n" "must be of the same length.";
@@ -4613,18 +4715,6 @@ initstrop(void)
                 PyModule_AddObject(m, "uppercase", s);
 }
 
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(split_whitespace_13EB10__asm), "i"(split_whitespace__c));
-}
-void Modules_stropmodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_stropmodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(strop_atof__asm), "i"(strop_atoi__asm), "i"(strop_atol__asm), "i"(hotpixel_keep_2));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4632,6 +4722,10 @@ static void hotpixel_asm_names(void)
 {
     __asm__(".globl do_strip_13ED88\ndo_strip_13ED88 = do_strip\n"
             ".globl mymemreplace_13EEAC\nmymemreplace_13EEAC = mymemreplace\n"
+            ".globl split_whitespace_13EB10\nsplit_whitespace_13EB10 = split_whitespace\n"
+            ".globl strop_atof\n"
+            ".globl strop_atoi\n"
+            ".globl strop_atol\n"
             ".globl strop_capitalize\n"
             ".globl strop_count\n"
             ".globl strop_expandtabs\n"
@@ -4648,31 +4742,31 @@ static void hotpixel_asm_names(void)
             ".globl strop_swapcase\n"
             ".globl strop_translate\n"
             ".globl strop_upper\n"
-            ".globl D_002FE1E0\nD_002FE1E0 = $LC16\n"
-            ".globl D_002FE1E8\nD_002FE1E8 = $LC17\n"
-            ".globl D_002FE1F0\nD_002FE1F0 = $LC18\n"
-            ".globl D_002FE1F8\nD_002FE1F8 = $LC19\n"
-            ".globl D_002FE204\nD_002FE204 = $LC20\n"
-            ".globl D_002FE20C\nD_002FE20C = $LC21\n"
-            ".globl D_002FE218\nD_002FE218 = $LC22\n"
-            ".globl D_002FE220\nD_002FE220 = $LC23\n"
-            ".globl D_002FE228\nD_002FE228 = $LC24\n"
-            ".globl D_002FE234\nD_002FE234 = $LC25\n"
-            ".globl D_002FE23C\nD_002FE23C = $LC26\n"
-            ".globl D_002FE244\nD_002FE244 = $LC27\n"
-            ".globl D_002FE250\nD_002FE250 = $LC28\n"
-            ".globl D_002FE258\nD_002FE258 = $LC29\n"
-            ".globl D_002FE260\nD_002FE260 = $LC30\n"
-            ".globl D_002FE268\nD_002FE268 = $LC31\n"
-            ".globl D_002FE270\nD_002FE270 = $LC32\n"
-            ".globl D_002FE27C\nD_002FE27C = $LC33\n"
-            ".globl D_002FE284\nD_002FE284 = $LC34\n"
-            ".globl D_002FE290\nD_002FE290 = $LC35\n"
-            ".globl D_002FE29C\nD_002FE29C = $LC36\n"
-            ".globl D_002FE2A4\nD_002FE2A4 = $LC37\n"
-            ".globl D_002FE2AC\nD_002FE2AC = $LC38\n"
-            ".globl D_002FE2B8\nD_002FE2B8 = $LC39\n"
-            ".globl D_002FE2C4\nD_002FE2C4 = $LC40\n"
+            ".globl D_002FE1E0\nD_002FE1E0 = $LC28\n"
+            ".globl D_002FE1E8\nD_002FE1E8 = $LC29\n"
+            ".globl D_002FE1F0\nD_002FE1F0 = $LC30\n"
+            ".globl D_002FE1F8\nD_002FE1F8 = $LC31\n"
+            ".globl D_002FE204\nD_002FE204 = $LC32\n"
+            ".globl D_002FE20C\nD_002FE20C = $LC33\n"
+            ".globl D_002FE218\nD_002FE218 = $LC34\n"
+            ".globl D_002FE220\nD_002FE220 = $LC35\n"
+            ".globl D_002FE228\nD_002FE228 = $LC36\n"
+            ".globl D_002FE234\nD_002FE234 = $LC37\n"
+            ".globl D_002FE23C\nD_002FE23C = $LC38\n"
+            ".globl D_002FE244\nD_002FE244 = $LC39\n"
+            ".globl D_002FE250\nD_002FE250 = $LC40\n"
+            ".globl D_002FE258\nD_002FE258 = $LC41\n"
+            ".globl D_002FE260\nD_002FE260 = $LC42\n"
+            ".globl D_002FE268\nD_002FE268 = $LC43\n"
+            ".globl D_002FE270\nD_002FE270 = $LC44\n"
+            ".globl D_002FE27C\nD_002FE27C = $LC45\n"
+            ".globl D_002FE284\nD_002FE284 = $LC46\n"
+            ".globl D_002FE290\nD_002FE290 = $LC47\n"
+            ".globl D_002FE29C\nD_002FE29C = $LC48\n"
+            ".globl D_002FE2A4\nD_002FE2A4 = $LC49\n"
+            ".globl D_002FE2AC\nD_002FE2AC = $LC50\n"
+            ".globl D_002FE2B8\nD_002FE2B8 = $LC51\n"
+            ".globl D_002FE2C4\nD_002FE2C4 = $LC52\n"
             ".globl D_002FE2D0\nD_002FE2D0 = $LC0\n"
             ".globl D_002FE304\nD_002FE304 = $LC1\n"
             ".globl D_002FE314\nD_002FE314 = $LC2\n"
@@ -4685,10 +4779,22 @@ static void hotpixel_asm_names(void)
             ".globl D_002FE3A4\nD_002FE3A4 = $LC9\n"
             ".globl D_002FE3B4\nD_002FE3B4 = $LC10\n"
             ".globl D_002FE3D0\nD_002FE3D0 = $LC11\n"
-            ".globl D_002FE514\nD_002FE514 = $LC41\n"
-            ".globl D_002FE524\nD_002FE524 = $LC42\n"
-            ".globl D_002FE550\nD_002FE550 = $LC12\n"
-            ".globl D_002FE564\nD_002FE564 = $LC13\n"
-            ".globl D_002FE594\nD_002FE594 = $LC14\n"
-            ".globl D_002FE5A8\nD_002FE5A8 = $LC15\n");
+            ".globl D_002FE3E0\nD_002FE3E0 = $LC12\n"
+            ".globl D_002FE3EC\nD_002FE3EC = $LC13\n"
+            ".globl D_002FE404\nD_002FE404 = $LC14\n"
+            ".globl D_002FE428\nD_002FE428 = $LC15\n"
+            ".globl D_002FE44C\nD_002FE44C = $LC16\n"
+            ".globl D_002FE458\nD_002FE458 = $LC17\n"
+            ".globl D_002FE470\nD_002FE470 = $LC19\n"
+            ".globl D_002FE494\nD_002FE494 = $LC18\n"
+            ".globl D_002FE4AC\nD_002FE4AC = $LC20\n"
+            ".globl D_002FE4B4\nD_002FE4B4 = $LC22\n"
+            ".globl D_002FE4D8\nD_002FE4D8 = $LC23\n"
+            ".globl D_002FE4FC\nD_002FE4FC = $LC21\n"
+            ".globl D_002FE514\nD_002FE514 = $LC53\n"
+            ".globl D_002FE524\nD_002FE524 = $LC54\n"
+            ".globl D_002FE550\nD_002FE550 = $LC24\n"
+            ".globl D_002FE564\nD_002FE564 = $LC25\n"
+            ".globl D_002FE594\nD_002FE594 = $LC26\n"
+            ".globl D_002FE5A8\nD_002FE5A8 = $LC27\n");
 }

@@ -1,24 +1,9 @@
 /* Objects/unicodeobject.c: Python 2.4.1's Objects/unicodeobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -2022,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -4223,6 +4208,7 @@ int unicode_decode_call_errorhandler(const char *errors, PyObject **errorHandler
 
 
 
+extern char utf7_special[128];
 static char utf7_special__data[128] __attribute__((section(".discard.data"), used)) = {
 
 
@@ -4240,7 +4226,6 @@ static char utf7_special__data[128] __attribute__((section(".discard.data"), use
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 1,
 
 };
-extern char utf7_special[128];
 PyObject *PyUnicode_DecodeUTF7(const char *s,
                                int size,
                                const char *errors)
@@ -4469,6 +4454,7 @@ PyObject *PyUnicode_EncodeUTF7(const Py_UNICODE *s,
     _PyString_Resize(&v, out - start);
     return v;
 }
+extern char utf8_code_length[256];
 static char utf8_code_length__data[256] __attribute__((section(".discard.data"), used)) = {
 
 
@@ -4489,7 +4475,6 @@ static char utf8_code_length__data[256] __attribute__((section(".discard.data"),
     3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
     4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 0, 0
 };
-extern char utf8_code_length[256];
 
 PyObject *PyUnicodeUCS2_DecodeUTF8(const char *s,
                                int size,
@@ -5032,8 +5017,8 @@ PyObject *PyUnicodeUCS2_AsUTF16String(PyObject *unicode)
 
 
 
-static _PyUnicode_Name_CAPI *ucnhash_CAPI__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern _PyUnicode_Name_CAPI *ucnhash_CAPI;
+static _PyUnicode_Name_CAPI *ucnhash_CAPI__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 
 PyObject *PyUnicodeUCS2_DecodeUnicodeEscape(const char *s,
                                         int size,
@@ -5276,19 +5261,9 @@ onError:
 static const Py_UNICODE *findchar(const Py_UNICODE *s,
                                   int size,
                                   Py_UNICODE ch);
+
 static
 PyObject *unicodeescape_string(const Py_UNICODE *s,
-                               int size,
-                               int quotes);
-static
-PyObject *unicodeescape_string__c(const Py_UNICODE *s,
-                               int size,
-                               int quotes) __attribute__((section(".discard.text")));
-static void unicodeescape_string__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *unicodeescape_string__c(const Py_UNICODE *s,
                                int size,
                                int quotes)
 {
@@ -5387,12 +5362,6 @@ PyObject *unicodeescape_string__c(const Py_UNICODE *s,
     _PyString_Resize(&repr, p - (((PyStringObject *)(repr))->ob_sval));
     return repr;
 }
-static void unicodeescape_string__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(findchar));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicodeescape_string);
-}
-
 
 PyObject *PyUnicodeUCS2_EncodeUnicodeEscape(const Py_UNICODE *s,
                                         int size)
@@ -5688,18 +5657,8 @@ static PyObject *unicode_encode_call_errorhandler(const char *errors,
     if ( --(restuple)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(restuple))))->tp_dealloc)((PyObject *)((PyObject *)(restuple))));
     return resunicode;
 }
+
 static PyObject *unicode_encode_ucs1(const Py_UNICODE *p,
-                                 int size,
-                                 const char *errors,
-                                 int limit);
-static PyObject *unicode_encode_ucs1__c(const Py_UNICODE *p,
-                                 int size,
-                                 const char *errors,
-                                 int limit) __attribute__((section(".discard.text")));
-static void unicode_encode_ucs1__asm(void) __attribute__((section(".discard.asm")));
-
-
-static PyObject *unicode_encode_ucs1__c(const Py_UNICODE *p,
                                  int size,
                                  const char *errors,
                                  int limit)
@@ -5865,12 +5824,6 @@ static PyObject *unicode_encode_ucs1__c(const Py_UNICODE *p,
     if ((exc) == ((void *)0)) ; else if ( --(exc)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(exc))))->tp_dealloc)((PyObject *)((PyObject *)(exc))));
     return ((void *)0);
 }
-static void unicode_encode_ucs1__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(unicode_encode_call_errorhandler));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_encode_ucs1);
-}
-
 
 PyObject *PyUnicodeUCS2_EncodeLatin1(const Py_UNICODE *p,
                                  int size,
@@ -6948,23 +6901,9 @@ int PyUnicodeUCS2_Count(PyObject *str,
     if ( --(substr)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(substr))))->tp_dealloc)((PyObject *)((PyObject *)(substr))));
     return result;
 }
+
 static
 int findstring(PyUnicodeObject *self,
-               PyUnicodeObject *substring,
-               int start,
-               int end,
-               int direction);
-static
-int findstring__c(PyUnicodeObject *self,
-               PyUnicodeObject *substring,
-               int start,
-               int end,
-               int direction) __attribute__((section(".discard.text")));
-static void findstring__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-int findstring__c(PyUnicodeObject *self,
                PyUnicodeObject *substring,
                int start,
                int end,
@@ -6999,11 +6938,6 @@ int findstring__c(PyUnicodeObject *self,
 
     return -1;
 }
-static void findstring__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", findstring);
-}
-
 
 int PyUnicodeUCS2_Find(PyObject *str,
                    PyObject *substr,
@@ -7438,16 +7372,6 @@ PyUnicodeObject *pad(PyUnicodeObject *self,
 static
 PyObject *split_whitespace(PyUnicodeObject *self,
                            PyObject *list,
-                           int maxcount) __asm__("split_whitespace_C6BE0");
-static
-PyObject *split_whitespace__c(PyUnicodeObject *self,
-                           PyObject *list,
-                           int maxcount) __attribute__((section(".discard.text")));
-static void split_whitespace_C6BE0__asm(void) __attribute__((section(".discard.asm")));
-
-static
-PyObject *split_whitespace__c(PyUnicodeObject *self,
-                           PyObject *list,
                            int maxcount)
 {
     register int i;
@@ -7480,11 +7404,6 @@ PyObject *split_whitespace__c(PyUnicodeObject *self,
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void split_whitespace_C6BE0__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", split_whitespace_C6BE0);
-}
-
 
 PyObject *PyUnicodeUCS2_Splitlines(PyObject *string,
                                int keepends)
@@ -7539,21 +7458,9 @@ PyObject *PyUnicodeUCS2_Splitlines(PyObject *string,
     if ( --(string)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(string))))->tp_dealloc)((PyObject *)((PyObject *)(string))));
     return ((void *)0);
 }
+
 static
 PyObject *split_char(PyUnicodeObject *self,
-                     PyObject *list,
-                     Py_UNICODE ch,
-                     int maxcount) __asm__("split_char_C6E18");
-static
-PyObject *split_char__c(PyUnicodeObject *self,
-                     PyObject *list,
-                     Py_UNICODE ch,
-                     int maxcount) __attribute__((section(".discard.text")));
-static void split_char_C6E18__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *split_char__c(PyUnicodeObject *self,
                      PyObject *list,
                      Py_UNICODE ch,
                      int maxcount)
@@ -7581,26 +7488,9 @@ PyObject *split_char__c(PyUnicodeObject *self,
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void split_char_C6E18__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", split_char_C6E18);
-}
 
 static
 PyObject *split_substring(PyUnicodeObject *self,
-                          PyObject *list,
-                          PyUnicodeObject *substring,
-                          int maxcount);
-static
-PyObject *split_substring__c(PyUnicodeObject *self,
-                          PyObject *list,
-                          PyUnicodeObject *substring,
-                          int maxcount) __attribute__((section(".discard.text")));
-static void split_substring__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *split_substring__c(PyUnicodeObject *self,
                           PyObject *list,
                           PyUnicodeObject *substring,
                           int maxcount)
@@ -7629,24 +7519,9 @@ PyObject *split_substring__c(PyUnicodeObject *self,
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void split_substring__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", split_substring);
-}
 
 static
 PyObject *rsplit_whitespace(PyUnicodeObject *self,
-                            PyObject *list,
-                            int maxcount) __asm__("rsplit_whitespace_C721C");
-static
-PyObject *rsplit_whitespace__c(PyUnicodeObject *self,
-                            PyObject *list,
-                            int maxcount) __attribute__((section(".discard.text")));
-static void rsplit_whitespace_C721C__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *rsplit_whitespace__c(PyUnicodeObject *self,
                             PyObject *list,
                             int maxcount)
 {
@@ -7680,26 +7555,9 @@ PyObject *rsplit_whitespace__c(PyUnicodeObject *self,
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void rsplit_whitespace_C721C__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", rsplit_whitespace_C721C);
-}
 
 static
 PyObject *rsplit_char(PyUnicodeObject *self,
-                      PyObject *list,
-                      Py_UNICODE ch,
-                      int maxcount) __asm__("rsplit_char_C7438");
-static
-PyObject *rsplit_char__c(PyUnicodeObject *self,
-                      PyObject *list,
-                      Py_UNICODE ch,
-                      int maxcount) __attribute__((section(".discard.text")));
-static void rsplit_char_C7438__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *rsplit_char__c(PyUnicodeObject *self,
                       PyObject *list,
                       Py_UNICODE ch,
                       int maxcount)
@@ -7727,26 +7585,9 @@ PyObject *rsplit_char__c(PyUnicodeObject *self,
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void rsplit_char_C7438__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", rsplit_char_C7438);
-}
 
 static
 PyObject *rsplit_substring(PyUnicodeObject *self,
-                           PyObject *list,
-                           PyUnicodeObject *substring,
-                           int maxcount);
-static
-PyObject *rsplit_substring__c(PyUnicodeObject *self,
-                           PyObject *list,
-                           PyUnicodeObject *substring,
-                           int maxcount) __attribute__((section(".discard.text")));
-static void rsplit_substring__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *rsplit_substring__c(PyUnicodeObject *self,
                            PyObject *list,
                            PyUnicodeObject *substring,
                            int maxcount)
@@ -7776,11 +7617,6 @@ PyObject *rsplit_substring__c(PyUnicodeObject *self,
     if ( --(list)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(list))))->tp_dealloc)((PyObject *)((PyObject *)(list))));
     return ((void *)0);
 }
-static void rsplit_substring__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", rsplit_substring);
-}
-
 
 
 
@@ -7842,21 +7678,9 @@ PyObject *rsplit(PyUnicodeObject *self,
     else
         return rsplit_substring(self,list,substring,maxcount);
 }
+
 static
 PyObject *replace(PyUnicodeObject *self,
-                  PyUnicodeObject *str1,
-                  PyUnicodeObject *str2,
-                  int maxcount);
-static
-PyObject *replace__c(PyUnicodeObject *self,
-                  PyUnicodeObject *str1,
-                  PyUnicodeObject *str2,
-                  int maxcount) __attribute__((section(".discard.text")));
-static void replace__asm(void) __attribute__((section(".discard.asm")));
-
-
-static
-PyObject *replace__c(PyUnicodeObject *self,
                   PyUnicodeObject *str1,
                   PyUnicodeObject *str2,
                   int maxcount)
@@ -7949,12 +7773,6 @@ PyObject *replace__c(PyUnicodeObject *self,
 
     return (PyObject *) u;
 }
-static void replace__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(_PyUnicode_New), "i"(findchar));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", replace);
-}
-
 
 
 
@@ -9523,6 +9341,7 @@ unicode_mod(PyObject *v, PyObject *w)
        return PyUnicodeUCS2_Format(v, w);
 }
 
+extern PyNumberMethods unicode_as_number;
 static PyNumberMethods unicode_as_number__data __attribute__((section(".discard.data"), used)) = {
         0,
         0,
@@ -9530,8 +9349,8 @@ static PyNumberMethods unicode_as_number__data __attribute__((section(".discard.
         0,
         unicode_mod,
 };
-extern PyNumberMethods unicode_as_number;
 
+extern PySequenceMethods unicode_as_sequence;
 static PySequenceMethods unicode_as_sequence__data __attribute__((section(".discard.data"), used)) = {
     (inquiry) unicode_length,
     (binaryfunc) PyUnicodeUCS2_Concat,
@@ -9542,7 +9361,6 @@ static PySequenceMethods unicode_as_sequence__data __attribute__((section(".disc
     0,
     (objobjproc)PyUnicodeUCS2_Contains,
 };
-extern PySequenceMethods unicode_as_sequence;
 
 static PyObject*
 unicode_subscript(PyUnicodeObject* self, PyObject* item)
@@ -9590,12 +9408,12 @@ unicode_subscript(PyUnicodeObject* self, PyObject* item)
     }
 }
 
+extern PyMappingMethods unicode_as_mapping;
 static PyMappingMethods unicode_as_mapping__data __attribute__((section(".discard.data"), used)) = {
     (inquiry)unicode_length,
     (binaryfunc)unicode_subscript,
     (objobjargproc)0,
 };
-extern PyMappingMethods unicode_as_mapping;
 
 static int
 unicode_buffer_getreadbuf(PyUnicodeObject *self,
@@ -10258,13 +10076,13 @@ PyObject *PyUnicodeUCS2_Format(PyObject *format,
     return ((void *)0);
 }
 
+extern PyBufferProcs unicode_as_buffer;
 static PyBufferProcs unicode_as_buffer__data __attribute__((section(".discard.data"), used)) = {
     (getreadbufferproc) unicode_buffer_getreadbuf,
     (getwritebufferproc) unicode_buffer_getwritebuf,
     (getsegcountproc) unicode_buffer_getsegcount,
     (getcharbufferproc) unicode_buffer_getcharbuf,
 };
-extern PyBufferProcs unicode_as_buffer;
 
 static PyObject *
 unicode_subtype_new(PyTypeObject *type, PyObject *args, PyObject *kwds);
@@ -10329,6 +10147,7 @@ extern char unicode_doc[sizeof unicode_doc__data / sizeof unicode_doc__data[0]];
 
 
 
+extern PyTypeObject PyUnicode_Type;
 static PyTypeObject PyUnicode_Type__data __attribute__((section(".discard.data"), used)) = {
     1, &PyType_Type,
     0,
@@ -10373,7 +10192,6 @@ static PyTypeObject PyUnicode_Type__data __attribute__((section(".discard.data")
     unicode_new,
     PyObject_Free,
 };
-extern PyTypeObject PyUnicode_Type;
 
 
 
@@ -10422,12 +10240,6 @@ _PyUnicodeUCS2_Fini(void)
     unicode_freelist_size = 0;
 }
 
-void Objects_unicodeobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_unicodeobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19" : : "i"(findstring__asm), "i"(findstring__c), "i"(replace__asm), "i"(replace__c), "i"(rsplit_char_C7438__asm), "i"(rsplit_char__c), "i"(rsplit_substring__asm), "i"(rsplit_substring__c), "i"(rsplit_whitespace_C721C__asm), "i"(rsplit_whitespace__c), "i"(split_char_C6E18__asm), "i"(split_char__c), "i"(split_substring__asm), "i"(split_substring__c), "i"(split_whitespace_C6BE0__asm), "i"(split_whitespace__c), "i"(unicode_encode_ucs1__asm), "i"(unicode_encode_ucs1__c), "i"(unicodeescape_string__asm), "i"(unicodeescape_string__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -10443,6 +10255,7 @@ static void hotpixel_asm_names(void)
             ".globl do_argstrip_CB568\ndo_argstrip_CB568 = do_argstrip\n"
             ".globl do_strip_CB448\ndo_strip_CB448 = do_strip\n"
             ".globl findchar\n"
+            ".globl findstring\n"
             ".globl fixcapitalize\n"
             ".globl fixlower\n"
             ".globl fixswapcase\n"
@@ -10451,6 +10264,13 @@ static void hotpixel_asm_names(void)
             ".globl formatchar\n"
             ".globl formatint_CA960\nformatint_CA960 = formatint\n"
             ".globl pad\n"
+            ".globl replace\n"
+            ".globl rsplit_char_C7438\nrsplit_char_C7438 = rsplit_char\n"
+            ".globl rsplit_substring\n"
+            ".globl rsplit_whitespace_C721C\nrsplit_whitespace_C721C = rsplit_whitespace\n"
+            ".globl split_char_C6E18\nsplit_char_C6E18 = split_char\n"
+            ".globl split_substring\n"
+            ".globl split_whitespace_C6BE0\nsplit_whitespace_C6BE0 = split_whitespace\n"
             ".globl unicode_buffer_getcharbuf\n"
             ".globl unicode_buffer_getreadbuf\n"
             ".globl unicode_buffer_getsegcount\n"
@@ -10464,6 +10284,7 @@ static void hotpixel_asm_names(void)
             ".globl unicode_decode_call_errorhandler\n"
             ".globl unicode_encode\n"
             ".globl unicode_encode_call_errorhandler\n"
+            ".globl unicode_encode_ucs1\n"
             ".globl unicode_endswith\n"
             ".globl unicode_expandtabs\n"
             ".globl unicode_find\n"
@@ -10510,6 +10331,7 @@ static void hotpixel_asm_names(void)
             ".globl unicode_translate_call_errorhandler\n"
             ".globl unicode_upper\n"
             ".globl unicode_zfill\n"
+            ".globl unicodeescape_string\n"
             ".globl usprintf\n"
             ".globl D_002F2194\nD_002F2194 = $LC2\n"
             ".globl D_002F21B8\nD_002F21B8 = $LC3\n"

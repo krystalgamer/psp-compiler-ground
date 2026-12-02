@@ -1,28 +1,13 @@
 /* Objects/floatobject.c: Python 2.4.1's Objects/floatobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    float statistics: BLOCK_SIZE 50000, fill_free_list memsets the new block, PyFloatExt_GetFreeLists(FloatFreeListInfo *)
    (the typedef is in zslide's object.h, lines 16-22); modf is modff (pyconfig.h).  float_print/float_repr/float_str
    (format_float's loop) and float_richcompare: not reproduced (asm). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -2026,8 +2011,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3599,10 +3584,10 @@ struct _floatblock {
 
 typedef struct _floatblock PyFloatBlock;
 
-static PyFloatBlock *block_list__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyFloatBlock *block_list __asm__("block_list_42C414");
-static PyFloatObject *free_list__data __attribute__((section(".discard.data"), used)) = ((void *)0);
+static PyFloatBlock *block_list__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyFloatObject *free_list __asm__("free_list_42C418");
+static PyFloatObject *free_list__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 
 static PyFloatObject *
 fill_free_list(void)
@@ -3891,16 +3876,10 @@ PyFloat_AsReprString(char *buf, PyFloatObject *v)
 {
         format_float(buf, 100, v, 17);
 }
-static int
-float_print(PyFloatObject *v, FILE *fp, int flags);
-static int
-float_print__c(PyFloatObject *v, FILE *fp, int flags) __attribute__((section(".discard.text")));
-static void float_print__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static int
-float_print__c(PyFloatObject *v, FILE *fp, int flags)
+float_print(PyFloatObject *v, FILE *fp, int flags)
 {
         char buf[100];
         format_float(buf, sizeof(buf), v,
@@ -3908,49 +3887,22 @@ float_print__c(PyFloatObject *v, FILE *fp, int flags)
         fputs(buf, fp);
         return 0;
 }
-static void float_print__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/floatobject", float_print);
-}
 
 static PyObject *
-float_repr(PyFloatObject *v);
-static PyObject *
-float_repr__c(PyFloatObject *v) __attribute__((section(".discard.text")));
-static void float_repr__asm(void) __attribute__((section(".discard.asm")));
-
-
-static PyObject *
-float_repr__c(PyFloatObject *v)
+float_repr(PyFloatObject *v)
 {
         char buf[100];
         format_float(buf, sizeof(buf), v, 17);
         return PyString_FromString(buf);
 }
-static void float_repr__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/floatobject", float_repr);
-}
 
 static PyObject *
-float_str(PyFloatObject *v);
-static PyObject *
-float_str__c(PyFloatObject *v) __attribute__((section(".discard.text")));
-static void float_str__asm(void) __attribute__((section(".discard.asm")));
-
-
-static PyObject *
-float_str__c(PyFloatObject *v)
+float_str(PyFloatObject *v)
 {
         char buf[100];
         format_float(buf, sizeof(buf), v, 12);
         return PyString_FromString(buf);
 }
-static void float_str__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/floatobject", float_str);
-}
-
 static PyObject*
 float_richcompare(PyObject *v, PyObject *w, int op)
 {
@@ -4528,6 +4480,7 @@ extern char float_doc[sizeof float_doc__data / sizeof float_doc__data[0]];
 
 
 
+extern PyNumberMethods float_as_number;
 static PyNumberMethods float_as_number__data __attribute__((section(".discard.data"), used)) = {
         (binaryfunc)float_add,
         (binaryfunc)float_sub,
@@ -4568,8 +4521,8 @@ static PyNumberMethods float_as_number__data __attribute__((section(".discard.da
         0,
         0,
 };
-extern PyNumberMethods float_as_number;
 
+extern PyTypeObject PyFloat_Type;
 static PyTypeObject PyFloat_Type__data __attribute__((section(".discard.data"), used)) = {
         1, &PyType_Type,
         0,
@@ -4612,7 +4565,6 @@ static PyTypeObject PyFloat_Type__data __attribute__((section(".discard.data"), 
         0,
         float_new,
 };
-extern PyTypeObject PyFloat_Type;
 
 void
 PyFloat_Fini(void)
@@ -5005,12 +4957,6 @@ _PyFloat_Unpack8(const unsigned char *p, int le)
         return x;
 }
 
-void Objects_floatobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_floatobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5" : : "i"(float_print__asm), "i"(float_print__c), "i"(float_repr__asm), "i"(float_repr__c), "i"(float_str__asm), "i"(float_str__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -5035,8 +4981,11 @@ static void hotpixel_asm_names(void)
             ".globl float_nonzero\n"
             ".globl float_pos\n"
             ".globl float_pow\n"
+            ".globl float_print\n"
             ".globl float_rem\n"
+            ".globl float_repr\n"
             ".globl float_richcompare\n"
+            ".globl float_str\n"
             ".globl float_sub\n"
             ".globl D_002ED980\nD_002ED980 = $LC3\n"
             ".globl D_002ED9A4\nD_002ED9A4 = $LC4\n"

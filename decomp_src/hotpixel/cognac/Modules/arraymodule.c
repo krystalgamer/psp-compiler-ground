@@ -1,9 +1,9 @@
 /* Modules/arraymodule.c: Python 2.4.1's Modules/arraymodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 
 __asm__(".include \"include/labels.inc\"\n");
 /* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
@@ -12,6 +12,8 @@ __asm__(".include \"include/labels.inc\"\n");
 __asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
 #define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
+/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
+#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
 /* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
 #define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
@@ -1035,6 +1037,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2006,8 +2024,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -5253,12 +5271,12 @@ array_ass_subscr(arrayobject* self, PyObject* item, PyObject* value)
         }
 }
 
+extern PyMappingMethods array_as_mapping;
 static PyMappingMethods array_as_mapping__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)array_length,
         (binaryfunc)array_subscr,
         (objobjargproc)array_ass_subscr
 };
-extern PyMappingMethods array_as_mapping;
 
 static int
 array_buffer_getreadbuf(arrayobject *self, int index, const void **ptr)
@@ -5292,6 +5310,7 @@ array_buffer_getsegcount(arrayobject *self, int *lenp)
         return 1;
 }
 
+extern PySequenceMethods array_as_sequence;
 static PySequenceMethods array_as_sequence__data __attribute__((section(".discard.data"), used)) = {
         (inquiry)array_length,
         (binaryfunc)array_concat,
@@ -5304,23 +5323,16 @@ static PySequenceMethods array_as_sequence__data __attribute__((section(".discar
         (binaryfunc)array_inplace_concat,
         (intargfunc)array_inplace_repeat
 };
-extern PySequenceMethods array_as_sequence;
 
+extern PyBufferProcs array_as_buffer;
 static PyBufferProcs array_as_buffer__data __attribute__((section(".discard.data"), used)) = {
         (getreadbufferproc)array_buffer_getreadbuf,
         (getwritebufferproc)array_buffer_getwritebuf,
         (getsegcountproc)array_buffer_getsegcount,
 };
-extern PyBufferProcs array_as_buffer;
-static PyObject *
-array_new(PyTypeObject *type, PyObject *args, PyObject *kwds);
-static PyObject *
-array_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds) __attribute__((section(".discard.text")));
-static void array_new__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-array_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds)
+array_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
 {
         char c;
         PyObject *initial = ((void *)0), *it = ((void *)0);
@@ -5431,12 +5443,6 @@ array_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds)
                 "bad typecode (must be c, b, B, u, h, H, i, I, l, L, f or d)");
         return ((void *)0);
 }
-static void array_new__asm(void)
-{
-    __asm__ volatile ("# %0 %1" : : "i"(array_fromstring), "i"(newarrayobject));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", array_new);
-}
-
 
 
 static char module_doc__data[] __attribute__((section(".discard.data"), used)) = "This module defines an object type which can efficiently represent\nan array of basic values: characters, integers, floating point\nnumbers.  Arrays are sequence types and behave very much like lists,\nexcept that the type of objects stored in them is constrained.  The\ntype is specified at object creation time by using a type code, which\nis a single character.  The following type codes are defined:\n\n    Type code   C Type             Minimum size in bytes \n    'c'         character          1 \n    'b'         signed integer     1 \n    'B'         unsigned integer   1 \n    'u'         Unicode character  2 \n    'h'         signed integer     2 \n    'H'         unsigned integer   2 \n    'i'         signed integer     2 \n    'I'         unsigned integer   2 \n    'l'         signed integer     4 \n    'L'         unsigned integer   4 \n    'f'         floating point     4 \n    'd'         floating point     8 \n\nThe constructor is:\n\narray(typecode [, initializer]) -- create a new array\n";
@@ -5445,6 +5451,7 @@ static char arraytype_doc__data[] __attribute__((section(".discard.data"), used)
 extern char arraytype_doc[sizeof arraytype_doc__data / sizeof arraytype_doc__data[0]];
 static PyObject *array_iter(arrayobject *ao);
 
+extern PyTypeObject Arraytype;
 static PyTypeObject Arraytype__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -5487,7 +5494,6 @@ static PyTypeObject Arraytype__data __attribute__((section(".discard.data"), use
         array_new,
         PyObject_Free,
 };
-extern PyTypeObject Arraytype;
 
 
 
@@ -5550,6 +5556,7 @@ arrayiter_traverse(arrayiterobject *it, visitproc visit, void *arg)
         return 0;
 }
 
+extern PyTypeObject PyArrayIter_Type;
 static PyTypeObject PyArrayIter_Type__data __attribute__((section(".discard.data"), used)) = {
         1, ((void *)0),
         0,
@@ -5582,7 +5589,6 @@ static PyTypeObject PyArrayIter_Type__data __attribute__((section(".discard.data
         (iternextfunc)arrayiter_next,
         0,
 };
-extern PyTypeObject PyArrayIter_Type;
 
 
 
@@ -5621,7 +5627,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", initarra
 void Modules_arraymodule__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules_arraymodule__keep(void)
 {
-    __asm__ volatile ("# %0 %1" : : "i"(array_new__asm), "i"(array_new__c));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -5666,6 +5671,7 @@ static void hotpixel_asm_names(void)
             ".globl array_item\n"
             ".globl array_iter\n"
             ".globl array_length\n"
+            ".globl array_new\n"
             ".globl array_pop\n"
             ".globl array_remove\n"
             ".globl array_repeat\n"
