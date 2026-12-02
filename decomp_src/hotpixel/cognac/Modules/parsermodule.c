@@ -6373,16 +6373,13 @@ extern PyMethodDef parser_functions[sizeof parser_functions__data / sizeof parse
 
 
 void initparser(void);
-void
-initparser__c(void) __attribute__((section(".discard.text")));
-
 
 void
-initparser__c(void)
+initparser(void)
 {
     PyObject *module, *copyreg;
 
-    PyST_Type.ob_type = &PyType_Type;
+    _PyExt_SetObjType((PyObject *)(&PyST_Type), &PyType_Type);
     module = Py_InitModule4("parser", parser_functions, (char *)((void *)0), (PyObject *)((void *)0), 1012);
 
     if (parser_error == 0)
@@ -6439,9 +6436,6 @@ initparser__c(void)
         if ( --(copyreg)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(copyreg))))->tp_dealloc)((PyObject *)((PyObject *)(copyreg))));
     }
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", initparser);
-
-
 
 void Modules_parsermodule__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules_parsermodule__keep(void)

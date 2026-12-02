@@ -4,23 +4,6 @@
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing -Wall */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 static char copyright__data[] __attribute__((section(".discard.data"), used)) =
     " SRE 2.2.2 Copyright (c) 1997-2002 by Secret Labs AB ";
 extern char copyright[sizeof copyright__data / sizeof copyright__data[0]];
@@ -7623,14 +7606,11 @@ static PyMethodDef _functions__data[] __attribute__((section(".discard.data"), u
     {((void *)0), ((void *)0)}
 };
 extern PyMethodDef _functions[sizeof _functions__data / sizeof _functions__data[0]];
-void init_sre(void);
-void init_sre__c(void) __attribute__((section(".discard.text")));
 
 
 
 
-
-void init_sre__c(void)
+void init_sre(void)
 
 {
     PyObject* m;
@@ -7638,8 +7618,7 @@ void init_sre__c(void)
     PyObject* x;
 
 
-    Pattern_Type.ob_type = Match_Type.ob_type =
-        Scanner_Type.ob_type = &PyType_Type;
+    _PyExt_SetObjType((PyObject *)(&Pattern_Type), &PyType_Type); _PyExt_SetObjType((PyObject *)(&Match_Type), &PyType_Type); _PyExt_SetObjType((PyObject *)(&Scanner_Type), &PyType_Type);
 
     m = Py_InitModule4("_" "sre", _functions, (char *)((void *)0), (PyObject *)((void *)0), 1012);
     d = PyModule_GetDict(m);
@@ -7661,14 +7640,6 @@ void init_sre__c(void)
         PyDict_SetItemString(d, "copyright", x);
         if ( --(x)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(x))))->tp_dealloc)((PyObject *)((PyObject *)(x))));
     }
-}
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/_sre", init_sre);
-
-
-
-void Modules__sre__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules__sre__keep(void)
-{
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:

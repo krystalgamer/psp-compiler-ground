@@ -6,23 +6,6 @@
 /* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    load/noload's -1.0 constant pools (D_00302E90..9C) are emitted into .rodata.cst8 (zsrc/Modules/cPickle.cst8: after the object's .rodata, as in the original). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -9188,17 +9171,12 @@ init_stuff(PyObject *module_dict)
 
         return 0;
 }
-void
-initcPickle(void);
-void
-initcPickle__c(void) __attribute__((section(".discard.text")));
-
 
 
 
 
 void
-initcPickle__c(void)
+initcPickle(void)
 {
         PyObject *m, *d, *di, *v, *k;
         int i;
@@ -9206,9 +9184,9 @@ initcPickle__c(void)
         PyObject *format_version;
         PyObject *compatible_formats;
 
-        Picklertype.ob_type = &PyType_Type;
-        Unpicklertype.ob_type = &PyType_Type;
-        PdataType.ob_type = &PyType_Type;
+        _PyExt_SetObjType((PyObject *)(&Picklertype), &PyType_Type);
+        _PyExt_SetObjType((PyObject *)(&Unpicklertype), &PyType_Type);
+        _PyExt_SetObjType((PyObject *)(&PdataType), &PyType_Type);
 
 
 
@@ -9255,15 +9233,6 @@ initcPickle__c(void)
         PyDict_SetItemString(d, "compatible_formats", compatible_formats);
         if ((format_version) == ((void *)0)) ; else if ( --(format_version)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(format_version))))->tp_dealloc)((PyObject *)((PyObject *)(format_version))));
         if ((compatible_formats) == ((void *)0)) ; else if ( --(compatible_formats)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(compatible_formats))))->tp_dealloc)((PyObject *)((PyObject *)(compatible_formats))));
-}
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cPickle", initcPickle);
-
-
-
-void Modules_cPickle__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_cPickle__keep(void)
-{
-    __asm__ volatile ("# %0" : : "i"(init_stuff));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:

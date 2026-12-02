@@ -4,23 +4,6 @@
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing -Wall */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -5598,20 +5581,15 @@ static PyMethodDef a_methods__data[] __attribute__((section(".discard.data"), us
     {((void *)0), ((void *)0), 0, ((void *)0)}
 };
 extern PyMethodDef a_methods[sizeof a_methods__data / sizeof a_methods__data[0]];
-void
-initarray(void);
-void
-initarray__c(void) __attribute__((section(".discard.text")));
-
 
 
 void
-initarray__c(void)
+initarray(void)
 {
         PyObject *m;
 
-        Arraytype.ob_type = &PyType_Type;
-        PyArrayIter_Type.ob_type = &PyType_Type;
+        _PyExt_SetObjType((PyObject *)(&Arraytype), &PyType_Type);
+        _PyExt_SetObjType((PyObject *)(&PyArrayIter_Type), &PyType_Type);
         m = Py_InitModule4("array", a_methods, module_doc, (PyObject *)((void *)0), 1012);
 
         ( ((PyObject *)&Arraytype)->ob_refcnt++);
@@ -5619,14 +5597,6 @@ initarray__c(void)
         ( ((PyObject *)&Arraytype)->ob_refcnt++);
         PyModule_AddObject(m, "array", (PyObject *)&Arraytype);
 
-}
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", initarray);
-
-
-
-void Modules_arraymodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_arraymodule__keep(void)
-{
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
