@@ -1,4 +1,4 @@
-/* SDK libgim_picture gim_activate.o (1.9.2 -O2 -std=gnu9x): the SDK 6.6.0 src/gim_picture/gim_activate.c, preprocessed with the SDK headers and its Makefile's SCEGIM_SUPPORT_* defines, without sceGimPictureGetActiveImage/Palette; psp-gcc predefines __psp_gcc__, so allegrex.h uses the clz builtin (SCE_ALLEGREX_USE_BUILTIN) and gim_picture.h the builtin Pow2/CLZ/CTZ, and its gecmd.h the older address-of SCE_GE_EXTRACT_FLOAT24 macro */
+/* SDK libgim_picture gim_activate.o (1.9.2 -O2 -std=gnu9x; tales: gim_packet.h with sceGeExtractFloat24 in sceGimPutTexOffset/Scale, as its libgu): the SDK 6.6.0 src/gim_picture/gim_activate.c, preprocessed with the SDK headers and its Makefile's SCEGIM_SUPPORT_* defines, without sceGimPictureGetActiveImage/Palette; psp-gcc predefines __psp_gcc__, so allegrex.h uses the clz builtin (SCE_ALLEGREX_USE_BUILTIN) and gim_picture.h the builtin Pow2/CLZ/CTZ, and its gecmd.h the older address-of SCE_GE_EXTRACT_FLOAT24 macro */
 /* cflags: -O2 -std=gnu9x */
 #include "common.h"
 static __inline__ int sceAllegrexClz(int x);
@@ -2017,13 +2017,13 @@ static __inline__ void sceGimPutTexLevelMode( unsigned int **pkt, int calc, floa
 }
 static __inline__ void sceGimPutTexOffset( unsigned int **pkt, float tu, float tv )
 {
- sceGimPutCommand( pkt, (((0x4AU)<<24) | ((((const ScePspUnion32 *)&(tu))->ui)>>8)) ) ;
- sceGimPutCommand( pkt, (((0x4BU)<<24) | ((((const ScePspUnion32 *)&(tv))->ui)>>8)) ) ;
+ sceGimPutCommand( pkt, (((0x4AU)<<24) | sceGeExtractFloat24(tu)) ) ;
+ sceGimPutCommand( pkt, (((0x4BU)<<24) | sceGeExtractFloat24(tv)) ) ;
 }
 static __inline__ void sceGimPutTexScale( unsigned int **pkt, float su, float sv )
 {
- sceGimPutCommand( pkt, (((0x48U)<<24) | ((((const ScePspUnion32 *)&(su))->ui)>>8)) ) ;
- sceGimPutCommand( pkt, (((0x49U)<<24) | ((((const ScePspUnion32 *)&(sv))->ui)>>8)) ) ;
+ sceGimPutCommand( pkt, (((0x48U)<<24) | sceGeExtractFloat24(su)) ) ;
+ sceGimPutCommand( pkt, (((0x49U)<<24) | sceGeExtractFloat24(sv)) ) ;
 }
 static __inline__ void sceGimPutBlendFunc( unsigned int **pkt, int equ, int asel, int bsel, int afix, int bfix )
 {
@@ -2263,8 +2263,6 @@ extern float D_0003BFA0[];
 extern int D_0003BFB0[][4];
 #define NoCrop D_0003BFA0
 #define BlendFuncModes D_0003BFB0
-#ifdef NON_MATCHING
-/* near-miss: this SDK revision's crop/offset code differs (rb/rs4_main's source) */
 _Bool set_renderstate( SceGimPicture *picture, unsigned int **pkt, unsigned int *end, int flags )
 {
  if ( picture == 0 ) return 0 ;
@@ -2299,9 +2297,6 @@ _Bool set_renderstate( SceGimPicture *picture, unsigned int **pkt, unsigned int 
  }
  return 1 ;
 }
-#else
-INCLUDE_ASM("tmp/asm/browser/tales/nonmatchings/gim_activate", set_renderstate);
-#endif
 
 SceGimImageHeader *copy_image( SceGimImageHeader *dst, const SceGimImageHeader *src )
 {
