@@ -6,6 +6,9 @@
 /* Subdivide's Position(vector_xyzw) uses its pool's 1.0f (the unit's .rodata is asm) */
 extern const float D_0016F00C;
 #define SGL_POSITION_ONE D_0016F00C
+/* Mesh::finish()'s Position p[3] uses its own pool's 1.0f */
+extern const float D_0016EFE4;
+#define SGL_POSITION_DEFAULT_ONE D_0016EFE4
 #include "../main.hpp"
 
 /* this object's .gnu.linkonce.t sections in the original's order */
@@ -104,13 +107,87 @@ extern const char searchCommonPosPair_name[] __asm__("_ZZN3sgl4Mesh19searchCommo
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _Z41__static_initialization_and_destruction_0ii_B6290);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh6finishERKNS_10MeshParamsE);
-/* finish() (still asm) is expanded first in the original: its call makes quantizePositions uninlinable in the whole
-   object (DECL_UNINLINABLE), so calcNormals calls it */
-extern "C" void sgl_Mesh_4_finish_calls(sgl::Mesh *m) __attribute__((section(".discard.asm")));
-extern "C" void sgl_Mesh_4_finish_calls(sgl::Mesh *m)
+extern const float D_0016EFE8;      /* 1.e-5f */
+extern const char D_0016F060[];     /* " flat triangles found!\n" */
+extern const char D_0016F078[];     /* "no normal vector data in the mesh\n" */
+extern const char D_0016F09C[];     /* "finish() has already been called" */
+extern const char D_0016F0CC[];     /* "! _finish" */
+extern const char pf_finish[] __asm__("_ZZN3sgl4Mesh6finishERKNS_10MeshParamsEE19__PRETTY_FUNCTION__");
+namespace sgl {
+void Subdivide(MeshBuilder &, int, Position *, Normal *, bool, Color *, bool, TexCoord *, bool);
+}
+void sgl::Mesh::finish(const MeshParams &params)
 {
-    m->quantizePositions(true, 0);
+    SGL_ASSERT(!_finish, D_0016F0C0, D_0016F0CC, D_0016F0D8, pf_finish, 37, D_0016F09C);
+    if (params.get(ParamsBool(18)))
+        reverseTrianglesVertices();
+    if (params.get(ParamsBool(19)))
+        reverseVerticesNormals();
+    if (params.get(ParamsInt(0)) > 0) {
+        MeshBuilder mb(*this, true);
+        mb.begin(InputMode(1), BeginMode(1));
+        std::vector<Triangle> tris(_triangles);
+        _triangles.clear();
+        bool has_c = !getColors().empty();
+        bool has_n = !getNormals().empty();
+        bool has_t = !getTexCoords().empty();
+        for (std::vector<Triangle>::const_iterator t = tris.begin(); t != tris.end(); ++t) {
+            Position p[3];
+            Normal n[3];
+            Color c[3];
+            TexCoord tc[3];
+            for (int j = 0; j < 3; j++) {
+                int vi = (*t)[j];
+                p[j] = getVertexPosition(vi);
+                c[j] = getVertexColor(vi);
+                n[j] = getVertexNormal(vi);
+                tc[j] = getVertexTexCoord(vi);
+            }
+            Subdivide(mb, params.get(ParamsInt(0)), p, n, has_n, c, has_c, tc, has_t);
+        }
+        mb.end();
+    }
+    _finish = true;
+    if (params.get(ParamsBool(8)))
+        for (std::vector<Color>::iterator c = _colors.begin(); c != _colors.end(); ++c) {
+            math::vector_xyzw v = params.get(ParamsFloat4(0));
+            *c = Color(v.x, v.y, v.z, v.w);
+        }
+    if (params.get(ParamsBool(12)))
+        discardColors();
+    if (params.get(ParamsBool(10)))
+        discardNormals();
+    if (params.get(ParamsBool(11)))
+        discardTexCoords();
+    if ((params.get(ParamsBool(1)) && getNormals().empty()) || params.get(ParamsBool(0))) {
+        if (getNormals().empty())
+            common::Log() << D_0016F078;
+        calcNormals(params.get(ParamsFloat(0)));
+    }
+    if (params.get(ParamsBool(2)))
+        quantizePositions(true, params.get(ParamsFloat(2)));
+    if (params.get(ParamsBool(3)))
+        quantizeNormals(true, params.get(ParamsFloat(3)));
+    if (params.get(ParamsBool(4)))
+        quantizeTexCoords(true, params.get(ParamsFloat(4)));
+    if (params.get(ParamsBool(5)))
+        quantizeColors(true, params.get(ParamsFloat(5)));
+    if (params.get(ParamsBool(7))) {
+        size_t n = removeFlatTriangles(D_0016EFE8);
+        if (n)
+            common::Log() << n << D_0016F060;
+    }
+    check_duplicate_pos_index();
+    if (params.get(ParamsBool(6)))
+        quantizeVertices(true);
+    if (params.get(ParamsBool(13)))
+        calcEdges(15);
+    if (params.get(ParamsBool(14)))
+        calcHardNormals(_tnormals);
+    if (params.get(ParamsBool(15)))
+        calcPrimitives(params);
+    if (params.get(ParamsBool(20)))
+        print(D_0016F05C);
 }
 
 void sgl::Mesh::print(std::string name)

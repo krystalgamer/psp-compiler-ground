@@ -78,8 +78,12 @@ enum LineMode { };
 #ifndef SGL_POSITION_ONE
 #define SGL_POSITION_ONE 1
 #endif
+/* Position()'s 1.0f where a unit's functions have their own pool labels (sgl_Mesh_4: Mesh::finish) */
+#ifndef SGL_POSITION_DEFAULT_ONE
+#define SGL_POSITION_DEFAULT_ONE SGL_POSITION_ONE
+#endif
 struct Position : math::vector_xyzw {
-    Position() : math::vector_xyzw(0, 0, 0, SGL_POSITION_ONE) {}
+    Position() : math::vector_xyzw(0, 0, 0, SGL_POSITION_DEFAULT_ONE) {}
     Position(float x, float y, float z, float w) : math::vector_xyzw(x, y, z, w) {}
     explicit Position(const math::vector_xyzw &v) : math::vector_xyzw(v.x, v.y, v.z, SGL_POSITION_ONE) {}
 };
@@ -529,6 +533,7 @@ public:
     void calc_initial_edges();
     void calcEdges(unsigned int);
     void calcPrimitives(const MeshParams &);
+    void dump();
     void calcNormals(float);
     size_t removeFlatTriangles(float);
     void removeUnusedEdges();
