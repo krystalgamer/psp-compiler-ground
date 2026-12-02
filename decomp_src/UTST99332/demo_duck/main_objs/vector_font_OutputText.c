@@ -38,7 +38,54 @@ vector_font::OutputText::Point vector_font::OutputText::_current;
 float vector_font::OutputText::_margin_x;
 float vector_font::OutputText::_margin_y;
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/vector_font_OutputText", _ZN11vector_font9DrawText_ESsfffffj);
+extern "C" void glGetFloatv(unsigned int, float *);
+extern "C" void glLoadMatrixf(const float *);
+namespace vector_font {
+extern int wirefont_seq[128][128];
+extern float wirefont_va[][3];
+void DrawText_(std::string, float, float, float, float, float, unsigned int);
+}
+void vector_font::DrawText_(std::string s, float x, float y, float z, float sx, float sy, unsigned int n)
+{
+    int col = 0;
+    unsigned int i = 0;
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    float m[16];
+    glGetFloatv(0xBA6, m);
+    bool limited = n != 0;
+    m[0] = 1;
+    m[1] = 0;
+    m[2] = 0;
+    m[4] = 0;
+    m[5] = 1;
+    m[6] = 0;
+    m[8] = 0;
+    m[9] = 0;
+    m[10] = 1;
+    glPushMatrix();
+    glLoadMatrixf(m);
+    glScalef(sx, sy, 1);
+    const std::string &t = s;
+    for (std::string::const_iterator c = t.begin(); c != t.end(); ++c, ++i) {
+        if (!(i < n || !limited))
+            break;
+        if (*c == '\n') {
+            glTranslatef(~col, -1, 0);
+            col = 0;
+        }
+        glTranslatef(1, 0, 0);
+        int ch = *c;
+        const int *p = &wirefont_seq[ch & 0x7F][1];
+        glBegin(3);
+        for (int k = 0; k < wirefont_seq[ch & 0x7F][0]; k++)
+            glVertex3fv(wirefont_va[*p++]);
+        glEnd();
+        col++;
+    }
+    glPopMatrix();
+    glPopMatrix();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/vector_font_OutputText", _ZN11vector_font11DrawIntegerEifffffb);
 
