@@ -92,7 +92,41 @@ end:
 
 INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhoc_auth/nonmatchings/api", sceNetAdhocAuth_lib_2E6AA271);
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhoc_auth/nonmatchings/api", sceNetAdhocAuth_lib_6CE209A3);
+int sceNetAdhocAuth_lib_6CE209A3(void)
+{
+	int ret = 0;
+	int s;
+	Peer *p;
+	unsigned int oldk1;
+
+	K1_SAVE(oldk1);
+	if (D_00003EE0 <= 0) {
+		ret = 0x80410681;
+		goto end;
+	}
+	if (D_00003EE4 == 0) {
+		ret = 0x80410682;
+		goto end;
+	}
+	if (D_00003EE4->unk0 != 1)
+		goto end;
+	s = sceKernelCpuSuspendIntr();
+	if (D_00003EE4->alarm > 0) {
+		sceKernelCancelAlarm(D_00003EE4->alarm);
+		D_00003EE4->alarm = 0;
+	}
+	sceKernelCpuResumeIntr(s);
+	for (p = D_00003EE4->first; p; p = p->next) {
+		if (p->state != 4)
+			continue;
+		cancelAlarm(&p->alarm[2]);
+		cancelAlarm(&p->alarm[1]);
+	}
+	func_000038D0(&D_00003EE4->unk0, 2);
+end:
+	K1_RESTORE(oldk1);
+	return ret;
+}
 
 int sceNetAdhocAuth_lib_2AD8C677(void)
 {
