@@ -58,6 +58,14 @@ inline void main_TestApp_ctor_data()
             "    .align 2\nD_0015E6EC: .asciz \".cam.ini\"\n"
             ".section .discard.inline\n");
 }
+/* TestEnvSet.h's getEnv (inlined by envChange) and its asserts' strings in this object */
+#define TESTENVSET_H_STRINGS
+extern const char TES_H_ERROR[] __asm__("D_0015DD0C");
+extern const char TES_H_ENUM_TEXT[] __asm__("D_0015DEE0");
+extern const char TES_H_VALID_TEXT[] __asm__("D_0015DE74");
+extern const char TES_H_FILE[] __asm__("D_0015DE8C");
+extern const char TES_H_SEP[] __asm__("D_0015DCF0");
+extern const char TES_H_GETENV_FN[] __asm__("_ZZNK2sh10TestEnvSet6getEnvENS0_7EnvEnumEE19__PRETTY_FUNCTION__");
 #include "main.hpp"
 
 /* STAND-IN: the object's .rodata (the static initializer's strings, labels while it is asm) precedes its .rodata.cst4 */
@@ -243,7 +251,34 @@ void TestApp::print_help() {
 void TestApp::control() {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestApp9envChangeEv);
+extern "C" const char D_0015DEA4[], D_0015DEC8[], D_0015DEF0[], D_0015DED8[];
+extern const char TestApp_envChange_fn[] __asm__("_ZZN7TestApp9envChangeEvE19__PRETTY_FUNCTION__");
+/* STAND-IN: operator+(const string &, const char *) with a const suffix parameter (the inliner substitutes it: its
+   address is formed after the copy of the name, as in the original) */
+static inline std::string main_plus(const std::string &l, const char *const r)
+{
+    std::string s(l);
+    s.append(r);
+    return s;
+}
+static inline const sh::Env &main_cur_env(const sh::TestEnvSet &s)
+{
+    return s.getEnv((sh::TestEnvSet::EnvEnum)s._current_light);
+}
+void TestApp::envChange()
+{
+    sh::VectorRGB &light = _graph._light;
+    light = main_cur_env(_env).getSH();
+    int invalid = !hvalid_r(_default_shader_pass_1_tex);
+    if (invalid)
+        return;
+    SCENE_ASSERT(_default_shader_pass_1_tex.valid(), D_0015DD0C, D_0015DEA4, D_0015DD00, TestApp_envChange_fn, 615, D_0015DCF0);
+    std::string path = _f153D ? main_plus(main_cur_env(_env).getName(), D_0015DEC8)
+                              : main_plus(main_cur_env(_env).getName(), D_0015DEF0);
+    path += D_0015DED8;
+    _default_shader_pass_1_tex->invalidate();
+    _default_shader_pass_1_tex->setPath(path);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestApp14control_objectEv);
 
