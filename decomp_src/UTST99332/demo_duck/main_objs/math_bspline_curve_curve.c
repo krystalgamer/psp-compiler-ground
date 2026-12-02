@@ -34,7 +34,7 @@ void math::bspline::curve::setCtrl(vector_xyzw *ctrl, int n)
 }
 
 /* the segment index and local parameter (t, k live in memory: the original passes them by reference) */
-static inline void bs_segment(int n, float &t, unsigned int &k)
+static inline void bs_segment(float &t, unsigned int &k, int n)
 {
     if (t >= 1.0f) {
         k = n - 4;
@@ -54,7 +54,7 @@ void math::bspline::curve::localEval(vector_xyzw &out, float t)
     if (_Num < 4)
         return;
     unsigned int k;
-    bs_segment(_Num, t, k);
+    bs_segment(t, k, _Num);
     float t2 = t * t;
     float t3 = t2 * t;
     float h = t3 * 0.5f;
@@ -143,9 +143,63 @@ void math::bspline::surface::globalEval()
             localEval(*p++, du * i, dv * j);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_bspline_curve_curve", _ZN4math7bspline7surface9localEvalERNS_11vector_xyzwEff);
+extern const char D_001688E8[], D_00168900[];
+extern const char surface_localEval_name[] __asm__("_ZZN4math7bspline7surface9localEvalERNS_11vector_xyzwEffE19__PRETTY_FUNCTION__");
+static inline void bs_cubic(math::vector_xyzw &out, const math::vector_xyzw *p, float t)
+{
+    float t2 = t * t;
+    float t3 = t2 * t;
+    float h = t3 * 0.5f;
+    float u = 1.0f - t;
+    float b[4];
+    b[0] = u * u * u * (1.0f / 6);
+    b[1] = h - t2 + 2.0f / 3;
+    b[2] = (t2 + t) * 0.5f - h + 1.0f / 6;
+    b[3] = h * (1.0f / 3);
+    math::vector_xyzw r = p[0] * b[0] + p[1] * b[1] + p[2] * b[2] + p[3] * b[3];
+    out = r;
+    out.w = 1.0f;
+}
+void math::bspline::surface::localEval(vector_xyzw &out, float u, float v)
+{
+    unsigned int iu, iv;
+    bs_segment(u, iu, _f4.nx());
+    bs_segment(v, iv, _f4.ny());
+    int nx = _f4.nx();
+    const vector_xyzw *a = _f4.addr();
+    const vector_xyzw *p = &a[iu + iv * nx];
+    BS_ASSERT(iv + 3 < _f4.ny(), D_001688E8, surface_localEval_name, 199, D_00168900);
+    vector_xyzw c[4];
+    bs_cubic(c[0], p, u);
+    p += nx;
+    bs_cubic(c[1], p, u);
+    p += nx;
+    bs_cubic(c[2], p, u);
+    p += nx;
+    bs_cubic(c[3], p, u);
+    bs_cubic(out, c, v);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/math_bspline_curve_curve", _ZN4math7bspline7surface9localEvalERNS_11vector_xyzwES3_S3_S3_ff);
+void math::bspline::surface::localEval(vector_xyzw &p, vector_xyzw &n, vector_xyzw &du, vector_xyzw &dv, float u, float v)
+{
+    localEval(p, u, v);
+    vector_xyzw a, b;
+    if (u + 0.001f < 1.0f) {
+        localEval(a, u + 0.001f, v);
+        du = a - p;
+    } else {
+        localEval(a, u - 0.001f, v);
+        du = p - a;
+    }
+    if (v + 0.001f < 1.0f) {
+        localEval(b, u, v + 0.001f);
+        dv = b - p;
+    } else {
+        localEval(b, u, v - 0.001f);
+        dv = p - b;
+    }
+    n = normalize(cross(dv, du));
+}
 
 /* the object's own instance (math_bspline_surface's ctor uses it; basic_net holds the rest of t_array2d<vector_xyzw>) */
 template common::t_array2d<math::vector_xyzw>::t_array2d(unsigned int, unsigned int);
