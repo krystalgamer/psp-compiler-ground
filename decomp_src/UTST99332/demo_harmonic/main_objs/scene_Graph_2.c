@@ -66,4 +66,50 @@ void scene::Texture::dot_output(std::ostream &o)
     o << D_00166F30 << std::endl;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph_2", _ZN5scene13DefaultShader10dot_outputERSo);
+extern "C" const char D_00166F34[], D_00166E78[], D_00166F64[], D_00166F6C[], D_00166F84[];
+/* STAND-IN: the original tests `!valid` as an int value with valid()'s result built by if-conversion (movn); the
+   header's handle::valid() (asserts) threads the branches */
+template<class T> static inline bool dso_valid(const common::handle<T> &h)
+{
+    bool r = false;
+    if (h.d)
+        if (h.get())
+            r = true;
+    return r;
+}
+void scene::DefaultShader::dot_output(std::ostream &o)
+{
+    output_string(o, getName(), true);
+    o << D_00166F34 << D_00166E58 << (isMapped() ? D_00166E64 : D_00166E6C) << D_00166E74 << std::endl;
+    std::string tex_color = D_00166F0C;
+    std::string tex_fontcolor = D_00166F0C;
+    std::string mat_color = D_00166EAC;
+    std::string mat_fontcolor = D_00166EAC;
+    int no_material = !dso_valid(_material);
+    if (no_material) {
+        o << D_00166E78 << NULL_COLOR << D_00166E58 << NULL_COLOR << D_00166E74 << std::endl;
+        output_string(o, getName(), true);
+        o << D_00166F64 << std::endl;
+        o << D_00166F6C << std::endl;
+    } else {
+        o << D_00166E78 << mat_color << D_00166E58 << mat_fontcolor << D_00166E74 << std::endl;
+        output_string(o, getName(), true);
+        o << D_00166E88;
+        output_string(o, _material->getName(), true);
+        o << D_00166F6C << std::endl;
+    }
+    int no_texture = !dso_valid(_texture);
+    if (no_texture) {
+        o << D_00166E78 << NULL_COLOR << D_00166E58 << NULL_COLOR << D_00166E74 << std::endl;
+        output_string(o, getName(), true);
+        o << D_00166F64 << std::endl;
+        o << D_00166F84 << std::endl;
+    } else {
+        o << D_00166E78 << tex_color << D_00166E58 << tex_fontcolor << D_00166E74 << std::endl;
+        output_string(o, getName(), true);
+        o << D_00166E88;
+        output_string(o, _texture->getName(), true);
+        o << D_00166F84 << std::endl;
+    }
+    o << D_00166E78 << DEFAULT_COLOR << D_00166E58 << DEFAULT_COLOR << D_00166E74 << std::endl;
+}
