@@ -292,13 +292,6 @@ void sgl::Mesh::discardTexCoords()
         it->_attr[TEX] = -1;
 }
 
-/* STAND-IN: math::normalize with this function's 1.0f pool entry (the unit's .rodata is asm) */
-static inline math::vector_xyzw chn_normalize(const math::vector_xyzw &v)
-{
-    float l = math::length(v);
-    float s = l == 0 ? 0 : 1.0f / l;
-    return v * s;
-}
 void sgl::Mesh::calcHardNormals(NormalsVector &normals)
 {
     FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 307);
@@ -308,7 +301,7 @@ void sgl::Mesh::calcHardNormals(NormalsVector &normals)
         Position p0 = getTriangleVertexPosition(i, 0);
         Position p1 = getTriangleVertexPosition(i, 1);
         Position p2 = getTriangleVertexPosition(i, 2);
-        normals[i] = Normal(chn_normalize(math::cross(p1 - p0, p2 - p0)));
+        normals[i] = Normal(math::normalize(math::cross(p1 - p0, p2 - p0)));
     }
 }
 
@@ -366,12 +359,6 @@ static inline math::vector_xyzw &operator+=(math::vector_xyzw &a, const math::ve
     a.z += b.z;
     a.w += b.w;
     return a;
-}
-static inline void cn_normalize(math::vector_xyzw &v)
-{
-    float l = math::length(v);
-    float s = l == 0 ? 0 : 1.0f / l;
-    v = v * s;
 }
 void sgl::Mesh::calcNormals(float crease_angle)
 {
@@ -443,7 +430,7 @@ void sgl::Mesh::calcNormals(float crease_angle)
             }
             FINISH_ASSERT(found, "found", __PRETTY_FUNCTION__, 589);
             FINISH_ASSERT(count, "count", __PRETTY_FUNCTION__, 590);
-            cn_normalize(n);
+            n.normalize();
             static_cast<math::vector_xyzw &>(_normals[ni]) = n;
         }
     }
@@ -490,12 +477,6 @@ void sgl::Mesh::removeUsusedVertices()
         }
 }
 
-static inline math::vector_xyzw rf_normalize(const math::vector_xyzw &v)
-{
-    float l = math::length(v);
-    float s = l == 0 ? 0 : 1.0f / l;
-    return v * s;
-}
 size_t sgl::Mesh::removeFlatTriangles(float eps)
 {
     FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 689);
@@ -507,7 +488,7 @@ size_t sgl::Mesh::removeFlatTriangles(float eps)
         Position p0 = getTriangleVertexPosition(i, 0);
         Position p1 = getTriangleVertexPosition(i, 1);
         Position p2 = getTriangleVertexPosition(i, 2);
-        float area = math::length(math::cross(rf_normalize(p1 - p0), rf_normalize(p2 - p0)));
+        float area = math::length(math::cross(math::normalize(p1 - p0), math::normalize(p2 - p0)));
         bool flat = area < eps || a == b || a == c || b == c;
         if (!flat) {
             _triangles[n] = _triangles[i];
@@ -836,12 +817,6 @@ static inline math::vector_xy operator+(const math::vector_xy &a, const math::ve
 static inline math::vector_xy operator*(const math::vector_xy &a, const float &s) { return math::vector_xy(a.x * s, a.y * s); }
 static inline const math::vector_xy &XY(const TexCoord &t) { return reinterpret_cast<const math::vector_xy &>(t); }
 static inline TexCoord ToTex(const math::vector_xy &v) { return TexCoord(v.x, v.y); }
-static inline math::vector_xyzw sd_normalize(const math::vector_xyzw &v)
-{
-    float l = math::length(v);
-    float s = l == 0 ? 0 : 1.0f / l;
-    return v * s;
-}
 }
 void sgl::Subdivide(MeshBuilder &mb, int _Depth, Position *p, Normal *n, bool use_n, Color *c, bool use_c, TexCoord *t, bool use_t)
 {
@@ -863,13 +838,13 @@ void sgl::Subdivide(MeshBuilder &mb, int _Depth, Position *p, Normal *n, bool us
         int i1 = wrap[i + 1];
         int i2 = wrap[i + 2];
         Position np[3] = { p[i], Position((p[i] + p[i1]) * 0.5f), Position((p[i] + p[i2]) * 0.5f) };
-        Normal nn[3] = { n[i], Normal(sd_normalize(n[i] + n[i1])), Normal(sd_normalize(n[i] + n[i2])) };
+        Normal nn[3] = { n[i], Normal(math::normalize(n[i] + n[i1])), Normal(math::normalize(n[i] + n[i2])) };
         Color nc[3] = { c[i], ToColor((CV(c[i]) + CV(c[i1])) * 0.5f), ToColor((CV(c[i]) + CV(c[i2])) * 0.5f) };
         TexCoord nt[3] = { t[i], ToTex((XY(t[i]) + XY(t[i1])) * 0.5f), ToTex((XY(t[i]) + XY(t[i2])) * 0.5f) };
         Subdivide(mb, _Depth - 1, np, nn, use_n, nc, use_c, nt, use_t);
     }
     Position np[3] = { Position((p[0] + p[1]) * 0.5f), Position((p[1] + p[2]) * 0.5f), Position((p[2] + p[0]) * 0.5f) };
-    Normal nn[3] = { Normal(sd_normalize(n[0] + n[1])), Normal(sd_normalize(n[1] + n[2])), Normal(sd_normalize(n[2] + n[0])) };
+    Normal nn[3] = { Normal(math::normalize(n[0] + n[1])), Normal(math::normalize(n[1] + n[2])), Normal(math::normalize(n[2] + n[0])) };
     Color nc[3] = { ToColor((CV(c[0]) + CV(c[1])) * 0.5f), ToColor((CV(c[1]) + CV(c[2])) * 0.5f), ToColor((CV(c[2]) + CV(c[0])) * 0.5f) };
     TexCoord nt[3] = { ToTex((XY(t[0]) + XY(t[1])) * 0.5f), ToTex((XY(t[1]) + XY(t[2])) * 0.5f), ToTex((XY(t[2]) + XY(t[0])) * 0.5f) };
     Subdivide(mb, _Depth - 1, np, nn, use_n, nc, use_c, nt, use_t);
@@ -928,7 +903,7 @@ void _GLOBAL__D__ZN3sgl4Mesh6finishERKNS_10MeshParamsE(void)
     static_init(0, 0xFFFF);
 }
 
-/* lib/sgl/KdTree.h; its strings and float constants stay in the module's .rodata */
+/* lib/sgl/KdTree.h; its strings (after this unit's carved .rodata) stay in the module's .rodata */
 extern const char KD_warn[] __asm__("D_001701F0");         /* " *** warning " */
 extern const char KD_file[] __asm__("D_0016FF94");         /* "../lib/sgl/KdTree.h" */
 extern const char KD_dim[] __asm__("D_0016FFD0");          /* "_dim == 2 || _dim == 3 || _dim == 4" */
