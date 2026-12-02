@@ -15,7 +15,6 @@ typedef struct { char pad[0x9C]; int mode; int pad2; int player; } GameDataSw;
 typedef struct { int module; int f4; int f8; void *task[2]; } GameInst;
 typedef struct { int flags; int f4; int f8; GameInst inst[5]; int f70, f74; unsigned char b78, b79, b7a, b7b; int f7c; int f80; int f84, f88, f8c, f90; int f94; int f98; int mode; int fA0; int player; } GameDataT;
 #define G ((GameDataT *)&GameData)
-extern unsigned char D_000FC690, D_000FC6AC;
 void *taskInit(int);
 void ctrlSetVirtualType(int);
 void taskAllFree(void);
@@ -112,10 +111,151 @@ void gameSwitchPlayer(int a)
 		g->player = !SaruNet_ResidentData__Is_Server();
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", gameMain);
-
 typedef struct { int f0, f4, f8, fC, f10, f14, f18, f1C, f20; } DemoData;
 extern DemoData Demo;
+int sceDemoService(int, void *, int);
+int saveInit(int);
+void saveTerm(int);
+int semaInit(const char *);
+int semaTerm(int);
+void loadingDraw(int);
+int *localeGetCntx(void);
+void *resGetDatLocal(int, int);
+void fontSetPgfResource(void *);
+void fontSetPgfResourceExtra(void *, void *);
+int resReadInstThr(int, int);
+void resReleaseInst(void);
+void resOvlProcCurrent(int, int, int, int);
+void gameOvlProcCurrent(int, int, int, int);
+int gameProc();
+void gameMain(void)
+{
+	int Ret;
+
+	G->f88 = saveInit(3);
+	GameSema = semaInit("Game");
+	if (!(GameSema > 0))
+		consPrintf("cassert : %s %d : %s : %s\n", "src/app/game.c", 0xFC, "gameMain", "GameSema > 0");
+	Demo.f8 = sceDemoService(0x22, &Demo, 0);
+	Demo.fC = sceDemoService(0xB, &Demo, 0);
+	Demo.f10 = sceDemoService(9, &Demo, 0);
+	Demo.f4 = sceDemoService(1, &Demo, 0);
+	switch (Demo.fC) {
+	default:
+		consPrintf("QUERY_LANGUAGE : Unknown : 0x%08x\n", Demo.fC);
+		break;
+	case 0x1:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_ENGLISH\n");
+		break;
+	case 0x2:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_FRENCH\n");
+		break;
+	case 0x3:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_SPANISH\n");
+		break;
+	case 0x4:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_GERMAN\n");
+		break;
+	case 0x5:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_ITALIAN\n");
+		break;
+	case 0x6:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_DUTCH\n");
+		break;
+	case 0x7:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_PORTUGUESE\n");
+		break;
+	case 0x11:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_SWEDISH\n");
+		break;
+	case 0x12:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_NORWEGIAN\n");
+		break;
+	case 0x13:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_FINNISH\n");
+		break;
+	case 0x14:
+		consPrintf("SCE_PSPDEMO_LANGUAGE_DANISH\n");
+		break;
+	}
+	switch (Demo.f10) {
+	default:
+		consPrintf("QUERY_STATE : Unknown : 0x%08x\n", Demo.f10);
+		break;
+	case 0x1000:
+		consPrintf("SCE_PSPDEMO_STATE_START\n");
+		break;
+	case 0x1001:
+		consPrintf("SCE_PSPDEMO_STATE_ATTRACT\n");
+		break;
+	case 0x1002:
+		consPrintf("SCE_PSPDEMO_STATE_PLAYABLE\n");
+		break;
+	case 0x1003:
+		consPrintf("SCE_PSPDEMO_STATE_QUIT\n");
+		break;
+	case 0x100E:
+		consPrintf("SCE_PSPDEMO_STATE_UNKNOWN\n");
+		break;
+	case 0x100F:
+		consPrintf("SCE_PSPDEMO_STATE_END\n");
+		break;
+	}
+	if (Demo.f8) {
+		switch (Demo.f4) {
+		default:
+			consPrintf("request : Unknown : 0x%08x\n", Demo.f4);
+			break;
+		case 0x0:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_NONE\n");
+			break;
+		case 0x110:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_ENDATTRACT_COUNTDOWN\n");
+			break;
+		case 0x111:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_ENDATTRACT_NOW\n");
+			break;
+		case 0x112:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_ATTRACT_ENTER\n");
+			break;
+		case 0x120:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_ENDPLAYABLE_COUNTDOWN\n");
+			break;
+		case 0x121:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_ENDPLAYABLE_NOW\n");
+			break;
+		case 0x122:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_PLAYABLE_ENTER\n");
+			break;
+		case 0x130:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_QUIT_COUNTDOWN\n");
+			break;
+		case 0x131:
+			consPrintf("SCE_PSPDEMO_SERVICEREQ_DEMO_QUIT_NOW\n");
+			break;
+		}
+	}
+	resReadInstThr(mainGetThrBack(), 0);
+	loadingDraw(10);
+	resOvlProcCurrent(0, 10, 0, 0);
+	gameOvlProcCurrent(0, 12, 0, 0);
+	if (localeGetCntx()[7] != -1) {
+		fontSetPgfResource(resGetDatLocal(localeGetCntx()[7], localeGetCntx()[8]));
+		fontSetPgfResourceExtra(resGetDatLocal(0, 4), resGetDatLocal(0, 5));
+	}
+	while (gameChkChange() && G->f84 == 0)
+		gameProc(1);
+	gameOvlProcCurrent(0, 13, 0, 0);
+	resOvlProcCurrent(0, 11, 0, 0);
+	resReleaseInst();
+	Ret = semaTerm(GameSema);
+	if (!(Ret == 1))
+		consPrintf("cassert : %s %d : %s : %s\n", "src/app/game.c", 0x16A, "gameMain", "Ret == TRUE");
+	GameSema = -1;
+	saveTerm(G->f88);
+	G->f88 = 0;
+}
+
 extern unsigned int D_0011998C;
 int sceDemoService(int, void *, int);
 void drawXchg(int, int);
@@ -216,85 +356,13 @@ void gameOvlProcAll(int a, int b, int c, int d)
 		gameOvlProcInst(i, a, b, c, d);
 }
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC690);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC6AC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC6BC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC6C8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC6D8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC6FC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC71C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC73C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC75C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC77C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC79C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC7B8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC7DC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC7FC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC81C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC83C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC85C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC87C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC898);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC8B4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC8D0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC8E8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC904);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC91C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC938);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC958);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC98C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC9B8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FC9E4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCA18);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCA48);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCA74);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCAA0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCAC8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCAD4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/game", D_000FCB24);
-
 int gameTaskInit(int arg)
 {
 	int inst = resGetCurrentInst();
 
 	switch (G->mode) {
 	default:
-		consPrintf(&D_000FC690, &D_000FC6AC, 0x283, "gameTaskInit", "FALSE");
+		consPrintf("cassert : %s %d : %s : %s\n", "src/app/game.c", 0x283, "gameTaskInit", "FALSE");
 		return 1;
 	case 0:
 	case 2:
@@ -447,7 +515,7 @@ int gameChgGameMode(int mode)
 	G->f98 = resGetCurrentInst();
 	switch (mode) {
 	default:
-		consPrintf(&D_000FC690, &D_000FC6AC, 0x355, "gameChgGameMode", "FALSE");
+		consPrintf("cassert : %s %d : %s : %s\n", "src/app/game.c", 0x355, "gameChgGameMode", "FALSE");
 		break;
 	case 0:
 	case 3:
