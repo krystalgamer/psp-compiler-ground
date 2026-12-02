@@ -461,7 +461,152 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistGetOfficialDeck);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistGetEnemyDeck);
+typedef struct { unsigned char jan; char pad; unsigned short id; } DeckEnt;
+typedef struct { char name[0x80]; DeckEnt ent[20]; } EnemyDeck;
+typedef struct { char p0[0x200]; unsigned short id; char p1[0x218 - 0x202]; int janken[3]; char p2[0xA7C - 0x224]; int rarity; char p3[0xB44 - 0xA80]; int fB44; char p4[0xB60 - 0xB48]; } CardEntE;
+typedef struct { unsigned short id, rarity; } CardPick;
+extern const float D_0010259C, D_001025A0, D_001025A4;
+int *ShuffleRandAlloc(int seed, unsigned int n);
+void textCpy(void *, const void *);
+static inline float cardI2F(int i)
+{
+	float f;
+	__asm__ volatile ("mtc1 %1, %0\ncvt.s.w %0, %0" : "=f"(f) : "r"(i));
+	return f;
+}
+static inline int cardF2I(float f)
+{
+	int r;
+	__asm__ volatile ("cvt.w.s %1, %1\nmfc1 %0, %1" : "=r"(r), "+f"(f));
+	return r;
+}
+void cardlistGetEnemyDeck(EnemyDeck *deck, int id, int seed)
+{
+	CardEntE c;
+	int rare[4];
+	float ratio[3];
+	int num[3];
+	int jk[3];
+	int jan[20];
+	CardEntE e;
+	CardPick *list;
+	unsigned int n;
+	int ci, i, m, x, y, jn;
+	unsigned int j, k, r, rk;
+	int idx;
+	int total, mx;
+	float fMaxRatio, f;
+	int *t, *tbl, *s;
+	unsigned int rest;
+
+	n = 0;
+	total = 0;
+	list = _memAllocZero(l_nCardNum * 4, &D_00101FCC, 0x2EB);
+	cardlistGetOne((CardEnt *)&c, id);
+	consPrintf("%s : CardID=%d\n", "cardlistGetEnemyDeck", id);
+	rare[0] = 15;
+	rare[1] = 4;
+	rare[2] = 0;
+	rare[3] = 0;
+	for (ci = 0; ci < l_nCardNum; ci++) {
+		CardEntE *p = &((CardEntE *)l_atCardList)[ci];
+		if (p->id != id && rare[p->rarity] > 0 && p->fB44 >= 3) {
+			list[n].id = p->id;
+			list[n].rarity = p->rarity;
+			n++;
+		}
+	}
+	jk[0] = c.janken[0];
+	jk[1] = c.janken[1];
+	jk[2] = c.janken[2];
+	mx = 0;
+	for (i = 0; i < 3; i++) {
+		total += jk[i];
+		mx = amax(mx, jk[i]);
+	}
+	for (i = 0; i < 3; i++)
+		ratio[i] = cardI2F(jk[i]) / cardI2F(total);
+	fMaxRatio = cardI2F(mx) / cardI2F(total);
+	consPrintf("%s : MaxRatio = %f , TotalCardNum = %d\n", "cardlistGetEnemyDeck", fMaxRatio, n);
+	if (!(cardF2I(fMaxRatio * cardI2F(20)) <= n))
+		consPrintf(&D_00101FB0, &D_00101FCC, 0x327, "cardlistGetEnemyDeck", "copFtoI(fMaxRatio * copItoF(Game_CardMax)) <= uTotalCardNum");
+	for (i = 0; i < 3; i++)
+		num[i] = cardF2I(ratio[i] * cardI2F(20) + D_0010259C);
+	while (num[0] + num[1] + num[2] != 20) {
+		/* STAND-IN: the compiler's float->unsigned conversion, spelled out so its 2^31 constant is the INCLUDE_RODATA'd D_001025A4 */
+		f = randU(seed, D_001025A0);
+		if (!(f >= D_001025A4))
+			rk = (int)f;
+		else {
+			rk = (int)(f - D_001025A4);
+			rk |= 0x80000000;
+		}
+		num[rk] = num[0] + num[1] + num[2] < 20 ? num[rk] + 1 : num[rk] - 1;
+	}
+	j = 0;
+	k = 0;
+	while (j < 20) {
+		if (num[k] > 0) {
+			num[k]--;
+			jan[j++] = k;
+		} else {
+			k++;
+			if (!(k < 3))
+				consPrintf(&D_00101FB0, &D_00101FCC, 0x340, "cardlistGetEnemyDeck", "jan<Janken_Num");
+		}
+	}
+	t = ShuffleRandAlloc(seed, 20);
+	for (j = 0; j < 20; j++) {
+		deck->ent[j].jan = jan[t[j]];
+		deck->ent[j].id = 1;
+	}
+	_memFree(t, &D_00101FCC, 0x34B);
+	rest = 20;
+	for (r = 0; r < 4; r++) {
+		if (rare[r] > 0) {
+			tbl = _memAllocZero(n * 3 * 4, &D_00101FCC, 0x356);
+			for (x = 0, m = 0; x < n; x++) {
+				if (list[x].rarity == r) {
+					tbl[m] = list[x].id;
+					tbl[m + n] = list[x].id;
+					tbl[m + n * 2] = list[x].id;
+					m++;
+				}
+			}
+			for (x = 0; x < rare[r];) {
+				jn = deck->ent[20 - rest].jan;
+				s = ShuffleRandAlloc(seed, m);
+				for (y = 0; y < m; y++) {
+					int k2 = s[y] + n * jn;
+					if (tbl[k2] != 0) {
+						deck->ent[20 - rest].id = tbl[k2];
+						rest--;
+						x++;
+						tbl[k2] = 0;
+						break;
+					}
+				}
+				if (!(y < m))
+					consPrintf(&D_00101FB0, &D_00101FCC, 0x372, "cardlistGetEnemyDeck", "j < uThisRarityCardNum");
+				_memFree(s, &D_00101FCC, 0x373);
+			}
+			_memFree(tbl, &D_00101FCC, 0x376);
+		}
+	}
+	deck->ent[20 - rest].id = id;
+	rest--;
+	if (rest != 0)
+		consPrintf(&D_00101FB0, &D_00101FCC, 0x37B, "cardlistGetEnemyDeck", "Rest==0");
+	for (idx = 0; idx < 20; idx++) {
+		/* STAND-IN: integer address arithmetic gives the orig (idx*4 + deck) operand order; &deck->ent[idx] adds deck first */
+		DeckEnt *d = (DeckEnt *)(idx * 4 + (int)deck->ent);
+		cardlistGetOne((CardEnt *)&e, d->id);
+		consPrintf("Deck : [%d] ID=%d Rarity=%d Janken=%d\n", idx, d->id, e.rarity, d->jan);
+	}
+	memset(deck, 0, 0x80);
+	textCpy(deck, &c);
+	_memFree(list, &D_00101FCC, 0x38E);
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistGetBonusCard);
 
