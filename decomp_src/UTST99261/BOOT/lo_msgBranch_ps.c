@@ -317,7 +317,186 @@ typedef struct PITEM {
     PBOX *box;                  /* 0xC */
 } PITEM;
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_msgBranch_ps", proc_msg_PL3);
+/* proc_msg_PL3: `a` (addUrlList result) is reused below so it is a global pseudo (v1); the anchor needs its own var. */
+extern char D_00584CF0[];
+extern int D_00584CEC;
+int addUrlList(void *list, char *url);
+void makeBoxTree(PHIST *h, int f);
+PBOX *getRootBox(void);
+void drawFrameBorder(PBOX *b);
+void *getSessionSaveData(int sid);
+void addSessionSaveData(int sid);
+char *HST_getCurURI(PHIST *h);
+char *strrchr(const char *s, int c);
+int searchDestinationAnchor(int dom, char *name);
+void *findFocusInView(PBOX *b, void *items, void *focus, PBOX *t);
+void actSetFocusByFocusList(PBOX *b, void *f, int a);
+void *getFocusListFromIndex(PBOX *b, int i);
+int checkNoReceiveLLIST(void *l, int sid);
+int isLoadedAllChild(PHIST *h);
+void GUI_ScrollPane_setScrollPosition(int w, int x, int y);
+void collectSessionGarbage(int sid);
+void proc_msg_PL3(PMSG *m) {
+    PJSEVENT ev;
+    int vx, vy;
+    int sid;
+    PHIST *h;
+    PHIST *p;
+    char *url;
+    PBOX *root;
+    PBOX *body;
+    PBOX *first;
+    PBOX *f;
+    PBOX *target;
+    PBOX *b;
+    PITEM *it;
+    PGEOM *g;
+    char *s;
+    int a;
+    int an;
+    int *sd;
+
+    sid = m->unk4;
+    if (lo_global.flags & 8) {
+        lo_global.flags &= ~8;
+        if (m->unk10 == 1) {
+            putLLIST(&REQUEST_LLIST, make_msg_LP4(sid, 0, 0));
+            return;
+        }
+        if (m->unk10 == 2) {
+            OS_thread_mutex_unlock(getJSSEM());
+            return;
+        }
+    }
+    h = HST_searchSessionIDHistoryNode(sid);
+    if (h == NULL) {
+        return;
+    }
+    url = MEM_malloc(0, M2C_FIELD(h, int *, 4) + 1);
+    memcpy(url, M2C_FIELD(h, char **, 0), M2C_FIELD(h, int *, 4));
+    url[M2C_FIELD(h, int *, 4)] = 0;
+    if ((a = addUrlList(D_00584CF0, url)) != 1) {
+        MEM_free(0, url);
+    }
+    if (M2C_FIELD(h, int *, 0x68) == 0) {
+        if (m->unk10 == 1) {
+            lo_global.flags &= ~8;
+            putLLIST(&REQUEST_LLIST, make_msg_LP4(sid, 0, 0));
+        }
+        return;
+    }
+    body = h->body;
+    if (body != NULL && (unsigned int)(body->geom->unk40 - 2) < 2) {
+        if (m->unk10 == 2) {
+            OS_thread_mutex_unlock(getJSSEM());
+        }
+        return;
+    }
+    M2C_FIELD(gESPRIT_LO_GLOBAL_NDA, int *, 0x14) = 0;
+    setUiGlobal_browser();
+    GUI_Toolkit_mutexLock();
+    if (m->unk10 == 0) {
+        makeBoxTree(h, 0);
+        root = getRootBox();
+        if (root == NULL) {
+            GUI_Toolkit_mutexUnlock();
+            return;
+        }
+        relayoutAtBody(root, 0);
+    } else {
+        makeBoxTree(h, 1);
+        root = getRootBox();
+        if (root == NULL) {
+            lo_global.flags &= ~8;
+            putLLIST(&REQUEST_LLIST, make_msg_LP4(sid, body->geom->unk8, body->geom->unkC));
+            putLLIST(&REQUEST_LLIST, make_msg_LP21(sid, body));
+            GUI_Toolkit_mutexUnlock();
+            return;
+        }
+        relayoutAtBody(body, 0);
+    }
+    if (M2C_FIELD(root->geom, int *, 0x44) == 0) {
+        if (M2C_FIELD(root, int *, 0x18) < root->geom->unk8) {
+            M2C_FIELD(root, int *, 0x18) = root->geom->unk8;
+        }
+        if (M2C_FIELD(root, int *, 0x1C) < root->geom->unkC) {
+            M2C_FIELD(root, int *, 0x1C) = root->geom->unkC;
+        }
+    } else {
+        M2C_FIELD(root, int *, 0x18) = root->geom->unk8;
+        M2C_FIELD(root, int *, 0x1C) = root->geom->unkC;
+    }
+    GUI_Toolkit_mutexUnlock();
+    drawPaint(root);
+    drawFrameBorder(root);
+    if ((a = D_00584CEC) == 1) {
+        f = root = getNextTerminalFrame((PBOX *)Node_getBox(HST_getDomObject(h)), 0);
+        if (root != NULL && root->geom->items->box != NULL) {
+            setFocus(root, root->geom->items->box, 1, 1);
+        }
+        do {
+            for (it = f->geom->items; it != NULL; it = it->next) {
+                if ((unsigned int)(it->box->content - 0xD) < 4 || it->box->content == 0x12) {
+                    GUI_Component_setEnabled(it->box->widget, 0);
+                }
+            }
+            f = getNextTerminalFrame(f, 0);
+        } while (f != root);
+    }
+    if (m->unk10 == 1) {
+        if (body == NULL) {
+            lo_global.flags &= ~8;
+            putLLIST(&REQUEST_LLIST, make_msg_LP4(sid, 0, 0));
+            return;
+        }
+        body->geom->unk40 = 2;
+        M2C_FIELD(body->geom, int *, 0xB4) = 0;
+        sd = getSessionSaveData(HST_getSessionID(h));
+        if (sd == NULL) {
+            target = NULL;
+            s = strrchr(HST_getCurURI(h), '#');
+            if (s != NULL && s[1] != 0) {
+                an = searchDestinationAnchor(HST_getDomObject(h), s + 1);
+                if (an != 0) {
+                    target = (PBOX *)Node_getBox(an);
+                    if (target != NULL) {
+                        getViewPort(body, &vx, &vy);
+                        drawScroll(body, M2C_FIELD(target, int *, 0x10) - vx, M2C_FIELD(target, int *, 0x14) - vy);
+                    }
+                }
+            }
+            addSessionSaveData(HST_getSessionID(h));
+            actSetFocusByFocusList(body, findFocusInView(body, body->geom->items, body->geom->focus, target), 1);
+        } else if (sd[3] >= 0) {
+            body->geom->focus = getFocusListFromIndex(body, sd[3]);
+            if (body->geom->focus != NULL && D_00584CEC == 0) {
+                actSetFocusByFocusList(body, body->geom->focus, 1);
+            }
+        }
+        if (checkNoReceiveLLIST(&REQUEST_LLIST, sid) == 0) {
+            if (isLoadedAllChild(h)) {
+                body->geom->unk40 = 3;
+                for (p = h; p != NULL; p = HST_getParentHistoryNode(p)) {
+                    if (!isLoadedAllChild(p)) {
+                        break;
+                    }
+                    b = p->body;
+                    initJSEvent(&ev, 0xC, b->node, 0, 0);
+                    sendJSEvent(Node_getJSObj(b->node), &ev);
+                }
+            }
+            if (M2C_FIELD(body->geom, int *, 0x18) != 0 || M2C_FIELD(body->geom, int *, 0x1C) != 0) {
+                GUI_ScrollPane_setScrollPosition(body->widget, M2C_FIELD(body->geom, int *, 0x18), M2C_FIELD(body->geom, int *, 0x1C));
+            }
+            lo_global.flags &= ~8;
+            putLLIST(&REQUEST_LLIST, make_msg_LP4(sid, body->geom->unk8, body->geom->unkC));
+            putLLIST(&REQUEST_LLIST, make_msg_LP21(sid, body));
+        }
+        collectSessionGarbage(HST_getSessionID(h));
+    } else if (m->unk10 == 2) {
+        OS_thread_mutex_unlock(getJSSEM());
+    }
+}
 
 typedef struct PFORM {
     struct PFORM *next;
