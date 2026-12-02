@@ -1,7 +1,7 @@
 # .rodata split (gen_config sees the C++ game's merged strings out of unit order): the units'
 # first own references, in link order (tmp/hotpixel/rosplit.py); libstdc++'s range stays asm.
 rodata 0x2DE700 crt0
-rodata 0x2DE818 asm/text_4F0
+rodata 0x2DE748 asm/text_4F0
 rodata 0x2EC5B8 Objects/abstract
 rodata 0x2ECCEC Objects/boolobject
 rodata 0x2ECD10 Objects/classobject
