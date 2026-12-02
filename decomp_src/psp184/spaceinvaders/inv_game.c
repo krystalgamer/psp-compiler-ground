@@ -4093,7 +4093,72 @@ void status_target_clear(void)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", status_target_set);
+void status_target_set(float x, float w)
+{
+	int i, j, k, n, d;
+	int wrap = 0, hit;
+	float r[2];
+	int ex;
+	STATUS_W *t = &gmain.st;
+	EGROUP *g;
+	ENEMY *e;
+
+	r[0] = x;
+	r[1] = x;
+	if (x < gmain.f10bc - w && w < x) {
+		r[0] = x - w;
+		r[1] = x + w;
+	} else {
+		wrap = 1;
+		if (gmain.f10bc - w <= r[0]) {
+			r[0] = r[0] - w;
+			r[1] = r[1] + (w - gmain.f10bc);
+		} else {
+			r[0] = r[0] - (w - gmain.f10bc);
+			r[1] = r[1] + w;
+		}
+	}
+	for (i = 0; i < gmain.egroup_n; i++) {
+		g = &gmain.egroup[i];
+		if (g->active == 0)
+			break;
+		for (j = 0; j < 4; j++) {
+			for (k = 0; k < 11; k++) {
+				e = &g->e[j][k];
+				if (e->dead == 1)
+					continue;
+				hit = 1;
+				if (wrap == 0) {
+					if (e->f68 < r[0] || r[1] < e->f68)
+						hit = 0;
+				} else {
+					if (r[1] <= e->f68 && e->f68 <= r[0])
+						hit = 0;
+				}
+				if (hit) {
+					d = 0;
+					ex = (int)e->f68;
+					if (x + gmain.f10bc * 0.5f < ex)
+						ex = (int)(ex - gmain.f10bc);
+					else if (ex < x - gmain.f10bc * 0.5f)
+						ex = (int)(ex + gmain.f10bc);
+					if (x < ex)
+						d = ex - x;
+					else if (ex < x)
+						d = x - ex;
+					for (n = 0; n < 32; n++) {
+						if (t->ta[n] == 0) {
+							t->ta[n] = 1;
+							t->tc[n] = -(d * 6 + j * 9);
+							t->td[n] = (i << 16) + (j << 8) + k;
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", status_disp);
 

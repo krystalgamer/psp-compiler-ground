@@ -151,7 +151,8 @@ typedef struct {
 	short s80[3];
 	short s86[32], sc6[32], s106[32], s146[32];
 	short s186;
-	s8 ta[32], tb[32];	/* 0x188 target list */
+	u8 ta[32];	/* 0x188 target list */
+	s8 tb[32];
 	int tc[32], td[32];
 } STATUS_W;
 
