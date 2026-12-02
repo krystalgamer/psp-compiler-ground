@@ -371,7 +371,58 @@ void CityApp::camera_idle()
         getCamera()->track();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp9auto_idleEv);
+extern "C" const float D_0015B638, D_0015B63C, D_0015B640, D_0015B644, D_0015B648, D_0015B64C, D_0015B650, D_0015B654,
+    D_0015B658, D_0015B65C, D_0015B660;
+/* STAND-IN: HasPathInterface::evaluate() inlined (set() still called virtually); base.hpp defines it out of class */
+template<class P, class T> static inline void ai_evaluate(interp::HasPathInterface<P, T> &h, float t)
+{
+    h.set(h._path.evaluate(t));
+}
+/* STAND-IN: the original copies get()'s result once more (through a temporary) before the destination address is formed */
+static inline void ai_set(const sh::VectorRGB &v, sh::VectorRGB &d)
+{
+    sh::VectorRGB t = v;
+    d = t;
+}
+void CityApp::auto_idle()
+{
+    float dt = D_0015B638;
+    _anim_time += dt;
+    if (psp::pad().down(4))
+        _anim_time += dt * D_0015B63C;
+    if (psp::pad().down(7))
+        _anim_time -= dt * D_0015B640;
+    float range = D_0015B644;
+    _anim_time = math::wrap(_anim_time, 0, range);
+    for (std::vector<common::handle<Car> >::iterator i = _cars.begin(); i != _cars.end(); ++i) {
+        Car *c = i->operator->();
+        c->_angle += D_0015B648;
+        c->_angle = math::wrap(c->_angle, 0, D_0015B644);
+        switch (c->_kind) {
+        case 0:
+            c->_transform->setTranslation(math::vector_xyz(D_0015B650, D_0015B654, c->_angle * D_0015B658 + D_0015B65C));
+            break;
+        case 1:
+            c->_transform->setTranslation(math::vector_xyz(D_0015B660, D_0015B654, c->_angle * D_0015B658 + D_0015B65C));
+            break;
+        case 2:
+            c->_transform->setTranslation(math::vector_xyz(c->_angle * D_0015B658 + D_0015B65C, D_0015B64C, D_0015B650));
+            break;
+        case 3:
+            c->_transform->setTranslation(math::vector_xyz(c->_angle * D_0015B658 + D_0015B65C, D_0015B64C, D_0015B660));
+            break;
+        }
+    }
+    if (_auto_camera)
+        getCamera()->evaluate(get_anim_time());
+    if (_auto_light)
+        ai_evaluate(_light_trackball, get_anim_time());
+    if (_auto_shl) {
+        ai_evaluate(_shl_anim, get_anim_time());
+        ai_set(_shl_anim.get(), _graph._light);
+    }
+    real_demo_lightcontrol();
+}
 
 void CityApp::light_source_idle()
 {

@@ -81,12 +81,13 @@ public:
     void auto_idle();
     void real_demo_lightcontrol();
 private:
-    char _pad[0xF14 - 0xEE9];   /* after app3d::Callbacks::y_up (its tail padding) */
+    char _pad[0xF08 - 0xEE9];   /* after app3d::Callbacks::y_up (its tail padding) */
+    std::vector<common::handle<Car> > _cars;    /* 0xF08 */
     scene::Graph _graph;                /* 0xF14 */
-    char _pad100c[0x10C4 - 0xF14 - sizeof(scene::Graph)];
-    math::Trackball _light_trackball;   /* 0x10C4 */
+    char _pad100c[0x101C - 0xF14 - sizeof(scene::Graph)];
+    glutils::AnimableTrackball _light_trackball;    /* 0x101C (its math::Trackball at 0x10C4) */
     math::Trackball _light_trackball2;  /* 0x1158 */
-    char _pad11ec[0x11EC - 0x10C4 - 2 * sizeof(math::Trackball)];
+    char _pad11ec[0x11EC - 0x1158 - sizeof(math::Trackball)];
     ControledObject _control;   /* 0x11EC */
     char _pad11f0[0x1230 - 0x11F0];
     float _f1230;               /* 0x1230 */
@@ -94,7 +95,14 @@ private:
     sh::TestEnvSet _env;        /* 0x1244 */
     char _pad1254[0x1258 - 0x1254];
     float _anim_time;           /* 0x1258 */
-    char _pad125c[0x1628 - 0x125C];
+    char _pad125c[0x1260 - 0x125C];
+    bool _auto_camera;          /* 0x1260 (auto_idle: camera path) */
+    char _pad1261[0x126C - 0x1261];
+    bool _auto_light;           /* 0x126C (light trackball path) */
+    char _pad126d[0x1278 - 0x126D];
+    bool _auto_shl;             /* 0x1278 (SH lighting animation) */
+    char _pad1279[0x1284 - 0x1279];
+    interp::SHLAnimation _shl_anim;     /* 0x1284 */
     textures::Texture _tex1628; /* 0x1628 (draw: faded sprite) */
     textures::Texture _tex167C; /* 0x167C (draw: logo sprite) */
 };
@@ -104,6 +112,9 @@ class CityApp::Car : public common::shared_object_base {
 public:
     virtual ~Car();
     common::handle<scene::Transform> _transform;    /* 0x8 */
+    float _angle;                                   /* 0x10 */
+    int _f14;
+    int _kind;                                      /* 0x18 */
 };
 
 class VertexColorEnv {
