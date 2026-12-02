@@ -98,6 +98,13 @@ NAMED = {
         "tales": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Tales of the World - Radiant Mythology "
                   "(Japan) (PSP System Bundle)/USRDIR/browser.prx"),
     },
+    # Hot Pixel (EU): psp-1.9.2 C++ game (cognac engine, zlib/libpng: no
+    # DWARF; Python 2.4.1, newlib/libgcc/libstdc++: DWARF); SDK crt0/libgu/
+    # libfpu/libvfpu/kernel_bridge 1.12.1.internal
+    "hotpixel": {
+        "cognac": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Hot Pixel (Europe)/USRDIR/"
+                   "cognac_release.prx"),
+    },
 }
 
 

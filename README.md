@@ -16,7 +16,10 @@ original machine code.
   Disc's BOOT.BIN, 1.9.2.internal and 1.8.4.internal with DWARF;
   module `htmlviewer/bloodplus`: Blood+ Final Piece's htmlviewer.prx, the
   htmlviewer program rebuilt by 1.9.2; target `browser`: Tales of the World
-  Radiant Mythology's browser.prx, 1.9.2 and 1.10.2.internal with DWARF),
+  Radiant Mythology's browser.prx, 1.9.2 and 1.10.2.internal with DWARF;
+  target `hotpixel`: Hot Pixel's cognac_release.prx, a 1.9.2 C++ game
+  with Python 2.4.1 and newlib/libgcc/libstdc++ DWARF, SDK units
+  1.12.1.internal),
   `tony_libs.zip`, 13 stripped
   1.5.1.internal firmware modules, and `psp_devkit.zip`/`psp_sdk150.zip`/
   `psp_sdk_660.7z`, SDKs with library sources: `tools/libtest.py` compares

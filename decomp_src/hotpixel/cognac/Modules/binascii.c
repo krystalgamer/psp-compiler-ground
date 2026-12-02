@@ -1,0 +1,31 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", initbinascii);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_a2b_uu);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_b2a_uu);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_a2b_base64);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_b2a_base64);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_a2b_hqx);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_rlecode_hqx);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_b2a_hqx);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_rledecode_hqx);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_crc_hqx);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_crc32);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_hexlify);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_unhexlify);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_a2b_qp);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", binascii_b2a_qp);
