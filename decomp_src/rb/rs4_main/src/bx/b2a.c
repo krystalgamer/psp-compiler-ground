@@ -203,6 +203,20 @@ template <class T> struct KeyArray {
 	unsigned short obj;
 	short n;
 	T *keys;
+	/* the keys load in a local: gives the orig `lw keys` first + `addu keys,ofs` order */
+	T &operator[](int i) { T *k = keys; return k[i]; }
+};
+/* RGBA keys are {colour, type, frame} (12 bytes) while getValue's out is the bare colour */
+struct RGBAKey {
+	RGBA val;
+	int type;
+	int frame;
+};
+template <> struct KeyArray<RGBA> {
+	unsigned short obj;
+	short n;
+	RGBAKey *keys;
+	RGBAKey &operator[](int i) { RGBAKey *k = keys; return k[i]; }
 };
 struct AnmEnt {
 	int nPtn;
@@ -830,7 +844,68 @@ extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7
 
 extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueER4FVECRNS_8KeyArrayINS_3FXYEEEf); }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueERNS_4RGBAERNS_8KeyArrayIS1_EEf); }
+void B2A::Manager::getValue(RGBA &out, KeyArray<RGBA> &ka, float t)
+{
+	RGBA d = { 0x80, 0x80, 0x80, 0x80 };
+	out = d;
+	int last = ka.n - 1;
+	if (last <= 0)
+		return;
+	if (t <= (float)ka.keys[1].frame) {
+		out = ka.keys[1].val;
+		return;
+	}
+	RGBAKey *k = &ka.keys[last];
+	if ((float)k->frame <= t) {
+		out = k->val;
+		return;
+	}
+	int lo = 1, hi = last;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		RGBAKey *m = &ka.keys[mid];
+		if ((float)m->frame < t)
+			lo = mid + 1;
+		else
+			hi = mid;
+	}
+	if (lo >= 2 && t < (float)ka[lo].frame)
+		lo--;
+	RGBAKey *keys = ka.keys;
+	RGBAKey *r = &keys[lo];
+	switch (r->type) {
+	case 1:
+		out = r->val;
+		break;
+	case 2:
+		if (lo == last) {
+			out = r->val;
+			return;
+		}
+		{
+			int j = lo + 1;
+			RGBAKey *n = &keys[j];
+			float len = (float)n->frame - (float)r->frame;
+			float u = (t - (float)r->frame) / len;
+			float a, c;
+			a = (float)r->val.r;
+			c = (float)n->val.r;
+			out.r = (int)((c - a) * u + a);
+			a = (float)ka[lo].val.g;
+			c = (float)ka[j].val.g;
+			out.g = (int)((c - a) * u + a);
+			a = (float)ka[lo].val.b;
+			c = (float)ka[j].val.b;
+			out.b = (int)((c - a) * u + a);
+			a = (float)ka[lo].val.a;
+			c = (float)ka[j].val.a;
+			out.a = (int)((c - a) * u + a);
+		}
+		break;
+	case 3:
+		break;
+	}
+}
 
 B2A::Object::Object()
 {
