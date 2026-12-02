@@ -214,7 +214,7 @@ int sceMemab_driver_A4720EED(u8 *arg0, u8 *out)
 	if (sceUtilsBufferCopyWithRange(D_00002900, 0x3C, 0, 0, 0xC) != 0)
 		goto end;
 	func_00000000(arg0, D_00002900, 0x3C, D_00002940, 0x10, 0, 0, 0, 0);
-	ret = func_000002F8((KirkHeader *)D_00002B80, 2, D_00002900 + 0x14, 0x28, D_00002940, 0x60, 0, 0, 0, 0, 0, 0, 0, 0);
+	ret = func_000002F8((KirkHeader *)memab_kirk_work, 2, D_00002900 + 0x14, 0x28, D_00002940, 0x60, 0, 0, 0, 0, 0, 0, 0, 0);
 	if (ret != 0)
 		goto end;
 	MEMCPY(out, D_00002874 + 0x14, 0xA0);
@@ -225,9 +225,170 @@ end:
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/memab/nonmatchings/memab", sceMemab_driver_DC598EF3);
+int sceMemab_driver_DC598EF3(u8 *out, const u8 *in, u8 *out2)
+{
+	int ret = -0x109;
+	u8 buf[0x60];
 
-INCLUDE_ASM("tmp/asm/tony_libs/memab/nonmatchings/memab", sceMemab_driver_8DAC2343);
+	if (sceKernelWaitSema(D_000028E0, 1, 0) != 0)
+		goto end;
+	if (D_00002880 == 0) {
+		ret = -0x200;
+		goto end;
+	}
+	ret = func_000005AC((KirkHeader *)memab_kirk_work, 2, in, 0xA0);
+	if (ret != 0)
+		goto end;
+	ret = func_000000E4(D_00002A00, D_00002874 + 0x38, 0x38, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	ret = func_0000026C(D_00002940);
+	if (ret != 0)
+		goto end;
+	if (func_000001C4(D_00002AC0, D_00002940 + 0x60, g_digest_ptr, D_00002874 + 0x70) != 0) {
+		ret = -0x301;
+		goto end;
+	}
+	if (sceUtilsBufferCopyWithRange(D_00002900, 0x3C, 0, 0, 0xC) != 0) {
+		ret = -0x100;
+		goto end;
+	}
+	MEMCPY(D_00002A80, D_00002900, 0x14);
+	MEMCPY(D_00002A80 + 0x14, D_00002874 + 0x10, 0x28);
+	if (sceUtilsBufferCopyWithRange(D_00002A80, 0x3C, D_00002A80, 0x3C, 0xD) != 0) {
+		ret = -0x103;
+		goto end;
+	}
+	MEMCPY(buf, D_00002900 + 0x14, 0x28);
+	MEMCPY(buf + 0x28, D_00002874 + 0x10, 0x28);
+	MEMCPY(buf + 0x50, D_00002874 + 0x38, 0x10);
+	ret = func_000000E4(D_00002A00, buf, 0x60, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	ret = func_0000026C(D_00002940);
+	if (ret != 0)
+		goto end;
+	MEMCPY(D_00002B40, D_00002940 + 0x88, 0x20);
+	MEMCPY(D_00002B40 + 0x20, g_digest_ptr, 0x14);
+	if (sceUtilsBufferCopyWithRange(D_00002B40, 0x34, D_00002B40, 0x34, 0x10) != 0) {
+		ret = -0x104;
+		goto end;
+	}
+	ret = func_000000E4(D_00002A00, D_00002A80, 0x14, buf, 0x60, 0, 0);
+	if (ret != 0)
+		goto end;
+	func_00000000(out, D_00002874 + 0x48, 0x28, buf, 0x50, D_00002940, 0x10, D_00002A80, 0x14);
+	ret = func_000002F8((KirkHeader *)memab_kirk_work, 2, buf, 0x60, D_00002B40, 0x28, g_digest_ptr, 0x14, D_00002940, 0x60, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	MEMCPY(out2, D_00002874 + 0x14, 0x110);
+	ret = 0;
+end:
+	MEMSET(buf, 0, 0x60);
+	if (sceKernelSignalSema(D_000028E0, 1) != 0)
+		ret = -0x109;
+	return ret;
+}
+
+int sceMemab_driver_8DAC2343(u8 *obj, const u8 *in, u8 *out)
+{
+	int ret;
+	u8 buf[0x60];
+	u8 ctrb[8];
+	u8 hdr[0x20];
+	u8 data[0x20];
+	u64 ctr = 0;
+
+	if (sceKernelWaitSema(D_000028E0, 1, 0) != 0) {
+		ret = -0x109;
+		goto end;
+	}
+	if (D_00002880 == 0) {
+		ret = -0x200;
+		goto end;
+	}
+	ret = func_000005AC((KirkHeader *)memab_kirk_work, 2, in, 0x110);
+	if (ret != 0)
+		goto end;
+	ret = func_000000E4(D_00002A00, D_00002874 + 0xAC, 0x38, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	ret = func_0000026C(D_00002940);
+	if (ret != 0)
+		goto end;
+	if (func_000001C4(D_00002AC0, D_00002940 + 0x60, g_digest_ptr, D_00002874 + 0xE4) != 0) {
+		ret = -0x301;
+		goto end;
+	}
+	ret = func_000000E4(D_00002A00, D_00002874 + 0x10, 0x60, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	if (func_000001C4(D_00002AC0, D_00002874 + 0xBC, g_digest_ptr, D_00002874 + 0x70) != 0) {
+		ret = -0x303;
+		goto end;
+	}
+	MEMCMP2(ret, obj + 0x14, D_00002874 + 0x38, 0x28);
+	if (ret != 0) {
+		ret = -0x308;
+		goto end;
+	}
+	MEMCMP2(ret, obj + 0x3C, D_00002874 + 0x60, 0x10);
+	if (ret != 0) {
+		ret = -0x304;
+		goto end;
+	}
+	MEMCPY(D_00002A80, obj, 0x14);
+	MEMCPY(D_00002A80 + 0x14, D_00002874 + 0x10, 0x28);
+	if (sceUtilsBufferCopyWithRange(D_00002A80, 0x3C, D_00002A80, 0x3C, 0xD) != 0) {
+		ret = -0x105;
+		goto end;
+	}
+	ret = func_000000E4(D_00002A00, D_00002A80, 0x14, D_00002874 + 0x10, 0x60, 0, 0);
+	if (ret != 0)
+		goto end;
+	MEMCMP2(ret, D_00002874 + 0x98, g_digest_ptr, 0x14);
+	if (ret != 0) {
+		ret = -0x305;
+		goto end;
+	}
+	MEMCPY(buf, D_00002874 + 0x38, 0x28);
+	MEMCPY(buf + 0x28, D_00002874 + 0x10, 0x28);
+	MEMCPY(buf + 0x50, D_00002874 + 0xAC, 0x10);
+	ret = func_000000E4(D_00002A00, buf, 0x60, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	ret = func_0000026C(D_00002940);
+	if (ret != 0)
+		goto end;
+	MEMCPY(D_00002B40, D_00002940 + 0x88, 0x20);
+	MEMCPY(D_00002B40 + 0x20, g_digest_ptr, 0x14);
+	if (sceUtilsBufferCopyWithRange(D_00002B40, 0x34, D_00002B40, 0x34, 0x10) != 0) {
+		ret = -0x104;
+		goto end;
+	}
+	ret = func_000000E4(D_00002A00, D_00002A80, 0x14, buf, 0x60, 0, 0);
+	if (ret != 0)
+		goto end;
+	func_00000000(obj, D_00002A80, 0x14, 0, 0, 0, 0, 0, 0);
+	MEMCPY(data, D_000028C0, 0x20);
+	ret = func_000006BC(D_00002874, (u32 *)data, 0x20, &ctr, obj, hdr, 1);
+	if (ret != 0)
+		goto end;
+	U64_TO_BYTES(ctrb, D_00002888);
+	ret = func_000002F8((KirkHeader *)memab_kirk_work, 2, buf, 0x60, D_00002B40, 0x28, g_digest_ptr, 0x14, data, 0x20, ctrb, 8, hdr, 0x20);
+	if (ret != 0)
+		goto end;
+	MEMCPY(out, D_00002874 + 0x14, 0x100);
+	ret = 0;
+end:
+	MEMSET(buf, 0, 0x60);
+	MEMSET(ctrb, 0, 8);
+	MEMSET(hdr, 0, 0x20);
+	MEMSET(data, 0, 0x20);
+	if (sceKernelSignalSema(D_000028E0, 1) != 0)
+		ret = -0x109;
+	return ret;
+}
 
 int sceMemab_driver_DAE8A629(u8 *obj, const u8 *in, u8 *out)
 {
@@ -246,13 +407,13 @@ int sceMemab_driver_DAE8A629(u8 *obj, const u8 *in, u8 *out)
 		ret = -0x200;
 		goto end;
 	}
-	ret = func_000005AC((KirkHeader *)D_00002B80, 2, in, 0x100);
+	ret = func_000005AC((KirkHeader *)memab_kirk_work, 2, in, 0x100);
 	if (ret != 0)
 		goto end;
 	ret = func_000000E4(D_00002A00, D_00002874 + 0x10, 0x60, 0, 0, 0, 0);
 	if (ret != 0)
 		goto end;
-	if (func_000001C4(D_00002AC0, obj, D_00002870, D_00002874 + 0x70) != 0) {
+	if (func_000001C4(D_00002AC0, obj, g_digest_ptr, D_00002874 + 0x70) != 0) {
 		ret = -0x307;
 		goto end;
 	}
@@ -274,7 +435,7 @@ int sceMemab_driver_DAE8A629(u8 *obj, const u8 *in, u8 *out)
 	ret = func_000000E4(D_00002A00, obj + 0x88, 0x14, D_00002874 + 0x10, 0x60, 0, 0);
 	if (ret != 0)
 		goto end;
-	MEMCMP(ret, D_00002870, D_00002874 + 0x98, 0x14);
+	MEMCMP(ret, g_digest_ptr, D_00002874 + 0x98, 0x14);
 	if (ret != 0) {
 		ret = -0x309;
 		goto end;
@@ -289,7 +450,7 @@ int sceMemab_driver_DAE8A629(u8 *obj, const u8 *in, u8 *out)
 	if (ret != 0)
 		goto end;
 	U64_TO_BYTES(ctrb, D_00002888);
-	ret = func_000002F8((KirkHeader *)D_00002B80, 2, data, 0x20, ctrb, 8, hdr, 0x20, 0, 0, 0, 0, 0, 0);
+	ret = func_000002F8((KirkHeader *)memab_kirk_work, 2, data, 0x20, ctrb, 8, hdr, 0x20, 0, 0, 0, 0, 0, 0);
 	if (ret != 0)
 		goto end;
 	MEMCPY(out, D_00002874 + 0x14, 0x60);
@@ -316,7 +477,7 @@ int sceMemab_driver_CF49BCBB(u8 *obj, const u8 *in)
 	if (D_00002880 == 0)
 		goto end;
 	MEMCPY(buf, in, 0x60);
-	ret = func_000005AC((KirkHeader *)D_00002B80, 2, buf, 0x60);
+	ret = func_000005AC((KirkHeader *)memab_kirk_work, 2, buf, 0x60);
 	if (ret != 0)
 		goto end;
 	MEMCPY(buf, D_00002874 + 0x10, 0x60);

@@ -28,3 +28,5 @@ func_000005AC = 0x000005AC; // type:func
 func_000005FC = 0x000005FC; // type:func
 func_000006BC = 0x000006BC; // type:func
 func_00000878 = 0x00000878; // type:func
+g_digest_ptr = 0x00002870;
+memab_kirk_work = 0x00002B80;

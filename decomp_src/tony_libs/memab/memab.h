@@ -27,9 +27,13 @@ extern u8 D_00002940[0xC0];
 extern u8 D_00002A00[];
 extern u8 D_00002A80[0x40];
 extern u8 D_00002AC0[0x80];
-extern u8 D_00002B40[0x40];
-extern u8 D_00002B80[];
-extern u8 *D_00002870;
+/* STAND-IN: gcse hashes SYMBOL_REF names (gcse.c hash_expr_1), so the order of the hoisted %hi pseudos
+ * (global-alloc ties in sceMemab_driver_DC598EF3/8DAC2343) depends on the stripped original's unknown
+ * global names.  g_digest_ptr / memab_kirk_work are invented names and D_00002B40 is referenced through
+ * an asm-label alias (hashed as "*D_00002B40") only to reproduce that order. */
+extern u8 D_00002B40[0x40] __asm__("D_00002B40");
+extern u8 memab_kirk_work[];
+extern u8 *g_digest_ptr;
 extern u8 *D_00002874;
 
 int sceUtilsBufferCopyWithRange(void *out, int outsize, void *in, int insize, int cmd);
@@ -78,6 +82,22 @@ static inline int memab_memcmp(const s8 *a, const s8 *b, int n)
 		for (_i = 0; _i < (n); _i++) { \
 			_c1 = *_a++; \
 			_c2 = *_b++; \
+			if (_c1 != _c2) { \
+				ret = _c1 - _c2; \
+				break; \
+			} \
+		} \
+	} while (0)
+
+/* same compare with the byte temporaries declared in the loop body (sceMemab_driver_8DAC2343) */
+#define MEMCMP2(ret, a, b, n) \
+	do { \
+		const s8 *_a = (const s8 *)(a); \
+		const s8 *_b = (const s8 *)(b); \
+		int _i; \
+		for (_i = 0; _i < (n); _i++) { \
+			s8 _c1 = *_a++; \
+			s8 _c2 = *_b++; \
 			if (_c1 != _c2) { \
 				ret = _c1 - _c2; \
 				break; \
