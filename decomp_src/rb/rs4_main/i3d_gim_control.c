@@ -34,7 +34,41 @@ int I3rRoot__ClearPresetPacket(char *r)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_gim_control", I3rRoot__AssignTex);
+static __inline__ unsigned int sceAllegrexExt(unsigned int x, unsigned int pos, unsigned int size)
+{
+ return ((((x>>pos)<<(32 - size)))>>(32 - size));
+}
+typedef struct { unsigned int pad; unsigned int num; struct I3rEntT *ent; } I3rListT;
+typedef struct I3rEntT { void *obj; int p4; I3rListT *list; int pc; } I3rEntT;
+typedef struct { const char *name; int p[3]; } I3rTexT;
+int strcmp(const char *, const char *);
+int I3rRoot__AssignTex(char *root, I3rTexT *tex, unsigned int ntex)
+{
+	I3rEntT *top = (I3rEntT *)(root + 0x10);
+	unsigned int i, j, k, n1, n2;
+	n1 = sceAllegrexExt(top->list->num, 0, 24);
+	for (i = 0; i < n1; i++) {
+		I3rEntT *e = &top->list->ent[i];
+		n2 = sceAllegrexExt(e->list->num, 0, 24);
+		for (j = 0; j < n2; j++) {
+			I3rEntT *c = &e->list->ent[j];
+			char *mat = c->obj;
+			unsigned char *name = *(unsigned char **)(mat + 0x18);
+			int idx = -1;
+			if (name[0]) {
+				for (k = 0; k < ntex; k++) {
+					const char *tn = tex[k].name;
+					if (tn && !strcmp((char *)name, tn)) {
+						idx = k;
+						break;
+					}
+				}
+			}
+			*(int *)(mat + 0x1C) = idx;
+		}
+	}
+	return 0;
+}
 
 typedef struct { float m[16]; } Mat44;
 int I3rRoot__CopyLocalBasicTransformA(int *root, Mat44 *dst)
