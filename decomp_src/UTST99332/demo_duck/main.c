@@ -1,10 +1,7 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-exceptions */
+/* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
-/* Identity()'s 1.0f stays in the module's .rodata (asm) */
-extern const float D_0015E748;
-#define MATH_IDENTITY_ONE D_0015E748
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define DEMO_LINKONCE_data_owner 1
@@ -26,28 +23,41 @@ extern const char main_args_cms[] __asm__("D_0015E394");
 extern const char main_args_bkr[] __asm__("D_0015E3AC");
 extern const char main_args_bkg[] __asm__("D_0015E3C8");
 extern const char main_args_bkb[] __asm__("D_0015E3E4");
-extern const char main_args_dot[] __asm__("D_0015E69C");
+#define main_args_dot "."
 extern const char main_args_empty[] __asm__("D_0015DCF4");
-extern const char main_args_DEBUG[] __asm__("D_0015E6F8");
-extern const char main_args_debug[] __asm__("D_0015E700");
-extern const char main_args_SKY[] __asm__("D_0015E708");
-extern const char main_args_sky[] __asm__("D_0015E70C");
-extern const char main_args_HDR[] __asm__("D_0015E710");
-extern const char main_args_hdr[] __asm__("D_0015E714");
-extern const char main_args_TEX[] __asm__("D_0015E718");
-extern const char main_args_tex[] __asm__("D_0015E71C");
+#define main_args_DEBUG "DEBUG"
+#define main_args_debug "debug"
+#define main_args_SKY "SKY"
+#define main_args_sky "sky"
+#define main_args_HDR "HDR"
+#define main_args_hdr "hdr"
+#define main_args_TEX "TEX"
+#define main_args_tex "tex"
 #define ARGS_S(id, s) main_args_##id
 extern const char main_dl_err[] __asm__("D_0015DD0C");
 extern const char main_dl_file[] __asm__("D_0015DDF4");
 extern const char main_dl_sp[] __asm__("D_0015DCF0");
-extern const char main_dl_wflag[] __asm__("D_0015E6C4");
-extern const char main_dl_size0[] __asm__("D_0015E6CC");
-extern const char main_dl_capacity[] __asm__("D_0015E6D8");
-extern const char main_dl_pf[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETTY_FUNCTION___15E6A0");
+#define main_dl_wflag "_wflag"
+#define main_dl_size0 "_size == 0"
+#define main_dl_capacity "_size < _capacity"
+#define main_dl_pf __PRETTY_FUNCTION__
 #define DL_S(id, s) main_dl_##id
 #include "demo/args.hpp"
 #include "demo/displaylist.hpp"
+/* STAND-IN: TestApp(Common)'s ".cam.ini" while it is asm (the original's in-class inline ctor in main.cpp, outside the
+   lib headers' #pragma interface: COMDAT, emitted in finish_file's 2nd pass after DisplayList::finish).
+   symbol_addrs: force_not_migration (with migrated .rodata its .s would switch back to .text) */
+inline void main_TestApp_ctor_data() __attribute__((section(".discard.inline")));
+inline void main_TestApp_ctor_data()
+{
+    __asm__(".section .rodata\n"
+            "    .align 2\nD_0015E6EC: .asciz \".cam.ini\"\n"
+            ".section .discard.inline\n");
+}
 #include "main.hpp"
+
+/* STAND-IN: the object's .rodata (the static initializer's strings, labels while it is asm) precedes its .rodata.cst4 */
+__asm__("\t.section .rodata\n\t.text\n");
 
 /* this object's .gnu.linkonce.t sections in the original's order */
 DEMO_LINKONCE_ORDER(
@@ -151,7 +161,6 @@ extern const char D_0015DD00[];     /* "main.cpp" */
 extern const char D_0015DD0C[];     /* " *** error " */
 extern const char D_0015DF18[];     /* "_obj_switch->children().size() == 2" */
 extern const char TestApp_switch_object_fn[] __asm__("_ZZN7TestApp13switch_objectEvE19__PRETTY_FUNCTION__");
-extern const float D_0015E750;
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _Z41__static_initialization_and_destruction_0ii_2D3C);
 
@@ -190,7 +199,7 @@ void TestApp::draw_environment()
     if (!_vertex_color_env)
         _env.draw(_f1638);
     else
-        _vce.draw(D_0015E750);
+        _vce.draw(100.0f);
     glPopMatrix();
     glPopAttrib();
 }
@@ -291,38 +300,6 @@ inline void common::CmdLine::defArg(std::string names, unsigned int n, const cha
 }
 SGL_LINKONCE_END
 
-extern "C" const char D_0015E0CC[];
-extern "C" const char D_0015E110[];
-extern "C" const char D_0015E1A8[];
-extern "C" const char D_0015E1EC[];
-extern "C" const char D_0015E20C[];
-extern "C" const char D_0015E24C[];
-extern "C" const char D_0015E28C[];
-extern "C" const char D_0015E2BC[];
-extern "C" const char D_0015E2F4[];
-extern "C" const char D_0015E32C[];
-extern "C" const char D_0015E35C[];
-extern "C" const char D_0015E394[];
-extern "C" const char D_0015E3AC[];
-extern "C" const char D_0015E3C8[];
-extern "C" const char D_0015E3E4[];
-extern "C" const char D_0015E69C[];
-extern "C" const char D_0015DCF4[];
-
-extern "C" const char D_0015DDF4[]; /* "../lib/gl_psp/DisplayList.h" */
-extern "C" const char D_0015E6C4[]; /* "_wflag" */
-extern "C" const char D_0015E6CC[]; /* "_size == 0" */
-extern "C" const char D_0015E6D8[]; /* "_size < _capacity" */
-
-extern "C" const char D_0015E6F8[]; /* "DEBUG" */
-extern "C" const char D_0015E700[]; /* "debug" */
-extern "C" const char D_0015E708[]; /* "SKY" */
-extern "C" const char D_0015E70C[]; /* "sky" */
-extern "C" const char D_0015E710[]; /* "HDR" */
-extern "C" const char D_0015E714[]; /* "hdr" */
-extern "C" const char D_0015E718[]; /* "TEX" */
-extern "C" const char D_0015E71C[]; /* "tex" */
-
 /* asm (near-misses: defArg inlines push_back, _M_insert_aux calls ~Option; see tmp/cxx/drafts/main/) */
 /* asm (near-miss: cc1plus's frame is 16 bytes smaller) */
 typedef std::vector<common::CmdLine::Option>::iterator OptionIt;
@@ -354,6 +331,7 @@ extern "C" void main_instance_refs(common::handle<scene::Node> &n, common::handl
         &sh::Args::Env::getArgs;
     static void (psp::DisplayList::*ref_finish)(bool) __attribute__((section(".discard.refs"))) =
         &psp::DisplayList::finish;
+    static void (*ref_ctor_data)() __attribute__((section(".discard.refs"))) = &main_TestApp_ctor_data;
     o.invalidate();
     t.invalidate();
     t = t;

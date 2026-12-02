@@ -549,22 +549,6 @@ inline void common::CmdLine::defArg(std::string names, unsigned int n, const cha
 }
 SGL_LINKONCE_END
 
-extern "C" const char D_00159BF8[];
-extern "C" const char D_00159C3C[];
-extern "C" const char D_00159CD4[];
-extern "C" const char D_00159D18[];
-extern "C" const char D_00159D38[];
-extern "C" const char D_00159D78[];
-extern "C" const char D_00159DB8[];
-extern "C" const char D_00159DE8[];
-extern "C" const char D_00159E20[];
-extern "C" const char D_00159E58[];
-extern "C" const char D_00159E88[];
-extern "C" const char D_00159BE8[];
-extern "C" const char D_00159ED0[];
-extern "C" const char D_00159EEC[];
-extern "C" const char D_00159F08[];
-extern "C" const char D_0015A1D0[];
 extern "C" const char D_00159808[];
 
 SGL_LINKONCE_BEGIN
@@ -574,20 +558,7 @@ template<> inline void interp::KeyFrameSequence<float>::typed_fix()
 SGL_LINKONCE_END
 
 extern "C" const char D_00159954[]; /* " *** error " */
-extern "C" const char D_00159968[]; /* "../lib/gl_psp/DisplayList.h" */
 extern "C" const char D_00159884[]; /* " " */
-extern "C" const char D_0015A1A8[]; /* "_wflag" */
-extern "C" const char D_0015A1B0[]; /* "_size == 0" */
-extern "C" const char D_0015A1BC[]; /* "_size < _capacity" */
-
-extern "C" const char D_0015ACE0[]; /* "DEBUG" */
-extern "C" const char D_0015ACE8[]; /* "debug" */
-extern "C" const char D_0015ACF0[]; /* "SKY" */
-extern "C" const char D_0015ACF4[]; /* "sky" */
-extern "C" const char D_0015ACF8[]; /* "HDR" */
-extern "C" const char D_0015ACFC[]; /* "hdr" */
-extern "C" const char D_0015AD00[]; /* "TEX" */
-extern "C" const char D_0015AD04[]; /* "tex" */
 
 /* inline (KeyFrameSequence.h; interp_KeyFrameSequence.o holds its copy) */
 inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
