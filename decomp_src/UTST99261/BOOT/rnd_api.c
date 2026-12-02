@@ -27,8 +27,10 @@ typedef struct {
 } BSTYLE;
 
 typedef struct BNODE {
-    struct BNODE *next;
-    u8 unk4[0xC];
+    struct BNODE *next;         /* 0x0: parent */
+    struct BNODE *child;        /* 0x4 */
+    int unk8;
+    struct BNODE *sibling;      /* 0xC */
     int x;                      /* 0x10 */
     int y;
     int w;
@@ -442,7 +444,108 @@ BNODE *getSelectListFromGadget(int gadget) {
     return NULL;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/rnd_api", rnd_drawAllBoxnode);
+void rnd_drawBoxnode();
+#define CX(n) (BS->ml + (n)->x + BS->pl + BS->bl)
+#define CY(n) (BS->mt + (n)->y + BS->pt + BS->bt)
+#define CW(n) ((n)->w - (BS->ml + BS->mr) - (BS->pl + BS->pr) - (BS->bl + BS->br))
+#define CH(n) ((n)->h - (BS->mt + BS->mb) - (BS->pt + BS->pb) - (BS->bt + BS->bb))
+void GUI_Graphics_setClip();
+void rnd_drawAllBoxnode(void *ctx, BGRECT *clip, BNODE *root, int ox, int oy) {
+    BNODE *n;
+    int dx;
+    int x, y, w, h;
+    int v;
+
+    dx = 0;
+    if (root->widget == 0) {
+        return;
+    }
+    if ((clip->x < root->x + root->w && root->x < clip->x + clip->w
+         && clip->y < root->y + root->h && root->y < clip->y + clip->h)
+        || root->type == 1) {
+        rnd_drawBoxnode(ctx, root, ox, oy, clip->w, clip->h);
+    }
+    n = root->child;
+    while (n != NULL && n != root) {
+        if (n->type != 1) {
+            if (n->type == 0x15
+                || (n->y <= clip->y + clip->h && n->x + dx <= clip->x + clip->w)) {
+                if (clip->y < n->y + n->h && clip->x < n->x + n->w + dx) {
+                    rnd_drawBoxnode(ctx, n, ox + dx, oy, clip->w, clip->h);
+                }
+            } else {
+                goto next;
+            }
+        }
+        if (n->type != 1 && n->child != NULL) {
+            if (n->type == 0x13) {
+                if (CX(n) >= -ox) {
+                    x = CX(n) + ox;
+                } else {
+                    x = 0;
+                }
+                if (CY(n) >= -oy) {
+                    y = CY(n) + oy;
+                } else {
+                    y = 0;
+                }
+                if (CX(n) < -ox) {
+                    if (CX(n) + CW(n) < clip->w - ox) {
+                        w = CX(n) + CW(n) + ox;
+                    } else {
+                        w = clip->w;
+                    }
+                } else {
+                    if (CX(n) + CW(n) < clip->w - ox) {
+                        w = CW(n);
+                    } else {
+                        w = clip->w - ox - CX(n);
+                    }
+                }
+                if (CY(n) < -oy) {
+                    if (CY(n) + CH(n) < clip->h - oy) {
+                        h = CY(n) + CH(n) + oy;
+                    } else {
+                        h = clip->h;
+                    }
+                } else {
+                    if (CY(n) + CH(n) < clip->h - oy) {
+                        h = CH(n);
+                    } else {
+                        h = clip->h - oy - CY(n);
+                    }
+                }
+                if (w > 0 && h > 0) {
+                    GUI_Graphics_setClip(ctx, x, y, w, h);
+                }
+                dx = 0;
+                if (n->widget != 0) {
+                    dx = ((int *)n->widget)[1];
+                }
+            }
+            n = n->child;
+            continue;
+        }
+    next:
+        if (n->sibling != NULL) {
+            n = n->sibling;
+        } else {
+            for (n = n->next; n != NULL && n != root; n = n->next) {
+                if (n->type == 0x13) {
+                    GUI_Graphics_setClip(ctx, 0, 0, clip->w, clip->h);
+                    dx = 0;
+                }
+                if (n->sibling != NULL) {
+                    n = n->sibling;
+                    break;
+                }
+            }
+            if (n == root) {
+                n = NULL;
+            }
+        }
+    }
+}
 
 void rnd_drawBoxnode(void *ctx, BNODE *n, int ox, int oy) {
     if (n->type == 0 && n->unk3C == 1) {
