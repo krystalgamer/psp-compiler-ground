@@ -5323,7 +5323,70 @@ void risarju_init(void)
 	(&gmain.risarju)->f8 = gmain.f10bc;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", risarju_control);
+extern char D_0007DF98[];
+void debprint_set(char *str);
+void risarju_control(void)
+{
+	RISARJU *r = &gmain.risarju;
+	L2V3 p;
+	float a, t, w, ang;
+	int i, n, k;
+	PARTICLE *q, *s;
+
+	if ((&gmain.cam)->f8 != 3)
+		return;
+	r->f4 += 1.0f;
+	if (r->f8 <= r->f4)
+		r->f4 -= r->f8;
+	a = sinf(r->f4 * r->f14 / 180.0f * 3.1415927f);
+	p.y = sinf(r->f4 * r->f18 / 180.0f * 3.1415927f) * r->fc;
+	w = sinf((90.0f - (p.y < 0 ? -p.y : p.y) * 90.0f / r->fc) / 180.0f * 3.1415927f) * r->fc;
+	ang = a * 360.0f / 180.0f * 3.1415927f;
+	p.x = cosf(ang) * w;
+	p.z = sinf(ang) * w;
+	sprintf(text_buf, D_0007DF98, r->f14, r->f18, r->f4);
+	debprint_set(text_buf);
+	n = particle_set(gmain.ff64[3], 0x40);
+	if (n >= 0) {
+		q = &gmain.part[n];
+		q->f2c = 255.0f;
+		q->f30 = -4.0f;
+		q->pos = p;
+		q->f60 = q->f5c = 2.0f;
+		q->f34 = 255;
+		q->f38 = 128;
+		q->f3c = 32;
+	}
+	r->f10 += 4;
+	if (r->f10 >= 90)
+		r->f10 = 0;
+	for (i = 0; i < 3; i++) {
+		k = particle_set(gmain.ff64[3], 0x40);
+		if (k < 0)
+			continue;
+		s = &gmain.part[k];
+		s->pos.x = 0;
+		s->pos.y = 0;
+		s->pos.z = 0;
+		s->f34 = 0;
+		s->f38 = 0;
+		s->f3c = 0;
+		s->f2c = 255.0f;
+		s->f30 = -16.0f;
+		s->f5c = 1.0f;
+		s->f60 = 1.0f;
+		if (i == 0) {
+			s->pos.x = r->f10 * r->fc / 90.0f;
+			s->f34 = 255;
+		} else if (i == 1) {
+			s->pos.y = r->f10 * r->fc / 90.0f;
+			s->f38 = 255;
+		} else if (i == 2) {
+			s->pos.z = r->f10 * r->fc / 90.0f;
+			s->f3c = 255;
+		}
+	}
+}
 
 void beat_help_init(void)
 {
