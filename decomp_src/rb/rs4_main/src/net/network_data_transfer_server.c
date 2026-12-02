@@ -148,6 +148,13 @@ public:
 		running = 0;
 		Unlock();
 	}
+	int Get_SessionNum()
+	{
+		Lock();
+		int n = f16;
+		Unlock();
+		return n;
+	}
 };
 
 void ServerStartupParam::Reset()
@@ -270,7 +277,114 @@ int Server::Get_ActiveSessionCount()
 
 extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", D_00105CC8); }
 extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", D_00105CDC); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer6Server3RunEiPKv); }
+extern "C" {
+struct SceNetEtherAddr;
+int sceNetGetLocalEtherAddr(SceNetEtherAddr *addr);
+int sceNetAdhocPtpListen(const SceNetEtherAddr *saddr, unsigned short sport, unsigned int bufsize, unsigned int rexmt_interval, int rexmt_count, int backlog, int flag);
+int sceNetAdhocPtpAccept(int id, SceNetEtherAddr *addr, unsigned short *port, unsigned int timeout, int flag);
+int sceNetAdhocPtpSend(int id, const void *buf, int *len, unsigned int timeout, int flag);
+int sceKernelSleepThread(void);
+int sceKernelDelayThread(unsigned int delay);
+void *memset(void *p, int c, unsigned int n);
+void consPrintf(const char *fmt, ...);
+}
+namespace Net {
+struct NetAddress {
+	unsigned char data[6];
+	NetAddress() { memset(data, 0, sizeof(data)); }
+	operator SceNetEtherAddr *() { return (SceNetEtherAddr *)data; }
+};
+namespace DataTransfer {
+
+int Server::Run(int argSize, const void *argp)
+{
+	NetAddress mac;
+	int r, sock, max;
+
+	Lock();
+	r = sceNetGetLocalEtherAddr(mac);
+	state = r;
+	Unlock();
+	if (r < 0) {
+		consPrintf("network data transfer server : can't get MAC address : %08x\n", r);
+		Close_Socket();
+		Clear_Running();
+		for (;;)
+			sceKernelSleepThread();
+	}
+	Lock();
+	ServerStartupParam &p = param;
+	sock = sceNetAdhocPtpListen(mac, p.port, p.fC, 200000, 50, 1, 0);
+	socket = sock;
+	state = sock;
+	Unlock();
+	if (sock < 0) {
+		consPrintf("network data transfer server : can't create listen socket : %08x\n", sock);
+		Close_Socket();
+		Clear_Running();
+		for (;;)
+			sceKernelSleepThread();
+	}
+	consPrintf("network data transfer server : create listen socket.\n");
+	max = p.max_session;
+	for (;;) {
+		NetAddress addr;
+		unsigned short port;
+		int s;
+		for (;;) {
+			int n;
+			Lock();
+			n = f16;
+			Unlock();
+			if (max > 0 && n >= max) {
+				consPrintf("network data transfer server : all session finish.\n");
+				Close_Socket();
+				Clear_Running();
+				for (;;)
+					sceKernelSleepThread();
+			}
+			Lock();
+			s = sceNetAdhocPtpAccept(sock, addr, &port, 0, 1);
+			state = s;
+			Unlock();
+			if (s >= 0)
+				break;
+			if (s == (int)0x80410709) {
+				sceKernelDelayThread(500000);
+				continue;
+			}
+			consPrintf("network data transfer server : accept error : %08x\n", s);
+			Close_Socket();
+			Clear_Running();
+			for (;;)
+				sceKernelSleepThread();
+		}
+		if (max <= 0 || Get_SessionNum() + Get_ActiveSessionCount() < max) {
+			ServerSession *ss = Find_FreeSession();
+			if (ss) {
+				Lock();
+				f14 = Get_F14() + 1;
+				Unlock();
+				ss->Start(s);
+				continue;
+			}
+		}
+		{
+			int cmd = 0x594E4544;
+			int len = 4;
+			Lock();
+			r = sceNetAdhocPtpSend(s, &cmd, &len, 2000000, 0);
+			state = r;
+			Unlock();
+			sceNetAdhocPtpClose(s, 0);
+			if (r < 0)
+				consPrintf("network data transfer server : can't send deny command : %d\n", r);
+		}
+	}
+}
+
+}
+}
 
 namespace Net {
 namespace DataTransfer {
