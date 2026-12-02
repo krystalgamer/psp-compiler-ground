@@ -789,7 +789,31 @@ void sgl::Mesh::calcEdges(unsigned int mask)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh17removeUnusedEdgesEv);
+extern const char D_0016CA38[];     /* "t->getEdgeIndex( k ) >=0 && t->getEdgeIndex( k ) < (int)n" */
+extern const char pf_removeUnusedEdges[] __asm__("_ZZN3sgl4Mesh17removeUnusedEdgesEvE19__PRETTY_FUNCTION__");
+void sgl::Mesh::removeUnusedEdges()
+{
+    unsigned int n = _edges.size();
+    std::vector<int> map(n, -1);
+    std::vector<bool> used(_edges.size(), false);
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t)
+        for (int k = 0; k != 3; k++)
+            used[t->edge(k)] = true;
+    unsigned int m = 0;
+    for (unsigned int i = 0; i != n; i++)
+        if (used[i]) {
+            map[i] = m;
+            _edges[m] = _edges[i];
+            m++;
+        }
+    _edges.resize(m);
+    n = _edges.size();
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t)
+        for (int k = 0; k != 3; k++) {
+            t->e[k & 3] = map[t->edge(k)];
+            FINISH_ASSERT(t->edge(k) >= 0 && t->edge(k) < (int)n, D_0016CA38, pf_removeUnusedEdges, 1273);
+        }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh4dumpEv);
 
