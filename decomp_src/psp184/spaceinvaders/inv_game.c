@@ -3986,7 +3986,37 @@ INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", efc_laser_star
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", efc_ufohit_start);
 
+/* efc_shot_del: code MATCHES with literal doubles (as ufo_dead_anime; extern const doubles change loop.c
+   hoisting); the literals' rodata (D_0007E868..D_0007E894) only lands right once inv_game is asm-free. */
+#ifdef NON_MATCHING
+void efc_shot_del(float x, float y, float z)
+{
+	int i, n;
+	PARTICLE *p;
+
+	for (i = 0; i < 4; i++) {
+		n = particle_set(gmain.ff64[3], 0x40);
+		if (n < 0)
+			continue;
+		p = &gmain.part[n];
+		p->f14 = 0;
+		p->f2c = 255.0f;
+		p->f30 = -(genrand_real2() * 32.0 + 16.0);
+		p->pos.x = x;
+		p->pos.y = y;
+		p->pos.z = z;
+		p->vel.x = (genrand_real3() - 0.5) * 5.0;
+		p->vel.y = (genrand_real3() - 0.5) * 5.0;
+		p->vel.z = (genrand_real3() - 0.5) * 5.0;
+		p->f34 = 255;
+		p->f38 = 64;
+		p->f3c = 0;
+		p->f60 = p->f5c = genrand_real2() * 0.25 + 0.025f;
+	}
+}
+#else
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", efc_shot_del);
+#endif
 
 extern float camera_mode[][4];
 void cam_init(void)
