@@ -4,6 +4,8 @@
    Acos/Asin without the later `vocp.s s003[0:1]` saturation.  Same with the 1.9.2 and 1.11.0 trees. */
 /* cflags: -O4 */
 __asm__(".include \"include/labels.inc\"\n");
+/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
+#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef char char8;
 typedef unsigned char u_char8;
 typedef short short16;
@@ -1248,9 +1250,7 @@ float sceVfpuScalarAtan(float s)
 void sceVfpuScalarAtan2__asm(void) __attribute__((section(".discard.asm")));
 void sceVfpuScalarAtan2__asm(void)
 {
-    __asm__(".end sceVfpuScalarAtan2__asm\n.text\n.set noat\n.set noreorder\n"
-            ".include \"tmp/asm/hotpixel/cognac/nonmatchings/scalar/sceVfpuScalarAtan2.s\"\n"
-            ".set reorder\n.set at\n.section .discard.asm\n.ent sceVfpuScalarAtan2__asm\n");
+    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/scalar", sceVfpuScalarAtan2);
 }
 
 

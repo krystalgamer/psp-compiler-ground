@@ -202,3 +202,5 @@ rodata 0x36CF74 newlib/libc/stdlib/mbrtowc
 rodata 0x36CF78 newlib/libc/stdlib/mprec
 rodata 0x36D0B0 newlib/libc/stdio/vfprintf/__sprint_2
 dataunit Python/frozen 1.9.2 Python/frozen.c
+cst8 0x2EE7D8-0x2EE7F8 Objects/longobject
+cst4 0x2EE7F8-0x2EE808 Objects/longobject
