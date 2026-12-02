@@ -559,7 +559,82 @@ int sgxPspSetAt3DecodeCallback(int cb)
     return old;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", FreqInit);
+int FreqMain(void);
+int sceKernelCreateEventFlag(const char *, int, int, void *);
+int sceKernelDeleteEventFlag(int);
+int FreqInit(char *conf, int n)
+{
+	int *w;
+	sgxConfReadInt(conf, "sgx-psp-freq-pri", &gWork_1207F0[0x4A8 / 4], 0x10);
+	sgxConfReadInt(conf, "sgx-psp-freq-stack", &gWork_1207F0[0x4AC / 4], 0x4000);
+	w = gWork_1207F0;
+	w[0x4B0 / 4] = 1;
+	w[0x4B4 / 4] = -1;
+	w[0x4B8 / 4] = -1;
+	w[0x4BC / 4] = -1;
+	w[0x4C0 / 4] = -1;
+	w[0x4C4 / 4] = -1;
+	w[0x4C8 / 4] = 0;
+	w[0x4CC / 4] = n;
+	w[0x4D0 / 4] = 0;
+	w[0x4D4 / 4] = 0;
+	w[0x4D8 / 4] = 0;
+	{ int *s = &w[0x4DC / 4]; __builtin_memset(s, 0, 32); }
+	w[0x4DC / 4] = -1;
+	w[0x4E0 / 4] = -1;
+	w[0x4C8 / 4] = (int)sgxMalloc(n * 32, 1);
+	if (w[0x4C8 / 4] == 0) {
+		SGX_ERR(0xA33, "failed to create file request slot (%d)\n", w[0x4CC / 4]);
+		goto fail;
+	}
+	w[0x4B8 / 4] = sceKernelCreateSema("sgx-psp-freq-left-sema", 0, 0, w[0x4CC / 4] + 1, 0);
+	if (w[0x4B8 / 4] < 0) goto sema_err;
+	w[0x4BC / 4] = sceKernelCreateSema("sgx-psp-freq-free-sema", 0, w[0x4CC / 4], w[0x4CC / 4], 0);
+	if (w[0x4BC / 4] < 0) goto sema_err;
+	w[0x4C0 / 4] = sceKernelCreateSema("sgx-psp-freq-que-sema", 0, 1, 1, 0);
+	if (w[0x4C0 / 4] < 0) goto sema_err;
+	w[0x4C4 / 4] = sceKernelCreateEventFlag("sgx-psp-freq-wait-evf", 0x200, 0, 0);
+	if (w[0x4C4 / 4] < 0) goto sema_err;
+	w[0x4B4 / 4] = sceKernelCreateThread("sgx-psp-freq-thr", FreqMain, w[0x4A8 / 4], w[0x4AC / 4], 0, 0);
+	if (w[0x4B4 / 4] < 0) {
+		SGX_ERR(0xA46, "failed to create file request thread\n");
+		goto fail;
+	}
+	if (sceKernelStartThread(w[0x4B4 / 4], 0, 0) < 0) {
+		SGX_ERR(0xA4C, "failed to start file request thread\n");
+		goto fail;
+	}
+	w[0x4A4 / 4] = 1;
+	return 1;
+sema_err:
+	SGX_ERR(0xA3E, "failed to create file request sema\n");
+fail:
+	if (gWork_1207F0[0x4B4 / 4] >= 0) {
+		sceKernelDeleteThread(gWork_1207F0[0x4B4 / 4]);
+		gWork_1207F0[0x4B4 / 4] = -1;
+	}
+	if (gWork_1207F0[0x4C4 / 4] >= 0) {
+		sceKernelDeleteEventFlag(gWork_1207F0[0x4C4 / 4]);
+		gWork_1207F0[0x4C4 / 4] = -1;
+	}
+	if (gWork_1207F0[0x4C0 / 4] >= 0) {
+		sceKernelDeleteSema(gWork_1207F0[0x4C0 / 4]);
+		gWork_1207F0[0x4C0 / 4] = -1;
+	}
+	if (gWork_1207F0[0x4BC / 4] >= 0) {
+		sceKernelDeleteSema(gWork_1207F0[0x4BC / 4]);
+		gWork_1207F0[0x4BC / 4] = -1;
+	}
+	if (gWork_1207F0[0x4B8 / 4] >= 0) {
+		sceKernelDeleteSema(gWork_1207F0[0x4B8 / 4]);
+		gWork_1207F0[0x4B8 / 4] = -1;
+	}
+	if (gWork_1207F0[0x4C8 / 4] != 0) {
+		sgxFree((int *)gWork_1207F0[0x4C8 / 4]);
+		gWork_1207F0[0x4C8 / 4] = 0;
+	}
+	return 0;
+}
 
 void FreqTerm(void) {
     int *w = gWork_1207F0;
