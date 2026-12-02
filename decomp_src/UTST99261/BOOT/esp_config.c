@@ -39,7 +39,7 @@ typedef struct ESPDLGMSG {
     void *data;
 } ESPDLGMSG;
 typedef struct ESPDLGREQ { int x00; int x04; int x08; int x0C; int x10; int x14; int x18; void *x1C; } ESPDLGREQ;
-typedef struct ESPDLG { u16 type; u8 pad2[0x22]; ESPDLGREQ *req; } ESPDLG;
+typedef struct ESPDLG { u16 type; int len1; char *s1; int len2; char *s2; int len3; char *s3; int x1C; char *x20; ESPDLGREQ *req; } ESPDLG;
 typedef struct ESPDLGREPLY { int ok; char *s1; char *s2; int flags; } ESPDLGREPLY;
 typedef struct ESPDLGTEXT { int type; int x04; int len; char buf[1]; } ESPDLGTEXT;
 typedef struct ESPDLGPROMPT { int type; int x04; int x08; int len; char buf[1]; } ESPDLGPROMPT;
@@ -321,7 +321,499 @@ int esp_getStringConfig(int *cfg, int id, int *out) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/esp_config", esp_system_callback);
+typedef struct ESPSYSEV {
+    unsigned short type;
+    int time;                           /* 0x04 */
+    union {
+        struct { short x; short y; unsigned short btn; } p;
+        struct { unsigned short key; unsigned short mod; } k;
+        void *data;
+    } u;                                /* 0x08 */
+} ESPSYSEV;
+typedef struct ESPCBEV { unsigned short type; void *data; } ESPCBEV;
+typedef struct ESPCTX {
+    char pad00[0x78];
+    void *widget;                       /* 0x78 */
+    char pad7C[0x50];
+    int width;                          /* 0xCC */
+    int height;                         /* 0xD0 */
+    char padD4[0x1E];
+    unsigned short xF2;                 /* 0xF2 */
+    int xF4;
+    int msg;                            /* 0xF8 */
+    int xFC;
+    int x100;
+    unsigned short inputDevice;         /* 0x104 */
+    void (*cb)(ESPCBEV *ev, void *res); /* 0x108 */
+} ESPCTX;
+typedef struct ESPSYSDATA { int x00; int x04; int x08; int x0C; int x10; int x14; int x18; void *x1C; } ESPSYSDATA;
+typedef struct ESPSYSERR { int code; char *msg; int x08; int x0C; } ESPSYSERR;
+extern int destroyFlag;
+extern int D_0025B178;
+int esp_setupPointerDeviceMessage(ESPDLGMSG *m, int type, int x, int y, int btn, int time);
+int esp_setupKeyDeviceMessage(ESPDLGMSG *m, int type, int key, int mod, int time);
+void GUI_Component_getSize(void *w, int *width, int *height);
+#define ECTX ((ESPCTX *)esp_context)
+
+void esp_system_callback(int id, ESPSYSEV *ev)
+{
+    ESPCBEV e;
+    ESPDLGMSG m;
+    int s12[4];
+    int s16[4];
+    int s17[2];
+    ESPDLG dlg;
+    ESPDLGREPLY reply;
+    struct { int flag; int data[6]; } s25;
+    ESPSYSERR ex;
+    int w, h;
+    int i9;
+    int res;
+    int i10;
+    char *str;
+    int i13;
+    int i25;
+    ESPSYSDATA *p;
+    int *q;
+    int *d;
+    int *r;
+
+    if (ev == NULL || destroyFlag == 1)
+        return;
+    m.x00 = 0;
+    m.x08 = 0;
+    m.x0C = 0;
+    m.cmd = 0;
+    m.arg = 0;
+    m.x18 = 0;
+    m.len = 0;
+    m.data = NULL;
+    m.src = 1;
+    switch (ev->type) {
+    case 1:
+        if (ECTX->inputDevice != 0)
+            break;
+        if (esp_setupPointerDeviceMessage(&m, 0, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+            goto err;
+        esp_postMessage(ECTX->msg, &m);
+        D_0025B178 = 0;
+        break;
+    case 2:
+        if (ECTX->inputDevice != 0)
+            break;
+        if (D_0025B178 == 5) {
+            if (esp_setupPointerDeviceMessage(&m, 6, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+                goto err;
+            esp_postMessage(ECTX->msg, &m);
+            D_0025B178 = 6;
+        }
+        if (D_0025B178 != 0) {
+            if (esp_setupPointerDeviceMessage(&m, 1, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+                goto err;
+            esp_postMessage(ECTX->msg, &m);
+            D_0025B178 = 1;
+        }
+        break;
+    case 3:
+        if (ECTX->inputDevice != 0)
+            break;
+        if (esp_setupPointerDeviceMessage(&m, 2, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+            goto err;
+        esp_postMessage(ECTX->msg, &m);
+        D_0025B178 = 2;
+        break;
+    case 4:
+        if (ECTX->inputDevice != 0)
+            break;
+        if (ECTX->xF2 != 1)
+            break;
+        if (esp_setupPointerDeviceMessage(&m, 3, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+            goto err;
+        esp_postMessage(ECTX->msg, &m);
+        D_0025B178 = 3;
+        break;
+    case 5:
+        if (ECTX->inputDevice != 0)
+            break;
+        if (D_0025B178 == 0) {
+            if (esp_setupPointerDeviceMessage(&m, 4, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+                goto err;
+            esp_postMessage(ECTX->msg, &m);
+        }
+        if (esp_setupPointerDeviceMessage(&m, 5, ev->u.p.x, ev->u.p.y, ev->u.p.btn, ev->time) != 0)
+            goto err;
+        esp_postMessage(ECTX->msg, &m);
+        D_0025B178 = 5;
+        break;
+    case 7:
+        switch (ev->u.k.key) {
+        case 0xA8:
+            if (esp_setupKeyDeviceMessage(&m, 0xB, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0xA9:
+            if (esp_setupKeyDeviceMessage(&m, 0xC, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x84:
+        case 0xC1:
+        case 0xC8:
+            if (esp_setupKeyDeviceMessage(&m, 0xD, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x83:
+        case 0xC2:
+        case 0xC9:
+            if (esp_setupKeyDeviceMessage(&m, 0xE, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x9E:
+            if (esp_setupKeyDeviceMessage(&m, 9, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x9F:
+            if (esp_setupKeyDeviceMessage(&m, 0xA, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0xA5:
+            if (ECTX->inputDevice == 1) {
+                if (esp_setupKeyDeviceMessage(&m, 0x13, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                    goto err;
+            }
+            break;
+        case 0xA4:
+            if (ECTX->inputDevice == 1) {
+                if (esp_setupKeyDeviceMessage(&m, 0x15, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                    goto err;
+            }
+            break;
+        case 0xA7:
+            if (ECTX->inputDevice == 1) {
+                if (esp_setupKeyDeviceMessage(&m, 0x14, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                    goto err;
+            }
+            break;
+        case 0xA6:
+            if (ECTX->inputDevice == 1) {
+                if (esp_setupKeyDeviceMessage(&m, 0x16, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                    goto err;
+            }
+            break;
+        case 0x80:
+            if (esp_setupKeyDeviceMessage(&m, 8, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0xB2:
+        case 0xCA:
+            if (esp_setupKeyDeviceMessage(&m, 0xF, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0xB3:
+        case 0xCB:
+            if (esp_setupKeyDeviceMessage(&m, 0x10, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0xB5:
+            if (esp_setupKeyDeviceMessage(&m, 0x17, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x81:
+            if (esp_setupKeyDeviceMessage(&m, 0x12, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x82:
+            if (esp_setupKeyDeviceMessage(&m, 0x11, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        case 0x85:
+        case 0xAB:
+        case 0xAC:
+        case 0xAD:
+        case 0xAE:
+        case 0xAF:
+        case 0xB0:
+        case 0xB1:
+        case 0xB4:
+        case 0xB6:
+            break;
+        case 0x30:
+        default:
+            if (esp_setupKeyDeviceMessage(&m, 7, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
+                goto err;
+            break;
+        }
+        esp_postMessage(ECTX->msg, &m);
+        break;
+    case 6:
+        GUI_Component_getSize(ECTX->widget, &w, &h);
+        ECTX->width = w;
+        ECTX->height = h;
+        m.cmd = 3;
+        m.arg = 1;
+        m.len = 0;
+        m.data = NULL;
+        esp_postMessage(ECTX->msg, &m);
+        break;
+    case 8:
+        if (esp_setupPointerDeviceMessage(&m, 0x18, 0, 0, 0, ev->time) != 0)
+            goto err;
+        esp_postMessage(ECTX->msg, &m);
+        break;
+    case 9:
+        p = ev->u.data;
+        e.type = 1;
+        i9 = 0;
+        e.data = &i9;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p);
+        D_0025B178 = 0;
+        break;
+    case 10:
+        e.type = 2;
+        i10 = 0;
+        e.data = &i10;
+        ECTX->cb(&e, &res);
+        break;
+    case 11:
+        p = ev->u.data;
+        q = p->x1C;
+        e.type = 3;
+        str = MEM_malloc(0, q[0] + 1);
+        if (str == NULL) {
+            MEM_free(0, (int)p->x1C);
+            MEM_free(0, (int)p);
+            goto err;
+        }
+        memcpy(str, &q[1], q[0]);
+        str[q[0]] = 0;
+        e.data = &str;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)str);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 12:
+        p = ev->u.data;
+        e.type = 4;
+        s12[0] = ((int *)p->x1C)[0];
+        s12[1] = ((int *)p->x1C)[1];
+        s12[2] = ((int *)p->x1C)[2];
+        e.data = s12;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 13:
+        p = ev->u.data;
+        e.type = 5;
+        i13 = (p->x10 != 1) - 1;
+        e.data = &i13;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p);
+        break;
+    case 14:
+        p = ev->u.data;
+        e.type = 0x19;
+        e.data = NULL;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p);
+        break;
+    case 15:
+        p = ev->u.data;
+        e.type = 9;
+        str = p->x1C;
+        e.data = &str;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 16:
+        p = ev->u.data;
+        e.type = 0xA;
+        d = p->x1C;
+        s16[0] = d[0];
+        s16[1] = d[2];
+        s16[2] = d[3];
+        e.data = s16;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 17:
+        p = ev->u.data;
+        e.type = 0xC;
+        s17[0] = p->x10;
+        s17[1] = 0;
+        e.data = s17;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p);
+        break;
+    case 18:
+        memset(&dlg, 0, sizeof(dlg));
+        memset(&reply, 0, sizeof(reply));
+        p = ev->u.data;
+        e.type = 0xD;
+        r = p->x1C;
+        dlg.type = *(unsigned short *)r;
+        if (dlg.type != 6 && dlg.type != 7) {
+            r++;
+            dlg.len1 = *r++;
+            dlg.s1 = (char *)r;
+            if (dlg.type == 2 || dlg.type == 3) {
+                r += (unsigned)(dlg.len1 + 3) / 4;
+                dlg.len2 = *r++;
+                dlg.s2 = (char *)r;
+                if (dlg.type == 3) {
+                    r += (unsigned)(dlg.len2 + 3) / 4;
+                    dlg.len3 = *r++;
+                    dlg.s3 = (char *)r;
+                    r += (unsigned)(dlg.len3 + 3) / 4;
+                    dlg.x1C = *r++;
+                    dlg.x20 = (char *)r;
+                }
+            }
+        }
+        dlg.req = (ESPDLGREQ *)p;
+        e.data = &dlg;
+        ECTX->cb(&e, &reply);
+        if (reply.ok == -1)
+            break;
+        if (esp_setDialogReply(&dlg, &reply) != 0)
+            goto err;
+        break;
+    case 21:
+        p = ev->u.data;
+        m.cmd = 2;
+        m.x08 = p->x04;
+        m.arg = p->x10;
+        m.len = p->x18;
+        m.data = p->x1C;
+        e.type = 6;
+        e.data = NULL;
+        esp_postMessage(ECTX->msg, &m);
+        MEM_free(0, (int)p);
+        ECTX->cb(&e, &res);
+        break;
+    case 22:
+        p = ev->u.data;
+        m.cmd = 0x35;
+        m.x08 = p->x04;
+        m.arg = p->x10;
+        m.len = p->x18;
+        m.data = p->x1C;
+        e.type = 7;
+        e.data = NULL;
+        esp_postMessage(ECTX->msg, &m);
+        MEM_free(0, (int)p);
+        ECTX->cb(&e, &res);
+        break;
+    case 23:
+        p = ev->u.data;
+        e.type = 0xB;
+        e.data = p->x1C;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 24:
+        p = ev->u.data;
+        e.type = 0xE;
+        q = p->x1C;
+        str = MEM_malloc(0, q[0] + 1);
+        if (str == NULL) {
+            MEM_free(0, (int)p->x1C);
+            MEM_free(0, (int)p);
+            goto err;
+        }
+        memcpy(str, (void *)q[1], q[0]);
+        str[q[0]] = 0;
+        e.data = &str;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)str);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 25:
+        p = ev->u.data;
+        e.type = 0x11;
+        e.data = &s25;
+        s25.flag = p->x10 != 0;
+        memcpy(s25.data, p->x1C, sizeof(s25.data));
+        i25 = 0;
+        ECTX->cb(&e, &i25);
+        if (p->x10 != 0) {
+            m.x00 = 0;
+            m.src = 0;
+            m.x08 = 0;
+            m.x0C = 0;
+            m.x18 = 0;
+            m.cmd = 0x32;
+            m.arg = i25 != 1;
+            m.len = 0;
+            m.data = NULL;
+            esp_postMessage(ECTX->msg, &m);
+        }
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 32:
+        p = ev->u.data;
+        e.type = 0x12;
+        e.data = p->x1C;
+        ECTX->cb(&e, &res);
+        if (p->x1C != NULL)
+            MEM_free(0, (int)p->x1C);
+        break;
+    case 27:
+        p = ev->u.data;
+        e.type = 0x14;
+        e.data = p->x1C;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 28:
+        p = ev->u.data;
+        e.type = 0x15;
+        e.data = p->x1C;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 29:
+        p = ev->u.data;
+        e.type = 0x16;
+        e.data = p->x1C;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 30:
+        p = ev->u.data;
+        e.type = 0x17;
+        e.data = p->x1C;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    case 31:
+        p = ev->u.data;
+        e.type = 0x18;
+        e.data = NULL;
+        ECTX->cb(&e, &res);
+        MEM_free(0, (int)p->x1C);
+        MEM_free(0, (int)p);
+        break;
+    }
+    return;
+err:
+    ex.code = -1;
+    ex.msg = "AllocationError(API_SYSCB)";
+    e.type = 0x12;
+    e.data = &ex;
+    ECTX->cb(&e, &res);
+    destroyFlag = 1;
+}
 
 int esp_setDialogReply(ESPDLG *dlg, ESPDLGREPLY *rep)
 {
