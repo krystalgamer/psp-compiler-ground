@@ -161,6 +161,16 @@ template<class T> inline bool hnull(const common::handle<T> &h)
 {
     return !hvalid(h);
 }
+/* STAND-IN: the original tests `int invalid = !valid(h); if (invalid)` with valid()'s result built by if-conversion
+   (movn, xori/andi); handle::valid() (asserts) and hvalid/hnull thread the branches. No single valid() body gives both. */
+template<class T> inline bool hvalid_r(const common::handle<T> &h)
+{
+    bool r = false;
+    if (h.d)
+        if (h.get())
+            r = true;
+    return r;
+}
 /* deletes the object (Graph::deleteNode): set_data is called virtually */
 template<class T> inline void hdelete(common::handle<T> &h)
 {
@@ -343,7 +353,9 @@ public:
     void addChild(common::handle<Group>, common::handle<Group>, common::handle<Node>);
     void removeChild(common::handle<Node>);
     void clearChildren(bool);
-    std::list<common::handle<Node> > &children();
+    /* const result also from the non-const overload: callers' list iterators are const_iterators (trivially
+       copyable, kept in registers / late ADDRESSOF slots; the iterator's copy ctor makes ::iterator BLKmode) */
+    const std::list<common::handle<Node> > &children();
     const std::list<common::handle<Node> > &children() const;
     template<class T> void find(common::handles_vector<Node> &, bool);
     static unsigned int _magic_number;

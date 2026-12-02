@@ -129,7 +129,7 @@ void scene::Group::flatten(math::TransformStack &ts)
         (*it)->flatten(ts);
 }
 
-std::list<common::handle<scene::Node> > &scene::Group::children()
+const std::list<common::handle<scene::Node> > &scene::Group::children()
 {
     return _children;
 }

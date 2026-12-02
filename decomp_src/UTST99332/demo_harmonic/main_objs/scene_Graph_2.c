@@ -17,16 +17,6 @@ extern "C" const char D_00166E58[], D_00166E64[], D_00166E6C[], D_00166E74[], D_
 extern "C" const char D_00166DB8[], D_00166DC4[], D_00166DD0[], D_00166DD4[], D_00166DE0[], D_00166DE4[], D_00166E18[],
     D_00166E24[], D_00166E2C[], D_00166E30[];
 extern const char graph_dot_output_name[] __asm__("_ZZN5scene5Graph10dot_outputESsE19__PRETTY_FUNCTION__");
-/* STAND-IN: the original tests `!valid` as an int value, valid()'s result built by if-conversion (movn); the header's
-   handle::valid() (asserts) threads the branches */
-template<class T> static inline bool gdo_valid(const common::handle<T> &h)
-{
-    bool r = false;
-    if (h.d)
-        if (h.get())
-            r = true;
-    return r;
-}
 void scene::Graph::dot_output(std::string s)
 {
     common::Log() << D_00166DC4 << graph_dot_output_name << D_00166DD0 << s << D_00166DB8;
@@ -41,7 +31,7 @@ void scene::Graph::dot_output(std::string s)
         }
         for (NodeMultiMap::iterator i = _mapO.begin(); i != _mapO.end(); ++i)
         {
-            int invalid = !gdo_valid(i->second);
+            int invalid = !hvalid_r(i->second);
             if (invalid)
                 continue;
             i->second->dot_output(f);
@@ -133,7 +123,7 @@ void scene::DefaultShader::dot_output(std::ostream &o)
     std::string tex_fontcolor = D_00166F0C;
     std::string mat_color = D_00166EAC;
     std::string mat_fontcolor = D_00166EAC;
-    int no_material = !gdo_valid(_material);
+    int no_material = !hvalid_r(_material);
     if (no_material) {
         o << D_00166E78 << NULL_COLOR << D_00166E58 << NULL_COLOR << D_00166E74 << std::endl;
         output_string(o, getName(), true);
@@ -146,7 +136,7 @@ void scene::DefaultShader::dot_output(std::ostream &o)
         output_string(o, _material->getName(), true);
         o << D_00166F6C << std::endl;
     }
-    int no_texture = !gdo_valid(_texture);
+    int no_texture = !hvalid_r(_texture);
     if (no_texture) {
         o << D_00166E78 << NULL_COLOR << D_00166E58 << NULL_COLOR << D_00166E74 << std::endl;
         output_string(o, getName(), true);

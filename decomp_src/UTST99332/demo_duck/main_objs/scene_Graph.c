@@ -224,7 +224,36 @@ common::handle<scene::Node> scene::Graph::cloneNode(common::handle<Node> n, std:
     return c;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph11cloneBranchEN6common6handleINS_5GroupEEESs);
+common::handle<scene::Node> scene::Graph::cloneBranch(common::handle<Group> g, std::string name)
+{
+    int invalid = !hvalid_r(g);
+    if (invalid)
+        return common::handle<Node>();
+    common::handles_vector<Node> nodes;
+    common::handles_vector<Node> clones;
+    g->find<Node>(nodes, true);
+    for (common::handles_vector<Node>::iterator i = nodes.begin(); i != nodes.end(); ++i) {
+        /* STAND-IN: the validity test inside push_back's full-expression (the ?: arms' cleanup flags are cleared
+           before it), still materialized as an int (movn/xori/andi) */
+        int inv;
+        clones.push_back((inv = !hvalid_r(*i)) ? common::handle<Node>() : ((*i)->isClonable() ? cloneNode(*i, name) : *i));
+    }
+    for (common::handles_vector<Node>::iterator c = clones.begin(); c != clones.end(); ++c) {
+        common::handle<Group> cg(*c);
+        int inv = !hvalid_r(cg);
+        if (inv)
+            continue;
+        std::list<common::handle<Node> > children(cg->children());
+        cg->clearChildren(false);
+        for (std::list<common::handle<Node> >::iterator k = children.begin(); k != children.end(); ++k) {
+            int kinv = !hvalid_r(*k);
+            if (kinv)
+                continue;
+            cg->addChild(clones[(*k)->getTmp()]);
+        }
+    }
+    return clones.empty() ? common::handle<Node>() : clones[0];
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph10cloneGroupESsSs);
 
