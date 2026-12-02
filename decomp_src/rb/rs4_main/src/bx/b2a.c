@@ -1110,7 +1110,16 @@ B2A::Player::~Player()
 	DeletePlayer(this);
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A6Player3SetEi); }
+void B2A::Player::Set(int i)
+{
+	scene = i;
+	speed = D_00108F34;
+	loop = 1;
+	frame = 0;
+	pause = 0;
+	active = 0;
+	f14 = 0;
+}
 extern "C" {
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _Z41__static_initialization_and_destruction_0ii_5A4F0);
