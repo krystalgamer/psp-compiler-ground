@@ -674,7 +674,7 @@ int AtoI(const char *);
 }
 
 namespace psp {
-template<class T, class F> T convert(const F &);
+template<class OutputType, class InputType> OutputType convert(const InputType &);
 template<class T> const T Clamped(T, T, T);
 }
 
@@ -1102,7 +1102,7 @@ public:
 class VertexArrayEdit {
 public:
     enum BitEnum { WA, WB, WC, WD, S, T, C, NX, NY, NZ, PX, PY, PZ, MAX_BITS, PAD1, PAD2, INVALID_BIT };
-    enum BitType { NONE, UBYTE, USHORT, USHORT_5650, USHORT_5551, USHORT_4444, UINT_8888, BYTE, SHORT, FLOAT };
+    enum BitType { NONE, UBYTE, USHORT, USHORT_5650, USHORT_5551, USHORT_4444, UINT_8888, BYTE, SHORT, FLOAT, INVALID_TYPE };
     enum BitGroupEnum { WEIGHT, TEXCOORD, COLOR, NORMAL, POSITION };
     enum { INFO_SIZE = 52 };
     struct Bit {

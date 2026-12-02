@@ -209,9 +209,10 @@ rodata 0x16788C -
 rodata 0x16EFC8 main_objs/sgl_Mesh_4
 cst4 0x16EFC8-0x16F024 main_objs/sgl_Mesh_4
 rodata 0x16FEF8 -
-# psp_VertexArrayEdit: the float pools of the psp::convert<> specializations
-rodata 0x162B14 main_objs/psp_VertexArrayEdit
-rodata 0x162BCC -
+# psp_VertexArrayEdit: whole .rodata (float pools in .rodata.cst4 after the strings, then the NOT_IMPLEMENTED bytes)
+rodata 0x16122C main_objs/psp_VertexArrayEdit
+cst4 0x162B14-0x162BCC main_objs/psp_VertexArrayEdit
+rodata 0x162BE0 -
 bss 0x18D74C main_objs/psp_VertexArrayEdit
 bss 0x18D7D8 -
 0x0DC98 glut_ReshapeFunc         1.6.1.internal  main_objs/glut_ReshapeFunc.cpp
