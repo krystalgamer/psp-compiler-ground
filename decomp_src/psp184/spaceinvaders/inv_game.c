@@ -1678,7 +1678,47 @@ void ufo_warpin_anime(int *uu)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_warpout_anime);
+extern const double D_0007E660, D_0007E668, D_0007E670, D_0007E678, D_0007E680;
+static inline void ufo_warpout_particle(UFO_T *u)
+{
+	int n;
+	PARTICLE *p;
+
+	n = particle_set(gmain.ff64[3], 0x13);
+	if (n < 0)
+		return;
+	p = &gmain.part[n];
+	p->f2c = genrand_real2() * D_0007E660 + D_0007E660;
+	p->f30 = -(genrand_real2() * D_0007E668 + D_0007E668);
+	p->pos = *(L2V3 *)u->pos;
+	p->vel.x = (genrand_real3() - D_0007E670) * D_0007E678;
+	p->vel.y = (genrand_real3() - D_0007E670) * D_0007E678;
+	p->vel.z = (genrand_real3() - D_0007E670) * D_0007E678;
+	p->f60 = p->f5c = genrand_real2() * 2.0 + D_0007E680;
+}
+void ufo_warpout_anime(int *uu)
+{
+	UFO_T *u = (UFO_T *)uu;
+	int i;
+
+	if (u->f38 != 0)
+		return;
+	if (clippint_check(u->x, 30.0f)) {
+		V3 rot = {0.0f, ((float *)u)[27] + 90.0f, 90.0f};
+		V3 v = {0.0f, 0.0f, 0.0f};
+		L2V3 s;
+
+		inv_ring_start(u->pos, &rot, &v, 0x34, -1, -1, -4, 0, 30.0f, 400.0f, 0.0f);
+		df_blur_start(-7, 0, 0x67, 0x67, 0xFF, 0xFF, 0xFF, 0x40, 2, 0x78);
+		mat_local2screen((V3 *)u->pos, (V3 *)&s);
+		df_blur_scrpos_set(s.x, s.y);
+		for (i = 0; i < 16; i++)
+			ufo_warpout_particle(u);
+	}
+	u->f10 = 1;
+	u->mode = 4;
+	u->fc = 0;
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_dead_anime);
 
