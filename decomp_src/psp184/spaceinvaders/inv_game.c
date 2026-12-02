@@ -2233,7 +2233,177 @@ void ufo_warpout_anime(int *uu)
 	u->fc = 0;
 }
 
+/* ufo_dead_anime: byte-identical code (fntest MATCH), but its doubles must be literals (CONST_DOUBLE: an
+   extern const double changes loop.c hoisting); while this unit is mixed it is built -fno-merge-constants,
+   so the literals land in .rodata after the function's floats instead of the unit's .rodata.cst8
+   (D_0007E688..D_0007E6DC). Enable once inv_game is asm-free. */
+#ifdef NON_MATCHING
+void se_play_3d(int no, float *pos, float dist);
+void df_quake_start(int a, int t);
+void df_flash_start(int a, int b, int c, int d, int e, int t);
+static inline void ufo_dead_ring0(UFO_N *u)
+{
+	{
+		V3 v = {0.0f, 0.0f, 0.0f};
+
+		inv_ring_start(&u->pos.x, &v, (V3 *)&u->rot, 0x34, -1, -1, -2, 0, 50.0f, 2000.0f, 4000.0f);
+	}
+}
+static inline void ufo_dead_ring1(UFO_N *u)
+{
+	{
+		V3 v = {0.0f, 0.0f, 0.0f};
+		V3 rot = {genrand_real2() * 360.0, genrand_real2() * 360.0, genrand_real2() * 360.0};
+
+		inv_ring_start(&u->pos.x, &v, &rot, 0x34, 0xFF80C0FF, 0xFF80C0FF, -2, 0, 100.0f, 1000.0f, 1000.0f);
+	}
+}
+static inline void ufo_dead_ring2(UFO_N *u)
+{
+	{
+		V3 v = {0.0f, 0.0f, 0.0f};
+		V3 rot = {genrand_real2() * 360.0, genrand_real2() * 360.0, genrand_real2() * 360.0};
+
+		inv_ring_start(&u->pos.x, &v, &rot, 0x34, 0xFF80C0FF, 0xFF80C0FF, -1, 0, 50.0f, 2000.0f, 4000.0f);
+	}
+}
+void ufo_dead_anime(int *uu)
+{
+	UFO_N *u = (UFO_N *)uu;
+	L2V3 s;
+	L2V3 c;
+	L2V3 o, r;
+	int i, k, n;
+
+	mat_local2screen((V3 *)&u->pos, (V3 *)&s);
+	if (u->f80 > 0) {
+		u->f80 -= 8;
+		if (u->f80 < 0)
+			u->f80 = 0;
+	}
+	if (u->spd < 0.0f)
+		u->spd += 0.005f;
+	else
+		u->spd = 0.0f;
+	u->x += u->spd;
+	while (u->x <= 0.0f)
+		u->x += gmain.f10bc - 0.0f;
+	while (u->x >= gmain.f10bc)
+		u->x -= gmain.f10bc - 0.0f;
+	o.x = 0;
+	o.y = 0;
+	o.z = 0;
+	root_pos_get(&u->pos, &o, u->x, 7000.0f);
+	r.x = 0;
+	r.y = 0;
+	r.z = 0;
+	root_rot_get(&u->rot, &r, u->x);
+	if (u->f38 == 0) {
+		if (u->f30 == 0) {
+			se_play_3d(0x18, &u->pos.x, 0.0f);
+			df_quake_start(30, 60);
+			if (s.z > 0.0f) {
+				ufo_dead_ring0(u);
+				df_blur_start(-7, 0, 0x67, 0x67, 0xFF, 0xFF, 0xFF, 0xFF, 2, 60);
+				df_blur_scrpos_set(s.x, s.y);
+			}
+		}
+		u->f30++;
+		if (u->f30 >= 60) {
+			u->f30 = 0;
+			u->f38++;
+		}
+	} else if (u->f38 == 1) {
+		u->pos.y -= sinf((u->f30 / 2) / 180.0f * 3.1415927f) * 4.0f;
+		u->rot.x -= sinf((u->f30 / 2) / 180.0f * 3.1415927f) * 0.5f;
+		if (s.z > 0.0f) {
+			n = particle_set(gmain.ff64[3], 0x40);
+			if (n >= 0) {
+				PARTICLE *p = &gmain.part[n];
+
+				p->f14 = 8;
+				p->f2c = genrand_real2() * 255.0 + 255.0;
+				p->f30 = -(genrand_real2() * 4.0 + 4.0);
+				p->pos.x = u->pos.x + (genrand_real3() - 0.5) * 400.0;
+				p->pos.y = u->pos.y + (genrand_real3() - 0.5) * 100.0;
+				p->pos.z = u->pos.z + (genrand_real3() - 0.5) * 400.0;
+				p->vel.x = (genrand_real3() - 0.5) * 5.0;
+				p->vel.y = genrand_real2() * 20.0;
+				p->vel.z = (genrand_real3() - 0.5) * 5.0;
+				p->f60 = p->f5c = genrand_real2() * 2.0 + 1.0;
+				p->f34 = 0xFF;
+				p->f38 = (genrand_int32() & 0x7F) + 0x40;
+				p->f3c = genrand_int32() & 0x3F;
+			}
+			if (u->f30 % 30 == 0) {
+				c.x = u->pos.x + (genrand_real3() - 0.5) * 400.0;
+				c.y = u->pos.y + (genrand_real3() - 0.5) * 100.0;
+				c.z = u->pos.z + (genrand_real3() - 0.5) * 400.0;
+				for (k = 0; k < 16; k++) {
+					PARTICLE *p;
+
+					n = particle_set(gmain.ff64[3], 0x40);
+					if (n < 0)
+						continue;
+					p = &gmain.part[n];
+					p->f14 = 8;
+					p->f2c = genrand_real2() * 255.0 + 255.0;
+					p->f30 = -(genrand_real2() * 4.0 + 4.0);
+					p->pos = c;
+					p->vel.x = (genrand_real3() - 0.5) * 10.0;
+					p->vel.y = (genrand_real3() - 0.5) * 10.0;
+					p->vel.z = (genrand_real3() - 0.5) * 10.0;
+					p->f60 = p->f5c = genrand_real2() * 2.0 + 1.0;
+					p->f34 = 0xFF;
+					p->f38 = (genrand_int32() & 0x7F) + 0x40;
+					p->f3c = genrand_int32() & 0x3F;
+				}
+				n = particle_set(gmain.ff64[3], 0x3A);
+				if (n >= 0) {
+					PARTICLE *p = &gmain.part[n];
+
+					p->f14 = 8;
+					p->f2c = genrand_real2() * 255.0 + 255.0;
+					p->f30 = -(genrand_real2() * 4.0 + 4.0);
+					p->pos = c;
+					p->f60 = p->f5c = genrand_real2() * 2.0 + 2.0;
+					p->f68 = p->f64 = 0.5f;
+					p->f34 = 0xFF;
+					p->f38 = (genrand_int32() & 0x7F) + 0x40;
+					p->f3c = genrand_int32() & 0x3F;
+				}
+			}
+		}
+		if (u->f30 % 45 == 0) {
+			se_play_3d(0x18, &u->pos.x, 0.0f);
+			df_quake_start(15, 60);
+			if (s.z > 0.0f) {
+				ufo_dead_ring1(u);
+				df_blur_start(-7, 0, 0x67, 0x67, 0xFF, 0xFF, 0xFF, 0xFF, 2, 60);
+				df_blur_scrpos_set(s.x, s.y);
+			}
+		}
+		u->f30++;
+		if (u->f30 >= 180) {
+			u->f30 = 0;
+			u->f38++;
+		}
+	} else {
+		se_play_3d(0x11, &u->pos.x, 0.0f);
+		df_flash_start(0xFF, 0xFF, 0xFF, 0x80, 2, 0x10);
+		if (s.z > 0.0f) {
+			for (i = 0; i < 2; i++)
+				ufo_dead_ring2(u);
+			df_blur_start(-7, -4, 0x67, 0x67, 0xFF, 0xFF, 0xFF, 0xFF, 2, 0x78);
+			df_blur_scrpos_set(s.x, s.y);
+		}
+		u->dead = 1;
+		u->fc = 0;
+	}
+}
+#else
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_dead_anime);
+#endif
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_disp);
 
