@@ -33,8 +33,9 @@ public:
 	int id;
 	Semaphore(const char *name, int init, int max, unsigned int attr);
 	virtual ~Semaphore();
-	void Wait() { sceKernelWaitSema(id, 1, 0); }
-	void Signal() { sceKernelSignalSema(id, 1); }
+	/* STAND-IN: id read into a local first (orig schedules the id load before independent stores) */
+	void Wait() { int i = id; sceKernelWaitSema(i, 1, 0); }
+	void Signal() { int i = id; sceKernelSignalSema(i, 1); }
 };
 
 class Thread : public Ys::Object {
@@ -119,8 +120,20 @@ ClientGetParam &ClientGetParam::Copy(const ClientGetParam &p)
 
 }
 }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_client", _ZN3Net12DataTransfer6ClientC2Ei); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_client", _ZN3Net12DataTransfer6ClientC1Ei); }
+namespace Net {
+namespace DataTransfer {
+Client::Client(int prio)
+	: TransferThread(D_001059B8, 0x4000, prio, 0)
+{
+	Lock();
+	busy = 0;
+	allocated = 0;
+	_f = 0;
+	Unlock();
+	socket = -1;
+}
+}
+}
 namespace Net {
 namespace DataTransfer {
 
@@ -139,6 +152,10 @@ bool Client::Is_Busy() const
 	return b;
 }
 
+}
+}
+namespace Net {
+namespace DataTransfer {
 int Client::Get_Data(const ClientGetParam &p)
 {
 	Lock();
@@ -153,9 +170,13 @@ int Client::Get_Data(const ClientGetParam &p)
 	socket = -1;
 	busy = 1;
 	allocated = 1;
-	Unlock();
+	sceKernelSignalSema(semaphore->id, 1); /* STAND-IN: Unlock() (its local id copy swaps v0/v1 of the bitfield store here) */
 	return Start(0, 0);
 }
+}
+}
+namespace Net {
+namespace DataTransfer {
 
 }
 }
