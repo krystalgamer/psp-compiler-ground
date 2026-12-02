@@ -1109,16 +1109,23 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   Sony assembler syntax (x/y/z/w and M destination prefixes, `vctfm`,
   `vchtfm`, `vcmmul`, `vuc2ifs`, two-operand `vcmp`), rewritten for our
   psp-as.  Confidence: medium (no VFPU code generation tested).
-- **Open (1.9.2, Hot Pixel's Python 2.4.1): some loops are not rotated.**
-  The whitespace-skipping `while (a || b)` loops in `builtin_eval` and
-  `builtin_input` keep their test at the top, as if written
-  `for (;;) { if (...) ...; else break; }`; the same shape shows in
-  `print_error_text`, `format_float` (only where inlined) and `binarysort`.
-  No cc1 from 1.3.1 to 1.11.0 and no flag gives it from upstream text.
-  Also unexplained: `dict_popitem` keeps a branch where we if-convert,
-  and `builtin_raw_input` is inlined though over the 30-statement limit.
-  These could be the game's own source edits.  Confidence it is the
-  compiler: low.
+- **Warnings change code: Hot Pixel's Python is built with `-Wall`.**
+  Some loops in its Python 2.4.1 keep their test at the top, and branches
+  before loops are not if-converted.  This is Python's default
+  `-O3 -Wall` (configure's OPT), not the compiler and not source edits:
+  `-Wreturn-type` alone does it, in stock gcc 3.3.  For a function whose
+  output is deferred (-O3 unit-at-a-time order), `-Wreturn-type` makes
+  toplev.c run `cleanup_cfg(... | CLEANUP_PRE_LOOP)` with `optimize`
+  cleared before the RTL is saved; cfgcleanup.c's loop pre-header guard
+  then does not apply, a jump into the loop entry goes straight to the
+  bottom test, and copy_loop_headers copies the test only into the
+  fall-through path.  With `-Wall`, fntest on all 46 full Python units:
+  no function worse, about 80 more match (bltinmodule 52/52 from
+  upstream's own `while` loops, dictobject, listobject, floatobject,
+  pythonrun, ...).  Only deferred functions change.  Confidence: high.
+  So `-W` options belong in a unit's cflags when the game's build used
+  them; other modules' leftover near-misses may be worth re-testing with
+  `-Wall`.
 - **TalkMan's later builds confirm the 1.9.2 and 1.11.0 trees.**  The
   unchanged C of psp184's mpegon/mpegstr (1.8.3) rebuilds four later
   builds byte-identically, each with its own compiler: TalkMan-shiki for
