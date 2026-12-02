@@ -2,8 +2,15 @@
 /* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define DEMO_STATICS_MATH
+#define DEMO_STATICS_IOSTREAM
+#define DEMO_STATICS_SGL
 #define SGL_TEMPLATE_DEFS 1
 #include "../main.hpp"
+
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZN3sgl4Mesh6finishERKNS_10MeshParamsE");
+__asm__(".globl _GLOBAL__D__ZN3sgl4Mesh6finishERKNS_10MeshParamsE");
 
 /* this object's .gnu.linkonce.t sections in the original's order */
 DEMO_LINKONCE_ORDER(
@@ -77,8 +84,6 @@ DEMO_LINKONCE_ORDER(
 
 #define FINISH_ASSERT(c, text, fn, line) SGL_ASSERT(c, " *** error ", text, "../lib/sgl/Mesh.finish.cpp", fn, line, " ")
 #define VLL_ASSERT(c, text, fn, line) SGL_ASSERT(c, " *** error ", text, "../lib/sgl/VarlenListsList.h", fn, line, " ")
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _Z41__static_initialization_and_destruction_0ii_B6290);
 
 namespace sgl {
 void Subdivide(MeshBuilder &, int, Position *, Normal *, bool, Color *, bool, TexCoord *, bool);
@@ -902,21 +907,6 @@ void sgl::Mesh::calcPrimitives(const MeshParams &params)
     }
 }
 
-extern "C" {
-void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_B6290");
-void _GLOBAL__I__ZN3sgl4Mesh6finishERKNS_10MeshParamsE(void);
-void _GLOBAL__D__ZN3sgl4Mesh6finishERKNS_10MeshParamsE(void);
-}
-
-void _GLOBAL__I__ZN3sgl4Mesh6finishERKNS_10MeshParamsE(void)
-{
-    static_init(1, 0xFFFF);
-}
-
-void _GLOBAL__D__ZN3sgl4Mesh6finishERKNS_10MeshParamsE(void)
-{
-    static_init(0, 0xFFFF);
-}
 
 /* lib/sgl/KdTree.h; its strings (after this unit's carved .rodata) stay in the module's .rodata */
 extern const char KD_warn[] __asm__("D_001701F0");         /* " *** warning " */

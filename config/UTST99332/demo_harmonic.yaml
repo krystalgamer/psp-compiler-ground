@@ -741,7 +741,7 @@ segments:
       - { start: 0x189CE4, type: .bss, vram: 0x18D2AC, name: main_objs/sgl_Mesh_2 }
       - { start: 0x189CE4, type: bss, vram: 0x18D3B0, name: bss_18D3B0 }
       - { start: 0x189CE4, type: .bss, vram: 0x18D3B0, name: main_objs/sgl_Mesh_3 }
-      - { start: 0x189CE4, type: bss, vram: 0x18D4B4, name: bss_18D4B4 }
+      - { start: 0x189CE4, type: .bss, vram: 0x18D4B4, name: main_objs/sgl_Mesh_4 }
       - { start: 0x189CE4, type: .bss, vram: 0x18D5B8, name: main_objs/sgl_MeshBuilder_extruded_var_extruded_var }
       - { start: 0x189CE4, type: .bss, vram: 0x18D6BC, name: main_objs/sgl_MeshParams }
       - { start: 0x189CE4, type: .bss, vram: 0x18D7C0, name: main_objs/sgl_Stripper }
