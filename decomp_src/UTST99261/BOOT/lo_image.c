@@ -382,7 +382,45 @@ void imageProperty(void *img, int *w, int *h);
 int setImageInBox(BOX *b, void *img, int w, int h);
 void relayoutAtBody(BOX *body, int f);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_image", imageDecodeSuccess);
+int imageDecodeSuccess(IMGENT *e, void *img, int relayout) {
+    int w;
+    int h;
+    LISTNODE *p;
+    BOX *first;
+    BOX *body;
+    int changed;
+
+    changed = 0;
+    imageProperty(img, &w, &h);
+    p = e->boxes.head;
+    if (p != NULL) {
+        first = p->data;
+        for (; p != NULL; p = p->next) {
+            /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
+            if (__builtin_expect(((BOX *)p->data)->content != 10 || ((LIMGGEOM *)((BOX *)p->data)->geom)->state != 1
+                || ((LIMGGEOM *)((BOX *)p->data)->geom)->ent == e, 1)) {
+                if (setImageInBox(p->data, img, w, h) == 1)
+                    changed = 1;
+                if (((BOX *)p->data)->content == 10)
+                    ((LIMGGEOM *)((BOX *)p->data)->geom)->state = 1;
+            }
+        }
+        if (first != NULL) {
+            body = getBodyBox(first);
+            if (body != NULL) {
+                if (changed == 1)
+                    M2C_FIELD(body->geom, int *, 0xB8) = changed;
+                if ((M2C_FIELD(body->geom, int *, 0xB8) == 1) & (relayout == 1)) {
+                    gESPRIT_LO_GLOBAL_NDA[5] = 0;
+                    relayoutAtBody(body, 0);
+                    M2C_FIELD(body->geom, int *, 0xB8) = 0;
+                }
+            }
+        }
+    }
+    e->type = 1;
+    return changed;
+}
 
 void imageDecodeFailure(IMGENT *e) {
     LISTNODE *p;

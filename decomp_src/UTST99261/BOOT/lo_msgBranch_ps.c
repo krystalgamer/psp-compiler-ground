@@ -230,7 +230,44 @@ done:
     sendJSEvent(Node_getJSObj(b->node), &ev);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_msgBranch_ps", abortResourceLoading);
+void abortResourceLoading(void *root, int mode)
+{
+    void *n;
+    void *next;
+    int sid;
+
+    n = root;
+    while (n != NULL) {
+        next = M2C_FIELD(n, void **, 0x6C);
+        if (HST_getRequestFlag(n) >= 0 && next != NULL && M2C_FIELD(M2C_FIELD(next, void **, 0x20), int *, 0x40) != 4) {
+            sid = HST_getSessionID(n);
+            if (mode == 1)
+                delLLISTByDocumentSession(&REQUEST_LLIST, sid);
+            else
+                putLLIST(&REQUEST_LLIST, make_msg_LI2(sid));
+        }
+        next = HST_getChildHistoryNode(n);
+        if (next == NULL || HST_getRequestFlag(next) < 0 || M2C_FIELD(next, void **, 0x6C) == NULL
+            || M2C_FIELD(M2C_FIELD(M2C_FIELD(next, void **, 0x6C), void **, 0x20), int *, 0x40) == 4) {
+            next = HST_getSiblingHistoryNode(n);
+            /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
+            if (__builtin_expect(next == NULL, 1)) {
+                for (;;) {
+                    n = HST_getParentHistoryNode(n);
+                    if ((n != NULL) & (n != root)) {
+                        next = HST_getSiblingHistoryNode(n);
+                        if (next != NULL)
+                            break;
+                    } else
+                        break;
+                }
+                if ((n == NULL) | (n == root))
+                    return;
+            }
+        }
+        n = next;
+    }
+}
 
 int HST_getDomObject(PHIST *h);
 

@@ -103,7 +103,57 @@ void freeAllList(void *arg0) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_focus", addFocusList);
+FOCUSLIST *addFocusList(void *frame, s8 type, void *obj, s16 tab, FOCUSAREA *area) {
+    FOCUSLIST *f;
+    FOCUSLIST *p;
+    void *navi;
+    f = MEM_malloc(0, 0x1C);
+    if (f == NULL) {
+        return NULL;
+    }
+    f->type = type;
+    f->obj = obj;
+    f->tabindex = tab > 0 ? tab : 0;
+    f->area = area;
+    navi = NULL;
+    if (obj != NULL) {
+        navi = lo_getFocusNavi(M2C_FIELD(obj, void **, 0x28));
+    }
+    f->x18 = navi;
+    /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
+    if (__builtin_expect(FFRAME(frame)->head == NULL, 0)) {
+        f->next = NULL;
+        f->prev = NULL;
+        FFRAME(frame)->head = f;
+        FFRAME(frame)->tail = f;
+        FFRAME(frame)->cur = f;
+        return f;
+    }
+    if (tab > 0) {
+        p = FFRAME(frame)->head;
+        while (p != NULL && p->tabindex > 0 && tab >= p->tabindex)
+            p = p->next;
+        if (p != NULL) {
+            f->next = p;
+            f->prev = p->prev;
+            if (p->prev != NULL) {
+                p->prev->next = f;
+            } else {
+                FFRAME(frame)->head = f;
+            }
+            p->prev = f;
+            return f;
+        }
+    }
+    {
+        FOCUSLIST *t = FFRAME(frame)->tail;
+        f->next = NULL;
+        f->prev = t;
+        t->next = f;
+    }
+    FFRAME(frame)->tail = f;
+    return f;
+}
 
 FOCUSLIST *appendFocusList(void *frame, s8 type, void *obj, FOCUSLIST *after, FOCUSAREA *area) {
     FOCUSLIST *f;
