@@ -3699,17 +3699,18 @@ static __inline__ void sceGupClearColor(SceGupContext *pContext, unsigned int co
 static __inline__ void sceGupClearStencil(SceGupContext *pContext, int stencil);
 static __inline__ void sceGupClearDepth(SceGupContext *pContext, int depth);
 void sceGupClear(SceGupContext *pContext, int mask);
-void sceGupDepthRange(SceGupContext *pContext, int znear, int zfar);
-void sceGupDepthOffset(SceGupContext *pContext, int offset);
-void sceGupPatchPrim(SceGupContext *pContext, int prim);
-void sceGupModelColor(SceGupContext *pContext, unsigned int mec, unsigned int mac, unsigned int mdc, unsigned int msc);
+static void sceGupClear__asm(void) __attribute__((section(".discard.asm")));
+static __inline__ void sceGupDepthRange(SceGupContext *pContext, int znear, int zfar);
+static __inline__ void sceGupDepthOffset(SceGupContext *pContext, int offset);
+static __inline__ void sceGupPatchPrim(SceGupContext *pContext, int prim);
+static __inline__ void sceGupModelColor(SceGupContext *pContext, unsigned int mec, unsigned int mac, unsigned int mdc, unsigned int msc);
 static __inline__ void sceGupColorMaterial(SceGupContext *pContext, int type);
-void sceGupMaterial(SceGupContext *pContext, int type, unsigned int col);
+static __inline__ void sceGupMaterial(SceGupContext *pContext, int type, unsigned int col);
 static __inline__ void sceGupColor(SceGupContext *pContext, unsigned int col);
-void sceGupFrontFace(SceGupContext *pContext, int mode);
-void sceGupLight(SceGupContext *pContext, int n, int ltype, int comp, const ScePspFVector3 *vec);
-void sceGupLightColor(SceGupContext *pContext, int n, int type, unsigned int col);
-void sceGupTexMode(SceGupContext *pContext, int tpf, int maxlod, int mc, int hsm);
+static __inline__ void sceGupFrontFace(SceGupContext *pContext, int mode);
+static __inline__ void sceGupLight(SceGupContext *pContext, int n, int ltype, int comp, const ScePspFVector3 *vec);
+static __inline__ void sceGupLightColor(SceGupContext *pContext, int n, int type, unsigned int col);
+static __inline__ void sceGupTexMode(SceGupContext *pContext, int tpf, int maxlod, int mc, int hsm);
 static __inline__ void sceGupTexMapMode(SceGupContext *pContext, int map, int lu, int lv);
 static __inline__ void sceGupTexProjMapMode(SceGupContext *pContext, int mode);
 static __inline__ void sceGupSetFrameBuffer(SceGupContext *pContext, int fpf, int width, int height)
@@ -3747,7 +3748,22 @@ static __inline__ void sceGupPutScissorTestEnable(SceGupContext *pContext, int s
  }
  return;
 }
-void sceGupScissor(SceGupContext *pContext, int x, int y, int width, int height);
+static __inline__ void sceGupScissor(SceGupContext *pContext, int x, int y, int width, int height)
+{
+ int sx1, sy1, sx2, sy2;
+ sx1 = x;
+ sy1 = y;
+ sx2 = x + width - 1;
+ sy2 = y + height - 1;
+ pContext->state.scissor.x1 = sx1;
+ pContext->state.scissor.y1 = sy1;
+ pContext->state.scissor.x2 = sx2;
+ pContext->state.scissor.y2 = sy2;
+ if (pContext->state.scissor.en!=0) {
+  sceGupPutScissorRegion(pContext, sx1, sy1, sx2, sy2);
+ }
+ return;
+}
 static __inline__ void sceGupPutColorDoubleEnable(SceGupContext *pContext, int sw)
 {
  if (sw!=0) {
@@ -3879,6 +3895,55 @@ static __inline__ void sceGupClearDepth(SceGupContext *pContext, int depth)
  pContext->state.clear.depth = depth;
  return;
 }
+/* sceGupClear stays asm: near miss (two registers swapped, as in every other module's copy of the
+   libgu source).  -O3 outputs it after the rest of the file with the other out-of-line libgup.h inlines
+   (in the order of their first declarations), so its asm is included from a deferred wrapper declared
+   in its place (as cxx/defer_asm.h does); sceGuClear__keep references the wrapper.  Its asm is a copy in
+   libgu_asm/, not split's: the include macro would make this unit "mixed" (-fno-merge-constants), but
+   the original has its 1.0f constants in .rodata.cst4. */
+#if defined(M2CTX) || defined(PERMUTER)
+#define DEFER_ASM(FOLDER, NAME) static void NAME##__asm(void) {}
+#else
+#define DEFER_ASM(FOLDER, NAME) \
+ static void NAME##__asm(void) __attribute__((section(".discard.asm"))); \
+ static void NAME##__asm(void) \
+ { \
+  __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n" \
+          ".include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" \
+          ".section .discard.asm\n.ent " #NAME "__asm\n"); \
+ }
+#endif
+DEFER_ASM("decomp_src/bleach/hts3/libgu_asm", sceGupClear)
+static __inline__ void sceGupDepthRange(SceGupContext *pContext, int znear, int zfar)
+{
+ pContext->state.depth.znear = znear;
+ pContext->state.depth.zfar = zfar;
+ sceGupPutDepthRangeWithOffset(pContext, znear, zfar, pContext->state.depth.offset);
+ return;
+}
+static __inline__ void sceGupDepthOffset(SceGupContext *pContext, int offset)
+{
+ pContext->state.depth.offset = offset;
+ sceGupPutDepthRangeWithOffset(pContext, pContext->state.depth.znear, pContext->state.depth.zfar, offset);
+ return;
+}
+static __inline__ void sceGupPatchPrim(SceGupContext *pContext, int prim)
+{
+ switch (prim) {
+  case 4:
+   sceGupPutPatchPrimitiveTriangle(pContext);
+   break;
+  case 2:
+   sceGupPutPatchPrimitiveLine(pContext);
+   break;
+  case 0:
+   sceGupPutPatchPrimitivePoint(pContext);
+   break;
+  default:
+   break;
+ }
+ return;
+}
 static __inline__ void sceGupColorMaterial(SceGupContext *pContext, int type)
 {
  int ac = (type & 1) ? 1 : 0;
@@ -3887,12 +3952,95 @@ static __inline__ void sceGupColorMaterial(SceGupContext *pContext, int type)
  sceGupPutColorMaterial(pContext, ac, dc, sc);
  return;
 }
+static __inline__ void sceGupModelColor(SceGupContext *pContext, unsigned int mec, unsigned int mac, unsigned int mdc, unsigned int msc)
+{
+ sceGupPutModelEmissionColor(pContext, mec);
+ sceGupPutModelDiffuseColor(pContext, mdc);
+ sceGupPutModelAmbientColor(pContext, mac);
+ sceGupPutModelSpecularColor(pContext, msc);
+ return;
+}
+static __inline__ void sceGupMaterial(SceGupContext *pContext, int type, unsigned int col)
+{
+ if (type & 1) {
+  sceGupPutModelAmbientColor(pContext, col);
+ }
+ if (type & 2) {
+  sceGupPutModelDiffuseColor(pContext, col);
+ }
+ if (type & 4) {
+  sceGupPutModelSpecularColor(pContext, col);
+ }
+ return;
+}
 static __inline__ void sceGupColor(SceGupContext *pContext, unsigned int col)
 {
  sceGupMaterial(pContext, (1 | 2 | 4), col);
  return;
 }
-void sceGupShadeModel(SceGupContext *pContext, int model);
+static __inline__ void sceGupFrontFace(SceGupContext *pContext, int mode)
+{
+ if (mode==0) {
+  sceGupPutFrontFaceCW(pContext);
+ } else {
+  sceGupPutFrontFaceCCW(pContext);
+ }
+ return;
+}
+static __inline__ void sceGupShadeModel(SceGupContext *pContext, int model)
+{
+ if (model==0) {
+  sceGupPutShadingFlat(pContext);
+ } else {
+  sceGupPutShadingGouraud(pContext);
+ }
+ return;
+}
+static __inline__ void sceGupLight(SceGupContext *pContext, int n, int ltype, int comp, const ScePspFVector3 *vec)
+{
+ int c;
+ if (comp == 8) {
+  c = 2;
+ } else if (comp == 6) {
+  c = 1;
+ } else {
+  c = 0;
+ }
+ sceGupPutLightVector(pContext, n, vec);
+ sceGupPutLightType(pContext, n, ltype, c);
+ return;
+}
+static __inline__ void sceGupLightColor(SceGupContext *pContext, int n, int type, unsigned int col)
+{
+ switch (type) {
+  case 1:
+   sceGupPutLightAmbientColor(pContext, n, col);
+   break;
+  case 2:
+   sceGupPutLightDiffuseColor(pContext, n, col);
+   break;
+  case 4:
+   sceGupPutLightSpecularColor(pContext, n, col);
+   break;
+  case 3:
+   sceGupPutLightAmbientColor(pContext, n, col);
+   sceGupPutLightDiffuseColor(pContext, n, col);
+   break;
+  case 6:
+   sceGupPutLightDiffuseColor(pContext, n, col);
+   sceGupPutLightSpecularColor(pContext, n, col);
+   break;
+  default:
+   break;
+ }
+ return;
+}
+static __inline__ void sceGupTexMode(SceGupContext *pContext, int tpf, int maxlod, int mc, int hsm)
+{
+ int ext = (tpf>>8) & 1;
+ sceGupPutTexMode(pContext, tpf, ext, maxlod, mc, hsm);
+ return;
+}
 static __inline__ void sceGupTexMapMode(SceGupContext *pContext, int map, int lu, int lv)
 {
  pContext->state.texture.tmn = map & 3;
@@ -4181,15 +4329,75 @@ static const SceGeListOptParam g_ListOptImmediate = {
 };
 void _sceGuDebugDispBuffer(int fpf, int width, int height);
 void _sceGuDebugFontInit(void);
-void _sceGuCallbackSignal(int intrcode, void *common);
-void _sceGuCallbackFinish(int intrcode, void *common);
-void _sceGuResetGlobalVariables(void);
-int _sceGuUpdateStallAddr(void);
+static void _sceGuCallbackSignal(int intrcode, void *common);
+static void _sceGuCallbackFinish(int intrcode, void *common);
+static void _sceGuResetGlobalVariables(void);
+static __inline__ int _sceGuUpdateStallAddr(void);
 void _sceGuSetDebugFontCallback(
     void (*psceGuDebugFlush)(void),
     void (*p_sceGuDebugSwapBuffer)(void),
     void (*p_sceGuDebugDispBuffer)(int fpf, int width, int height),
     void (*p_sceGuDebugDrawBuffer)(int fpf, void *fbp, int fbw));
+static void _sceGuCallbackSignal(int intrcode, void *common)
+{
+ IntrParam *p = (IntrParam *)common;
+ int val = (intrcode & 0xffff);
+ p->buffer[p->count % 16] = (unsigned short)val;
+ p->count++;
+ if (p->cbSignal != ((void *)0)) {
+  p->cbSignal(val);
+ }
+ sceKernelSetEventFlag(p->evid, 0x00000001U);
+ return;
+}
+static void _sceGuCallbackFinish(int intrcode, void *common)
+{
+ IntrParam *p = (IntrParam *)common;
+ int val = (intrcode & 0xffff);
+ if (p->cbFinish != ((void *)0)) {
+  p->cbFinish(val);
+ }
+ return;
+}
+static void _sceGuResetGlobalVariables(void)
+{
+ int i;
+ g_Libgu.dither_initialized = 0;
+ g_Libgu.FrameBuf.fpf = 1;
+ g_Libgu.FrameBuf.fbw = 480;
+ g_Libgu.FrameBuf.wbp = 0;
+ g_Libgu.FrameBuf.dbp = 0;
+ g_Libgu.FrameBuf.zbp = 0;
+ g_Libgu.FrameBuf.zbw = 0;
+ g_Libgu.FrameBuf.sw = 480;
+ g_Libgu.FrameBuf.sh = 272;
+ g_Libgu.disp_sw = 0;
+ g_Libgu.call_mode = 0;
+ g_Libgu.list_mode = -1;
+ g_Libgu.pPacket = ((void *)0);
+ g_Libgu.features = 0;
+ for (i=0; i<5; i++) {
+  sceGupResetContext(&g_Libgu.listctx[i].packet);
+  g_Libgu.listctx[i].prevmode = -1;
+ }
+ intrParam.cbSignal = ((void *)0);
+ intrParam.cbFinish = ((void *)0);
+ return;
+}
+static __inline__ int _sceGuUpdateStallAddr(void)
+{
+ if (g_Libgu.list_mode == 0) {
+  if (sceGupGetBoundingBoxNest(g_Libgu.pPacket)==0) {
+   void *pCurrent = sceGupGetCurrentAddr(g_Libgu.pPacket);
+   int res;
+   res = sceGeListUpdateStallAddr(g_Libgu.queid[0], pCurrent);
+   if (res < 0) {
+    return (res);
+   }
+  }
+ }
+ return (0);
+}
 int sceGuInit(void)
 {
  SceGeCbParam cbParam;
@@ -4730,6 +4938,11 @@ void sceGuClear(int mask)
  sceGupClear(g_Libgu.pPacket, mask);
  return;
 }
+void sceGuClear__keep(void) __attribute__((section(".discard.asm")));
+void sceGuClear__keep(void)
+{
+ __asm__ volatile ("# %0" : : "i"(sceGupClear__asm));
+}
 void sceGuViewport(int x, int y, int width, int height)
 {
  sceGupViewport(g_Libgu.pPacket, x, y, width, height);
@@ -4976,38 +5189,3 @@ void sceGuMorphWeight(int n, float f)
  return;
 }
 
-#if !defined(M2CTX) && !defined(PERMUTER)
-/* sceGupClear (asm copied to libgu_asm/: a split only writes the asm of functions still included as asm; near miss: its inlined sceGupPutClearFast/Slow evaluate the
-   state fields in the opposite order) stays asm; deferred, it came after
-   sceGupDrawSprite, so it and the static functions output after it go to
-   .text subsection 1, behind the C. */
-__asm__(".pushsection .text\n.subsection 1\n.set noat\n.set noreorder\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupClear.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupDepthRange.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupDepthOffset.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupPatchPrim.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupModelColor.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupMaterial.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupFrontFace.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupLight.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupLightColor.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupTexMode.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupScissor.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/sceGupShadeModel.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/_sceGuCallbackSignal.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/_sceGuCallbackFinish.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/_sceGuResetGlobalVariables.s\"\n"
-        ".include \"decomp_src/bleach/hts3/libgu_asm/_sceGuUpdateStallAddr.s\"\n"
-        ".set reorder\n.set at\n.subsection 0\n.popsection\n");
-/* sceGupLightColor's jump table, after the C ones */
-__asm__(".pushsection .rodata\n.subsection 1\n.align 2\ndlabel D_08814DC0\n"
-        ".word .L08808BA8\n"
-        ".word .L08808B04\n"
-        ".word .L08808B38\n"
-        ".word .L08808B4C\n"
-        ".word .L08808B94\n"
-        ".word .L08808BA8\n"
-        ".word .L08808BB0\n"
-        ".word 0\n"
-        ".subsection 0\n.popsection\n");
-#endif
