@@ -1606,7 +1606,24 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vector
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6common7CmdLine6OptionESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
 
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7glutils17AnimableTrackball3setEN4math5FrameE);
+/* the product as this object inlines it (Translation(pos) * rotation: rows of b combine the rows of a) */
+namespace math {
+inline matrix operator*(const matrix &a, const matrix &b)
+{
+    matrix r;
+    r.r[0] = a.r[0] * b.r[0].x + a.r[1] * b.r[0].y + a.r[2] * b.r[0].z + a.r[3] * b.r[0].w;
+    r.r[1] = a.r[0] * b.r[1].x + a.r[1] * b.r[1].y + a.r[2] * b.r[1].z + a.r[3] * b.r[1].w;
+    r.r[2] = a.r[0] * b.r[2].x + a.r[1] * b.r[2].y + a.r[2] * b.r[2].z + a.r[3] * b.r[2].w;
+    r.r[3] = a.r[0] * b.r[3].x + a.r[1] * b.r[3].y + a.r[2] * b.r[3].z + a.r[3] * b.r[3].w;
+    return r;
+}
+}
+SGL_LINKONCE_BEGIN
+inline void glutils::AnimableTrackball::set(math::Frame f)
+{
+    math::Trackball::operator=(math::Trackball(math::matrix::Translation(f.pos) * math::matrix(f.rot)));
+}
+SGL_LINKONCE_END
 
 SGL_LINKONCE_BEGIN
 inline math::Frame glutils::AnimableTrackball::get() const
