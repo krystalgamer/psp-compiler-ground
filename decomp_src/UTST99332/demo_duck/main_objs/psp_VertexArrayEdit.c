@@ -2,25 +2,20 @@
 /* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
-/* before main.hpp's `#pragma interface`: std::dec/std::hex (used by address) are emitted here */
+/* before main.hpp's `#pragma interface`: std::dec/std::hex (used by address) and VertexArray.h's in-class inline
+   clear() are COMDAT inlines here (emitted after the template instances) */
 #include <ios>
 #include <iostream>
+extern const char D_00161D40[];
+#define VA_H D_00161D40
+#include "../demo/vertexarray.hpp"
 #include "../main.hpp"
 
 /* strings whose first user is an asm function (printFormat, import_bit): emitted by its .s */
-extern const char D_00161D40[];
 extern const char D_001618E8[];
 extern const char D_001618F4[];
 
-/* common/assert: " *** error ", expression, file, __PRETTY_FUNCTION__, line, message */
-#define VA_ASSERT(c, text, file, pf, line, msg) \
-    if (!(c)) { \
-        common::common_internal::assert_display(" *** error ", text, file, pf, line, msg); \
-        common::common_internal::on_error(); \
-        common::common_internal::clash(); \
-    }
 #define VA_CPP "../lib/gl_psp/VertexArray.cpp"
-#define VA_H D_00161D40
 
 /* the asm functions' references to strings whose first user is C++ (literals here) */
 __asm__("D_001614A4 = _ZZN3psp11VertexArray8set_maskEjE19__PRETTY_FUNCTION__ + 0x30");
@@ -30,28 +25,6 @@ __asm__("D_00161760 = _ZZNK3psp15VertexArrayEdit10Descriptor6getBitENS0_7BitEnum
 __asm__("D_00161AA4 = _ZZN3psp15VertexArrayEdit3endEvE19__PRETTY_FUNCTION__ + 0x8C");
 
 using namespace psp;
-
-/* VertexArray.h's inline VertexArray::clear() (a COMDAT inline: deferred here, emitted only once referenced, i.e. after
-   the template instances). STAND-IN: main.hpp's `#pragma interface` covers the whole piped unit; a linemarker to the
-   header's name gives the definition a file whose interface is unknown, the plain `#pragma interface` after the
-   return marker turns it on again for the rest of the unit. */
-#define VA_HASH #
-VA_HASH 1 "../lib/gl_psp/VertexArray.h"
-inline void VertexArray::clear()
-{
-    if (_num_vertices == 0) {
-        VA_ASSERT(_data.empty(), "_data.empty()", VA_H, __PRETTY_FUNCTION__, 204, " ");
-        VA_ASSERT(_vram_addr == 0, "_vram_addr == 0", VA_H, __PRETTY_FUNCTION__, 205, " ");
-    } else {
-        _data.clear();
-        _num_vertices = 0;
-        _vram_addr = 0;
-        _mask = 0;
-        _gu_mask = 0;
-    }
-}
-VA_HASH 1 "../lib/gl_psp/VertexArray.cpp"
-#pragma interface
 
 /* VertexArray.h: a view of the vertex data */
 template<class T> struct ByteArrayNames {

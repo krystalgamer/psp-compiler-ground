@@ -1077,28 +1077,8 @@ _Pragma("interface")
 }
 
 /* accessors (generated from the asm; members named by offset) */
-/* lib/gl_psp/VertexArray.h (psp_VertexArrayEdit) */
+#include "vertexarray.hpp"
 namespace psp {
-typedef unsigned int u_int;
-enum PixelFormatBitMask { };
-std::string GetPixelFormatBitMaskName(PixelFormatBitMask);
-std::string GetPixelFormatBitMaskNameFill(PixelFormatBitMask, bool);
-u_int ConvertMaskInternal2Gu(unsigned int);
-inline bool IsValidMask(unsigned int _Mask) { return (_Mask & 0xE000) != 0; }
-class VertexArray {
-public:
-    void set_mask(unsigned int);
-    void format(unsigned int);
-    void import(VertexArray &);
-    void DEBUG_printFormat();
-    void clear();                       /* inline: defined after its callers in psp_VertexArrayEdit.c */
-    /* data */
-    std::vector<unsigned char> _data;   /* 0x00 */
-    unsigned int _num_vertices;         /* 0x0C */
-    unsigned int _vram_addr;            /* 0x10 */
-    unsigned int _mask;                 /* 0x14 */
-    u_int _gu_mask;                     /* 0x18 */
-};
 class VertexArrayEdit {
 public:
     enum BitEnum { WA, WB, WC, WD, S, T, C, NX, NY, NZ, PX, PY, PZ, MAX_BITS, PAD1, PAD2, INVALID_BIT };
