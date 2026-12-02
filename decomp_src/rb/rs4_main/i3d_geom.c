@@ -845,7 +845,30 @@ void I3dMatScaleXYZ()
 		: : : "memory");
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_geom", I3dVecRotTransPers_PS2);
+extern const float D_00109C40;
+extern const float D_00109C44;
+void I3dVecRotTransPers_PS2(int *out, const void *m, const void *v, int mode)
+{
+	float t[4] __attribute__((aligned(16)));
+	I3dVecTransform(t, m, v);
+	/* the asm-body definition above is K&R; call through the real signature */
+	((void (*)(float *, const float *, float))I3dVecScaleXYZ)(t, t, D_00109C40 / t[3]);
+	out[0] = (int)(t[0] * D_00109C44);
+	out[1] = (int)(t[1] * D_00109C44);
+	switch (mode) {
+	case 0:
+		out[2] = (int)(t[2] * D_00109C44);
+		out[3] = (int)(t[3] * D_00109C44);
+		break;
+	case 1:
+		out[2] = (int)t[2];
+		out[3] = (int)t[3];
+		break;
+	}
+}
+const float D_00109C40 = 1.0f;
+const float D_00109C44 = 16.0f;
+const float D_00109C48[2] = { 0.0f, 0.0f }; /* padding before the 16-aligned D_00109C50 */
 
 void I3dMatLookAtRH(float *out, const float *eye, const float *dir, const float *up)
 {
