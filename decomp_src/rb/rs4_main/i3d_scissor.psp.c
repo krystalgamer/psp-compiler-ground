@@ -100,7 +100,68 @@ void ScissorInter()
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", DrawScissorTriangle);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", ConvertToFloat);
+void *memcpy(void *, const void *, unsigned int);
+extern const float D_00109610;
+extern const float D_00109614;
+#define I3D_CVT3(ld, st, src, dst, k) \
+	__asm__ volatile( \
+		ld " $10,0(%0)\n" \
+		ld " $11," #st "(%0)\n" \
+		ld " $12,2*" #st "(%0)\n" \
+		"mtc1 $10,$f0\n" \
+		"mtc1 $11,$f1\n" \
+		"mtc1 $12,$f2\n" \
+		"cvt.s.w $f0,$f0\n" \
+		"cvt.s.w $f1,$f1\n" \
+		"cvt.s.w $f2,$f2\n" \
+		"mul.s $f0,$f0,%2\n" \
+		"mul.s $f1,$f1,%2\n" \
+		"mul.s $f2,$f2,%2\n" \
+		"swc1 $f0,0(%1)\n" \
+		"swc1 $f1,4(%1)\n" \
+		"swc1 $f2,8(%1)\n" \
+		: : "r"(src), "r"(dst), "f"(k) : "$10", "$11", "$12", "$f0", "$f1", "$f2", "memory")
+unsigned int ConvertToFloat(float *dst, unsigned int src, int n, int type, unsigned char uns)
+{
+	if (uns) {
+		switch (type) {
+		case 0:
+			break;
+		case 1:
+			I3D_CVT3("lbu", 1, src, dst, D_00109610);
+			src += n;
+			break;
+		case 2:
+			I3D_CVT3("lhu", 2, src, dst, D_00109614);
+			src += n * 2;
+			break;
+		case 3:
+			memcpy(dst, (void *)src, n * 4);
+			src += n * 4;
+			break;
+		}
+	} else {
+		switch (type) {
+		case 0:
+			break;
+		case 1:
+			I3D_CVT3("lb", 1, src, dst, D_00109610);
+			src += n;
+			break;
+		case 2:
+			I3D_CVT3("lh", 2, src, dst, D_00109614);
+			src += n * 2;
+			break;
+		case 3:
+			memcpy(dst, (void *)src, n * 4);
+			src += n * 4;
+			break;
+		}
+	}
+	return src;
+}
+const float D_00109610 = 1.0f / 128.0f;
+const float D_00109614 = 1.0f / 32768.0f;
 
 void ColorFromRGB565(float *c, unsigned short v, float a);
 void ColorFromRGBA5551(float *c, unsigned short v, float a);
