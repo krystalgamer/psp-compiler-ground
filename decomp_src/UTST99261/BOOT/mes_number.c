@@ -230,7 +230,41 @@ MesValue mes_number_minus(MesContext *ctx, MesValue v)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_number", mes_number_mul);
+MesValue mes_number_mul(MesContext *ctx, MesValue a, MesValue b)
+{
+    MesValue r;
+
+    if (a == 0x1C || b == 0x1C)
+        r = 0x1C;
+    else if (a == 0x14) {
+        /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
+        if (__builtin_expect(b == 1 || b == 0x10, 0))
+            r = 0x1C;
+        else
+            r = b == 0x14 || mes_num(b) > 0 ? 0x14 : 0x18;
+    } else if (a == 0x18) {
+        if (b == 1 || b == 0x10)
+            r = 0x1C;
+        else
+            r = b == 0x14 || mes_num(b) > 0 ? 0x18 : 0x14;
+    } else if (b == 0x14) {
+        if (a == 1 || a == 0x10)
+            r = 0x1C;
+        else
+            r = mes_num(a) > 0 ? 0x14 : 0x18;
+    } else if (b == 0x18) {
+        if (a == 1 || a == 0x10)
+            r = 0x1C;
+        else
+            r = mes_num(a) > 0 ? 0x18 : 0x14;
+    } else if (a == 0x10) {
+        r = b == a || mes_num(b) < 0 ? 1 : 0x10;
+    } else if (b == 0x10)
+        r = mes_num(a) < 0 ? 1 : 0x10;
+    else
+        r = mes_number_alloc(ctx, mes_num(a) * mes_num(b));
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_number", mes_number_div);
 

@@ -850,7 +850,51 @@ int mes_eval_native(NatCtx *ctx) {
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_byte);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval);
+int mes_eval_byte(EvCtx *ctx);
+int mes_stack_check(EvCtx *ctx);
+int mes_error_stack(EvCtx *ctx, int n);
+int mes_eval(EvCtx *ctx, int f, int *args, int thisobj, int flags)
+{
+    int kind;
+    int *sp;
+    char *s;
+    int r;
+
+    if ((f & 3) != 0 || (unsigned int)f <= 0x20)
+        goto bad;
+    kind = (*(EvGc **)f)->kind;
+    if (kind != 3) {
+        if (kind != 4) {
+bad:
+            return 0x20;
+        }
+    }
+    sp = ctx->sp;
+    /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
+    if (__builtin_expect(mes_stack_check(ctx) != 0, 1)) {
+        ctx->error = mes_error_stack(ctx, 1);
+        goto fail;
+    }
+    s = mes_eval_scope_bind(ctx, f, (EvArr *)args, thisobj);
+    if (s == NULL)
+        goto fail;
+    s[0x15] = flags;
+    sp--;
+    *sp = (int)ctx->frame;
+    ctx->sp = sp;
+    ctx->frame = (EvFrame *)s;
+    if ((*(EvGc **)f)->kind == 3)
+        r = mes_eval_byte(ctx);
+    else
+        r = mes_eval_native((NatCtx *)ctx);
+    ctx->frame = (EvFrame *)*sp;
+    sp++;
+    ctx->sp = sp;
+    return r;
+fail:
+    mes_util_vals_free((int)args);
+    return 0;
+}
 
 int mes_eval_string(EvCtx *ctx, int s, int thisobj, int x)
 {
