@@ -397,7 +397,288 @@ void mes_compile_function(Compiler *c, Node *n, int decl)
         mes_compile_set_var(c, name, 0);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_compile", mes_compile_expression);
+void mes_compile_lhs_expression(CompState *c, Node *n, int keep);
+int mes_byte_code_label_new(int code);
+void mes_byte_code_label_def(int code, int label);
+void mes_byte_code_opn(int code, unsigned char op, double d);
+int mes_stack_check(void *ctx);
+int mes_error_stack(void *ctx, int overflow);
+extern unsigned int mes_ids[];
+typedef struct NumNode {
+    unsigned short type;
+    unsigned short count;
+    int f4;
+    double d;
+} NumNode;
+
+void mes_compile_expression(CompState *c, Node *n, int keep)
+{
+    Node **a;
+    Node *m;
+    int i;
+    int l2;
+    void *ctx;
+    int v;
+
+    if (mes_stack_check(c->ctx)) {
+        ctx = c->ctx;
+        M2C_FIELD(ctx, int *, 0x14) = mes_error_stack(ctx, 1);
+        return;
+    }
+    if (n == NULL)
+        goto def;
+    switch (n->type) {
+    case 0x3A:
+        if (n->count == 0)
+            goto def;
+        for (i = 0; i < n->count - 1; i++)
+            mes_compile_expression(c, ((Node **)n->f8)[i], 0);
+        mes_compile_expression(c, ((Node **)n->f8)[i], keep);
+        return;
+    case 0x55:
+        m = ((Node **)n->f8)[0];
+        if (m != NULL && m->type == 0x67) {
+            mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+            mes_compile_set_var(c, m, keep);
+            return;
+        }
+        mes_compile_lhs_expression(c, m, keep);
+        mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+        mes_byte_code_op(c->code, 0xE);
+        return;
+    case 0x56: case 0x57: case 0x58: case 0x59: case 0x5A: case 0x5B:
+    case 0x5C: case 0x5D: case 0x5E: case 0x5F: case 0x60:
+        m = ((Node **)n->f8)[0];
+        if (m != NULL && m->type == 0x67) {
+            mes_compile_get_var(c, m, 0, 0);
+            mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+            mes_byte_code_op(c->code, (unsigned char)mes_compile_op2(n->type));
+            mes_compile_set_var(c, m, keep);
+            return;
+        }
+        mes_compile_lhs_expression(c, m, keep);
+        mes_byte_code_op(c->code, 0xA);
+        mes_byte_code_op(c->code, 0xD);
+        mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+        mes_byte_code_op(c->code, (unsigned char)mes_compile_op2(n->type));
+        mes_byte_code_op(c->code, 0xE);
+        return;
+    case 0x15:
+        mes_compile_expression(c, ((Node **)n->f8)[0], keep);
+        mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+        mes_byte_code_op(c->code, 0x3A);
+        mes_byte_code_op(c->code, 0x38);
+        mes_byte_code_op(c->code, (unsigned char)mes_compile_op2(n->type));
+        return;
+    case 0x18: case 0x3B: case 0x3C: case 0x3D: case 0x3E: case 0x3F:
+    case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45:
+    case 0x46: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D:
+    case 0x4E: case 0x61:
+        mes_compile_expression(c, ((Node **)n->f8)[0], keep);
+        mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+        mes_byte_code_op(c->code, (unsigned char)mes_compile_op2(n->type));
+        return;
+    case 0x19: case 0x4F: case 0x50: case 0xA3: case 0xA4:
+        m = ((Node **)n->f8)[0];
+        if (m != NULL && m->type == 0x67)
+            mes_compile_get_var(c, m, keep, 1);
+        else
+            mes_compile_expression(c, ((Node **)n->f8)[0], keep);
+        mes_byte_code_op(c->code, (unsigned char)mes_compile_op(n->type));
+        return;
+    case 0x14:
+        m = ((Node **)n->f8)[0];
+        if (m != NULL && m->type == 0x67) {
+            i = mes_list_tail_find(c->list, (int)m->f8);
+            if (keep)
+                mes_byte_code_opw(c->code, 0xC6, i);
+            mes_byte_code_opw(c->code, 0xCA, i);
+            return;
+        }
+        mes_compile_lhs_expression(c, ((Node **)n->f8)[0], keep);
+        mes_byte_code_op(c->code, 0x1B);
+        return;
+    case 0x51: case 0x52:
+        mes_compile_expression(c, ((Node **)n->f8)[0], keep);
+        i = mes_byte_code_label_new(c->code);
+        mes_byte_code_jump(c->code, (unsigned char)mes_compile_op(n->type), i);
+        mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+        mes_byte_code_label_def(c->code, i);
+        return;
+    case 0xA5: case 0xA6:
+        m = ((Node **)n->f8)[0];
+        if (m != NULL && m->type == 0x67) {
+            mes_compile_get_inc(c, m, n->type == 0xA5, 1, keep);
+            return;
+        }
+        mes_compile_lhs_expression(c, m, keep);
+        if (n->type == 0xA5)
+            mes_byte_code_op(c->code, 0x3B);
+        else
+            mes_byte_code_op(c->code, 0x3D);
+        return;
+    case 0x47: case 0x48:
+        m = ((Node **)n->f8)[0];
+        if (m != NULL && m->type == 0x67) {
+            mes_compile_get_inc(c, m, n->type == 0x47, 0, keep);
+            return;
+        }
+        mes_compile_lhs_expression(c, m, keep);
+        if (n->type == 0x47)
+            mes_byte_code_op(c->code, 0x3C);
+        else
+            mes_byte_code_op(c->code, 0x3E);
+        return;
+    case 0x53:
+        mes_compile_expression(c, ((Node **)n->f8)[0], 0);
+        i = mes_byte_code_label_new(c->code);
+        mes_byte_code_jump(c->code, 0xD5, i);
+        mes_compile_expression(c, ((Node **)n->f8)[1], keep);
+        l2 = mes_byte_code_label_new(c->code);
+        mes_byte_code_jump(c->code, 0xD3, l2);
+        mes_byte_code_label_def(c->code, i);
+        mes_compile_expression(c, ((Node **)n->f8)[2], keep);
+        mes_byte_code_label_def(c->code, l2);
+        return;
+    case 0x67:
+        mes_compile_get_var(c, n, keep, 0);
+        return;
+    case 0xF:
+        mes_byte_code_op(c->code, 0x16);
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        return;
+    case 0x1A:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        mes_byte_code_op(c->code, 4);
+        return;
+    case 0x1B:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        mes_byte_code_op(c->code, 5);
+        return;
+    case 0x1C:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        mes_byte_code_op(c->code, 6);
+        return;
+    case 0x68:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        v = ((NumNode *)n)->d;
+        if (v == ((NumNode *)n)->d) {
+            if (v == 0)
+                mes_byte_code_op(c->code, 2);
+            else if (v == 1)
+                mes_byte_code_op(c->code, 3);
+            else
+                mes_byte_code_opw(c->code, 0xC0, v);
+        } else
+            mes_byte_code_opn(c->code, 0xE1, ((NumNode *)n)->d);
+        return;
+    case 0x69:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        i = mes_list_tail_find(c->list, (int)n->f8);
+        mes_byte_code_opw(c->code, 0xC3, i);
+        return;
+    case 0x6A:
+        mes_byte_code_opw(c->code, 0xC4, mes_list_tail_find(c->list, mes_ids[31]));
+        for (i = 0; i < n->count; i++) {
+            m = ((Node **)n->f8)[i];
+            if (m != NULL)
+                mes_compile_expression(c, m, 0);
+            else
+                mes_byte_code_op(c->code, 1);
+        }
+        mes_byte_code_opw(c->code, 0xDA, n->count);
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        return;
+    case 0x9E:
+        mes_byte_code_opw(c->code, 0xC4, mes_list_tail_find(c->list, mes_ids[0]));
+        mes_byte_code_opw(c->code, 0xDA, 0);
+        for (i = 0; i < n->count; i++) {
+            m = ((Node **)n->f8)[i];
+            if (m != NULL)
+                mes_compile_expression(c, m, 0);
+            else
+                mes_byte_code_op(c->code, 1);
+            mes_byte_code_op(c->code, 0x19);
+        }
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        return;
+    case 0x9F:
+        mes_byte_code_opw(c->code, 0xC4, mes_list_tail_find(c->list, mes_ids[9]));
+        mes_byte_code_opw(c->code, 0xDA, 0);
+        for (i = 0; i < n->count; i++) {
+            m = ((Node **)n->f8)[i];
+            if (m != NULL && m->type == 0xA0) {
+                a = (Node **)m->f8;
+                if (a[0] != NULL && a[0]->type == 0x67)
+                    mes_byte_code_opw(c->code, 0xC3, mes_list_tail_find(c->list, (int)a[0]->f8));
+                else {
+                    mes_compile_expression(c, ((Node **)m->f8)[0], 0);
+                    mes_byte_code_op(c->code, 0x38);
+                }
+                mes_compile_expression(c, ((Node **)m->f8)[1], 0);
+                mes_byte_code_op(c->code, 0x1A);
+            }
+        }
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        return;
+    case 0x97:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        mes_compile_function((Compiler *)c, n, 0);
+        return;
+    case 0xA1:
+        mes_compile_expression(c, ((Node **)n->f8)[0], 0);
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        mes_compile_expression(c, ((Node **)n->f8)[1], 0);
+        mes_byte_code_op(c->code, 0x38);
+        mes_byte_code_op(c->code, 0xD);
+        return;
+    case 0xA2:
+        mes_compile_expression(c, ((Node **)n->f8)[0], 0);
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        m = ((Node **)n->f8)[1];
+        if (m != NULL && m->type == 0x67) {
+            mes_byte_code_opw(c->code, 0xC3, mes_list_tail_find(c->list, (int)m->f8));
+            mes_byte_code_op(c->code, 0xD);
+        }
+        return;
+    case 0x3:
+        for (i = 0; i < n->count; i++)
+            mes_compile_expression(c, ((Node **)n->f8)[i], 0);
+        mes_byte_code_opw(c->code, 0xDA, n->count - 1);
+        if (keep)
+            mes_byte_code_op(c->code, 9);
+        return;
+    case 0x99:
+        mes_compile_expression(c, ((Node **)n->f8)[0], 1);
+        if (keep)
+            mes_byte_code_op(c->code, 0x39);
+        for (i = 1; i < n->count; i++)
+            mes_compile_expression(c, ((Node **)n->f8)[i], 0);
+        mes_byte_code_opw(c->code, 0xD9, n->count - 1);
+        return;
+    case 0x8:
+        mes_compile_expression(c, ((Node **)n->f8)[0], keep);
+        mes_byte_code_op(c->code, 7);
+    default:
+    def:
+        if (keep)
+            mes_byte_code_op(c->code, 0x16);
+        mes_byte_code_op(c->code, 1);
+        return;
+    }
+}
 
 void mes_compile_lhs_expression(CompState *c, Node *n, int keep)
 {
