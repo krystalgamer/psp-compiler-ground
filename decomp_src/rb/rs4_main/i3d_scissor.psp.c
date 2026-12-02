@@ -261,7 +261,35 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", D_00109620);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", D_00109630);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dDrawArrayWithScissor_PSP);
+unsigned int *DrawScissorTriangles(unsigned int *p, int sc, int prim, unsigned int vtype, int count, unsigned int idx, unsigned int verts);
+static inline unsigned int *I3dDrawArrayNoScissor_(unsigned int *p, int prim, unsigned int vtype, int count, unsigned int idx, unsigned int verts)
+{
+	if (vtype != 0) { *p = 0x12000000 | vtype; p++; }
+	*p = 0x10000000 | __builtin_allegrex_ext(verts, 8, 20); p++;
+	if (idx != 0) { *p = 0x02000000 | __builtin_allegrex_ext(idx, 0, 24); p++; }
+	*p = 0x01000000 | __builtin_allegrex_ext(verts, 0, 24); p++;
+	*p = 0x04000000 | (prim << 16) | count; p++;
+	return p;
+}
+unsigned int *I3dDrawArrayWithScissor_PSP(unsigned int *p, int sc, int prim, unsigned int vtype, int count, unsigned int idx, unsigned int verts)
+{
+	if (vtype & 0x9DC000) goto noscissor;
+	switch (prim) {
+	case 0:
+	case 1:
+	case 2:
+	case 5:
+	case 6:
+	noscissor:
+		p = I3dDrawArrayNoScissor_(p, prim, vtype, count, idx, verts);
+		break;
+	case 3:
+	case 4:
+		p = DrawScissorTriangles(p, sc, prim, vtype, count, idx, verts);
+		break;
+	}
+	return p;
+}
 
 static inline unsigned int *GuMatAmbient_(unsigned int *p, unsigned int color)
 {
