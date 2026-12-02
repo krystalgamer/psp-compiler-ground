@@ -139,7 +139,102 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCE30);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCE38);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dAsmMdl);
+int I3rRoot__Unpack(void *r);
+unsigned short I3rRoot__Get_nTex(void *r);
+char *I3rRoot__GetTexName(void *r, int i);
+int resInstGetEntrySect(void *inst, int sect);
+char *resInstGetDatSect(void *inst, int sect, int label);
+int resGetEntrySect(int res, int sect);
+void *resGetDatSect(int, int, int);
+int localeIsUse(void *e);
+void *resArg(void *r, unsigned int i);
+int strcmp(const char *, const char *);
+extern unsigned char D_000FCE60, D_000FCE6C, D_000FCE80, D_000FCE90, D_000FCEA4;
+typedef struct { char *name; int a, b, c; } I3dTexInfo;
+int i3dAsmMdl(char *r, char *buf)
+{
+	void *root;
+	int n, old, i, res, sect, cnt;
+	char *name, *e;
+	I3dTexInfo *tex, *src, *src2;
+
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCDE0, "i3dAsmMdl");
+	if (*(unsigned char *)(r + 0x19) != 2)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0xEB, "i3dAsmMdl", &D_000FCDF4);
+	root = *(void **)r;
+	if (I3rRoot__Unpack(root))
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0xF1, "i3dAsmMdl", &D_000FCDB0);
+	n = I3rRoot__Get_nTex(root);
+	if (n) {
+		tex = (I3dTexInfo *)(((int)buf + 0xF) & ~0xF);
+		*(I3dTexInfo **)(r + 0x10) = tex;
+		buf = (char *)(tex + n);
+		old = 0;
+		i = 0;
+		if (sceKernelGetGPI() & 1)
+			consPrintf("Texture Assign {\n");
+		for (; i < n; i++) {
+			res = *(unsigned char *)(r + 0x18) & 0xF;
+			e = *(char **)(r + 0x14);
+			sect = *(unsigned char *)(r + 0x19);
+			name = I3rRoot__GetTexName(root, i);
+			cnt = resInstGetEntrySect(e, sect);
+			e = resInstGetDatSect(e, sect, 0);
+			for (; cnt; cnt--, e += 0x20) {
+				if (strcmp(resArg(e, 0), name) == 0 || *(int *)(e + 0x10)) {
+					if (localeIsUse(e) && strcmp(resArg(e, 1), (char *)&D_000FCE5C) == 0) {
+						src = *(I3dTexInfo **)(e + 0x10);
+						if (src == NULL)
+							consPrintf(&D_000FCC8C, &D_000FCCA8, 0x10E, "i3dAsmMdl", &D_000FCE60);
+						if (strcmp(src->name, name) == 0) {
+							*tex++ = *src;
+							if (sceKernelGetGPI() & 1)
+								consPrintf(&D_000FCE6C, name);
+							break;
+						}
+					}
+				}
+			}
+			if (cnt) continue;
+			cnt = resGetEntrySect(res, sect);
+			e = resGetDatSect(res, sect, 0);
+			for (; cnt; cnt--, e += 0x20) {
+				if (strcmp(resArg(e, 0), name + 1) == 0 || *(int *)(e + 0x10)) {
+					if (localeIsUse(e) && strcmp(resArg(e, 1), (char *)&D_000FCE5C) == 0) {
+						src2 = *(I3dTexInfo **)(e + 0x10);
+						if (src2 == NULL)
+							consPrintf(&D_000FCC8C, &D_000FCCA8, 0x132, "i3dAsmMdl", &D_000FCE60);
+						if (strcmp(src2->name, name + 1) == 0) {
+							old = 1;
+							*tex = *src2;
+							tex->name = name;
+							tex++;
+							if (sceKernelGetGPI() & 1)
+								consPrintf(&D_000FCE80, name);
+							break;
+						}
+					}
+				}
+			}
+			if (cnt) continue;
+			tex->name = 0;
+			tex->a = 0;
+			tex->b = 0;
+			tex->c = 0;
+			tex++;
+			if (sceKernelGetGPI() & 1)
+				consPrintf(&D_000FCE90, name);
+		}
+		if (sceKernelGetGPI() & 1)
+			consPrintf(&D_000FCE38);
+		if (old)
+			consPrintf(&D_000FCEA4, resArg(r, 0), resArg(r, 1));
+	}
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCE38);
+	return (int)buf;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCE5C);
 
