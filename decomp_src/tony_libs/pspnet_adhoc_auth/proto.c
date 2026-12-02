@@ -377,7 +377,30 @@ void func_00003580(AuthCtx *ctx, Peer *peer)
 	sceNetFreeInternal(peer);
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhoc_auth/nonmatchings/proto", func_00003664);
+void func_00003664(AuthCtx *ctx, Peer *peer, const unsigned char *mac, const unsigned char *key)
+{
+	memset(peer, 0, sizeof(Peer));
+	memcpy(peer->sa.mac.data, mac, 6);
+	memcpy(peer->key.data, key, 0x80);
+	peer->arg[0].peer = peer;
+	peer->arg[0].msg.peer = peer;
+	peer->arg[1].peer = peer;
+	peer->arg[1].msg.peer = peer;
+	peer->arg[2].peer = peer;
+	peer->arg[2].msg.peer = peer;
+	peer->arg[0].ctx = ctx;
+	peer->arg[1].ctx = ctx;
+	peer->arg[2].ctx = ctx;
+	peer->arg[0].msg.type = 1;
+	peer->arg[1].msg.type = 4;
+	peer->arg[2].msg.type = 5;
+	peer->state = 0;
+	peer->next = 0;
+	peer->prev = ctx->last;
+	*ctx->last = peer;
+	ctx->last = &peer->next;
+	ctx->npeers++;
+}
 
 Peer *func_000037C0(AuthCtx *ctx, const unsigned char *mac)
 {

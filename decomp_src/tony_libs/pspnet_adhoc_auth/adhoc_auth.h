@@ -240,7 +240,7 @@ typedef struct AuthCtx {
 	int flags;
 	Peer *first;
 	Peer **last;
-	int npeers;
+	long npeers;	/* not int: its store must not alias the int msg.type stores (func_00003664 schedule) */
 	struct ifnet *ifh;
 	EtherAddr mac;
 	AuthKey key;
