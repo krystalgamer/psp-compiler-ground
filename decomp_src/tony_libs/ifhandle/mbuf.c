@@ -30,6 +30,13 @@ static inline int k1PtrOk(const void *p)
 	return 1;
 }
 
+static inline int k1ok2(const void *p)
+{
+	if (!K1_USER())
+		return 1;
+	return (int)p >= 0;
+}
+
 #define MFREE(m, n) \
 	do { \
 		if (((m)->m_flags & M_PKTHDR) && (m)->m_pkthdr.aux) { \
@@ -113,7 +120,21 @@ struct mbuf *sceNetMFree(struct mbuf *m)
 	return n;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/ifhandle/nonmatchings/mbuf", sceNetMFreem);
+void sceNetMFreem(struct mbuf *m)
+{
+	struct mbuf *n;
+	unsigned int oldk1;
+
+	K1_SAVE(oldk1);
+	if (m == 0 || !k1ok2(m))
+		goto out;
+	while (m) {
+		MFREE(m, n);
+		m = n;
+	}
+out:
+	K1_RESTORE(oldk1);
+}
 
 struct mbuf *sceNetMPrepend(struct mbuf *m, int len, int how)
 {
