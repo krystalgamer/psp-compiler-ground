@@ -745,7 +745,36 @@ LNODE *getNextLLIST(LLIST *list, LNODE *n)
     return n;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_image", searchLLISTByURL);
+LNODE *searchLLISTByURL(LLIST *list, char *url, int len, int doc) {
+    int l;
+    LNODE *n;
+    int i;
+    LURL *u;
+    char *s;
+
+    if (list == NULL) {
+        return NULL;
+    }
+    n = list->head;
+    if (n == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < list->count; i++) {
+        u = n->url;
+        if (u != NULL && n->doc == doc) {
+            s = u->str;
+            l = u->len;
+            if (s != NULL && memcmp(url, s, l) == 0)
+                return n;
+        }
+        n = n->next;
+        if (n == NULL) {
+            break;
+        }
+    }
+    return NULL;
+}
+
 
 LNODE *searchLLISTBySESSION(LLIST *list, int session) {
     LNODE *n;
