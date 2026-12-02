@@ -1135,7 +1135,40 @@ int CSS_putSPoolBuf(void *pb, u8 *s) {
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_API", CSS_getPoolBuf);
+/* CSS_getPoolBuf: len is reused for the block length (`len = pb[2]; n = len * 2;`) so the lhu goes to a local temp (v1); the shared ng label keeps the bnel/j shape. */
+int CSS_getPoolBuf(unsigned short *pb)
+{
+    int len;
+    u16 *buf;
+    char *p;
+    int n;
+
+    if (pb == NULL)
+        return 0;
+    if (M2C_FIELD(pb, void **, 8) == NULL)
+        goto ng;
+    if (*pb == 0) {
+ng:
+        return 0;
+    }
+    len = (*pb - 1) * 0x100 + M2C_FIELD(M2C_FIELD(pb, void **, 8), u16 *, 4) + 1;
+    if (len == 1)
+        return 0;
+    len++;
+    buf = MEM_calloc(0, len * 2);
+    if (buf == NULL)
+        return 0;
+    p = (char *)buf;
+    for (pb = M2C_FIELD(pb, void **, 4); pb != NULL; pb = M2C_FIELD(pb, void **, 0)) {
+        len = pb[2];
+        n = len * 2;
+        memcpy(p, pb + 3, n);
+        p += n;
+    }
+    *(u16 *)p = 0;
+    return (int)buf;
+}
+
 
 void *newCSSNode(int type, int size) {
     void *n = MEM_calloc(0, size);
