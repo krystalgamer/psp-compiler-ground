@@ -86,7 +86,10 @@ between its strings and its vtables). With `-O3` cc1plus outputs every function 
 file, so a C++ unit that still has asm includes `cxx/defer_asm.h`, whose
 `INCLUDE_ASM` defers the asm the same way. A unit's data can be given to it
 with `rodata ADDR UNIT` / `bss ADDR UNIT` lines (and `rodata|bss ADDR -` to
-end the range) in `config/TARGET/files.MODULE.txt`; the rest stays asm. A unit built
+end the range) in `config/TARGET/files.MODULE.txt`; the rest stays asm. An `ADDR -`
+code line there ends the file unit before it (the code up to the next unit stays
+asm), and an `/* objorder */` comment links a unit's `.rodata` and `.rodata.cst*`
+in the object's own section order (hotpixel's C++ pngset: constants first). A unit built
 with `-fmerge-constants` (its floats all before its strings) has two pools:
 a `cst4 LO-HI UNIT` (or `cst8`) line puts the asm functions' and
 INCLUDE_RODATA data from LO to HI in `.rodata.cst4` (`.rodata.cst8`), where

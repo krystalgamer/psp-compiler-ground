@@ -88,8 +88,9 @@ def driver_flags(target, module, unit):
 def object_order(target, module, unit):
     """True if the unit's .rodata and .rodata.cst* link in the order the
     object has them (its assembler created them as first used) rather than
-    .rodata first."""
-    return "objorder" in entry(target, module, unit)[1:] and not unit.startswith(LIBS)
+    .rodata first.  A unit can ask for it with an `/* objorder */` comment
+    (hotpixel's rtpng pngset: C++, its .rodata.cst8 first)."""
+    return ("objorder" in entry(target, module, unit)[1:] and not unit.startswith(LIBS)) or unit_marker(target, module, unit, "objorder")
 
 
 def unit_marker(target, module, unit, marker):

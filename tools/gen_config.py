@@ -95,17 +95,22 @@ def compile_units(elf):
 def file_units(t, name, cus, text_end):
     """Units of code without DWARF, from config/TARGET/files.MODULE.txt
     (vram start, unit, compiler, source; see the file for how they were
-    found).  Each runs to the next listed start or compile unit."""
+    found).  Each runs to the next listed start or compile unit; an
+    `ADDR -` line only ends the unit before it (the code from ADDR to the
+    next unit stays asm)."""
     path = ROOT / "config" / t / f"files.{name}.txt"
     if not path.exists():
         return []
-    ents = []
+    ents, ends = [], []
     for line in path.read_text().splitlines():
         line = line.split("#")[0].split()
         if line and line[0] not in ("rodata", "bss", "dataunit", "cst4", "cst8"):
+            if line[1:] == ["-"]:
+                ends.append(int(line[0], 16))
+                continue
             ents.append((int(line[0], 16), line[3], line[2]))
             NODWARF_UNITS.update({line[1], os.path.splitext(line[3])[0]})
-    bounds = sorted([e[0] for e in ents] + [c[0] for c in cus] + [text_end])
+    bounds = sorted([e[0] for e in ents] + ends + [c[0] for c in cus] + [text_end])
     return [(lo, next(b for b in bounds if b > lo), src, ver) for lo, src, ver in ents]
 
 
