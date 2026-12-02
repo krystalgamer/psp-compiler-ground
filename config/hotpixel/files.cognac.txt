@@ -188,8 +188,8 @@ rodata 0x36B560 gcc-3.3.6/gcc/unwind-dw2-fde
 rodata 0x36B594 -   # __clz_tab (libgcc2 _clz)
 rodata 0x36B694 kernel_bridge
 rodata 0x36B6D8 newlib/libc/time/asctime_r
-rodata 0x36B734 newlib/libc/errno/errno
-rodata 0x36B8B4 newlib/libc/time/lcltime
+rodata 0x36B734 -   # _ctype_b (ctype_.o: data only); errno has no .rodata
+rodata 0x36B8B4 -   # "C" (the asm .data uses it; lcltime has no .rodata)
 rodata 0x36B8B8 newlib/libc/locale/locale
 rodata 0x36B900 newlib/libc/time/mktime
 rodata 0x36B960 newlib/libc/time/mktm_r
