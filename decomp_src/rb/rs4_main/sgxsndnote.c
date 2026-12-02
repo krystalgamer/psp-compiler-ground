@@ -13,7 +13,27 @@ int sgxPortGetStatus(int);
 void sgxDI();
 void sgxEI();
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxsndnote", WaveInit);
+int WaveInit(char *w)
+{
+	int cmd[12];
+	int port = -1;
+	*(int *)(w + 0x94) = port;
+	port = sgxPortAlloc(0, w);
+	if (port < 0)
+		return 0;
+	cmd[0] = 1;
+	cmd[1] = 0;
+	cmd[2] = *(short *)(w + 0x12);
+	cmd[3] = *(int *)(w + 0x14);
+	cmd[4] = 0x1000;
+	cmd[5] = 0x80;
+	cmd[6] = 0;
+	cmd[7] = 0;
+	cmd[8] = 0;
+	sgxPortCommand(port, cmd);
+	*(int *)(w + 0x94) = port;
+	return 1;
+}
 
 int NoteInit(char *n)
 {
