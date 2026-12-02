@@ -188,7 +188,79 @@ INCLUDE_ASM("tmp/asm/tony_libs/memab/nonmatchings/memab", sceMemab_driver_DC598E
 
 INCLUDE_ASM("tmp/asm/tony_libs/memab/nonmatchings/memab", sceMemab_driver_8DAC2343);
 
-INCLUDE_ASM("tmp/asm/tony_libs/memab/nonmatchings/memab", sceMemab_driver_DAE8A629);
+int sceMemab_driver_DAE8A629(u8 *obj, const u8 *in, u8 *out)
+{
+	int ret;
+	u8 ctrb[8];
+	u8 hdr[0x20];
+	u8 data[0x20];
+	u64 ctr = 0;
+	u64 min = 0;
+
+	if (sceKernelWaitSema(D_000028E0, 1, 0) != 0) {
+		ret = -0x109;
+		goto end;
+	}
+	if (D_00002880 == 0) {
+		ret = -0x200;
+		goto end;
+	}
+	ret = func_000005AC((KirkHeader *)D_00002B80, 2, in, 0x100);
+	if (ret != 0)
+		goto end;
+	ret = func_000000E4(D_00002A00, D_00002874 + 0x10, 0x60, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	if (func_000001C4(D_00002AC0, obj, D_00002870, D_00002874 + 0x70) != 0) {
+		ret = -0x307;
+		goto end;
+	}
+	MEMCMP(ret, obj + 0x28, D_00002874 + 0x38, 0x28);
+	if (ret != 0) {
+		ret = -0x30D;
+		goto end;
+	}
+	MEMCMP(ret, obj + 0x50, D_00002874 + 0x10, 0x28);
+	if (ret != 0) {
+		ret = -0x308;
+		goto end;
+	}
+	MEMCMP(ret, obj + 0x78, D_00002874 + 0x60, 0x10);
+	if (ret != 0) {
+		ret = -0x30E;
+		goto end;
+	}
+	ret = func_000000E4(D_00002A00, obj + 0x88, 0x14, D_00002874 + 0x10, 0x60, 0, 0);
+	if (ret != 0)
+		goto end;
+	MEMCMP(ret, D_00002870, D_00002874 + 0x98, 0x14);
+	if (ret != 0) {
+		ret = -0x309;
+		goto end;
+	}
+	func_00000000(obj, obj + 0x88, 0x14, D_00002874 + 0xAC, 0x20, D_00002874 + 0xCC, 8, 0, 0);
+	ret = func_00000878(D_00002874, (u32 *)(obj + 0x14), 0x20, &ctr, &min, obj, D_00002874 + 0xD4, 1, 0);
+	if (ret != 0)
+		goto end;
+	ctr = 0;
+	MEMCPY(data, D_000028C0, 0x20);
+	ret = func_000006BC(D_00002874, (u32 *)data, 0x20, &ctr, obj, hdr, 1);
+	if (ret != 0)
+		goto end;
+	U64_TO_BYTES(ctrb, D_00002888);
+	ret = func_000002F8((KirkHeader *)D_00002B80, 2, data, 0x20, ctrb, 8, hdr, 0x20, 0, 0, 0, 0, 0, 0);
+	if (ret != 0)
+		goto end;
+	MEMCPY(out, D_00002874 + 0x14, 0x60);
+	ret = 0;
+end:
+	MEMSET(ctrb, 0, 8);
+	MEMSET(hdr, 0, 0x20);
+	MEMSET(data, 0, 0x20);
+	if (sceKernelSignalSema(D_000028E0, 1) != 0)
+		ret = -0x109;
+	return ret;
+}
 
 int sceMemab_driver_CF49BCBB(u8 *obj, const u8 *in)
 {
