@@ -9,7 +9,7 @@
 0x23CEC guipixmap       1.5.1           guipixmap.c
 0x23E54 guiwidget       1.5.1           guiwidget.c
 0x242E0 gui_Component   1.5.1           gui_Component.c
-0x25050 gui_Graphic     1.5.1           gui_Graphic.c
+0x24D30 gui_Graphic     1.5.1           gui_Graphic.c
 0x2982C gui_Scroll      1.5.1           gui_Scroll.c
 0x29C9C wsmem           1.5.1           wsmem.c   # MEM_* call wsmem's static mem_init/mem_alloc/deallocate
 0x2A5B8 url             1.5.1           url.c

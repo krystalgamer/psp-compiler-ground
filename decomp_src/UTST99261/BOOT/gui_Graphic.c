@@ -67,8 +67,8 @@ typedef struct GIFFRM {
     s8 *buf;
 } GIFFRM;
 int IMG_gifGetImageData();
-s16 dizCg(int x, int y, u8 r, u8 g, u8 b) __attribute__((pure)); /* STAND-IN: callers here treat dizCg as pure (no call-heuristic prediction in GUI_Graphics_getImage); the diz* functions at 0x24D30..0x2504C are probably the start of this object, not gui_Component */
 extern int _iZwindDizF;
+extern s8 dither_matrix[8][8];
 typedef struct { int w; int h; int x8; int xC; int x10; s8 *data; } JPGINFO;
 typedef struct { int w; int h; int alpha; int xC; s8 *data; s8 *mask; } PNGINFO;
 int IMG_jpgCreateContext();
@@ -81,6 +81,73 @@ int IMG_pngInputData();
 int IMG_pngReadHeader();
 int IMG_pngGetImageData();
 void IMG_pngDestroyContext();
+
+void zWindSetDiz(int arg0) {
+    _iZwindDizF = arg0;
+}
+
+void *malloc(unsigned int n);
+void free(void *p);
+
+int make_dither_matrix(s8 *m, int n) {
+    s8 base[4] = {0, 2, 3, 1};
+    s8 *sub;
+    int i;
+    int j;
+    int v;
+
+    if (n & 1) {
+        return 0;
+    }
+    if (n >= 3) {
+        sub = malloc(n * n / 4);
+        if (make_dither_matrix(sub, n / 2) == 0) {
+            ESP_guiMemFree(sub);
+            return 0;
+        }
+        for (i = 0; i < n / 2; i++) {
+            for (j = 0; j < n / 2; j++) {
+                m[j + i * n] = v = sub[j + i * n / 2] * 4;
+                m[j + n / 2 + i * n] = v + 2;
+                m[j + (i + n / 2) * n] = v + 3;
+                m[j + n / 2 + (i + n / 2) * n] = v + 1;
+            }
+        }
+        free(sub);
+    } else {
+        for (j = 0; j < n * n; j++) {
+            m[j] = base[j];
+        }
+    }
+    return 1;
+}
+
+
+void dizInit(void) {
+    make_dither_matrix(dither_matrix, 8);
+}
+
+int MAX(int arg0, int arg1) {
+    return __builtin_allegrex_max(arg0, arg1);
+}
+
+int MIN(int arg0, int arg1) {
+    return __builtin_allegrex_min(arg0, arg1);
+}
+
+s16 dizCg(int x, int y, u8 r, u8 g, u8 b) {
+    int d;
+
+    x %= 8;
+    y %= 8;
+    d = dither_matrix[y][x] - 32;
+    r = MAX(MIN(r + d, 255), 0);
+    g = MAX(MIN(g + d, 255), 0);
+    b = MAX(MIN(b + d, 255), 0);
+    return (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10);
+}
+
+
 GUIGRAPHICS *GUI_Graphics_createGraphics(GUIWIDGET *w) {
     GUIGRAPHICS *g;
 
