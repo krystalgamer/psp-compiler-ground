@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-exceptions */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define DEMO_STATICS_IOSTREAM
 #include "../main.hpp"
 
 extern "C" {
@@ -20,9 +21,26 @@ extern const char D_0015E610[], D_0015E61C[], D_0015E64C[], D_0015E66C[], D_0015
 extern const char Log_ctor_name[] __asm__("_ZZN6common15common_internal3LogC1EPKcbbbbE19__PRETTY_FUNCTION__");
 extern unsigned int clash_dlist[] __asm__("_ZZN6common15common_internal5clashEvE5dlist");
 namespace common { namespace common_internal { extern std::string last_str[6]; } }
+bool common::no_crash;
+/* STAND-IN: the guard of Log::get's (asm) function-local static `logfiles` precedes last_str in the object's .bss */
+__asm__("\t.section .bss\n"
+        "\t.align 3\n"
+        "_ZGVZN6common15common_internal3Log3getENS1_7ChannelEE8logfiles: .space 8\n"
+        "\t.previous\n");
+std::string common::common_internal::last_str[6];
+/* STAND-IN: the function-local statics of the asm Log::get / assert_display and of clash() follow */
+__asm__("\t.section .bss\n"
+        "\t.align 2\n"
+        "_ZZN6common15common_internal3Log3getENS1_7ChannelEE8logfiles: .space 0x20C\n"
+        "_ZZN6common15common_internal14assert_displayEPKcS2_S2_S2_iS2_zE5count: .space 4\n"
+        "\t.align 4\n"
+        "_ZZN6common15common_internal5clashEvE5dlist: .space 0x40\n"
+        "\t.previous\n");
+/* the module's .ctors/.dtors refer to the static constructor/destructor, keyed to NoCrash in the original; cc1plus
+   keys ours to no_crash (defined first). STAND-IN aliases */
+__asm__(".globl _GLOBAL__I__ZN6common7NoCrashEb\n_GLOBAL__I__ZN6common7NoCrashEb = _GLOBAL__I__ZN6common8no_crashE");
+__asm__(".globl _GLOBAL__D__ZN6common7NoCrashEb\n_GLOBAL__D__ZN6common7NoCrashEb = _GLOBAL__D__ZN6common8no_crashE");
 namespace logchannel_internal { enum { FILENAME_MAX_SIZE = 256 }; }
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_NoCrash", _Z41__static_initialization_and_destruction_0ii_19860);
 
 void common::NoCrash(bool b)
 {
@@ -154,19 +172,3 @@ void common::common_internal::Log::useHexa(bool b)
 }
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_NoCrash", __tcf_0_1A7F0);
-
-extern "C" {
-void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_19860");
-void _GLOBAL__I__ZN6common7NoCrashEb(void);
-void _GLOBAL__D__ZN6common7NoCrashEb(void);
-}
-
-void _GLOBAL__I__ZN6common7NoCrashEb(void)
-{
-    static_init(1, 0xFFFF);
-}
-
-void _GLOBAL__D__ZN6common7NoCrashEb(void)
-{
-    static_init(0, 0xFFFF);
-}

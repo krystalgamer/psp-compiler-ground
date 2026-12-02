@@ -652,6 +652,7 @@ segments:
       - { start: 0x189CE4, type: bss, vram: 0x18A030, name: bss_18A030 }
       - { start: 0x189CE4, type: .bss, vram: 0x18A030, name: main_objs/common_StateMachine_VirtualState }
       - { start: 0x189CE4, type: bss, vram: 0x18A034, name: bss_18A034 }
+      - { start: 0x189CE4, type: .bss, vram: 0x18A040, name: main_objs/common_NoCrash }
       - { start: 0x189CE4, type: .bss, vram: 0x18A2C0, name: main_objs/libc_fix_ItoA }
       - { start: 0x189CE4, type: .bss, vram: 0x18A2C4, name: main_objs/common_trace_new }
       - { start: 0x189CE4, type: .bss, vram: 0x18A2C8, name: main_objs/psp_DisplayList }

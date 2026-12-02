@@ -338,6 +338,8 @@ bss 0x18E130 -
 # C++ static initializers (header statics; GetDeltaTime/GetTime's local static timers and guards); ItoA's strings
 rodata 0x15E6C4 main_objs/libc_fix_ItoA
 rodata 0x15E6D4 -
+# common_NoCrash: C++ static initializer (std::__ioinit, last_str[6]); .bss: no_crash, last_str, the asm functions' local statics
+bss 0x18A040 main_objs/common_NoCrash
 bss 0x18A2C0 main_objs/libc_fix_ItoA
 bss 0x18A2C4 main_objs/common_trace_new
 bss 0x18A2C8 main_objs/psp_DisplayList
