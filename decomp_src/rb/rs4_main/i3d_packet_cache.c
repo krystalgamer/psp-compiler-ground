@@ -107,7 +107,70 @@ void I3dPacketEntryParam__Clear(int *p)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPacketEntry__Construct);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSetPicture);
+extern const float D_00109148;
+extern const float D_0010914C;
+int sceGimPictureAnimate(void *, float);
+unsigned int *I3dGimPictureActivate(unsigned int *, void *);
+void *memcpy(void *, const void *, unsigned int);
+static inline unsigned int *iI3dGuTexLevelMode_(unsigned int *p, int mode, float bias)
+{
+	int b = (int)(bias * D_0010914C);
+	unsigned int v = 0xC8000000 | mode;
+	b = b < 127 ? b : 127;
+	b = b > -128 ? b : -128;
+	v = I3D_INS(v, b, 16, 8);
+	*p = v;
+	return p + 1;
+}
+static inline unsigned int *iI3dGuTexSlope_(unsigned int *p, float slope)
+{
+	*p = 0xD0000000 | (*(unsigned int *)&slope >> 8);
+	return p + 1;
+}
+unsigned int *I3dPkSetPicture(unsigned int *p, unsigned char *pic)
+{
+	if (pic[0x8C] == 3) {
+		sceGimPictureAnimate(*(void **)(pic + 0x18), D_00109148);
+		p = I3dGimPictureActivate(p, *(void **)(pic + 0x18));
+	} else if (pic[0x8C] == 1) {
+		unsigned int n = *(int *)(pic + 0x80) << 2;
+		memcpy(p, pic + 0x1C, n);
+		p = (unsigned int *)((char *)p + n);
+	}
+	{
+		unsigned int x = pic[0x8D], y = pic[0x8E], z = pic[0x8F];
+		unsigned int v = 0xC9000000 | x;
+		v = I3D_INS(v, y, 8, 1);
+		v = I3D_INS(v, z, 16, 1);
+		p[0] = v;
+	}
+	{
+		unsigned int x = pic[0x92], y = pic[0x93];
+		unsigned int v = 0xC7000000 | x;
+		v = I3D_INS(v, y, 8, 1);
+		p[1] = v;
+	}
+	{
+		unsigned int c = *(unsigned int *)(pic + 0x84);
+		unsigned int v = 0xCA000000;
+		v = I3D_INS(v, c, 0, 24);
+		p[2] = v;
+	}
+	{
+		unsigned int x = pic[0x90], y = pic[0x91];
+		unsigned int v = 0xC6000000 | x;
+		v = I3D_INS(v, y, 8, 1);
+		p[3] = v;
+	}
+	p += 4;
+	if (pic[0x94] >= 2) {
+		p = iI3dGuTexLevelMode_(p, pic[0x95], *(float *)(pic + 0x98));
+		p = iI3dGuTexSlope_(p, *(float *)(pic + 0x9C));
+	}
+	return p;
+}
+const float D_00109148 = 1.0f / 60.0f;
+const float D_0010914C = 16.0f;
 
 static inline unsigned int *PkClutMode_(unsigned int *p, int cpsm, int shift, int mask, int a3)
 {
