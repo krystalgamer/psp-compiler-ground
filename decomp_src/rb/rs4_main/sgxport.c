@@ -693,7 +693,29 @@ void SlotUnitPauseProc(char *s)
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", sgxPortTickProc);
+void SlotUnitProc_8716C(char *p, float t);
+void sgxPortTickProc(float dt)
+{
+	char *p;
+	for (p = PortListFirst((char *)&gWork_11FEA4 + 4); p != NULL; p = PortListNext(p)) {
+		int f = *(int *)(p + 0xC);
+		char *slot = *(char **)(p + 0x10) + 0x6C;
+		*(int *)(p + 0xC) = f & ~0x160;
+		if (f & 4) {
+			SlotUnitPauseProc(p);
+		} else {
+			float t = dt;
+			int fl = *(short *)(slot + 2);
+			if (fl & 0x400)
+				t = dt * ((float)*(short *)(slot + 0x14) * 0.000244140625f);
+			SlotUnitProc_8716C(p, t);
+			*(int *)(p + 0x98) = 0;
+			*(int *)(p + 0x9C) = 0;
+			if (PortListFirst(p + 0x18) == NULL)
+				*(int *)(p + 0xC) &= ~2;
+		}
+	}
+}
 
 #ifndef NULL
 #define NULL ((void *)0)

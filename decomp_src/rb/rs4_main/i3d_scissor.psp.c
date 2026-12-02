@@ -536,7 +536,21 @@ unsigned int *I3dGuLightMode_PSP(unsigned int *p, int flag)
     return p + 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuLight_PSP);
+unsigned int *I3dGuLight_PSP(unsigned int *p, int light, int type, int components, const float *pos)
+{
+    I3dGeCmd *c = (I3dGeCmd *)p;
+    int k = light * 3;
+    unsigned int kind = components == 6;
+
+    c[0].w = *(unsigned int *)&pos[0] >> 8;
+    c[1].w = *(unsigned int *)&pos[1] >> 8;
+    c[2].w = *(unsigned int *)&pos[2] >> 8;
+    c[0].f8.cmd = 0x63 + k;
+    c[1].f8.cmd = 0x64 + k;
+    c[2].f8.cmd = 0x65 + k;
+    c[3].w = I3D_INS(((0x5F + light) << 24) | kind, type, 8, 2);
+    return p + 4;
+}
 
 unsigned int *I3dGuLightSpot_PSP(unsigned int *p, int light, const float *dir, float exponent, float cutoff)
 {

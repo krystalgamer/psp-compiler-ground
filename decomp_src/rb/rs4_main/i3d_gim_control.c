@@ -251,7 +251,21 @@ int I3dLightStatus__SetDirLight(I3dLightStatus *ls, unsigned int n, I3dDirLight 
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_gim_control", I3dLightStatus__SetPointLight);
+typedef struct { float v[8]; } I3dPointLight;
+typedef struct { char pad[0x18]; unsigned int nPoint; I3dPointLight *pPoint; char p2[8]; void *render; } I3dLightStatusP;
+void *memcpy(void *, const void *, unsigned int);
+int I3dLightStatus__SetPointLight(I3dLightStatusP *ls, unsigned int n, I3dPointLight *src)
+{
+	ls->nPoint = n;
+	if (n != 0) {
+		I3dPointLight *dst = I3dRender__ReserveTrashQwc(ls->render, n * 2);
+		memcpy(dst, src, n * sizeof(I3dPointLight));
+		ls->pPoint = dst;
+	} else {
+		ls->pPoint = 0;
+	}
+	return 0;
+}
 
 typedef struct { float pos[4]; float dir[4]; float col[4]; float spread, angle, p2, p3; } I3dSpotLight;
 typedef struct { char pad[0x20]; unsigned int nSpot; I3dSpotLight *pSpot; void *render; } I3dLightStatusS;
