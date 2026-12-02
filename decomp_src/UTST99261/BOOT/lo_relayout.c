@@ -657,7 +657,34 @@ void relayoutBoxTreeLoop(RLCTX *ctx, RBOX *root) {
     } while (b != NULL && b != root);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_relayout", relayoutBoxTreeLoopBodyOnly);
+void relayoutBoxTreeLoopBodyOnly(RLCTX *ctx, RBOX *root) {
+    RBOX *b;
+    RBOX *n;
+
+    repositionBox_body(root, 1);
+    b = root;
+    for (;;) {
+        if (b == NULL)
+            break;
+        if (b != root)
+            relayoutProcBodyOnly(b, 0);
+        if ((n = b->child) != NULL) {
+            b = n;
+            continue;
+        }
+    next:
+        if ((n = b->next) == NULL) {
+            n = b->parent;
+            if (n == NULL)
+                break;
+            b = n;
+            if (b != root)
+                goto next;
+            break;
+        }
+        b = n;
+    }
+}
 
 void resizeTextSize(RBOX *box) {
     int changed;
