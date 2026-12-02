@@ -44,7 +44,37 @@ void *SlotGetAt_7A70C(int id, const char *name)
 }
 #undef WW
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxbmg", sgxBmgInit);
+int sgxConfReadInt(void *, const char *, int *, int);
+void *sgxMalloc(int, int);
+void sgxListArrayInit(void *, void *, int, int);
+void sgxPrintf(const char *, ...);
+typedef struct BmgLH_ { struct BmgLH_ *prev, *next; int id; int f; } BmgLH_;
+typedef struct { int init; BmgLH_ used; BmgLH_ free; char *slots; int num; } BmgWorkI_;
+static inline void BmgListInit_(BmgLH_ *l) {
+    l->next = l->prev = l;
+    l->id = -1;
+    l->f = 0;
+}
+/* the bmg work object as a typed (int-aligned) global: memset of it expands inline like the orig */
+extern BmgWorkI_ gBmgWork_ __asm__("gWork_11FC0C");
+#define QW (&gBmgWork_)
+int sgxBmgInit(void *conf)
+{
+    int r;
+    memset(&gBmgWork_, 0, sizeof(gBmgWork_));
+    sgxConfReadInt(conf, "sgx-bmg-nslot", &QW->num, 0x20);
+    QW->slots = sgxMalloc(QW->num * 0x54, 1);
+    if (QW->slots == NULL) { r = 0; goto end; }
+    BmgListInit_(&QW->used);
+    BmgListInit_(&QW->free);
+    sgxListArrayInit(&QW->free, QW->slots, QW->num, 0x54);
+    if (gSgxDebugFlags & 4) sgxPrintf(" sgx-bmg-nslot=%d\n", QW->num);
+    QW->init = 1;
+    r = 1;
+end:
+    return r;
+}
+#undef QW
 
 static inline char *BmgListFirst_(char *l) {
     char *n = *(char **)(l + 4);
