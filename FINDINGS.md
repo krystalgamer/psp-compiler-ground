@@ -1126,6 +1126,19 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   So `-W` options belong in a unit's cflags when the game's build used
   them; other modules' leftover near-misses may be worth re-testing with
   `-Wall`.
+- **Hot Pixel's RenderWare zlib 1.1.3 and libpng 1.0.12 are C++.**  They
+  were built by cc1plus 1.9.2 at `-O3 -fno-builtin` (with `<iostream>`
+  first: each object has an `ios_base::Init` constructor), from ANSI-style
+  sources; 25 of 31 objects match.  deflate matches only with the unfixed
+  VFPU vector registers (another case for that finding).
+  - Open: in libpng, double-to-int conversions (unsigned too) go through
+    `__truncdfsf2` and `trunc.w.s`, with no `__fixdfsi`/`__fixunsdfsi`
+    calls, and most double comparisons are made in single precision on
+    the truncated value; one double constant is a single `1.0f`.  Our
+    cc1/cc1plus emit the soft-double calls with every flag tried, as does
+    the module's C code and libstdc++.  A flag, a Sony change, or
+    RenderWare macros (e.g. a float typedef for `double`).  Confidence
+    it is the compiler: low.
 - **TalkMan's later builds confirm the 1.9.2 and 1.11.0 trees.**  The
   unchanged C of psp184's mpegon/mpegstr (1.8.3) rebuilds four later
   builds byte-identically, each with its own compiler: TalkMan-shiki for
