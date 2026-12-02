@@ -272,7 +272,32 @@ int LoopEndProc(char *s) {
     return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", CmdPlaySeq);
+void *sgxResFindSeq(int res, int a, int b);
+void CmdPlaySeq(void *sv, int *cmd)
+{
+    char *s = sv;
+    int id = cmd[1];
+    int res = cmd[2];
+    int a = cmd[3];
+    int b = cmd[4];
+    char *q;
+    char *u;
+    UnitFreeByID_81E8C(s, id);
+    if (!sgxResLock(res)) return;
+    q = sgxResFindSeq(res, a, b);
+    if (q != NULL) {
+        u = UnitAlloc(s, id, 0, *(short *)(q + 8), *(short *)(q + 0xA));
+        if (u != NULL) {
+            *(short *)(u + 0x18) = res;
+            *(char **)(u + 0x14) = q;
+            *(char **)(u + 0x3C) = q + 0x14;
+            *(int *)(u + 0x40) = *(int *)(q + 0x10);
+            *(char **)(u + 0x44) = q + 0x14;
+            return;
+        }
+    }
+    if (res >= 0) sgxResUnlock(res);
+}
 
 void CmdPlaySeqStr(char *s, int *cmd)
 {
