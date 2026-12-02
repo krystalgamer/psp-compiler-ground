@@ -1,6 +1,7 @@
 # Objects without DWARF: start address (vram), unit, compiler, source.
 # SDK libgim_picture (no DWARF; rb/rs4_main has the same objects, built there by 1.9.2)
 0x1880 gim_callback    1.9.2  gim_callback.c
+rodata 0x3AA88 gim_callback
 0x1DCC gim_picture     1.9.2  gim_picture.c
 0x2E64 gim_animate     1.9.2  gim_animate.c
 0x33FC gim_activate    1.9.2  gim_activate.c

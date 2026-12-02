@@ -188,6 +188,7 @@ segments:
       - [0x1A19C, .rodata, net]
       - [0x1A440, .rodata, load_modules]
       - [0x1A7E4, .rodata, image]
+      - [0x3AB48, .rodata, gim_callback]
       - [0x3AB60, .rodata, gim_picture]
       - [0x3AB70, .rodata, gim_animate]
       - [0x3AC1C, .rodata, gim_activate]

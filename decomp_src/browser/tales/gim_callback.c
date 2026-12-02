@@ -1841,3 +1841,6 @@ void dummy_free( void *addr )
 /* static here; the module's .data (asm) holds their addresses */
 __asm__(".globl dummy_malloc");
 __asm__(".globl dummy_free");
+
+/* the gim_picture library's encoded version string (its first object) */
+static const unsigned char __psp_libinfo__[24] __attribute__((used)) = { 0x5C, 0x79, 0x72, 0x3D, 0x60, 0x63, 0x60, 0x30, 0x7E, 0x7B, 0x74, 0x79, 0x7B, 0x7F, 0x71, 0x82, 0x7B, 0x75, 0x86, 0x87, 0x46, 0x4C, 0x44, 0x44 };
