@@ -47,6 +47,23 @@ int iom_sendRequestComplete(void *msg);
 int iom_translateMsg(void *msg);
 int iom_sendReceiveStatus(void *a, int b, int c, int d);
 int iom_saveFilesave(void *a, int b, void *ctx, LFILE *src, int half);
+typedef struct { void *f; int pos; int size; } MFPOS;
+typedef struct { int state; int x4; int h; int id; int x10; void *msg; MFPOS mf; int x24[3]; unsigned int t; } HTTPCTX;
+typedef struct { u8 x0[0x40]; int written; } FSAVE;
+typedef struct { int x0[3]; int type; int x10[4]; FSAVE *fs; } HMSG;
+typedef struct { int tv_sec; int tv_nsec; } TSPEC;
+int http_getresponsebody(int h, void *buf, int len);
+int http_shutdown(int h, int how);
+int iom_addFilesave(FSAVE *fs, void *buf, int len);
+int iom_closeFilesave(FSAVE *fs);
+int iom_removeFilesave(FSAVE *fs);
+int iom_tellsizeFilesave(FSAVE *fs, int *size);
+int iom_tmp2realFilesave(FSAVE *fs);
+int UTL_mfilewrite(void *f, void *buf, int len);
+int UTL_mfilesize(void *f);
+int UTL_mfilepos(void *f);
+int OS_clock_gettime(int clk, TSPEC *ts);
+int iom_httpToLocalError(int e);
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F290);
 
 int iom_evHttpCtx(void *msg) {
@@ -173,7 +190,157 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F2F4);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F2F8);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", iom_downloadStateHttpCtx);
+int iom_downloadStateHttpCtx(int msg, HTTPCTX *ctx) {
+    char buf[0x800];
+    TSPEC ts;
+    int fsize;
+    HMSG *m;
+    MFPOS *mf;
+    int more;
+    int n;
+    int r;
+    int len;
+    int flag;
+
+    m = ctx->msg;
+    mf = &ctx->mf;
+    more = 0;
+    n = http_getresponsebody(ctx->h, buf, 0x800);
+    if (n > 0) {
+        if (n == 0x800) {
+            more = 1;
+        }
+        if (iom_translateMsg(m) == 0xF) {
+            r = iom_addFilesave(m->fs, buf, n);
+            if (r < 0) {
+                iom_sendRequestFailed(m, r);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                iom_closeFilesave(m->fs);
+                iom_removeFilesave(m->fs);
+                return 0;
+            }
+            m->fs->written += n;
+        } else if (n != UTL_mfilewrite(mf->f, buf, n)) {
+            iom_sendRequestFailed(m, -0x12D);
+            ctx->state = 6;
+            iom_sendMsg(msg, iom.mq);
+            return 0;
+        }
+        if (m->type == 1 && (iom_translateMsg(m) == 3 || iom_translateMsg(m) == 4)) {
+            flag = 0;
+            len = UTL_mfilesize(mf->f) - UTL_mfilepos(mf->f);
+            if (len >= 0x1000 || flag) {
+                flag = 1;
+            }
+            OS_clock_gettime(0, &ts);
+            if (flag == 0 && len > 0 && (unsigned int)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000) - ctx->t >= 1500) {
+                flag = 1;
+            }
+            if (flag) {
+                OS_clock_gettime(0, &ts);
+                ctx->t = ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+                r = iom_sendContent(m, ctx->id, mf->f, len);
+                if (r < 0) {
+                    iom_sendRequestFailed(m, r);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+            }
+        }
+        if (iom_translateMsg(m) == 0xF) {
+            iom_sendReceiveStatus(m, ctx->id, m->fs->written, mf->size);
+        } else {
+            iom_sendReceiveStatus(m, ctx->id, UTL_mfilesize(mf->f) - mf->pos, mf->size);
+        }
+    } else if (n == -0x69) {
+        if (iom_translateMsg(m) == 0xF) {
+            iom_closeFilesave(m->fs);
+            fsize = 0;
+            r = iom_tellsizeFilesave(m->fs, &fsize);
+            if (r < 0) {
+                iom_sendRequestFailed(m, r);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                iom_removeFilesave(m->fs);
+                return 0;
+            }
+            if (fsize != m->fs->written) {
+                iom_sendRequestFailed(m, -0x12F);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                iom_removeFilesave(m->fs);
+                return 0;
+            }
+            r = iom_tmp2realFilesave(m->fs);
+            if (r < 0) {
+                iom_sendRequestFailed(m, r);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                iom_removeFilesave(m->fs);
+                return 0;
+            }
+            iom_sendRequestComplete(m);
+            ctx->state = 6;
+        } else {
+            mf->size = UTL_mfilesize(mf->f) - mf->pos;
+            if (m->type == 1) {
+                len = UTL_mfilesize(mf->f) - UTL_mfilepos(mf->f);
+                if (len > 0) {
+                    r = iom_sendContent(m, ctx->id, mf->f, len);
+                    if (r < 0) {
+                        iom_sendRequestFailed(m, r);
+                        ctx->state = 6;
+                        iom_sendMsg(msg, iom.mq);
+                        return 0;
+                    }
+                }
+            } else {
+                r = iom_sendContent(m, ctx->id, mf->f, mf->pos + mf->size);
+                if (r < 0) {
+                    iom_sendRequestFailed(m, r);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+            }
+            iom_sendReceiveStatus(m, ctx->id, mf->size, mf->size);
+            iom_sendRequestComplete(m);
+            ctx->state = 5;
+        }
+    } else {
+        r = iom_httpToLocalError(n);
+        if (r < 0) {
+            http_shutdown(ctx->h, 2);
+            iom_sendRequestFailed(m, r);
+            ctx->state = 6;
+        } else if (m->type == 1 && (iom_translateMsg(m) == 3 || iom_translateMsg(m) == 4)) {
+            flag = 0;
+            len = UTL_mfilesize(mf->f) - UTL_mfilepos(mf->f);
+            if (len > 0) {
+                OS_clock_gettime(0, &ts);
+                if ((unsigned int)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000) - ctx->t >= 1500) {
+                    flag = 1;
+                }
+                if (flag) {
+                    OS_clock_gettime(0, &ts);
+                    ctx->t = ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+                    r = iom_sendContent(m, ctx->id, mf->f, len);
+                    if (r < 0) {
+                        iom_sendRequestFailed(m, r);
+                        ctx->state = 6;
+                        iom_sendMsg(msg, iom.mq);
+                        return 0;
+                    }
+                    iom_sendReceiveStatus(m, ctx->id, UTL_mfilesize(mf->f) - mf->pos, mf->size);
+                }
+            }
+        }
+    }
+    iom_sendMsg(msg, more ? 0 : iom.mq);
+    return 0;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
