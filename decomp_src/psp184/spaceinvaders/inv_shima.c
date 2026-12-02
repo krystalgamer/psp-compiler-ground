@@ -1475,7 +1475,261 @@ void classic_inv_demo_moji(void)
 	spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[screen_sw]->buf, 62, 176, 32, 8, 16, 8);
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_demo2_moji2);
+extern char D_0007C3D0[], D_0007C57C[], D_0007C580[], D_0007C584[], D_0007C58C[], D_0007C594[], D_0007C59C[], D_0007C5A8[], D_0007C5B4[], D_0007C5C0[], D_0007C5D0[], D_0007C5D4[], D_0007C5E0[], D_0007C5EC[], D_0007C5F8[], D_0007C604[], D_0007C614[], D_0007C618[], D_0007C61C[], D_0007C624[], D_0007C62C[], D_0007C634[], D_0007C640[], D_0007C64C[], D_0007C658[], D_0007C668[], D_0007C678[], D_0007C688[], D_0007C698[], D_0007C6AC[], D_0007C6B0[], D_0007C6B4[], D_0007C6BC[], D_0007C6C4[], D_0007C6CC[], D_0007C6D4[], D_0007C6E0[], D_0007C6EC[], D_0007C6FC[], D_0007C70C[], D_0007C71C[], D_0007C730[], D_0007C744[], D_0007C748[], D_0007C750[], D_0007C758[], D_0007C760[], D_0007C768[], D_0007C774[], D_0007C780[], D_0007C78C[], D_0007C79C[], D_0007C7AC[], D_0007C7BC[], D_0007C7D0[], D_0007C7E4[];
+void classic_inv_demo2_moji2(int type)
+{
+	switch (demob) {
+	case 0:
+		if (demoa > 60) {
+			demoa = 0;
+			demob++;
+		} else if (demoa > 30)
+			ASC_SetString(D_0007C3D0, 0x24, 0xE0);
+		break;
+	case 1:
+		if (type == 0) {
+			if (demoa < 10)
+				ASC_SetString(D_0007C5D0, 0x40, 0x68);
+			else if (demoa < 15)
+				ASC_SetString(D_0007C57C, 0x40, 0x68);
+			else if (demoa < 20)
+				ASC_SetString(D_0007C580, 0x40, 0x68);
+			else if (demoa < 25)
+				ASC_SetString(D_0007C584, 0x40, 0x68);
+			else if (demoa < 30)
+				ASC_SetString(D_0007C58C, 0x40, 0x68);
+			else if (demoa < 35)
+				ASC_SetString(D_0007C594, 0x40, 0x68);
+			else if (demoa < 40)
+				ASC_SetString(D_0007C59C, 0x40, 0x68);
+			else if (demoa < 45)
+				ASC_SetString(D_0007C5A8, 0x40, 0x68);
+			else if (demoa < 50)
+				ASC_SetString(D_0007C5B4, 0x40, 0x68);
+			else if (demoa < 55)
+				ASC_SetString(D_0007C5C0, 0x40, 0x68);
+			else if (demoa < 65) {
+				ASC_SetString(D_0007C5C0, 0x40, 0x68);
+				demoa = 0;
+				demob++;
+			}
+		} else {
+			if (demoa < 10)
+				ASC_SetString(D_0007C5D0, 0x40, 0x68);
+			else if (demoa < 15)
+				ASC_SetString(D_0007C57C, 0x40, 0x68);
+			else if (demoa < 20)
+				ASC_SetString(D_0007C580, 0x40, 0x68);
+			else if (demoa < 25)
+				ASC_SetString(D_0007C584, 0x40, 0x68);
+			else if (demoa < 30)
+				ASC_SetString(D_0007C58C, 0x40, 0x68);
+			else if (demoa < 35)
+				ASC_SetString(D_0007C594, 0x40, 0x68);
+			else if (demoa < 40)
+				ASC_SetString(D_0007C5D4, 0x40, 0x68);
+			else if (demoa < 45)
+				ASC_SetString(D_0007C5E0, 0x40, 0x68);
+			else if (demoa < 50)
+				ASC_SetString(D_0007C5EC, 0x40, 0x68);
+			else if (demoa < 55)
+				ASC_SetString(D_0007C5F8, 0x40, 0x68);
+			else if (demoa < 60)
+				ASC_SetString(D_0007C604, 0x40, 0x68);
+			else if (demoa < 70) {
+				ASC_SetString(D_0007C604, 0x40, 0x68);
+				demoa = 0;
+				demob++;
+			}
+		}
+		break;
+	case 2:
+		if (type == 0)
+			ASC_SetString(D_0007C5C0, 0x40, 0x68);
+		else
+			ASC_SetString(D_0007C604, 0x40, 0x68);
+		if (demoa < 10)
+			ASC_SetString(D_0007C614, 0x30, 0x88);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C618, 0x30, 0x88);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C61C, 0x30, 0x88);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C624, 0x30, 0x88);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C62C, 0x30, 0x88);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C634, 0x30, 0x88);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C640, 0x30, 0x88);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C64C, 0x30, 0x88);
+		else if (demoa < 50)
+			ASC_SetString(D_0007C658, 0x30, 0x88);
+		else if (demoa < 55)
+			ASC_SetString(D_0007C668, 0x30, 0x88);
+		else if (demoa < 60)
+			ASC_SetString(D_0007C678, 0x30, 0x88);
+		else if (demoa < 65)
+			ASC_SetString(D_0007C688, 0x30, 0x88);
+		else if (demoa < 70)
+			ASC_SetString(D_0007C698, 0x30, 0x88);
+		else if (demoa < 80) {
+			ASC_SetString(D_0007C698, 0x30, 0x88);
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 3:
+		if (type == 0)
+			ASC_SetString(D_0007C5C0, 0x40, 0x68);
+		else
+			ASC_SetString(D_0007C604, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		if (demoa < 10)
+			ASC_SetString(D_0007C6AC, 0x30, 0xA0);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C6B0, 0x30, 0xA0);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C6B4, 0x30, 0xA0);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C6BC, 0x30, 0xA0);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C6C4, 0x30, 0xA0);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C6CC, 0x30, 0xA0);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C6D4, 0x30, 0xA0);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C6E0, 0x30, 0xA0);
+		else if (demoa < 50)
+			ASC_SetString(D_0007C6EC, 0x30, 0xA0);
+		else if (demoa < 55)
+			ASC_SetString(D_0007C6FC, 0x30, 0xA0);
+		else if (demoa < 60)
+			ASC_SetString(D_0007C70C, 0x30, 0xA0);
+		else if (demoa < 65)
+			ASC_SetString(D_0007C71C, 0x30, 0xA0);
+		else if (demoa < 70)
+			ASC_SetString(D_0007C730, 0x30, 0xA0);
+		else if (demoa < 80) {
+			ASC_SetString(D_0007C730, 0x30, 0xA0);
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 4:
+		if (type == 0)
+			ASC_SetString(D_0007C5C0, 0x40, 0x68);
+		else
+			ASC_SetString(D_0007C604, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		ASC_SetString(D_0007C730, 0x30, 0xA0);
+		if (demoa < 10)
+			ASC_SetString(D_0007C6AC, 0x30, 0xB8);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C744, 0x30, 0xB8);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C748, 0x30, 0xB8);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C750, 0x30, 0xB8);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C758, 0x30, 0xB8);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C760, 0x30, 0xB8);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C768, 0x30, 0xB8);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C774, 0x30, 0xB8);
+		else if (demoa < 50)
+			ASC_SetString(D_0007C780, 0x30, 0xB8);
+		else if (demoa < 55)
+			ASC_SetString(D_0007C78C, 0x30, 0xB8);
+		else if (demoa < 60)
+			ASC_SetString(D_0007C79C, 0x30, 0xB8);
+		else if (demoa < 65)
+			ASC_SetString(D_0007C7AC, 0x30, 0xB8);
+		else if (demoa < 70)
+			ASC_SetString(D_0007C7BC, 0x30, 0xB8);
+		else if (demoa < 75)
+			ASC_SetString(D_0007C7D0, 0x30, 0xB8);
+		else if (demoa < 85) {
+			ASC_SetString(D_0007C7E4, 0x30, 0xB8);
+			demoa = 0;
+			demob++;
+			if (type == 0)
+				demob = 255;
+			democ = 0;
+		}
+		break;
+	case 5:
+		ASC_SetString(D_0007C604, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		ASC_SetString(D_0007C730, 0x30, 0xA0);
+		ASC_SetString(D_0007C7E4, 0x30, 0xB8);
+		spr_boxfill((int)ptexdis1[0]->buf, democ, 0x27, 8, 8, 0);
+		if (!(demoa & 1))
+			democ += 2;
+		if (democ & 1)
+			spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, democ, 0x27, 0, 0, 8, 8);
+		else
+			spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, democ, 0x27, 8, 0, 8, 8);
+		if (democ >= 121) {
+			spr_boxfill((int)ptexdis1[0]->buf, democ, 0x27, 8, 8, 0);
+			democ = 120;
+			spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, 0x78, 0x27, 8, 0, 8, 8);
+			democ = 60;
+			demob++;
+		}
+		break;
+	case 6:
+		ASC_SetString(D_0007C604, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		ASC_SetString(D_0007C730, 0x30, 0xA0);
+		ASC_SetString(D_0007C7E4, 0x30, 0xB8);
+		spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, 0x78, 0x27, 0, 0, 8, 8);
+		if (--democ == 0) {
+			demob++;
+			democ = 47;
+		}
+		break;
+	case 7:
+		ASC_SetString(D_0007C604, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		ASC_SetString(D_0007C730, 0x30, 0xA0);
+		ASC_SetString(D_0007C7E4, 0x30, 0xB8);
+		spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, 0x78, 0x27, 0, 0, 8, 8);
+		spr_boxfill((int)ptexdis1[0]->buf, 0x78, democ, 8, 8, 0);
+		democ += 2;
+		if (democ & 1)
+			spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, 0x78, democ, 0x80, 0x20, 8, 8);
+		else
+			spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, 0x78, democ, 0x80, 0x28, 8, 8);
+		if (democ >= 105) {
+			spr_trans((int)((TEXINFO *)ptexsrc_28F380)->buf, (int)ptexdis1[0]->buf, 0x78, democ - 4, 0x88, 0, 8, 8);
+			democ = 30;
+			demob++;
+		}
+		break;
+	case 8:
+		ASC_SetString(D_0007C5C0, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		ASC_SetString(D_0007C730, 0x30, 0xA0);
+		ASC_SetString(D_0007C7E4, 0x30, 0xB8);
+		if (--democ == 0) {
+			spr_boxfill((int)ptexdis1[0]->buf, 0x78, 0x64, 0x10, 0x10, 0);
+			demob++;
+		}
+		break;
+	default:
+		ASC_SetString(D_0007C5C0, 0x40, 0x68);
+		ASC_SetString(D_0007C698, 0x30, 0x88);
+		ASC_SetString(D_0007C730, 0x30, 0xA0);
+		ASC_SetString(D_0007C7E4, 0x30, 0xB8);
+		break;
+	}
+	demoa++;
+}
 
 void classic_inv_demo2_moji(void)
 {
