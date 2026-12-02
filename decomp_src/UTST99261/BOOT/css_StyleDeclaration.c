@@ -50,6 +50,47 @@ typedef struct CSSValNode {
     int v2C;
 } CSSValNode;
 extern char CSSSTR_inherit[];
+typedef struct { int size; unsigned int len; u16 *str; } FDSTR;
+typedef struct { int post; int multipart; int charset; int x0C; int x10; int x14; } FDCOLL;
+typedef struct FDOPT { struct FDOPT *next; int x4; int x8; char *text; } FDOPT;
+typedef struct { int x0; int x4; FDOPT *opts; } FDSEL;
+typedef struct FDITEM { void *elem; struct FDITEM *next; } FDITEM;
+typedef struct { void *form; FDITEM *items; } FDLIST;
+typedef struct { int type; int x4; int x8; } FDFILE;
+extern FDSTR D_0013EEC0;
+extern FDSTR D_0013EECC;
+extern FDSTR D_0013EED8;
+extern FDSTR D_0013EEE4;
+extern char D_0013EEF0[];
+extern FDSTR _DOMenctype;
+extern FDSTR _DOMmethod;
+extern FDSTR _DOMname;
+extern FDSTR _DOMvalue;
+extern FDSTR _DOM_on;
+void Element_getAttribute(FDSTR *r, void *e, FDSTR *name);
+int Element_hasAttribute(void *e, FDSTR *name);
+int DOMStringcasecmpFast(FDSTR *a, FDSTR *b);
+int DOMStringlen(FDSTR *s);
+void DOMStringfree(FDSTR *s);
+void DOMStringcat(FDSTR *r, FDSTR *a, FDSTR *b);
+void UTF8toDOMString(FDSTR *r, char *s);
+void ASCIItoDOMString(FDSTR *r, char *s);
+int newFormCollect(int multipart, int charset, void *fc);
+void deleteFormCollect(void *fc);
+int getFormCollectData(void *fc, int *data);
+int addFormCollectSymbol(void *fc, FDSTR *name, FDSTR *value, void *file);
+int getInputType(void *e);
+void *Node_getBox(void *e);
+int getCheckboxState(void *b);
+int getRadiobuttonState(void *b);
+int getTextStrings(void *b, char *buf, int n);
+int getListSelect(void *b, int i);
+int getPulldownState(void *b);
+void *MEM_malloc(int, int);
+int fileContentType(char *s);
+char *pathMake(char *s);
+void *newFileData(char *path);
+void deleteFileData(void *f);
 void *CSSStyleDeclaration_getPropertyDeclaration(void *d, u16 *name) {
     void *p;
     for (p = d; p != NULL; p = M2C_FIELD(p, void **, 0x18)) {
@@ -1794,14 +1835,276 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", D_001
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", D_0013EEF0);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", collectFormData);
+int collectFormData(FDLIST *list, void *sub, int x, int y, int charset, int *data) {
+    FDSTR enc;
+    FDSTR method;
+    FDSTR name;
+    FDSTR value;
+    FDSTR n2;
+    FDSTR v2;
+    FDSTR mp;
+    FDSTR post;
+    FDCOLL fc;
+    char buf[0x20];
+    FDSTR dx;
+    FDSTR dy;
+    int multipart;
+    void *form;
+    FDITEM *item;
+    void *elem;
+    int type;
+    void *box;
+    int ret;
+    int len;
+    char *str;
+    FDOPT *opt;
+    int i;
+    int k;
+    FDFILE *fd;
+    char *path;
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", D_0013EEF8);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", D_0013EEFC);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", D_0013EF00);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", D_0013EF04);
+    form = list->form;
+    mp = D_0013EEC0; /* STAND-IN: initialized DOMString locals (rodata D_0013EEC0..EEE4 kept as INCLUDE_RODATA; D_0013EEF0 is shared with resetFormData) */
+    post = D_0013EECC;
+    data[0] = 0;
+    data[1] = 0;
+    if (form == NULL) {
+        return -1;
+    }
+    Element_getAttribute(&enc, form, &_DOMenctype);
+    Element_getAttribute(&method, form, &_DOMmethod);
+    if (DOMStringcasecmpFast(&method, &post) == 0 && DOMStringcasecmpFast(&enc, &mp) == 0) {
+        multipart = 1;
+    } else {
+        multipart = 0;
+    }
+    if (DOMStringcasecmpFast(&method, &post) == 0) {
+        fc.post = 1;
+    } else {
+        fc.post = 0;
+    }
+    if (newFormCollect(multipart, charset, &fc) != 0) {
+        return -2;
+    }
+    for (item = list->items; item != NULL; item = item->next) {
+        elem = item->elem;
+        type = getInputType(elem);
+        switch (type) {
+        case 2:
+        case 4:
+        case 7:
+        case 10:
+            box = Node_getBox(elem);
+            if (box == NULL || M2C_FIELD(box, s16 *, 0x3E) != 0) {
+                break;
+            }
+            if (type == 2 && getCheckboxState(box) != 1) {
+                break;
+            }
+            if (type == 7 && getRadiobuttonState(box) != 1) {
+                break;
+            }
+            if (type == 10 && box != sub) {
+                break;
+            }
+            Element_getAttribute(&name, elem, &_DOMname);
+            if (DOMStringlen(&name) <= 0) {
+                break;
+            }
+            if ((type == 2 || type == 7) && !Element_hasAttribute(elem, &_DOMvalue)) {
+                value = _DOM_on;
+            } else {
+                Element_getAttribute(&value, elem, &_DOMvalue);
+            }
+            ret = addFormCollectSymbol(&fc, &name, &value, NULL);
+            if (ret < 0) {
+                deleteFormCollect(&fc);
+                return ret;
+            }
+            break;
+        case 6:
+        case 11:
+        case 12:
+            box = Node_getBox(elem);
+            if (box == NULL || M2C_FIELD(box, s16 *, 0x3E) != 0) {
+                break;
+            }
+            Element_getAttribute(&name, elem, &_DOMname);
+            if (DOMStringlen(&name) <= 0) {
+                break;
+            }
+            len = getTextStrings(box, NULL, 0);
+            if (len > 0) {
+                str = MEM_malloc(0, len + 1);
+                if (str == NULL) {
+                    return -2;
+                }
+                getTextStrings(box, str, len);
+                UTF8toDOMString(&value, str);
+                MEM_free(0, (int)str);
+            } else {
+                ASCIItoDOMString(&value, D_0013EEF0);
+            }
+            ret = addFormCollectSymbol(&fc, &name, &value, NULL);
+            if (ret < 0) {
+                DOMStringfree(&value);
+                deleteFormCollect(&fc);
+                return ret;
+            }
+            DOMStringfree(&value);
+            break;
+        case 9:
+            box = Node_getBox(elem);
+            if (box == NULL || M2C_FIELD(box, s16 *, 0x3E) != 0) {
+                break;
+            }
+            Element_getAttribute(&name, elem, &_DOMname);
+            if (DOMStringlen(&name) == 0) {
+                break;
+            }
+            if (M2C_FIELD(box, FDSEL **, 0x20)->x4 >= 2 || M2C_FIELD(box, FDSEL **, 0x20)->x0 == 1) {
+                for (opt = M2C_FIELD(box, FDSEL **, 0x20)->opts, i = 0; opt != NULL; opt = opt->next, i++) {
+                    if (getListSelect(box, i) == 1) {
+                        UTF8toDOMString(&value, opt->text);
+                        ret = addFormCollectSymbol(&fc, &name, &value, NULL);
+                        if (ret < 0) {
+                            deleteFormCollect(&fc);
+                            return ret;
+                        }
+                        DOMStringfree(&value);
+                    }
+                }
+            } else {
+                i = getPulldownState(box);
+                if (i < 0) {
+                    break;
+                }
+                for (k = 0, opt = M2C_FIELD(box, FDSEL **, 0x20)->opts; opt != NULL && k < i; k++) {
+                    opt = opt->next;
+                }
+                UTF8toDOMString(&value, opt->text);
+                ret = addFormCollectSymbol(&fc, &name, &value, NULL);
+                if (ret < 0) {
+                    DOMStringfree(&value);
+                    deleteFormCollect(&fc);
+                    return ret;
+                }
+                DOMStringfree(&value);
+            }
+            break;
+        case 3:
+            box = Node_getBox(elem);
+            if (box == NULL || M2C_FIELD(box, s16 *, 0x3E) != 0) {
+                break;
+            }
+            Element_getAttribute(&name, elem, &_DOMname);
+            if (DOMStringlen(&name) <= 0) {
+                break;
+            }
+            len = getTextStrings(box, NULL, 0);
+            if (len > 0) {
+                str = MEM_malloc(0, len + 1);
+                if (str == NULL) {
+                    return -2;
+                }
+                getTextStrings(box, str, len);
+                UTF8toDOMString(&value, str);
+            } else {
+                len = 0;
+                str = NULL;
+                ASCIItoDOMString(&value, D_0013EEF0);
+            }
+            if (multipart == 0) {
+                if (addFormCollectSymbol(&fc, &name, &value, NULL) < 0) {
+                    goto ferr;
+                }
+            } else {
+                if (len == 0) {
+                    fd = MEM_malloc(0, 0xC);
+                    if (fd == NULL) {
+                        goto ferr;
+                    }
+                    fd->type = fileContentType(".");
+                    fd->x4 = 0;
+                    fd->x8 = 0;
+                } else {
+                    path = pathMake(str);
+                    if (path == NULL) {
+                        goto ferr;
+                    }
+                    fd = newFileData(path);
+                    if (fd == NULL) {
+                        MEM_free(0, (int)path);
+                        goto ferr;
+                    }
+                    MEM_free(0, (int)path);
+                }
+                if (addFormCollectSymbol(&fc, &name, &value, fd) < 0) {
+                    deleteFileData(fd);
+                    goto ferr;
+                }
+            }
+            DOMStringfree(&value);
+            if (str != NULL) {
+                MEM_free(0, (int)str);
+            }
+            break;
+        ferr:
+            DOMStringfree(&value);
+            deleteFormCollect(&fc);
+            if (str != NULL) {
+                MEM_free(0, (int)str);
+            }
+            return -2;
+        case 5:
+            box = Node_getBox(elem);
+            if (box == NULL) {
+                break;
+            }
+            if (box != sub || M2C_FIELD(box, s16 *, 0x3E) != 0) {
+                break;
+            }
+            Element_getAttribute(&name, elem, &_DOMname);
+            if (DOMStringlen(&name) > 0) {
+                dx = D_0013EED8;
+                DOMStringcat(&n2, &name, &dx);
+            } else {
+                ASCIItoDOMString(&n2, "x");
+            }
+            sprintf(buf, "%u", x);
+            ASCIItoDOMString(&v2, buf);
+            ret = addFormCollectSymbol(&fc, &n2, &v2, NULL);
+            if (ret < 0) {
+                DOMStringfree(&n2);
+                DOMStringfree(&v2);
+                deleteFormCollect(&fc);
+                return ret;
+            }
+            DOMStringfree(&n2);
+            DOMStringfree(&v2);
+            if (DOMStringlen(&name) != 0) {
+                dy = D_0013EEE4;
+                DOMStringcat(&n2, &name, &dy);
+            } else {
+                ASCIItoDOMString(&n2, "y");
+            }
+            sprintf(buf, "%u", y);
+            ASCIItoDOMString(&v2, buf);
+            ret = addFormCollectSymbol(&fc, &n2, &v2, NULL);
+            if (ret < 0) {
+                DOMStringfree(&n2);
+                DOMStringfree(&v2);
+                deleteFormCollect(&fc);
+                return ret;
+            }
+            DOMStringfree(&n2);
+            DOMStringfree(&v2);
+            break;
+        }
+    }
+    ret = getFormCollectData(&fc, data);
+    deleteFormCollect(&fc);
+    return ret;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_StyleDeclaration", resetFormData);
