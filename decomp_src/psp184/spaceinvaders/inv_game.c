@@ -2441,7 +2441,43 @@ void ufo_dead_anime(int *uu)
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_dead_anime);
 #endif
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_disp);
+void ufo_disp_once(UFO_N *u);
+void ufo_disp(void)
+{
+	int i, j;
+
+	if (gmain.ufo_n == 0 || gmain.f1088 == 0)
+		return;
+	gmain.uwrap = 0;
+	gmain.uclip[1] = gmain.uclip[0] = (&gmain.cam)->f4c;
+	while (gmain.uclip[0] <= 0.0f)
+		gmain.uclip[0] += gmain.f10bc - 0.0f;
+	while (gmain.uclip[0] >= gmain.f10bc)
+		gmain.uclip[0] -= gmain.f10bc - 0.0f;
+	while (gmain.uclip[1] <= 0.0f)
+		gmain.uclip[1] += gmain.f10bc - 0.0f;
+	while (gmain.uclip[1] >= gmain.f10bc)
+		gmain.uclip[1] -= gmain.f10bc - 0.0f;
+	if (gmain.uclip[0] < gmain.f10bc - 40.0f && 40.0f < gmain.uclip[0]) {
+		gmain.uclip[0] -= 40.0f;
+		gmain.uclip[1] += 40.0f;
+	} else {
+		gmain.uwrap = 1;
+		if (gmain.f10bc - 40.0f <= gmain.uclip[0]) {
+			gmain.uclip[0] -= 40.0f;
+			gmain.uclip[1] += 40.0f - gmain.f10bc;
+		} else {
+			gmain.uclip[0] -= 40.0f - gmain.f10bc;
+			gmain.uclip[1] += 40.0f;
+		}
+	}
+	gmain.ucnt = 0;
+	for (j = 0; j < 2; j++)
+		if ((*&gmain.ufo_gmo[j]) >= 0)
+			((GMO_T *)gmo)[(*&gmain.ufo_gmo[j])].f4 = 0;
+	for (i = 0; i < gmain.ufo_n; i++)
+		ufo_disp_once((UFO_N *)&gmain.ufo[i]);
+}
 
 void ufo_disp_once(UFO_N *u)
 {
