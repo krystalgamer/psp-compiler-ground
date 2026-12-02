@@ -3768,7 +3768,7 @@ search_for_prefix__c(char *argv0_path, char *home)
     if (home) {
         char *delim;
         strncpy(prefix, home, 1024);
-        delim = strchr(prefix, ':');
+        delim = strchr(prefix, ';');
         if (delim)
             *delim = '\0';
         joinpath(prefix, lib_python);
@@ -3836,7 +3836,7 @@ search_for_exec_prefix__c(char *argv0_path, char *home)
 
     if (home) {
         char *delim;
-        delim = strchr(home, ':');
+        delim = strchr(home, ';');
         if (delim)
             strncpy(exec_prefix, delim+1, 1024);
         else
@@ -3881,20 +3881,14 @@ static void search_for_exec_prefix__asm(void)
     DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", search_for_exec_prefix);
 }
 
-static void
-calculate_path(void);
-static void
-calculate_path__c(void) __attribute__((section(".discard.text")));
-static void calculate_path__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static void
-calculate_path__c(void)
+calculate_path(void)
 {
     extern char *Py_GetProgramName(void);
 
-    static char delimiter__data[2] __attribute__((section(".discard.data"), used)) = {':', '\0'};
+    static char delimiter__data[2] __attribute__((section(".discard.data"), used)) = {';', '\0'};
     extern char delimiter[2] __asm__("D_00380044");
     static char separator__data[2] __attribute__((section(".discard.data"), used)) = {'/', '\0'};
     extern char separator[2] __asm__("D_00380048");
@@ -3914,7 +3908,7 @@ calculate_path__c(void)
                 strncpy(progpath, prog, 1024);
         else if (path) {
                 while (1) {
-                        char *delim = strchr(path, ':');
+                        char *delim = strchr(path, ';');
 
                         if (delim) {
                                 size_t len = delim - path;
@@ -3994,7 +3988,7 @@ calculate_path__c(void)
     prefixsz = strlen(prefix) + 1;
 
     while (1) {
-        char *delim = strchr(defpath, ':');
+        char *delim = strchr(defpath, ';');
 
         if (defpath[0] != '/')
 
@@ -4039,7 +4033,7 @@ calculate_path__c(void)
 
         defpath = pythonpath;
         while (1) {
-            char *delim = strchr(defpath, ':');
+            char *delim = strchr(defpath, ';');
 
             if (defpath[0] != '/') {
                 strcat(buf, prefix);
@@ -4087,11 +4081,6 @@ calculate_path__c(void)
     else
         strncpy(exec_prefix, "/usr/local", 1024);
 }
-static void calculate_path__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/getpath", calculate_path);
-}
-
 
 
 
@@ -4137,7 +4126,7 @@ static void hotpixel_keep_2(void)
 void Modules_getpath__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules_getpath__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2" : : "i"(calculate_path__asm), "i"(calculate_path__c), "i"(hotpixel_keep_2));
+    __asm__ volatile ("# %0" : : "i"(hotpixel_keep_2));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -4145,7 +4134,8 @@ void Modules_getpath__keep(void)
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl D_002F9A2C\nD_002F9A2C = $LC11\n"
+    __asm__(".globl calculate_path\n"
+            ".globl D_002F9A2C\nD_002F9A2C = $LC11\n"
             ".globl D_002F9A34\nD_002F9A34 = $LC9\n"
             ".globl D_002F9A48\nD_002F9A48 = $LC0\n"
             ".globl D_002F9A74\nD_002F9A74 = $LC7\n"

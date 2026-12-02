@@ -1,5 +1,5 @@
 /* Python/sysmodule.c: Python 2.4.1's Python/sysmodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
@@ -1035,6 +1035,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2006,8 +2022,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3243,10 +3259,6 @@ int PySys_SetObject(char *, PyObject *);
 FILE * PySys_GetFile(char *, FILE *);
 void PySys_SetArgv(int, char **);
 void PySys_SetPath(char *);
-void
-PySys_SetPath__c(char *path) __attribute__((section(".discard.text")));
-void PySys_SetPath__asm(void) __attribute__((section(".discard.asm")));
-
 
 void PySys_WriteStdout(const char *format, ...)
                         __attribute__((format(printf, 1, 2)));
@@ -3842,8 +3854,8 @@ sys_getfilesystemencoding(PyObject *self)
 
 static char getfilesystemencoding_doc__data[] __attribute__((section(".discard.data"), used)) = "getfilesystemencoding() -> string\n\nReturn the encoding used to convert Unicode filenames in\noperating system filenames.";
 extern char getfilesystemencoding_doc[sizeof getfilesystemencoding_doc__data / sizeof getfilesystemencoding_doc__data[0]];
-static PyObject *whatstrings__data[7] __attribute__((section(".discard.data"), used)) = {((void *)0), ((void *)0), ((void *)0), ((void *)0), ((void *)0), ((void *)0), ((void *)0)};
 extern PyObject *whatstrings[7];
+static PyObject *whatstrings__data[7] __attribute__((section(".discard.data"), used)) = {((void *)0), ((void *)0), ((void *)0), ((void *)0), ((void *)0), ((void *)0), ((void *)0)};
 
 static int
 trace_init(void)
@@ -4178,8 +4190,8 @@ list_builtin_module_names(void)
         return list;
 }
 
-static PyObject *warnoptions__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyObject *warnoptions;
+static PyObject *warnoptions__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 
 void
 PySys_ResetWarnOptions(void)
@@ -4363,21 +4375,15 @@ makepathobject(char *path, int delim)
 }
 
 void
-PySys_SetPath__c(char *path)
+PySys_SetPath(char *path)
 {
         PyObject *v;
-        if ((v = makepathobject(path, ':')) == ((void *)0))
+        if ((v = makepathobject(path, ';')) == ((void *)0))
                 Py_FatalError("can't create sys.path");
         if (PySys_SetObject("path", v) != 0)
                 Py_FatalError("can't assign sys.path");
         if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
 }
-void PySys_SetPath__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(makepathobject));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/sysmodule", PySys_SetPath);
-}
-
 
 static PyObject *
 makeargvobject(int argc, char **argv)
