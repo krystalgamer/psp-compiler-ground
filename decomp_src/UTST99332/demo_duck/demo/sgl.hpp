@@ -1317,29 +1317,8 @@ SGL_LINKONCE_END
 }
 
 /* sh::Args::Env, sh::Env, sh::TestEnvSet (declarations maintained by cxx-apps3) */
+#include "args.hpp"
 namespace sh {
-namespace Args {
-struct Env {
-    enum Type { };
-    static Type GetEnvType(std::string s);
-    void getArgs(common::CmdLine &cl);
-    Type type;                  /* 0x00 */
-    std::string name;           /* 0x04 */
-    float exposure;             /* 0x08 */
-    int _fC;
-    int _f10;
-    float _f14;
-    int _f18;
-    int _f1C;
-    float _f20;
-    std::string dir;            /* 0x24 */
-    bool _f28;
-    float cube_size;            /* 0x2C */
-    float _f30;
-    float _f34;
-    float _f38;
-};
-}
 class Env {
 public:
     Env(Args::Env);

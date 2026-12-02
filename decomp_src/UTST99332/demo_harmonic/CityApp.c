@@ -15,6 +15,44 @@ extern const float D_0015B6B0;
 #define DEMO_LINKONCE_shared_object_base 1
 #define DEMO_LINKONCE_CityApp 1
 #define DEMO_LINKONCE_CmdLine 1
+/* lib headers included before main.hpp (outside its #pragma interface: their inlines are COMDAT here); their
+   strings are the module's labels while this object's .rodata is asm */
+extern const char main_args_type[] __asm__("D_00159BF8");
+extern const char main_args_env[] __asm__("D_00159C3C");
+extern const char main_args_exposure[] __asm__("D_00159CD4");
+extern const char main_args_es[] __asm__("D_00159D18");
+extern const char main_args_sigma[] __asm__("D_00159D38");
+extern const char main_args_kernel[] __asm__("D_00159D78");
+extern const char main_args_es2[] __asm__("D_00159DB8");
+extern const char main_args_sigma2[] __asm__("D_00159DE8");
+extern const char main_args_kernel2[] __asm__("D_00159E20");
+extern const char main_args_ld[] __asm__("D_00159E58");
+extern const char main_args_ie[] __asm__("D_00159E88");
+extern const char main_args_cms[] __asm__("D_00159BE8");
+extern const char main_args_bkr[] __asm__("D_00159ED0");
+extern const char main_args_bkg[] __asm__("D_00159EEC");
+extern const char main_args_bkb[] __asm__("D_00159F08");
+extern const char main_args_dot[] __asm__("D_0015A1D0");
+extern const char main_args_empty[] __asm__("D_00159808");
+extern const char main_args_DEBUG[] __asm__("D_0015ACE0");
+extern const char main_args_debug[] __asm__("D_0015ACE8");
+extern const char main_args_SKY[] __asm__("D_0015ACF0");
+extern const char main_args_sky[] __asm__("D_0015ACF4");
+extern const char main_args_HDR[] __asm__("D_0015ACF8");
+extern const char main_args_hdr[] __asm__("D_0015ACFC");
+extern const char main_args_TEX[] __asm__("D_0015AD00");
+extern const char main_args_tex[] __asm__("D_0015AD04");
+#define ARGS_S(id, s) main_args_##id
+extern const char main_dl_err[] __asm__("D_00159954");
+extern const char main_dl_file[] __asm__("D_00159968");
+extern const char main_dl_sp[] __asm__("D_00159884");
+extern const char main_dl_wflag[] __asm__("D_0015A1A8");
+extern const char main_dl_size0[] __asm__("D_0015A1B0");
+extern const char main_dl_capacity[] __asm__("D_0015A1BC");
+extern const char main_dl_pf[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETTY_FUNCTION___15A184");
+#define DL_S(id, s) main_dl_##id
+#include "../demo_duck/demo/args.hpp"
+#include "../demo_duck/demo/displaylist.hpp"
 #include "main.hpp"
 #include <sstream>
 
@@ -438,7 +476,6 @@ void _GLOBAL__D___psp_moduleinfo(void)
     static_init_3E8(0, 0xFFFF);
 }
 
-
 SGL_LINKONCE_BEGIN
 inline common::CmdLine::const_iterator common::CmdLine::find_arg(const char *opts) const
 {
@@ -530,81 +567,18 @@ extern "C" const char D_00159F08[];
 extern "C" const char D_0015A1D0[];
 extern "C" const char D_00159808[];
 
-static inline void get_arg(common::CmdLine &cl, const char *opt, std::string &s)
-{
-    common::CmdLine::const_iterator it = cl.find_arg(opt);
-    if (it != cl.end())
-        s = *it;
-}
-
-static inline void get_arg(common::CmdLine &cl, const char *opt, float &f)
-{
-    common::CmdLine::const_iterator it = cl.find_arg(opt);
-    if (it != cl.end())
-        f = libc_fix::AtoF(it->c_str());
-}
-
-static inline void get_arg(common::CmdLine &cl, const char *opt, int &i)
-{
-    common::CmdLine::const_iterator it = cl.find_arg(opt);
-    if (it != cl.end())
-        i = libc_fix::AtoI(it->c_str());
-}
-
-SGL_LINKONCE_BEGIN
-inline void sh::Args::Env::getArgs(common::CmdLine &cl)
-{
-    std::string t;
-    get_arg(cl, D_00159BF8, t);
-    type = GetEnvType(t.c_str());
-    get_arg(cl, D_00159C3C, name);
-    get_arg(cl, D_00159CD4, exposure);
-    get_arg(cl, D_00159D18, _fC);
-    get_arg(cl, D_00159D38, _f14);
-    get_arg(cl, D_00159D78, _f10);
-    get_arg(cl, D_00159DB8, _f18);
-    get_arg(cl, D_00159DE8, _f20);
-    get_arg(cl, D_00159E20, _f1C);
-    get_arg(cl, D_00159E58, dir);
-    _f28 = cl.inList(D_00159E88);
-    get_arg(cl, D_00159BE8, cube_size);
-    get_arg(cl, D_00159ED0, _f30);
-    get_arg(cl, D_00159EEC, _f34);
-    get_arg(cl, D_00159F08, _f38);
-    if (dir == D_0015A1D0)
-        dir = D_00159808;
-}
-SGL_LINKONCE_END
-
 SGL_LINKONCE_BEGIN
 template<> inline void interp::KeyFrameSequence<float>::typed_fix()
 {
 }
 SGL_LINKONCE_END
 
-extern "C" void sceKernelDcacheWritebackAll(void);
-extern "C" int sceGuCheckList(void);
 extern "C" const char D_00159954[]; /* " *** error " */
 extern "C" const char D_00159968[]; /* "../lib/gl_psp/DisplayList.h" */
 extern "C" const char D_00159884[]; /* " " */
 extern "C" const char D_0015A1A8[]; /* "_wflag" */
 extern "C" const char D_0015A1B0[]; /* "_size == 0" */
 extern "C" const char D_0015A1BC[]; /* "_size < _capacity" */
-extern const char DisplayList_finish_fn[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETTY_FUNCTION___15A184");
-
-SGL_LINKONCE_BEGIN
-inline void psp::DisplayList::finish(bool writeback)
-{
-    SGL_ASSERT(_wflag, D_00159954, D_0015A1A8, D_00159968, DisplayList_finish_fn, 0xBD, D_00159884);
-    SGL_ASSERT(_size == 0, D_00159954, D_0015A1B0, D_00159968, DisplayList_finish_fn, 0xBE, D_00159884);
-    _size = sceGuCheckList();
-    SGL_ASSERT(_size < _capacity, D_00159954, D_0015A1BC, D_00159968, DisplayList_finish_fn, 0xC2, D_00159884);
-    if (writeback)
-        sceKernelDcacheWritebackAll();
-    sceGuFinish();
-    _wflag = false;
-}
-SGL_LINKONCE_END
 
 extern "C" const char D_0015ACE0[]; /* "DEBUG" */
 extern "C" const char D_0015ACE8[]; /* "debug" */
@@ -614,21 +588,6 @@ extern "C" const char D_0015ACF8[]; /* "HDR" */
 extern "C" const char D_0015ACFC[]; /* "hdr" */
 extern "C" const char D_0015AD00[]; /* "TEX" */
 extern "C" const char D_0015AD04[]; /* "tex" */
-
-SGL_LINKONCE_BEGIN
-inline sh::Args::Env::Type sh::Args::Env::GetEnvType(std::string s)
-{
-    if (s == D_0015ACE0 || s == D_0015ACE8)
-        return (Type)0;
-    if (s == D_0015ACF0 || s == D_0015ACF4)
-        return (Type)1;
-    if (s == D_0015ACF8 || s == D_0015ACFC)
-        return (Type)3;
-    if (s == D_0015AD00 || s == D_0015AD04)
-        return (Type)2;
-    return (Type)0;
-}
-SGL_LINKONCE_END
 
 /* inline (KeyFrameSequence.h; interp_KeyFrameSequence.o holds its copy) */
 inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
@@ -1386,7 +1345,6 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
     return 0;
 }
 
-
 /* still asm */
 template<> int interp::KeyFrameSequenceBase<math::quaternion>::insert(float, math::quaternion);
 template<> interp::KeyFrame<math::quaternion>::KeyFrame();
@@ -1564,6 +1522,11 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
                                       common::handle<glutils::PositioningInterface> &pi,
                                       std::vector<common::handle<CityApp::Car> > &cars, std::vector<std::string> &v)
 {
+    /* the COMDAT lib inlines that only asm functions call (the run function, init) */
+    static void (sh::Args::Env::*ref_getArgs)(common::CmdLine &) __attribute__((section(".discard.refs"))) =
+        &sh::Args::Env::getArgs;
+    static void (psp::DisplayList::*ref_finish)(bool) __attribute__((section(".discard.refs"))) =
+        &psp::DisplayList::finish;
     n.invalidate();
     g.invalidate();
     o.invalidate();
@@ -1604,7 +1567,6 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vectorIN6common6handleIN7CityApp3CarEEESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6common7CmdLine6OptionESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
-
 
 /* the product as this object inlines it (Translation(pos) * rotation: rows of b combine the rows of a) */
 namespace math {

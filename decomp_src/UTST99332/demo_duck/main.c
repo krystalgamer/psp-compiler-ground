@@ -9,6 +9,44 @@ extern const float D_0015E748;
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define DEMO_LINKONCE_data_owner 1
 #define DEMO_LINKONCE_CmdLine 1
+/* lib headers included before main.hpp (outside its #pragma interface: their inlines are COMDAT here); their
+   strings are the module's labels while this object's .rodata is asm */
+extern const char main_args_type[] __asm__("D_0015E0CC");
+extern const char main_args_env[] __asm__("D_0015E110");
+extern const char main_args_exposure[] __asm__("D_0015E1A8");
+extern const char main_args_es[] __asm__("D_0015E1EC");
+extern const char main_args_sigma[] __asm__("D_0015E20C");
+extern const char main_args_kernel[] __asm__("D_0015E24C");
+extern const char main_args_es2[] __asm__("D_0015E28C");
+extern const char main_args_sigma2[] __asm__("D_0015E2BC");
+extern const char main_args_kernel2[] __asm__("D_0015E2F4");
+extern const char main_args_ld[] __asm__("D_0015E32C");
+extern const char main_args_ie[] __asm__("D_0015E35C");
+extern const char main_args_cms[] __asm__("D_0015E394");
+extern const char main_args_bkr[] __asm__("D_0015E3AC");
+extern const char main_args_bkg[] __asm__("D_0015E3C8");
+extern const char main_args_bkb[] __asm__("D_0015E3E4");
+extern const char main_args_dot[] __asm__("D_0015E69C");
+extern const char main_args_empty[] __asm__("D_0015DCF4");
+extern const char main_args_DEBUG[] __asm__("D_0015E6F8");
+extern const char main_args_debug[] __asm__("D_0015E700");
+extern const char main_args_SKY[] __asm__("D_0015E708");
+extern const char main_args_sky[] __asm__("D_0015E70C");
+extern const char main_args_HDR[] __asm__("D_0015E710");
+extern const char main_args_hdr[] __asm__("D_0015E714");
+extern const char main_args_TEX[] __asm__("D_0015E718");
+extern const char main_args_tex[] __asm__("D_0015E71C");
+#define ARGS_S(id, s) main_args_##id
+extern const char main_dl_err[] __asm__("D_0015DD0C");
+extern const char main_dl_file[] __asm__("D_0015DDF4");
+extern const char main_dl_sp[] __asm__("D_0015DCF0");
+extern const char main_dl_wflag[] __asm__("D_0015E6C4");
+extern const char main_dl_size0[] __asm__("D_0015E6CC");
+extern const char main_dl_capacity[] __asm__("D_0015E6D8");
+extern const char main_dl_pf[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETTY_FUNCTION___15E6A0");
+#define DL_S(id, s) main_dl_##id
+#include "demo/args.hpp"
+#include "demo/displaylist.hpp"
 #include "main.hpp"
 
 /* this object's .gnu.linkonce.t sections in the original's order */
@@ -204,7 +242,6 @@ void _GLOBAL__D___psp_moduleinfo(void)
     static_init_2D3C(0, 0xFFFF);
 }
 
-
 SGL_LINKONCE_BEGIN
 inline common::CmdLine::const_iterator common::CmdLine::find_arg(const char *opts) const
 {
@@ -272,73 +309,10 @@ extern "C" const char D_0015E3E4[];
 extern "C" const char D_0015E69C[];
 extern "C" const char D_0015DCF4[];
 
-static inline void get_arg(common::CmdLine &cl, const char *opt, std::string &s)
-{
-    common::CmdLine::const_iterator it = cl.find_arg(opt);
-    if (it != cl.end())
-        s = *it;
-}
-
-static inline void get_arg(common::CmdLine &cl, const char *opt, float &f)
-{
-    common::CmdLine::const_iterator it = cl.find_arg(opt);
-    if (it != cl.end())
-        f = libc_fix::AtoF(it->c_str());
-}
-
-static inline void get_arg(common::CmdLine &cl, const char *opt, int &i)
-{
-    common::CmdLine::const_iterator it = cl.find_arg(opt);
-    if (it != cl.end())
-        i = libc_fix::AtoI(it->c_str());
-}
-
-SGL_LINKONCE_BEGIN
-inline void sh::Args::Env::getArgs(common::CmdLine &cl)
-{
-    std::string t;
-    get_arg(cl, D_0015E0CC, t);
-    type = GetEnvType(t.c_str());
-    get_arg(cl, D_0015E110, name);
-    get_arg(cl, D_0015E1A8, exposure);
-    get_arg(cl, D_0015E1EC, _fC);
-    get_arg(cl, D_0015E20C, _f14);
-    get_arg(cl, D_0015E24C, _f10);
-    get_arg(cl, D_0015E28C, _f18);
-    get_arg(cl, D_0015E2BC, _f20);
-    get_arg(cl, D_0015E2F4, _f1C);
-    get_arg(cl, D_0015E32C, dir);
-    _f28 = cl.inList(D_0015E35C);
-    get_arg(cl, D_0015E394, cube_size);
-    get_arg(cl, D_0015E3AC, _f30);
-    get_arg(cl, D_0015E3C8, _f34);
-    get_arg(cl, D_0015E3E4, _f38);
-    if (dir == D_0015E69C)
-        dir = D_0015DCF4;
-}
-SGL_LINKONCE_END
-
-extern "C" void sceKernelDcacheWritebackAll(void);
-extern "C" int sceGuCheckList(void);
 extern "C" const char D_0015DDF4[]; /* "../lib/gl_psp/DisplayList.h" */
 extern "C" const char D_0015E6C4[]; /* "_wflag" */
 extern "C" const char D_0015E6CC[]; /* "_size == 0" */
 extern "C" const char D_0015E6D8[]; /* "_size < _capacity" */
-extern const char DisplayList_finish_fn[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETTY_FUNCTION___15E6A0");
-
-SGL_LINKONCE_BEGIN
-inline void psp::DisplayList::finish(bool writeback)
-{
-    SGL_ASSERT(_wflag, D_0015DD0C, D_0015E6C4, D_0015DDF4, DisplayList_finish_fn, 0xBD, D_0015DCF0);
-    SGL_ASSERT(_size == 0, D_0015DD0C, D_0015E6CC, D_0015DDF4, DisplayList_finish_fn, 0xBE, D_0015DCF0);
-    _size = sceGuCheckList();
-    SGL_ASSERT(_size < _capacity, D_0015DD0C, D_0015E6D8, D_0015DDF4, DisplayList_finish_fn, 0xC2, D_0015DCF0);
-    if (writeback)
-        sceKernelDcacheWritebackAll();
-    sceGuFinish();
-    _wflag = false;
-}
-SGL_LINKONCE_END
 
 extern "C" const char D_0015E6F8[]; /* "DEBUG" */
 extern "C" const char D_0015E700[]; /* "debug" */
@@ -348,21 +322,6 @@ extern "C" const char D_0015E710[]; /* "HDR" */
 extern "C" const char D_0015E714[]; /* "hdr" */
 extern "C" const char D_0015E718[]; /* "TEX" */
 extern "C" const char D_0015E71C[]; /* "tex" */
-
-SGL_LINKONCE_BEGIN
-inline sh::Args::Env::Type sh::Args::Env::GetEnvType(std::string s)
-{
-    if (s == D_0015E6F8 || s == D_0015E700)
-        return (Type)0;
-    if (s == D_0015E708 || s == D_0015E70C)
-        return (Type)1;
-    if (s == D_0015E710 || s == D_0015E714)
-        return (Type)3;
-    if (s == D_0015E718 || s == D_0015E71C)
-        return (Type)2;
-    return (Type)0;
-}
-SGL_LINKONCE_END
 
 /* asm (near-misses: defArg inlines push_back, _M_insert_aux calls ~Option; see tmp/cxx/drafts/main/) */
 /* asm (near-miss: cc1plus's frame is 16 bytes smaller) */
@@ -390,6 +349,11 @@ extern "C" void main_instance_refs(common::handle<scene::Node> &n, common::handl
                                    common::handle<scene::Switch> &sw, common::handle<scene::Texture> &t,
                                    common::handle<scene::Object> &o, std::vector<std::string> &v)
 {
+    /* the COMDAT lib inlines that only asm functions call (the run function, init) */
+    static void (sh::Args::Env::*ref_getArgs)(common::CmdLine &) __attribute__((section(".discard.refs"))) =
+        &sh::Args::Env::getArgs;
+    static void (psp::DisplayList::*ref_finish)(bool) __attribute__((section(".discard.refs"))) =
+        &psp::DisplayList::finish;
     o.invalidate();
     t.invalidate();
     t = t;

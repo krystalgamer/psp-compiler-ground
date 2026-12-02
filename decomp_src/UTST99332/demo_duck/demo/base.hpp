@@ -480,27 +480,9 @@ public:
 }
 }
 
+#include "cmdline.hpp"
+
 namespace common {
-class CmdLine {
-public:
-    typedef std::vector<std::string>::const_iterator const_iterator;
-    /* an option defined by defArg (names split by Token) */
-    struct Option {
-        Option(std::string name, unsigned int n, const char *help);
-        std::string name;               /* 0x0 */
-        unsigned int n;                 /* 0x4 */
-        std::string help;               /* 0x8 */
-        int _fC;                        /* 0xC */
-    };
-    CmdLine(std::string, std::string, std::string, std::string, std::string);
-    static void Token(std::vector<std::string> &, std::string);
-    const_iterator find_arg(const char *) const;
-    bool inList(const char *) const;
-    void defArg(std::string, unsigned int, const char *);
-    const_iterator end() const { return _args.end(); }
-    std::vector<std::string> _args;     /* 0x0 */
-    std::vector<Option> _options;       /* 0xC */
-};
 /* linkonce copies: main.o (duck) / CityApp.o (harmonic) define DEMO_LINKONCE_CmdLine */
 #if DEMO_LINKONCE_CmdLine
 _Pragma("implementation \"sgl_linkonce\"") _Pragma("interface \"sgl_linkonce\"")
@@ -1153,21 +1135,7 @@ public:
 };
 }
 
-namespace psp {
-class DisplayList {
-public:
-    static bool _wflag;
-    void resize(unsigned int);
-    void set_name(const char *);
-    void finish(bool);
-    char *_buf_mem;             /* 0x0 */
-    char *_buf;                 /* 0x4 */
-    unsigned int _capacity;     /* 0x8 */
-    unsigned int _size;         /* 0xC */
-    char _p10[4];
-    char _name[32];             /* 0x14 */
-};
-}
+#include "displaylist.hpp"
 
 namespace textures {
 enum Format { FORMAT_0, FORMAT_1, FORMAT_2, FORMAT_3, FORMAT_4, FORMAT_5 };

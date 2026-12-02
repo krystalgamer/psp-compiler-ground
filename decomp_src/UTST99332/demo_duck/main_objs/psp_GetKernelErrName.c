@@ -13,7 +13,7 @@ extern "C" long long sceIoLseek(int fd, long long offset, int whence);
 extern "C" int sceIoClose(int fd);
 extern "C" int sceIoRead(int fd, void *data, unsigned int size);
 extern "C" int sceIoWrite(int fd, const void *data, unsigned int size);
-extern "C" int sceKernelDcacheWritebackAll(void);
+extern "C" void sceKernelDcacheWritebackAll(void);
 extern "C" int puts(const char *);
 extern "C" const char D_00160BC8[], D_00160BF0[], D_00160C00[], D_00160C24[], D_00160C34[], D_00160CA8[], D_00160CCC[];
 extern "C" const char D_00160CD4[], D_00160CDC[];
