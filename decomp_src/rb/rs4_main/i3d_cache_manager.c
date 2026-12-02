@@ -325,7 +325,34 @@ int I3dCacheManager__Begin(int arg0) {
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_cache_manager", I3dCacheManager__Request);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_cache_manager", I3dCacheManager__End);
+typedef struct MBLnkE { struct MBkE *next, *prev; } MBLnkE;
+typedef struct MBkE { MBLnkE l[6]; unsigned int attr; unsigned int addr; unsigned int size; unsigned int old; } MBkE;
+int I3dCacheManager__End(char *cm)
+{
+	MBkE *h = (MBkE *)(cm + 0x18);
+	MBkE *b;
+	unsigned int addr = *(unsigned int *)cm;
+	for (b = h->l[0].prev; h != b; b = b->l[0].prev) {
+		unsigned int attr = b->attr;
+		unsigned int old = b->addr;
+		unsigned int size = b->size;
+		unsigned int cur = addr;
+		b->old = old;
+		addr += size;
+		b->addr = cur;
+		if ((attr >> 16) & 1) {
+			*(int *)(cm + 0x68) += size;
+			continue;
+		}
+		if (attr & 1) continue;
+		if (cur == old) continue;
+		*(int *)(cm + 0x6C) += size;
+		b->attr |= 0x100000;
+		if (cur < old) I3dMemBlock__InsertList((MBk *)b, 5, *(MBk **)(cm + 0x40));
+		else I3dMemBlock__InsertList((MBk *)b, 5, (MBk *)h);
+	}
+	return 0;
+}
 
 int I3dCacheManager__CreateNewMemBlockAsGarbage();
 int I3dCacheManager__CreateOriginGarbage(char *cm)
