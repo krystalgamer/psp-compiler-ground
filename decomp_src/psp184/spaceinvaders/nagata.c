@@ -75,7 +75,22 @@ int pos_fast_length_check(int x, int y, int len)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/nagata", pos_fast_length_xyz_check);
+int pos_fast_length_xyz_check(float x, float y, float z, float len)
+{
+	float m;
+
+	if (x < 0)
+		x = -x;
+	if (y < 0)
+		y = -y;
+	if (z < 0)
+		z = -z;
+	m = y <= x ? x : y;
+	m = m <= z ? z : m;
+	if (m <= len)
+		return 1;
+	return 0;
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/nagata", math_truncated);
 
