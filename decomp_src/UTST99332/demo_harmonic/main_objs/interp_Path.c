@@ -6,6 +6,7 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_INTERP
 #include "../main.hpp"
+#include <fstream>
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor */
 __asm__(".globl _GLOBAL__I__ZN6interp4PathC2Ev\n_GLOBAL__I__ZN6interp4PathC2Ev = _GLOBAL__I__Z21interp_Path_instancesv");
@@ -231,7 +232,28 @@ bool interp::Path::isRecording() const
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/interp_Path", _ZN6interp4Path4loadESs);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/interp_Path", _ZN6interp4Path4saveESs);
+extern const char D_00160FB8[], D_00160FBC[];
+void interp::Path::save(std::string name)
+{
+    std::fstream f;
+    f.open(name.c_str(), std::ios::out);
+    if (!f.is_open()) {
+        common::Log() << D_00160FBC << name << D_00160FB8;
+        return;
+    }
+    for (unsigned int i = 0; i != _count; i++) {
+        f << _x.getKeyAbsRelValue(i) << D_00160FB4;
+        f << _y.getKeyAbsRelValue(i) << D_00160FB4;
+        f << _z.getKeyAbsRelValue(i) << D_00160FB4;
+        math::quaternion q(_rot.getKeyAbsRelValue(i).toMatrix());
+        f << q.x << D_00160FB4;
+        f << q.y << D_00160FB4;
+        f << q.z << D_00160FB4;
+        f << q.w << D_00160FB4;
+        f << D_00160FB8;
+    }
+    f.close();
+}
 
 math::Frame interp::Path::evaluate(float t)
 {
