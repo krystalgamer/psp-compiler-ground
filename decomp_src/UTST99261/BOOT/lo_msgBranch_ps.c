@@ -233,30 +233,29 @@ done:
 void abortResourceLoading(void *root, int mode)
 {
     void *n;
-    void *next;
+    int next; /* node handle as int: the sibling test gets no PRED_POINTER (70%, matches; a pointer gives 90.9%) */
     int sid;
 
     n = root;
     while (n != NULL) {
-        next = M2C_FIELD(n, void **, 0x6C);
-        if (HST_getRequestFlag(n) >= 0 && next != NULL && M2C_FIELD(M2C_FIELD(next, void **, 0x20), int *, 0x40) != 4) {
+        next = M2C_FIELD(n, int *, 0x6C);
+        if (HST_getRequestFlag(n) >= 0 && next != 0 && M2C_FIELD(M2C_FIELD(next, void **, 0x20), int *, 0x40) != 4) {
             sid = HST_getSessionID(n);
             if (mode == 1)
                 delLLISTByDocumentSession(&REQUEST_LLIST, sid);
             else
                 putLLIST(&REQUEST_LLIST, make_msg_LI2(sid));
         }
-        next = HST_getChildHistoryNode(n);
-        if (next == NULL || HST_getRequestFlag(next) < 0 || M2C_FIELD(next, void **, 0x6C) == NULL
+        next = (int)HST_getChildHistoryNode(n);
+        if (next == 0 || HST_getRequestFlag((void *)next) < 0 || M2C_FIELD(next, void **, 0x6C) == NULL
             || M2C_FIELD(M2C_FIELD(M2C_FIELD(next, void **, 0x6C), void **, 0x20), int *, 0x40) == 4) {
-            next = HST_getSiblingHistoryNode(n);
-            /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
-            if (__builtin_expect(next == NULL, 1)) {
+            next = (int)HST_getSiblingHistoryNode(n);
+            if (next == 0) {
                 for (;;) {
                     n = HST_getParentHistoryNode(n);
                     if ((n != NULL) & (n != root)) {
-                        next = HST_getSiblingHistoryNode(n);
-                        if (next != NULL)
+                        next = (int)HST_getSiblingHistoryNode(n);
+                        if (next != 0)
                             break;
                     } else
                         break;
@@ -265,7 +264,7 @@ void abortResourceLoading(void *root, int mode)
                     return;
             }
         }
-        n = next;
+        n = (void *)next;
     }
 }
 
