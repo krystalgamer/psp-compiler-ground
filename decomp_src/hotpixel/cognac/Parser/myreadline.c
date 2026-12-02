@@ -1,24 +1,9 @@
 /* Parser/myreadline.c: Python 2.4.1's Parser/myreadline.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1035,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2006,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3167,9 +3168,6 @@ void PyOS_FiniInterrupts(void);
 
 
 char * PyOS_Readline(FILE *, FILE *, char *);
-char *
-PyOS_Readline__c(FILE *sys_stdin, FILE *sys_stdout, char *prompt) __attribute__((section(".discard.text")));
-
 extern int (*PyOS_InputHook)(void);
 extern char *(*PyOS_ReadlineFunctionPointer)(FILE *, FILE *, char *);
 extern PyThreadState* _PyOS_ReadlineTState;
@@ -3582,8 +3580,8 @@ extern PyThreadState * _PyOS_ReadlineTState;
 
 
 
-static int ( *PyOS_InputHook__data)(void) __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern int ( *PyOS_InputHook)(void);
+static int ( *PyOS_InputHook__data)(void) __attribute__((section(".discard.data"), used)) = ((void *)0);
 static int
 my_fgets(char *buf, int len, FILE *fp)
 {
@@ -3673,7 +3671,7 @@ extern char *( *PyOS_ReadlineFunctionPointer)(FILE *, FILE *, char *);
 
 
 char *
-PyOS_Readline__c(FILE *sys_stdin, FILE *sys_stdout, char *prompt)
+PyOS_Readline(FILE *sys_stdin, FILE *sys_stdout, char *prompt)
 {
         char *rv;
 
@@ -3700,7 +3698,7 @@ PyOS_Readline__c(FILE *sys_stdin, FILE *sys_stdout, char *prompt)
 
         _PyOS_ReadlineTState = (_PyThreadState_Current);
         {
-        if (!isatty (fileno (sys_stdin)) || !isatty (fileno (sys_stdout)))
+        if (!zslide_isatty (fileno (sys_stdin)) || !zslide_isatty (fileno (sys_stdout)))
                 rv = PyOS_StdioReadline (sys_stdin, sys_stdout, prompt);
         else
                 rv = (*PyOS_ReadlineFunctionPointer)(sys_stdin, sys_stdout,
@@ -3714,14 +3712,6 @@ PyOS_Readline__c(FILE *sys_stdin, FILE *sys_stdout, char *prompt)
         _PyOS_ReadlineTState = ((void *)0);
 
         return rv;
-}
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/myreadline", PyOS_Readline);
-
-
-
-void Parser_myreadline__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Parser_myreadline__keep(void)
-{
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:

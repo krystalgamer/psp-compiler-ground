@@ -1,27 +1,9 @@
 /* Python/marshal.c: Python 2.4.1's Python/marshal.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-/* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
-   the C functions through the asm label, else cc1 would emit them again */
-extern char D_002F80D0__s[] __asm__("D_002F80D0");
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -1038,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -2009,8 +2007,8 @@ int _PyFloat_Pack8(float x, unsigned char *p, int le);
 float _PyFloat_Unpack4(const unsigned char *p, int le);
 float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    float real;
-    float imag;
+    double real;
+    double imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -3936,16 +3934,294 @@ r_long64(RFILE *p)
         return _PyLong_FromByteArray(buf, 8, is_little_endian, 1);
 
 }
+
 static PyObject *
-r_object(RFILE *p);
-
-RO_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", r_object);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", D_002F80D0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", D_002F80EC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", D_002F8100);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", D_002F813C);
+r_object(RFILE *p)
+{
 
 
+        PyObject *v, *v2;
+        long i, n;
+        int type = ((p)->fp ? (--((p)->fp)->_r < 0 ? __srget((p)->fp) : (int)(*((p)->fp)->_p++)) : (((p)->ptr != (p)->end) ? (unsigned char)*(p)->ptr++ : (-1)));
+
+        switch (type) {
+
+        case (-1):
+                PyErr_SetString(PyExc_EOFError,
+                                "EOF read where object expected");
+                return ((void *)0);
+
+        case '0':
+                return ((void *)0);
+
+        case 'N':
+                ( ((&_Py_NoneStruct))->ob_refcnt++);
+                return (&_Py_NoneStruct);
+
+        case 'S':
+                ( (PyExc_StopIteration)->ob_refcnt++);
+                return PyExc_StopIteration;
+
+        case '.':
+                ( ((&_Py_EllipsisObject))->ob_refcnt++);
+                return (&_Py_EllipsisObject);
+
+        case 'F':
+                ( (((PyObject *) &_Py_ZeroStruct))->ob_refcnt++);
+                return ((PyObject *) &_Py_ZeroStruct);
+
+        case 'T':
+                ( (((PyObject *) &_Py_TrueStruct))->ob_refcnt++);
+                return ((PyObject *) &_Py_TrueStruct);
+
+        case 'i':
+                return PyInt_FromLong(r_long(p));
+
+        case 'I':
+                return r_long64(p);
+
+        case 'l':
+                {
+                        int size;
+                        PyLongObject *ob;
+                        n = r_long(p);
+                        size = n<0 ? -n : n;
+                        ob = _PyLong_New(size);
+                        if (ob == ((void *)0))
+                                return ((void *)0);
+                        ob->ob_size = n;
+                        for (i = 0; i < size; i++) {
+                                int digit = r_short(p);
+                                if (digit < 0) {
+                                        if ( --(ob)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(ob))))->tp_dealloc)((PyObject *)((PyObject *)(ob))));
+                                        PyErr_SetString(PyExc_ValueError,
+                                                        "bad marshal data");
+                                        return ((void *)0);
+                                }
+                                ob->ob_digit[i] = digit;
+                        }
+                        return (PyObject *)ob;
+                }
+
+        case 'f':
+                {
+                        char buf[256];
+                        float dx;
+                        n = ((p)->fp ? (--((p)->fp)->_r < 0 ? __srget((p)->fp) : (int)(*((p)->fp)->_p++)) : (((p)->ptr != (p)->end) ? (unsigned char)*(p)->ptr++ : (-1)));
+                        if (n == (-1) || r_string(buf, (int)n, p) != n) {
+                                PyErr_SetString(PyExc_EOFError,
+                                        "EOF read where object expected");
+                                return ((void *)0);
+                        }
+                        buf[n] = '\0';
+                       
+                        dx = PyOS_ascii_atof(buf);
+                       
+                        return PyFloat_FromDouble(dx);
+                }
+
+
+        case 'x':
+                {
+                        char buf[256];
+                        Py_complex c;
+                        n = ((p)->fp ? (--((p)->fp)->_r < 0 ? __srget((p)->fp) : (int)(*((p)->fp)->_p++)) : (((p)->ptr != (p)->end) ? (unsigned char)*(p)->ptr++ : (-1)));
+                        if (n == (-1) || r_string(buf, (int)n, p) != n) {
+                                PyErr_SetString(PyExc_EOFError,
+                                        "EOF read where object expected");
+                                return ((void *)0);
+                        }
+                        buf[n] = '\0';
+                       
+                        c.real = PyOS_ascii_atof(buf);
+                       
+                        n = ((p)->fp ? (--((p)->fp)->_r < 0 ? __srget((p)->fp) : (int)(*((p)->fp)->_p++)) : (((p)->ptr != (p)->end) ? (unsigned char)*(p)->ptr++ : (-1)));
+                        if (n == (-1) || r_string(buf, (int)n, p) != n) {
+                                PyErr_SetString(PyExc_EOFError,
+                                        "EOF read where object expected");
+                                return ((void *)0);
+                        }
+                        buf[n] = '\0';
+                       
+                        c.imag = PyOS_ascii_atof(buf);
+                       
+                        return PyComplex_FromCComplex(c);
+                }
+
+
+        case 't':
+        case 's':
+                n = r_long(p);
+                if (n < 0) {
+                        PyErr_SetString(PyExc_ValueError, "bad marshal data");
+                        return ((void *)0);
+                }
+                v = PyString_FromStringAndSize((char *)((void *)0), n);
+                if (v != ((void *)0)) {
+                        if (r_string((((PyStringObject *)(v))->ob_sval), (int)n, p) != n) {
+                                if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+                                v = ((void *)0);
+                                PyErr_SetString(PyExc_EOFError,
+                                        "EOF read where object expected");
+                        }
+                }
+                if (type == 't') {
+                        PyString_InternInPlace(&v);
+                        PyList_Append(p->strings, v);
+                }
+                return v;
+
+        case 'R':
+                n = r_long(p);
+                v = (((PyListObject *)(p->strings))->ob_item[n]);
+                ( (v)->ob_refcnt++);
+                return v;
+
+
+        case 'u':
+            {
+                char *buffer;
+
+                n = r_long(p);
+                if (n < 0) {
+                        PyErr_SetString(PyExc_ValueError, "bad marshal data");
+                        return ((void *)0);
+                }
+                buffer = ( (char *) malloc(((n) * sizeof(char)) ? ((n) * sizeof(char)) : 1) );
+                if (buffer == ((void *)0))
+                        return PyErr_NoMemory();
+                if (r_string(buffer, (int)n, p) != n) {
+                        PyObject_Free(buffer);
+                        PyErr_SetString(PyExc_EOFError,
+                                "EOF read where object expected");
+                        return ((void *)0);
+                }
+                v = PyUnicodeUCS2_DecodeUTF8(buffer, n, ((void *)0));
+                PyObject_Free(buffer);
+                return v;
+            }
+
+
+        case '(':
+                n = r_long(p);
+                if (n < 0) {
+                        PyErr_SetString(PyExc_ValueError, "bad marshal data");
+                        return ((void *)0);
+                }
+                v = PyTuple_New((int)n);
+                if (v == ((void *)0))
+                        return v;
+                for (i = 0; i < n; i++) {
+                        v2 = r_object(p);
+                        if ( v2 == ((void *)0) ) {
+                                if (!PyErr_Occurred())
+                                        PyErr_SetString(PyExc_TypeError,
+                                                "NULL object in marshal data");
+                                if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+                                v = ((void *)0);
+                                break;
+                        }
+                        (((PyTupleObject *)(v))->ob_item[(int)i] = v2);
+                }
+                return v;
+
+        case '[':
+                n = r_long(p);
+                if (n < 0) {
+                        PyErr_SetString(PyExc_ValueError, "bad marshal data");
+                        return ((void *)0);
+                }
+                v = PyList_New((int)n);
+                if (v == ((void *)0))
+                        return v;
+                for (i = 0; i < n; i++) {
+                        v2 = r_object(p);
+                        if ( v2 == ((void *)0) ) {
+                                if (!PyErr_Occurred())
+                                        PyErr_SetString(PyExc_TypeError,
+                                                "NULL object in marshal data");
+                                if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+                                v = ((void *)0);
+                                break;
+                        }
+                        PyList_SetItem(v, (int)i, v2);
+                }
+                return v;
+
+        case '{':
+                v = PyDict_New();
+                if (v == ((void *)0))
+                        return ((void *)0);
+                for (;;) {
+                        PyObject *key, *val;
+                        key = r_object(p);
+                        if (key == ((void *)0))
+                                break;
+                        val = r_object(p);
+                        if (val != ((void *)0))
+                                PyDict_SetItem(v, key, val);
+                        if ( --(key)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(key))))->tp_dealloc)((PyObject *)((PyObject *)(key))));
+                        if ((val) == ((void *)0)) ; else if ( --(val)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(val))))->tp_dealloc)((PyObject *)((PyObject *)(val))));
+                }
+                if (PyErr_Occurred()) {
+                        if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+                        v = ((void *)0);
+                }
+                return v;
+
+        case 'c':
+                if (PyEval_GetRestricted()) {
+                        PyErr_SetString(PyExc_RuntimeError,
+                                "cannot unmarshal code objects in "
+                                "restricted execution mode");
+                        return ((void *)0);
+                }
+                else {
+                        int argcount = r_long(p);
+                        int nlocals = r_long(p);
+                        int stacksize = r_long(p);
+                        int flags = r_long(p);
+                        PyObject *code = r_object(p);
+                        PyObject *consts = r_object(p);
+                        PyObject *names = r_object(p);
+                        PyObject *varnames = r_object(p);
+                        PyObject *freevars = r_object(p);
+                        PyObject *cellvars = r_object(p);
+                        PyObject *filename = r_object(p);
+                        PyObject *name = r_object(p);
+                        int firstlineno = r_long(p);
+                        PyObject *lnotab = r_object(p);
+
+                        if (!PyErr_Occurred()) {
+                                v = (PyObject *) PyCode_New(
+                                        argcount, nlocals, stacksize, flags,
+                                        code, consts, names, varnames,
+                                        freevars, cellvars, filename, name,
+                                        firstlineno, lnotab);
+                        }
+                        else
+                                v = ((void *)0);
+                        if ((code) == ((void *)0)) ; else if ( --(code)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(code))))->tp_dealloc)((PyObject *)((PyObject *)(code))));
+                        if ((consts) == ((void *)0)) ; else if ( --(consts)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(consts))))->tp_dealloc)((PyObject *)((PyObject *)(consts))));
+                        if ((names) == ((void *)0)) ; else if ( --(names)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(names))))->tp_dealloc)((PyObject *)((PyObject *)(names))));
+                        if ((varnames) == ((void *)0)) ; else if ( --(varnames)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(varnames))))->tp_dealloc)((PyObject *)((PyObject *)(varnames))));
+                        if ((freevars) == ((void *)0)) ; else if ( --(freevars)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(freevars))))->tp_dealloc)((PyObject *)((PyObject *)(freevars))));
+                        if ((cellvars) == ((void *)0)) ; else if ( --(cellvars)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(cellvars))))->tp_dealloc)((PyObject *)((PyObject *)(cellvars))));
+                        if ((filename) == ((void *)0)) ; else if ( --(filename)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(filename))))->tp_dealloc)((PyObject *)((PyObject *)(filename))));
+                        if ((name) == ((void *)0)) ; else if ( --(name)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(name))))->tp_dealloc)((PyObject *)((PyObject *)(name))));
+                        if ((lnotab) == ((void *)0)) ; else if ( --(lnotab)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(lnotab))))->tp_dealloc)((PyObject *)((PyObject *)(lnotab))));
+
+                }
+                return v;
+
+        default:
+
+
+                PyErr_SetString(PyExc_ValueError, "bad marshal data");
+                return ((void *)0);
+
+        }
+}
 
 static PyObject *
 read_object(RFILE *p)
@@ -3957,7 +4233,7 @@ read_object(RFILE *p)
         }
         v = r_object(p);
         if (v == ((void *)0) && !PyErr_Occurred())
-                PyErr_SetString(PyExc_TypeError, ((char *)D_002F80D0__s));
+                PyErr_SetString(PyExc_TypeError, "NULL object in marshal data");
         return v;
 }
 
@@ -4182,11 +4458,6 @@ PyMarshal_Init(void)
         PyModule_AddIntConstant(mod, "version", 1);
 }
 
-void Python_marshal__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_marshal__keep(void)
-{
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -4196,21 +4467,27 @@ static void hotpixel_asm_names(void)
             ".globl marshal_dumps\n"
             ".globl marshal_load\n"
             ".globl marshal_loads\n"
+            ".globl r_object\n"
             ".globl w_long\n"
             ".globl w_object\n"
-            ".globl D_002F8330\nD_002F8330 = $LC4\n"
-            ".globl D_002F8338\nD_002F8338 = $LC5\n"
-            ".globl D_002F8340\nD_002F8340 = $LC6\n"
-            ".globl D_002F8348\nD_002F8348 = $LC7\n"
-            ".globl D_002F8350\nD_002F8350 = $LC2\n"
-            ".globl D_002F8368\nD_002F8368 = $LC3\n"
-            ".globl D_002F838C\nD_002F838C = $LC13\n"
-            ".globl D_002F8394\nD_002F8394 = $LC14\n"
-            ".globl D_002F839C\nD_002F839C = $LC0\n"
-            ".globl D_002F83A8\nD_002F83A8 = $LC1\n"
-            ".globl D_002F83CC\nD_002F83CC = $LC9\n"
-            ".globl D_002F83D4\nD_002F83D4 = $LC8\n"
-            ".globl D_002F8400\nD_002F8400 = $LC10\n"
-            ".globl D_002F8420\nD_002F8420 = $LC11\n"
-            ".globl D_002F842C\nD_002F842C = $LC12\n");
+            ".globl D_002F80B0\nD_002F80B0 = $LC0\n"
+            ".globl D_002F80D0\nD_002F80D0 = $LC2\n"
+            ".globl D_002F80EC\nD_002F80EC = $LC1\n"
+            ".globl D_002F8100\nD_002F8100 = $LC3\n"
+            ".globl D_002F8330\nD_002F8330 = $LC8\n"
+            ".globl D_002F8338\nD_002F8338 = $LC9\n"
+            ".globl D_002F8340\nD_002F8340 = $LC10\n"
+            ".globl D_002F8348\nD_002F8348 = $LC11\n"
+            ".globl D_002F8350\nD_002F8350 = $LC6\n"
+            ".globl D_002F8368\nD_002F8368 = $LC7\n"
+            ".globl D_002F838C\nD_002F838C = $LC17\n"
+            ".globl D_002F8394\nD_002F8394 = $LC18\n"
+            ".globl D_002F839C\nD_002F839C = $LC4\n"
+            ".globl D_002F83A8\nD_002F83A8 = $LC5\n"
+            ".globl D_002F83CC\nD_002F83CC = $LC13\n"
+            ".globl D_002F83D4\nD_002F83D4 = $LC12\n"
+            ".globl D_002F8400\nD_002F8400 = $LC14\n"
+            ".globl D_002F8420\nD_002F8420 = $LC15\n"
+            ".globl D_002F842C\nD_002F842C = $LC16\n"
+            ".globl D_002F813C\nD_002F813C = $LC3 + 60\n");
 }
