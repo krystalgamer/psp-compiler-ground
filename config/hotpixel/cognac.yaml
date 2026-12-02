@@ -548,13 +548,21 @@ segments:
       - [0x2E12D0, rodata, asm/rodata_2E11D0]
       - [0x2E2F5C, .rodata, psp/rw_override/rtpng/png/pngget]
       - [0x2E2F90, rodata, asm/rodata_2E2E90]
+      - [0x2E338C, .rodata, psp/rw_override/rtpng/zlib/gzio]
+      - [0x2E33BC, rodata, asm/rodata_2E32BC]
+      - [0x2E36F0, .rodata, psp/rw_override/rtpng/zlib/deflate]
+      - [0x2E3770, rodata, asm/rodata_2E3670]
       - [0x2E3FD0, .rodata, psp/rw_override/rtpng/zlib/inftrees]
       - [0x2E42A8, .rodata, psp/rw_override/rtpng/zlib/infcodes]
       - [0x2E4304, rodata, asm/rodata_2E4204]
+      - [0x2E4B4C, .rodata, psp/rw_override/rtpng/zlib/infblock]
+      - [0x2E4C34, rodata, asm/rodata_2E4B34]
       - [0x2E53B4, .rodata, psp/rw_override/rtpng/png/pngwio]
       - [0x2E544C, rodata, asm/rodata_2E534C]
       - [0x2E6A50, .rodata, psp/rw_override/rtpng/zlib/inflate]
       - [0x2E6AFC, rodata, asm/rodata_2E69FC]
+      - [0x2E7270, .rodata, psp/rw_override/rtpng/png/pngpread]
+      - [0x2E7394, rodata, asm/rodata_2E7294]
       - [0x2EA950, .rodata, psp/rw_override/rtpng/zlib/inffast]
       - [0x2EA984, rodata, asm/rodata_2EA884]
       - [0x2EBADC, .rodata, psp/rw_override/rtpng/zlib/trees]
@@ -779,17 +787,25 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x3FFDDC, name: bss_3FFDDC }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F04, name: psp/rw_override/rtpng/png/pngget }
       - { start: 0x3FEB70, type: bss, vram: 0x427F08, name: bss_427F08 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x427F18, name: psp/rw_override/rtpng/zlib/gzio }
+      - { start: 0x3FEB70, type: bss, vram: 0x427F1C, name: bss_427F1C }
       - { start: 0x3FEB70, type: .bss, vram: 0x428F58, name: psp/rw_override/rtpng/zlib/infutil }
       - { start: 0x3FEB70, type: bss, vram: 0x428F5C, name: bss_428F5C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x428F60, name: psp/rw_override/rtpng/zlib/deflate }
+      - { start: 0x3FEB70, type: bss, vram: 0x428F64, name: bss_428F64 }
       - { start: 0x3FEB70, type: .bss, vram: 0x429EA8, name: psp/rw_override/rtpng/zlib/adler32 }
       - { start: 0x3FEB70, type: .bss, vram: 0x429EAC, name: psp/rw_override/rtpng/zlib/inftrees }
       - { start: 0x3FEB70, type: .bss, vram: 0x429EB0, name: psp/rw_override/rtpng/zlib/infcodes }
       - { start: 0x3FEB70, type: bss, vram: 0x429EB4, name: bss_429EB4 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A428, name: psp/rw_override/rtpng/zlib/infblock }
+      - { start: 0x3FEB70, type: bss, vram: 0x42A42C, name: bss_42A42C }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A434, name: psp/rw_override/rtpng/png/pngwio }
       - { start: 0x3FEB70, type: bss, vram: 0x42A438, name: bss_42A438 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42AC70, name: psp/rw_override/rtpng/zlib/inflate }
       - { start: 0x3FEB70, type: .bss, vram: 0x42AC74, name: psp/rw_override/rtpng/png/pngtrans }
       - { start: 0x3FEB70, type: bss, vram: 0x42AC78, name: bss_42AC78 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BC88, name: psp/rw_override/rtpng/png/pngpread }
+      - { start: 0x3FEB70, type: bss, vram: 0x42BC8C, name: bss_42BC8C }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C20C, name: psp/rw_override/rtpng/zlib/inffast }
       - { start: 0x3FEB70, type: bss, vram: 0x42C210, name: bss_42C210 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C278, name: psp/rw_override/rtpng/png/pngvcrd }

@@ -1,5 +1,5 @@
 /* lang: c++ */
-/* cflags: -O3 */
+/* cflags: -O3 -fno-builtin */
 /* pngget.c of libpng 1.0.12 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/png/pngget.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first).
    File-scope .data stays in the asm data blob (extern; .discard.data copies for the strings they point to). */

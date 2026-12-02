@@ -1,5 +1,5 @@
 /* lang: c++ */
-/* cflags: -O3 -frandom-seed=pnggccrd5N637614 */
+/* cflags: -O3 -fno-builtin -frandom-seed=pnggccrd5N637614 */
 /* srcname: D:/AutoTest/integration/branches/master-psp/cognac/src/psp/rw_override/rtpng/png/pnggccrd.c */
 /* pnggccrd.c of libpng 1.0.12 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/png/pnggccrd.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first).

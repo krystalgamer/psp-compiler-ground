@@ -1,5 +1,5 @@
 /* lang: c++ */
-/* cflags: -O3 */
+/* cflags: -O3 -fno-builtin */
 /* adler32.c of zlib 1.1.3 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/zlib/adler32.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first) with ANSI definitions (tmp/hotpixel/zl/kr2ansi.py; the line count is kept).
    File-scope .data stays in the asm data blob (extern; .discard.data copies for the strings they point to). */
