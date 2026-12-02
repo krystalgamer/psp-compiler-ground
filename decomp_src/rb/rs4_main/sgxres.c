@@ -465,7 +465,23 @@ void sgxResUnlock(int arg0) {
     sgxEI();
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxres", sgxResSyncUse);
+int sgxGetCurrentThreadID(void);
+int sgxGetMainThreadID(void);
+void sgxProc(float);
+int sgxResSyncUse(int id, int wait)
+{
+    char *p = ResGetSlot(id, SLOT_NAME("SyncUse"));
+    int busy;
+    if (p == NULL) return 0;
+    do {
+        busy = *(int *)(p + 0x174) > 0;
+        if (wait && busy) {
+            if (sgxGetCurrentThreadID() == sgxGetMainThreadID()) sgxProc(0.0f);
+        }
+    /* STAND-IN: __builtin_expect reproduces the orig not-taken back edge; goto/for/return loop forms did not */
+    } while (__builtin_expect(wait && busy, 0));
+    return busy;
+}
 
 int sgxResGetRefCount(int id) {
     char *p = ResGetSlot(id, SLOT_NAME("GetRefCount"));
