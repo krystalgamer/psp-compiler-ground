@@ -102,7 +102,57 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", DrawScissorTrian
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", ConvertToFloat);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", ConvertColor);
+void ColorFromRGB565(float *c, unsigned short v, float a);
+void ColorFromRGBA5551(float *c, unsigned short v, float a);
+void ColorFromRGBA4444(float *c, unsigned short v);
+extern const float D_00109618;
+extern const float D_0010961C;
+unsigned int ConvertColor(float *c, unsigned int src, int fmt)
+{
+	switch (fmt) {
+	case 4:
+		ColorFromRGB565(c, *(unsigned short *)src, D_00109618);
+		src += 2;
+		break;
+	case 5:
+		ColorFromRGBA5551(c, *(unsigned short *)src, D_00109618);
+		src += 2;
+		break;
+	case 6:
+		ColorFromRGBA4444(c, *(unsigned short *)src);
+		src += 2;
+		break;
+	case 7:
+		/* asm block: fixed $10-$13/$f0-$f3 and grouped loads as in the original */
+		__asm__ volatile(
+			"lbu $10,0(%0)\n"
+			"lbu $11,1(%0)\n"
+			"lbu $12,2(%0)\n"
+			"lbu $13,3(%0)\n"
+			"mtc1 $10,$f0\n"
+			"mtc1 $11,$f1\n"
+			"mtc1 $12,$f2\n"
+			"mtc1 $13,$f3\n"
+			"cvt.s.w $f0,$f0\n"
+			"cvt.s.w $f1,$f1\n"
+			"cvt.s.w $f2,$f2\n"
+			"cvt.s.w $f3,$f3\n"
+			"mul.s $f0,$f0,%2\n"
+			"mul.s $f1,$f1,%2\n"
+			"mul.s $f2,$f2,%2\n"
+			"mul.s $f3,$f3,%2\n"
+			"swc1 $f0,0(%1)\n"
+			"swc1 $f1,4(%1)\n"
+			"swc1 $f2,8(%1)\n"
+			"swc1 $f3,12(%1)\n"
+			: : "r"(src), "r"(c), "f"(D_0010961C) : "$10", "$11", "$12", "$13", "$f0", "$f1", "$f2", "$f3", "memory");
+		src += 4;
+		break;
+	}
+	return src;
+}
+const float D_00109618 = 1.0f;
+const float D_0010961C = 1.0f / 255.0f;
 
 void ConvertToScissorVertex(float *v, unsigned int src, unsigned int vtype, int align)
 {
