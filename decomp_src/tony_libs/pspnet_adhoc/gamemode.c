@@ -140,7 +140,37 @@ out:
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhoc/nonmatchings/gamemode", func_00006AB8);
+static inline int gm_exists(int id)
+{
+	struct gamemode *g;
+
+	for (g = D_00007440.tqh_first; g != NULL; g = g->link.tqe_next) {
+		if (g->id == id)
+			break;
+	}
+	return g != NULL;
+}
+
+int func_00006AB8(struct SceNetEtherAddr *mac, void *ptr, unsigned int size)
+{
+	struct gamemode *g;
+	int id;
+
+	id = sceWlanGPPrevEstablishActive(mac, ptr, size);
+	if (id < 0)
+		return id;
+	if (gm_exists(id))
+		return 0x8041071A;
+	g = sceNetMallocInternal(sizeof(*g));
+	if (g == NULL)
+		return 0x80410001;
+	g->id = id;
+	g->mac = *mac;
+	g->ptr = ptr;
+	g->size = size;
+	TAILQ_INSERT_TAIL(&D_00007440, g, link);
+	return id;
+}
 
 int func_00006BB8(int id)
 {
