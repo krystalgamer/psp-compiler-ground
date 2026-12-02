@@ -106,6 +106,7 @@ rodata 0x3679DC fpu
 rodata 0x3679FC triangle
 rodata 0x367ACC libwave
 rodata 0x367AE4 libsas
+rodata 0x367AFC -
 rodata 0x367B10 -
 rodata 0x3698B0 newlib/libm/math/s_atan
 rodata 0x3699E0 newlib/libm/math/s_ceil

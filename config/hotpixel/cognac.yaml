@@ -689,6 +689,7 @@ segments:
       - [0x367AFC, .rodata, triangle]
       - [0x367BCC, .rodata, libwave]
       - [0x367BE4, .rodata, libsas]
+      - [0x367BFC, rodata, asm/rodata_367AFC]
       - [0x367C10, rodata, asm/rodata_367B10]
       - [0x368050, .rodata, gcc-3.3.6/libstdc__-v3/src/io-inst]
       - [0x36807C, rodata, asm/rodata_367F7C]
