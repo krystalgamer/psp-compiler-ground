@@ -3,6 +3,9 @@
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
 #define SGL_TEMPLATE_DEFS 1
+/* Subdivide's Position(vector_xyzw) uses its pool's 1.0f (the unit's .rodata is asm) */
+extern const float D_0016C0E4;
+#define SGL_POSITION_ONE D_0016C0E4
 #include "../main.hpp"
 
 /* this object's .gnu.linkonce.t sections in the original's order */
@@ -483,7 +486,60 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4",
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh4dumpEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl9SubdivideERNS_11MeshBuilderEiPNS_8PositionEPNS_6NormalEbPNS_5ColorEbPNS_8TexCoordEb);
+extern const float D_0016C0E0;  /* 0.5f */
+/* STAND-IN: the original multiplies by a literal 0.5f (this unit's .rodata is not carved); an rvalue of the
+   label is hoisted out of the loop like the constant, the label bound to a const float & is not */
+#define SD_HALF (+D_0016C0E0)
+extern const char D_0016CB3C[];     /* "_Depth > 0" */
+extern const int Subdivide_wrap[6] __asm__("_ZZN3sgl9SubdivideERNS_11MeshBuilderEiPNS_8PositionEPNS_6NormalEbPNS_5ColorEbPNS_8TexCoordEbE4wrap");
+extern const char Subdivide_name[] __asm__("_ZZN3sgl9SubdivideERNS_11MeshBuilderEiPNS_8PositionEPNS_6NormalEbPNS_5ColorEbPNS_8TexCoordEbE19__PRETTY_FUNCTION__");
+namespace sgl {
+void Subdivide(MeshBuilder &, int, Position *, Normal *, bool, Color *, bool, TexCoord *, bool);
+/* STAND-IN: the original's Color probably derives from vector_xyzw (vector temporaries) */
+static inline const math::vector_xyzw &CV(const Color &c) { return reinterpret_cast<const math::vector_xyzw &>(c); }
+static inline Color ToColor(const math::vector_xyzw &v) { return Color(v.x, v.y, v.z, v.w); }
+/* STAND-IN: the original's TexCoord arithmetic works on 2-component vector temporaries */
+static inline math::vector_xy operator+(const math::vector_xy &a, const math::vector_xy &b) { return math::vector_xy(a.x + b.x, a.y + b.y); }
+static inline math::vector_xy operator*(const math::vector_xy &a, const float &s) { return math::vector_xy(a.x * s, a.y * s); }
+static inline const math::vector_xy &XY(const TexCoord &t) { return reinterpret_cast<const math::vector_xy &>(t); }
+static inline TexCoord ToTex(const math::vector_xy &v) { return TexCoord(v.x, v.y); }
+static inline math::vector_xyzw sd_normalize(const math::vector_xyzw &v)
+{
+    float l = math::length(v);
+    float s = l == 0 ? 0 : D_0016C0E4 / l;
+    return v * s;
+}
+}
+void sgl::Subdivide(MeshBuilder &mb, int _Depth, Position *p, Normal *n, bool use_n, Color *c, bool use_c, TexCoord *t, bool use_t)
+{
+    if (_Depth == 0) {
+        for (int i = 0; i != 3; i++) {
+            if (use_c)
+                mb.color(c[i]);
+            if (use_n)
+                mb.normal(n[i]);
+            if (use_t)
+                mb.texcoord(t[i]);
+            mb.vertex(p[i]);
+        }
+        return;
+    }
+    FINISH_ASSERT(_Depth > 0, D_0016CB3C, Subdivide_name, 0x538);
+    for (int i = 0; i < 3; i++) {
+        int i1 = Subdivide_wrap[i + 1];
+        int i2 = Subdivide_wrap[i + 2];
+        Position np[3] = { p[i], Position((p[i] + p[i1]) * SD_HALF), Position((p[i] + p[i2]) * SD_HALF) };
+        Normal nn[3] = { n[i], Normal(sd_normalize(n[i] + n[i1])), Normal(sd_normalize(n[i] + n[i2])) };
+        Color nc[3] = { c[i], ToColor((CV(c[i]) + CV(c[i1])) * SD_HALF), ToColor((CV(c[i]) + CV(c[i2])) * SD_HALF) };
+        TexCoord nt[3] = { t[i], ToTex((XY(t[i]) + XY(t[i1])) * SD_HALF), ToTex((XY(t[i]) + XY(t[i2])) * SD_HALF) };
+        Subdivide(mb, _Depth - 1, np, nn, use_n, nc, use_c, nt, use_t);
+    }
+    Position np[3] = { Position((p[0] + p[1]) * SD_HALF), Position((p[1] + p[2]) * SD_HALF), Position((p[2] + p[0]) * SD_HALF) };
+    Normal nn[3] = { Normal(sd_normalize(n[0] + n[1])), Normal(sd_normalize(n[1] + n[2])), Normal(sd_normalize(n[2] + n[0])) };
+    Color nc[3] = { ToColor((CV(c[0]) + CV(c[1])) * SD_HALF), ToColor((CV(c[1]) + CV(c[2])) * SD_HALF), ToColor((CV(c[2]) + CV(c[0])) * SD_HALF) };
+    TexCoord nt[3] = { ToTex((XY(t[0]) + XY(t[1])) * SD_HALF), ToTex((XY(t[1]) + XY(t[2])) * SD_HALF), ToTex((XY(t[2]) + XY(t[0])) * SD_HALF) };
+    Subdivide(mb, _Depth - 1, np, nn, use_n, nc, use_c, nt, use_t);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh24reverseTrianglesVerticesEv);
 
