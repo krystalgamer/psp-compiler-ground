@@ -602,7 +602,22 @@ char *sgxResFindWaveSurround(int id, int idx, int *num) {
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxres", sgxResFindCopyWaveSurroundInfo);
+/* STAND-IN: a union; plain struct fields let cc1 (nonoverlapping component refs) hoist the loads above the stores */
+typedef union { unsigned char b[8]; unsigned short h[4]; } SgxSurround;
+int sgxResFindCopyWaveSurroundInfo(int id, int idx, SgxSurround *out)
+{
+	int n, i;
+	SgxSurround *s = (SgxSurround *)sgxResFindWaveSurround(id, idx, &n);
+	if (s == NULL || n <= 0) return 0;
+	for (i = 0; i < n; i++) {
+		out[i].b[0] = s[i].b[0];
+		out[i].b[1] = s[i].b[1];
+		out[i].h[1] = s[i].h[1];
+		out[i].h[2] = s[i].h[2];
+		out[i].h[3] = s[i].h[3];
+	}
+	return n;
+}
 
 int sgxResGetWaveMarkerCount(int id, int idx) {
     char *p = ResGetSlot(id, SLOT_NAME("GetWaveMarkerCount"));
