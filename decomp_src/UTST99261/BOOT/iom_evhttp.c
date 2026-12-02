@@ -899,7 +899,42 @@ void iom_httpCallback(void *h, int type, ...) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", iom_location);
+typedef struct { int state; int x4; int h; int xC; char *url; int x14; int x18; int x1C[6]; int redirects; } HCTX;
+char *URL_toAbsoluteURL(char *base, char *rel);
+int iom_sendLocation(void *msg, int a1, char *url, char *url2);
+int iom_location(void *msg, void *ctx, char *rel) {
+    HCTX *c = ctx;
+    int r;
+
+    rel = URL_toAbsoluteURL(c->url, rel);
+    if (rel == NULL) {
+        http_shutdown(c->h, 2);
+        return -0x12D;
+    }
+    r = iom_sendLocation(msg, c->xC, rel, c->url);
+    if (r < 0) {
+        iom_mfree(rel);
+        http_shutdown(c->h, 2);
+        return r;
+    }
+    http_shutdown(c->h, 2);
+    if (M2C_FIELD(msg, int *, 4) == 2 && (iom_translateMsg(msg) == 3 || iom_translateMsg(msg) == 4)) {
+        c->state = 6;
+        iom_mfree(rel);
+        return 0;
+    }
+    if (c->redirects >= 11) {
+        c->state = 6;
+        iom_mfree(rel);
+        return -0x12E;
+    }
+    c->redirects++;
+    iom_mfree(c->url);
+    c->url = rel;
+    c->x18 = UTL_mfiledelete(c->x18);
+    c->state = 1;
+    return 0;
+}
 
 int iom_setCookie2(void *ctx) {
     char *url;
