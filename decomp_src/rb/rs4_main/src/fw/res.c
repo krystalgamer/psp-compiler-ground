@@ -35,7 +35,7 @@ extern unsigned char D_000FBF2C;
 
 extern int pResTerm;
 
-M2C_UNK resReadInst(int);                           /* extern */
+void resReadInst(int id);
 M2C_UNK thrChange(void *);
 extern unsigned char InstBuf;
 
@@ -197,7 +197,114 @@ void _resReadInst(void *arg0) {
     resReadInst(temp_s0);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", resReadInst);
+typedef struct { int p0; int f4; int pad[6]; } RIEnt;
+typedef struct { RIEnt *ent; unsigned int num; } RISect;
+typedef struct { int f0; RISect *sect; int num; unsigned int flags; } RIHdr;
+typedef struct { RIHdr *d; int end; int f8; int mod; int f10; int diag; int total; int max; } RIInst;
+extern void *pResID;
+int memDiag(int);
+void memBreak(int);
+int sceKernelTotalFreeMemSize(void);
+int sceKernelMaxFreeMemSize(void);
+int umdParamToVirtual(int, int);
+int fileRead(int, void *);
+int filePath(int);
+int modLoad(int);
+int memcmp(const void *, const void *, unsigned int);
+void resInitInst();
+char *resReadLocal();
+char *resReadTable();
+char *resReadString();
+extern unsigned char D_000FBAEC, D_000FBAF8, D_000FBB18, D_000FBB20, D_000FBB2C, D_000FBB40, D_000FBB5C, D_000FBB90, D_000FBBA8, D_000FBBC0, D_000FBBCC;
+void resReadInst(int id)
+{
+	RIInst *in;
+	RIHdr *buf;
+	RIHdr *h;
+	RISect *sect;
+	RIEnt *tbl;
+	RIEnt *e;
+	int ci;
+	int n;
+	unsigned int w, k2;
+	unsigned int sum;
+	int i;
+	unsigned char *q;
+	int rest;
+	char *p;
+
+	CurrentInst++;
+	if (!(CurrentInst >= 0))
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x10B, "resReadInst", "CurrentInst >= 0");
+	if (!(CurrentInst < 4))
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x10C, "resReadInst", "CurrentInst < Inst_Term");
+	consPrintf(&D_000FBAEC, "resReadInst", CurrentInst);
+	ci = CurrentInst;
+	in = &((RIInst *)&InstBuf)[ci];
+	memBreak(ci);
+	in->diag = memDiag(0);
+	in->total = sceKernelTotalFreeMemSize();
+	in->max = sceKernelMaxFreeMemSize();
+	consPrintf(&D_000FBAF8, in->diag, in->total, in->max);
+	in->f8 = 0;
+	pReadInst = in;
+	buf = in->d;
+	consPrintf(&D_000FBB18);
+	do {
+		if (ci == 0) {
+			n = fileReadPath((int)pSystemRes, (int)buf);
+		} else {
+			sect = in[-1].d->sect;
+			tbl = sect->ent;
+			if (!(id >= 0))
+				consPrintf(&D_000FBA08, &D_000FB9F8, 0x133, "resReadInst", &D_000FBB20);
+			if (!((unsigned int)id < sect->num))
+				consPrintf(&D_000FBA08, &D_000FB9F8, 0x134, "resReadInst", &D_000FBB2C);
+			if ((in[-1].d->flags >> 1) & 1) {
+				n = fileRead(umdParamToVirtual(tbl[id].p0, tbl[id].f4), buf);
+				if (n != tbl[id].f4)
+					consPrintf(&D_000FBA08, &D_000FB9F8, 0x138, "resReadInst", &D_000FBB40);
+			} else {
+				n = fileReadPath(tbl[id].p0, (int)buf);
+			}
+		}
+		in->end = ((int)buf + n + 15) & ~15;
+		w = buf->flags;
+		buf->flags = w & 3;
+		k2 = w >> 2;
+		i = n;
+		q = (unsigned char *)buf;
+		sum = 0;
+		for (; i != 0; i--) {
+			sum ^= *q;
+			sum += *q++;
+		}
+		sum &= 0x3FFFFFFF;
+	} while (k2 != sum);
+	if (memcmp(buf, pResID, 4) != 0)
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x155, "resReadInst", &D_000FBB5C);
+	resInitInst(ci, buf);
+	h = ((RIInst *)&InstBuf)[ci].d;
+	if (h->sect[1].num != 0)
+		in->mod = modLoad((buf->flags >> 1) & 1 ? umdParamToVirtual(h->sect[1].ent->p0, h->sect[1].ent->f4) : filePath(h->sect[1].ent->p0));
+	else
+		in->mod = 0;
+	in[1] = in[0];
+	p = resReadLocal(in, in->end);
+	p = resReadTable(in, p);
+	in[1].d = (RIHdr *)(p = resReadString(in, p));
+	{
+	int used = (int)p - (int)((RIInst *)&InstBuf)->d;
+	rest = ResBufSize - used;
+	pResTerm = (int)p;
+	consPrintf(&D_000FBB90, used, used);
+	}
+	consPrintf(&D_000FBBA8, rest, rest);
+	if (!(rest >= 0))
+		consPrintf(&D_000FBA08, &D_000FB9F8, 0x183, "resReadInst", &D_000FBBC0);
+	memset((void *)pResTerm, 0x77, rest);
+	consPrintf(&D_000FBBCC);
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/res", D_000FBAEC);
 
@@ -239,7 +346,7 @@ typedef struct { int *d; int f4; ResStrFn *tbl; int mod; int f10; int diag; int 
 extern unsigned char D_000FBAEC, D_000FBBCC;
 int modUnload(int);
 void *memList(int);
-void memDiag(int);
+int memDiag(int);
 void memBreak(int);
 void _memFree(void *, const void *, int);
 void resReleaseInst(void)
