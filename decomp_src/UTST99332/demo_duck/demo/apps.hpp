@@ -62,7 +62,8 @@ public:
     void camera_idle();
     void envChange();
     float get_anim_time() const;
-    void all_modes_idle();
+    /* STAND-IN: draw() calls it out of line (the original body must be bigger before optimization) */
+    void all_modes_idle() __attribute__((noinline));
     void set_control(ControledObject);
     void zrange_idle();
     void depthblur_idle();
@@ -76,6 +77,9 @@ public:
     void light_source_idle();
     math::matrix get_light_transform() const;
     void draw_scene_graph();
+    virtual void draw();
+    void auto_idle();
+    void real_demo_lightcontrol();
 private:
     char _pad[0xF14 - 0xEE9];   /* after app3d::Callbacks::y_up (its tail padding) */
     scene::Graph _graph;                /* 0xF14 */
@@ -90,6 +94,9 @@ private:
     sh::TestEnvSet _env;        /* 0x1244 */
     char _pad1254[0x1258 - 0x1254];
     float _anim_time;           /* 0x1258 */
+    char _pad125c[0x1628 - 0x125C];
+    textures::Texture _tex1628; /* 0x1628 (draw: faded sprite) */
+    textures::Texture _tex167C; /* 0x167C (draw: logo sprite) */
 };
 
 /* its destructor (implicit or inline: D1/D0 call handle<Transform>'s D1 and inline ~shared_object_base) stays asm */

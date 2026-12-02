@@ -463,7 +463,117 @@ void CityApp::cycle_depth_settings()
 #undef SETTINGS
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp4drawEv);
+extern float _znear, _zfar;
+extern unsigned short _zoffset, _zmin, _zmax, _clear_depth;
+extern bool _clip;
+extern int current_depthmode;
+extern "C" {
+void menuTerm(int, int);
+void sceGumMatrixMode(int);
+void sceGumLoadIdentity(void);
+void sceGumPerspective(float, float, float, float);
+void sceGumSetCurMatrix(void);
+void sceGuDepthMask(int);
+void sceGuDepthOffset(unsigned int);
+void sceGuDepthRange(int, int);
+void sceGuClearDepth(unsigned int);
+void sceGuDepthFunc(int);
+void sceGuScissor(int, int, int, int);
+void sceGuEnable(int);
+void sceGuDisable(int);
+void sceGuColor(unsigned int);
+void sceGuSpriteMode(int, int, int, int);
+void sceGuDrawSprite(int, int, int, int, int, int, int);
+}
+float znearfunc(float);
+extern int draw_timer __asm__("_ZZN7CityApp4drawEvE5timer");
+extern void *const D_00159BC8[];
+extern "C" const float D_0015B688, D_0015B68C, D_0015B690, D_0015B694, D_0015B698;
+void CityApp::draw()
+{
+    _fEE0 = false;
+    float z = fabsf(getCamera()->getTransformInverse().r[3].z);
+    _znear = znearfunc(z);
+    sceGumMatrixMode(0);
+    sceGumLoadIdentity();
+    float zn = _znear, zf = _zfar;
+    sceGumPerspective(D_0015B688, D_0015B68C, zn, zf);
+    sceGumSetCurMatrix();
+    sceGumMatrixMode(2);
+    sceGumLoadIdentity();
+    sceGuDepthMask(0);
+    sceGuDepthOffset(_zoffset);
+    sceGuDepthRange(_zmin, _zmax);
+    sceGuClearDepth(_clear_depth);
+    sceGuDepthFunc(_clear_depth == 0 ? 7 : 5);
+    sceGuScissor(0, 0, 480, 272);
+    if (_clip)
+        sceGuEnable(8);
+    else
+        sceGuDisable(8);
+    all_modes_idle();
+    {
+        /* STAND-IN: the switch dispatches through the module's jump table (CityApp's .rodata stays asm) */
+        static void *const cases[] __attribute__((section(".discard.jtbl"))) = {&&c0, &&c1, &&c2, &&done, &&c4};
+        if ((unsigned int)_control >= 5)
+            goto done;
+        goto *D_00159BC8[_control];
+    c0:
+        light_source_idle();
+        goto done;
+    c1:
+        camera_idle();
+        goto done;
+    c2:
+        depthblur_idle();
+        goto done;
+    c4:
+        auto_idle();
+    done:;
+    }
+    glPushAttrib(0x2040);
+    draw_scene_graph();
+    glPopAttrib();
+    DepthBlurIdle();
+    if (psp::pad().press(10))
+        menuTerm(0, 1);
+    if (psp::pad().press(6))
+        DepthBlurSetMode(current_depthmode = current_depthmode == 4 ? 0 : 4);
+    draw_timer = (draw_timer + 1) % 1800;
+    if (draw_timer > 1500) {
+        float a = (draw_timer - 1500) / D_0015B690;
+        float b = (1800 - draw_timer) / D_0015B690;
+        if (a > D_0015B694)
+            a = D_0015B694;
+        if (a < 0)
+            a = 0;
+        if (b > D_0015B694)
+            b = D_0015B694;
+        if (b < 0)
+            b = 0;
+        a *= b;
+        _tex1628.setupGl(1, false);
+        sceGuEnable(9);
+        sceGuEnable(4);
+        glBlendFunc(0x302, 0x303);
+        sceGuColor((int)(a * D_0015B698) << 24 | 0xFFFFFF);
+        sceGuSpriteMode(_tex1628.width(), _tex1628.height(), _tex1628.width(), _tex1628.height());
+        sceGuDisable(1);
+        sceGuDrawSprite(474 - _tex1628.width(), 268 - _tex1628.height(), 0, 0, 0, 0, 0);
+        sceGuDisable(9);
+        sceGuEnable(1);
+    }
+    _tex167C.setupGl(1, false);
+    sceGuEnable(9);
+    sceGuEnable(4);
+    glBlendFunc(0x302, 0x303);
+    sceGuColor(0xFFFFFFFF);
+    sceGuSpriteMode(_tex167C.width(), _tex167C.height(), _tex167C.width(), _tex167C.height());
+    sceGuDisable(1);
+    sceGuDrawSprite(8, 244, 0, 0, 0, 0, 0);
+    sceGuDisable(9);
+    sceGuEnable(1);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _Z8run_cityv);
 

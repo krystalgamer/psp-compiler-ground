@@ -1404,7 +1404,10 @@ private:
     common::handle<glutils::PositioningInterface> _camera;  /* 0xC */
     math::Frame _initial_frame;                             /* 0x14 */
     sgl::Frustum _frustum;                                  /* 0x34 */
-    char _pad23C[0xEE1 - 0x23C];
+    char _pad23C[0xEE0 - 0x23C];
+protected:
+    bool _fEE0;         /* 0xEE0 (CityApp::draw clears it) */
+private:
     bool grid;          /* 0xEE1 */
     bool pivot;         /* 0xEE2 */
     float scene_scale;  /* 0xEE4 */
