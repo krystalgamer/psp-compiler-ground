@@ -739,7 +739,7 @@ void MidiCMProgChg(char *s, int ch) {
     sgxPortCommand(*(short *)(s + 0x1A), (int)cmd);
 }
 
-void MidiCMKeyPress(char *s) {
+void MidiCMKeyPress(char *s, int ch) {
     (*(SeqReadFn *)(s + 0x30))(s);
     (*(SeqReadFn *)(s + 0x30))(s);
 }
@@ -747,7 +747,7 @@ void MidiCMKeyPress(char *s) {
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
-void MidiCMChPress(void *arg0) {
+void MidiCMChPress(void *arg0, int ch) {
     M2C_FIELD(arg0, M2C_UNK (**)(), 0x30)();
 }
 
@@ -763,7 +763,7 @@ void MidiCMBend(char *s, int ch) {
     sgxPortCommand(*(short *)(s + 0x1A), (int)cmd);
 }
 
-void MidiCMSysMes(char *t) {
+void MidiCMSysMes(char *t, int ch) {
     unsigned char buf[0x100];
     int type = (*(SeqReadFn *)(t + 0x30))(t);
     unsigned int len = 0;
@@ -786,7 +786,63 @@ void MidiCMSysMes(char *t) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", MidiCore);
+extern const char D_0010ACCC[];
+int MidiCMCtrlChg(char *u, int ch);
+void sgxSndDoMarkerCallback(int id, int x);
+int MidiCore(void *port, char *u, int flag)
+{
+	int pos = *(int *)(u + 0x44);
+	int st, hi, ch;
+	if ((*(SeqReadFn *)(u + 0x28))(u) & 0x80) {
+		st = (*(SeqReadFn *)(u + 0x30))(u);
+		u[0x50] = st;
+		st &= 0xFF;
+	} else {
+		st = (unsigned char)u[0x50];
+	}
+	hi = st & 0xF0;
+	ch = st & 0xF;
+	if (hi >= (unsigned char)u[0x80] && hi <= (unsigned char)u[0x81] && ch >= (unsigned char)u[0x82] && ch <= (unsigned char)u[0x83]) {
+		int v = (st << 16) | ((*(int (**)(char *, int))(u + 0x2C))(u, 1) << 8) | (*(int (**)(char *, int))(u + 0x2C))(u, 0);
+		sgxSndDoMarkerCallback(*(int *)(*(char **)(*(char **)(u + 0x10) + 0x10) + 8), v);
+	}
+	switch (hi) {
+	case 0x80:
+		MidiCMNoteOnOff(port, u, ch, 0);
+		break;
+	case 0x90:
+		MidiCMNoteOnOff(port, u, ch, 1);
+		break;
+	case 0xA0:
+		MidiCMKeyPress(u, ch);
+		break;
+	case 0xB0:
+		if (MidiCMCtrlChg(u, ch) == 0) {
+			*(int *)(u + 0x44) = pos;
+			*(int *)(u + 0x48) = 0;
+			return 0;
+		}
+		break;
+	case 0xC0:
+		MidiCMProgChg(u, ch);
+		break;
+	case 0xD0:
+		MidiCMChPress(u, ch);
+		break;
+	case 0xE0:
+		MidiCMBend(u, ch);
+		break;
+	case 0xF0:
+		MidiCMSysMes(u, ch);
+		break;
+	default:
+		SGX_ERR(0x8C2, D_0010ACCC, st);
+		if (flag) u[0x51] = 1;
+		(*(SeqReadFn *)(u + 0x30))(u);
+		break;
+	}
+	return 1;
+}
 
 static inline void MidiReadDelta_(char *t) {
     int v = 0;
