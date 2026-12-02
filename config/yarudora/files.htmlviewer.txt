@@ -1,0 +1,37 @@
+# Objects without DWARF: start address (vram), unit, compiler, source.
+# Compilers from the .comment entries in link order: crtbegin 1.5.1, crt0
+# 1.6.1.internal, 14x 1.5.1 (main .. at3plus), 4x 1.8.3.internal (libwave,
+# libgum, libgu, font), 1.5.1 (libm, libgcc), kernel_bridge 1.6.1.internal,
+# 1.5.1 (newlib, libgcc, crtend).
+# gcc 3.3.3 crtstuff.c (CRT_BEGIN): crtbegin.o .text
+0x00040 crtbegin        1.5.1           crtbegin.c
+# SDK libwave (no DWARF)
+0x053EC libwave         1.8.3.internal  libwave.c
+# libgcc (no DWARF): one object per function (STT_FILE fp-bit.c/dp-bit.c order)
+0x0F89C __extendsfdf2   1.5.1           libgcc/fp-bit/__extendsfdf2.c
+0x0F8E8 __make_dp       1.5.1           libgcc/dp-bit/__make_dp.c
+0x0F91C __truncdfsf2    1.5.1           libgcc/dp-bit/__truncdfsf2.c
+0x0F998 __unpack_f      1.5.1           libgcc/fp-bit/__unpack_f.c
+0x0FA64 __make_fp       1.5.1           libgcc/fp-bit/__make_fp.c
+0x0FA94 __pack_d        1.5.1           libgcc/dp-bit/__pack_d.c
+0x0FD30 __unpack_d      1.5.1           libgcc/dp-bit/__unpack_d.c
+0x0FE4C __pack_f        1.5.1           libgcc/fp-bit/__pack_f.c
+0x18170 __udivdi3       1.5.1           libgcc/libgcc2/__udivdi3.c
+0x186C0 __umoddi3       1.5.1           libgcc/libgcc2/__umoddi3.c
+0x18C48 _fpadd_parts    1.5.1           libgcc/dp-bit/_fpadd_parts.c
+0x1906C __muldf3        1.5.1           libgcc/dp-bit/__muldf3.c
+0x193E4 __divdf3        1.5.1           libgcc/dp-bit/__divdf3.c
+0x19608 __eqdf2         1.5.1           libgcc/dp-bit/__eqdf2.c
+0x19690 __nedf2         1.5.1           libgcc/dp-bit/__nedf2.c
+0x19718 __gtdf2         1.5.1           libgcc/dp-bit/__gtdf2.c
+0x197A0 __gedf2         1.5.1           libgcc/dp-bit/__gedf2.c
+0x19828 __ltdf2         1.5.1           libgcc/dp-bit/__ltdf2.c
+0x198B0 __floatsidf     1.5.1           libgcc/dp-bit/__floatsidf.c
+0x1998C __fixdfsi       1.5.1           libgcc/dp-bit/__fixdfsi.c
+0x19A5C __negdf2        1.5.1           libgcc/dp-bit/__negdf2.c
+0x19AA0 __fpcmp_parts_d 1.5.1           libgcc/dp-bit/__fpcmp_parts_d.c
+# crtend.o's __do_global_ctors_aux
+0x19BF0 crtend          1.5.1           crtend.c
+
+# _thenan_df.o's __thenan_df and _clz.o's __clz_tab (libgcc, no code) stay asm
+rodata 0xF3A10 -

@@ -1,4 +1,5 @@
 # unit                                     compiler        source
+crtbegin                                     1.5.1           crtbegin.c
 crt0                                         1.6.1.internal  crt0.c
 main                                         1.5.1           main.c
 menu                                         1.5.1           menu.c
@@ -14,6 +15,7 @@ module_load                                  1.5.1           module_load.c
 setting                                      1.5.1           setting.c
 at3main                                      1.5.1           at3main.c
 at3plus                                      1.5.1           at3plus.c
+libwave                                      1.8.3.internal  libwave.c
 libgum                                       1.8.3.internal  libgum.c
 libgu                                        1.8.3.internal  libgu.c
 font                                         1.8.3.internal  font.c
@@ -31,6 +33,14 @@ newlib/libm/math/sf_floor                    1.5.1           ../../../../../newl
 newlib/libm/math/sf_isnan                    1.5.1           ../../../../../newlib-1.12.0/newlib/libm/math/sf_isnan.c
 newlib/libm/common/sf_scalbn                 1.5.1           ../../../../../newlib-1.12.0/newlib/libm/common/sf_scalbn.c
 newlib/libm/common/sf_copysign               1.5.1           ../../../../../newlib-1.12.0/newlib/libm/common/sf_copysign.c
+libgcc/fp-bit/__extendsfdf2                  1.5.1           libgcc/fp-bit/__extendsfdf2.c
+libgcc/dp-bit/__make_dp                      1.5.1           libgcc/dp-bit/__make_dp.c
+libgcc/dp-bit/__truncdfsf2                   1.5.1           libgcc/dp-bit/__truncdfsf2.c
+libgcc/fp-bit/__unpack_f                     1.5.1           libgcc/fp-bit/__unpack_f.c
+libgcc/fp-bit/__make_fp                      1.5.1           libgcc/fp-bit/__make_fp.c
+libgcc/dp-bit/__pack_d                       1.5.1           libgcc/dp-bit/__pack_d.c
+libgcc/dp-bit/__unpack_d                     1.5.1           libgcc/dp-bit/__unpack_d.c
+libgcc/fp-bit/__pack_f                       1.5.1           libgcc/fp-bit/__pack_f.c
 kernel_bridge                                1.6.1.internal  kernel_bridge.c
 newlib/libc/stdlib/atexit                    1.5.1           ../../../../../newlib-1.12.0/newlib/libc/stdlib/atexit.c
 newlib/libc/errno/errno                      1.5.1           ../../../../../newlib-1.12.0/newlib/libc/errno/errno.c
@@ -77,3 +87,18 @@ newlib/libc/reent/closer                     1.5.1           ../../../../../newl
 newlib/libc/reent/fstatr                     1.5.1           ../../../../../newlib-1.12.0/newlib/libc/reent/fstatr.c
 newlib/libc/reent/lseekr                     1.5.1           ../../../../../newlib-1.12.0/newlib/libc/reent/lseekr.c
 newlib/libc/reent/readr                      1.5.1           ../../../../../newlib-1.12.0/newlib/libc/reent/readr.c
+libgcc/libgcc2/__udivdi3                     1.5.1           libgcc/libgcc2/__udivdi3.c
+libgcc/libgcc2/__umoddi3                     1.5.1           libgcc/libgcc2/__umoddi3.c
+libgcc/dp-bit/_fpadd_parts                   1.5.1           libgcc/dp-bit/_fpadd_parts.c
+libgcc/dp-bit/__muldf3                       1.5.1           libgcc/dp-bit/__muldf3.c
+libgcc/dp-bit/__divdf3                       1.5.1           libgcc/dp-bit/__divdf3.c
+libgcc/dp-bit/__eqdf2                        1.5.1           libgcc/dp-bit/__eqdf2.c
+libgcc/dp-bit/__nedf2                        1.5.1           libgcc/dp-bit/__nedf2.c
+libgcc/dp-bit/__gtdf2                        1.5.1           libgcc/dp-bit/__gtdf2.c
+libgcc/dp-bit/__gedf2                        1.5.1           libgcc/dp-bit/__gedf2.c
+libgcc/dp-bit/__ltdf2                        1.5.1           libgcc/dp-bit/__ltdf2.c
+libgcc/dp-bit/__floatsidf                    1.5.1           libgcc/dp-bit/__floatsidf.c
+libgcc/dp-bit/__fixdfsi                      1.5.1           libgcc/dp-bit/__fixdfsi.c
+libgcc/dp-bit/__negdf2                       1.5.1           libgcc/dp-bit/__negdf2.c
+libgcc/dp-bit/__fpcmp_parts_d                1.5.1           libgcc/dp-bit/__fpcmp_parts_d.c
+crtend                                       1.5.1           crtend.c
