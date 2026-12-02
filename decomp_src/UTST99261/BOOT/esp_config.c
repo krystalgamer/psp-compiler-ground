@@ -536,7 +536,7 @@ void esp_system_callback(int id, ESPSYSEV *ev)
         case 0xB4:
         case 0xB6:
             break;
-        case 0x30:
+        case 0x30: /* STAND-IN: some key in 0x30..0x7F shares the default arm (the jump table starts at 0x30) */
         default:
             if (esp_setupKeyDeviceMessage(&m, 7, ev->u.k.key, ev->u.k.mod, ev->time) != 0)
                 goto err;
