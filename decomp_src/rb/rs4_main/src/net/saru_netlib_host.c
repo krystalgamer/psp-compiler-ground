@@ -98,7 +98,12 @@ public:
 class Host : public SaruNet::Object {
 public:
 	virtual ~Host();
-	unsigned long long Get_Seed(int i) { HostSeed &s = ((HostObject *)net_object_p)->data->seed[i]; return ((unsigned long long)s.hi << 32) | s.lo; }
+	unsigned long long Get_Seed(int i)
+	{
+		HostSeed &s = ((HostObject *)net_object_p)->data->seed[i];
+		unsigned int lo = s.lo, hi = s.hi;
+		return ((unsigned long long)hi << 32) | lo;
+	}
 	Host *Init();
 	Host *Init(int cls, int idx);
 	static void gCallback_RemoteCreate(int cls, int idx);
@@ -175,7 +180,16 @@ namespace SaruNetLib {
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_netlib_host", _ZN10SaruNetLib4Host4InitEii); }
+namespace SaruNetLib {
+Host *Host::Init(int c, int idx)
+{
+	Class_Host cls;
+	Net::Object::Init(cls, idx);
+	randSetSeed(2, Get_Seed(0));
+	randSetSeed(4, Get_Seed(1));
+	return this;
+}
+}
 
 namespace SaruNetLib {
 
