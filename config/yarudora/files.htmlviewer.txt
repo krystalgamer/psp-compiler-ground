@@ -7,6 +7,11 @@
 0x00040 crtbegin        1.5.1           crtbegin.c
 # SDK libwave (no DWARF)
 0x053EC libwave         1.8.3.internal  libwave.c
+# Sony's psp-newlib memmove.o was built with -falign-loops=64: the linker aligns it to 64
+# bytes (memmove_align: nothing of its own, the gap after memchr.o) and the old assembler pads
+# its .text to a multiple of 64 bytes (memmove_pad: the rest of memmove.o's .text), as flowars'.
+0x16234 memmove_align   1.5.1           newlib/libc/sys/psp/memmove_align.c
+0x16620 memmove_pad     1.5.1           newlib/libc/sys/psp/memmove_pad.c
 # libgcc (no DWARF): one object per function (STT_FILE fp-bit.c/dp-bit.c order)
 0x0F89C __extendsfdf2   1.5.1           libgcc/fp-bit/__extendsfdf2.c
 0x0F8E8 __make_dp       1.5.1           libgcc/dp-bit/__make_dp.c
