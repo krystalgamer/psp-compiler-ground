@@ -693,7 +693,19 @@ void putChildLLIST(LNODE *parent, LNODE *n) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_image", getNextLLIST);
+LNODE *getNextLLIST(LLIST *list, LNODE *n)
+{
+    if (list == NULL)
+        return NULL;
+    if (list->head == NULL)
+        return NULL;
+    if (n == NULL)
+        return list->head;
+    n = n->next;
+    if (n == NULL)
+        return NULL;
+    return n;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_image", searchLLISTByURL);
 
