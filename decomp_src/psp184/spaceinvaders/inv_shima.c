@@ -1192,7 +1192,274 @@ void classic_inv_demo_mojisub(void)
 
 INCLUDE_RODATA("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", D_0007C548);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_demo_mojisub2);
+extern int demoa, demob, democ;
+extern char D_0007C548[];
+extern char D_0007C3CC[], D_0007C3D0[], D_0007C3E4[], D_0007C3EC[], D_0007C3FC[];
+extern char D_0007C414[], D_0007C418[], D_0007C420[], D_0007C428[], D_0007C430[], D_0007C438[], D_0007C444[], D_0007C450[];
+extern char D_0007C45C[], D_0007C460[], D_0007C464[], D_0007C46C[], D_0007C474[], D_0007C47C[], D_0007C488[], D_0007C494[];
+extern char D_0007C4A0[], D_0007C4A4[], D_0007C4A8[], D_0007C4B0[], D_0007C4B8[], D_0007C4C0[], D_0007C4CC[], D_0007C4D8[];
+extern char D_0007C4E4[], D_0007C4E8[], D_0007C4EC[], D_0007C4F4[], D_0007C4FC[], D_0007C504[], D_0007C510[], D_0007C51C[];
+void classic_inv_demo_mojisub2(void)
+{
+	char buf[64];	/* STAND-IN: unused 64-byte local (orig frame 0x60) */
+
+	switch (demob) {
+	case 0:
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		if (demoa > 60) {
+			demoa = 0;
+			demob++;
+		} else if (demoa > 30)
+			ASC_SetString(D_0007C3D0, 0x24, 0xE0);
+		break;
+	case 1:
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		if (demoa > 15) {
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 2:
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		if (demoa > 15) {
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 3:
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		if (demoa > 15) {
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 4:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		if (demoa < 10)
+			ASC_SetString(D_0007C414, 0x50, 0x80);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C418, 0x50, 0x80);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C420, 0x50, 0x80);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C428, 0x50, 0x80);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C430, 0x50, 0x80);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C438, 0x50, 0x80);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C444, 0x50, 0x80);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C450, 0x50, 0x80);
+		else if (demoa < 55) {
+			ASC_SetString(D_0007C450, 0x50, 0x80);
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 5:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		if (demoa < 10)
+			ASC_SetString(D_0007C45C, 0x50, 0x90);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C460, 0x50, 0x90);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C464, 0x50, 0x90);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C46C, 0x50, 0x90);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C474, 0x50, 0x90);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C47C, 0x50, 0x90);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C488, 0x50, 0x90);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C494, 0x50, 0x90);
+		else if (demoa < 55) {
+			ASC_SetString(D_0007C494, 0x50, 0x90);
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 6:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		if (demoa < 10)
+			ASC_SetString(D_0007C4A0, 0x50, 0xA0);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C4A4, 0x50, 0xA0);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C4A8, 0x50, 0xA0);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C4B0, 0x50, 0xA0);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C4B8, 0x50, 0xA0);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C4C0, 0x50, 0xA0);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C4CC, 0x50, 0xA0);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C4D8, 0x50, 0xA0);
+		else if (demoa < 55) {
+			ASC_SetString(D_0007C4D8, 0x50, 0xA0);
+			demoa = 0;
+			demob++;
+		}
+		break;
+	case 7:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C3CC, 0x50, 0x80);
+		ASC_SetString(D_0007C3CC, 0x50, 0x90);
+		ASC_SetString(D_0007C3CC, 0x50, 0xA0);
+		ASC_SetString(D_0007C3CC, 0x50, 0xB0);
+		if (demoa < 10)
+			ASC_SetString(D_0007C4E4, 0x50, 0xB0);
+		else if (demoa < 15)
+			ASC_SetString(D_0007C4E8, 0x50, 0xB0);
+		else if (demoa < 20)
+			ASC_SetString(D_0007C4EC, 0x50, 0xB0);
+		else if (demoa < 25)
+			ASC_SetString(D_0007C4F4, 0x50, 0xB0);
+		else if (demoa < 30)
+			ASC_SetString(D_0007C4FC, 0x50, 0xB0);
+		else if (demoa < 35)
+			ASC_SetString(D_0007C504, 0x50, 0xB0);
+		else if (demoa < 40)
+			ASC_SetString(D_0007C510, 0x50, 0xB0);
+		else if (demoa < 45)
+			ASC_SetString(D_0007C51C, 0x50, 0xB0);
+		else if (demoa < 55) {
+			ASC_SetString(D_0007C51C, 0x50, 0xB0);
+			democ = 240;
+			demob++;
+			demoa = 0;
+		}
+		break;
+	case 8:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, 0x78, 0x37, 0x60, 0x30, 8, 8);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C450, 0x50, 0x80);
+		ASC_SetString(D_0007C494, 0x50, 0x90);
+		ASC_SetString(D_0007C4D8, 0x50, 0xA0);
+		ASC_SetString(D_0007C51C, 0x50, 0xB0);
+		spr_boxfill((int)ptexdis1[0]->buf, democ, 0x37, 8, 8, 0);
+		if (!(demoa & 1))
+			democ--;
+		if (democ & 1)
+			spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, democ, 0x37, 0, 0, 8, 8);
+		else
+			spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, democ, 0x37, 8, 0, 8, 8);
+		if (democ <= 120) {
+			democ = 120;
+			demob++;
+		}
+		break;
+	case 9:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C450, 0x50, 0x80);
+		ASC_SetString(D_0007C494, 0x50, 0x90);
+		ASC_SetString(D_0007C4D8, 0x50, 0xA0);
+		ASC_SetString(D_0007C51C, 0x50, 0xB0);
+		spr_boxfill((int)ptexdis1[0]->buf, democ, 0x37, 0x10, 8, 0);
+		if (!(demoa & 1))
+			democ++;
+		if (democ & 1)
+			spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, democ, 0x37, 0x60, 0x20, 0x10, 8);
+		else
+			spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, democ, 0x37, 0x60, 0x28, 0x10, 8);
+		if (democ >= 241) {
+			democ = 240;
+			demob++;
+		}
+		break;
+	case 10:
+		ASC_SetString(D_0007C548, 0x60, 0x38);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C450, 0x50, 0x80);
+		ASC_SetString(D_0007C494, 0x50, 0x90);
+		ASC_SetString(D_0007C4D8, 0x50, 0xA0);
+		ASC_SetString(D_0007C51C, 0x50, 0xB0);
+		spr_boxfill((int)ptexdis1[0]->buf, democ, 0x37, 0x10, 8, 0);
+		if (!(demoa & 1))
+			democ--;
+		if (democ & 1)
+			spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, democ, 0x37, 0x70, 0x20, 0x10, 8);
+		else
+			spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[0]->buf, democ, 0x37, 0x70, 0x28, 0x10, 8);
+		if (democ <= 120) {
+			democ = 120;
+			demob++;
+			demoa = 0;
+		}
+		break;
+	case 11:
+		if (demoa > 30) {
+			spr_boxfill((int)ptexdis1[0]->buf, democ, 0x77, 0x37, 0x10, 8);
+			spr_boxfill((int)ptexdis1[0]->buf, democ, 0x37, 0x10, 8, 0);
+			demob++;
+		}
+		break;
+	default:
+		ASC_SetString(D_0007C3E4, 0x60, 0x38);
+		ASC_SetString(D_0007C3EC, 0x38, 0x50);
+		ASC_SetString(D_0007C3FC, 0x20, 0x70);
+		ASC_SetString(D_0007C450, 0x50, 0x80);
+		ASC_SetString(D_0007C494, 0x50, 0x90);
+		ASC_SetString(D_0007C4D8, 0x50, 0xA0);
+		ASC_SetString(D_0007C51C, 0x50, 0xB0);
+		break;
+	}
+	demoa++;
+}
 
 void classic_inv_demo_mojisub(void);
 void classic_inv_demo_mojisub2(void);
