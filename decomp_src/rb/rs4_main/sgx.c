@@ -79,7 +79,26 @@ void sgxFree(void *p)
     if (p != NULL) ((SgxFreeFn)gSgxFreeFunc)(p);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgx", sgxNextToken);
+char *strchr(const char *, int);
+char *sgxNextToken(char *s, char *d, const char *delim, const char *space)
+{
+	char *out = d;
+	while (*s && strchr(space, *s)) s++;
+	while (*s && !strchr(delim, *s)) {
+		if (*s < 0) {
+			if (d) *d++ = *s;
+			s++;
+		}
+		if (d) *d++ = *s;
+		s++;
+	}
+	if (d) {
+		while (d != out && strchr(space, d[-1])) d--;
+		*d = 0;
+	}
+	if (*s) s += strchr(delim, *s) != 0;
+	return s;
+}
 
 char *sgxNextLine(char *s, char *buf)
 {
