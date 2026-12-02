@@ -21,9 +21,77 @@ int __sceSasGetEndFlag(SasCore *core)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/sc_sascore/nonmatchings/sc_sascore", __sceSasSetKeyOn);
+int __sceSasSetKeyOn(SasCore *core, unsigned int voice)
+{
+	unsigned int oldk1 = pspShiftK1();
+	int ret;
+	SasEnv *e;
+	s8 st;
 
-INCLUDE_ASM("tmp/asm/tony_libs/sc_sascore/nonmatchings/sc_sascore", __sceSasSetKeyOff);
+	if (CHECK_CORE(core)) {
+		pspSetK1(oldk1);
+		return 0x80000023;
+	}
+	ret = 0x80420010;
+	if (voice < 32) {
+		int r = sceKernelWaitSema(D_00001DD0, 1, 0);
+
+		if (r < 0) {
+			ret = r;
+		} else {
+			e = (SasEnv *)(voice * 56 + (int)core + 64);
+			st = e->state;
+			e->state = D_00001DA0[st + 2];
+			if (e->state == st)
+				r = 0x80420016;
+			{
+				/* STAND-IN: the semaphore id read into its own pseudo (otherwise loaded straight into a0,
+				 * which global-alloc then gives to e) */
+				int sema = D_00001DD0;
+
+				sceKernelSignalSema(sema, 1);
+			}
+			ret = r;
+		}
+	}
+	return pspRetK1(ret, oldk1);
+}
+
+int __sceSasSetKeyOff(SasCore *core, unsigned int voice)
+{
+	unsigned int oldk1 = pspShiftK1();
+	int ret;
+	SasEnv *e;
+	s8 st;
+
+	if (CHECK_CORE(core)) {
+		pspSetK1(oldk1);
+		return 0x80000023;
+	}
+	ret = 0x80420010;
+	if (voice < 32) {
+		int r = sceKernelWaitSema(D_00001DD0, 1, 0);
+
+		if (r < 0) {
+			ret = r;
+		} else {
+			e = (SasEnv *)(voice * 56 + (int)core + 64);
+			st = e->state;
+			e->state = D_00001DA8[st + 2];
+			if (e->state == st)
+				r = 0x80420016;
+			{
+				/* STAND-IN: the semaphore id read into its own pseudo (otherwise loaded straight into a0,
+				 * which global-alloc then gives to e) */
+				int sema = D_00001DD0;
+
+				sceKernelSignalSema(sema, 1);
+			}
+			ret = r;
+		}
+	}
+	return pspRetK1(ret, oldk1);
+}
 
 int __sceSasSetVolume(SasCore *core, unsigned int voice, int l, int r, int el, int er)
 {
