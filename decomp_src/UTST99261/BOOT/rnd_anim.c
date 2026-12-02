@@ -536,6 +536,177 @@ void *getAncestorLink(void *node) {
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/rnd_anim", D_00139028);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/rnd_anim", actLinkJumpInner);
+typedef struct { int type; int sid; int x08; int cmd; int x10; int x14; int x18; void *x1C; } RJSRUN;
+typedef struct { int obj; unsigned short *code; } RJSEV;
+typedef struct { int x0; int x4; int id; int x; int y; } RFRAG;
+typedef struct { u8 x0[0x14]; char *fragment; } RURL;
+typedef struct RBOX { struct RBOX *parent; int x4[3]; int x; int y; int x18[2]; int *geom; int x24[5]; s16 content; s16 html; } RBOX;
+int HST_getDomObject(void *h);
+int strncasecmp(const char *a, const char *b, unsigned int n);
+int strcasecmp(const char *a, const char *b);
+char *strchr(const char *s, int c);
+unsigned int strlen(const char *s);
+int HST_getSessionID(void *h);
+int Node_getJSObj(int node);
+int utf8ToUcs2(unsigned short *d, char *s, int n);
+int JSRun(RJSRUN *js);
+void *make_msg_LP7(int a, char *url);
+void *make_msg_LP8(int a, char *url, char *cur, char *target, int p6, int p7, int p8);
+void putLLIST(void *l, void *m);
+extern char REQUEST_LLIST[];
+char *HST_getBaseURI(void *h);
+char *HST_getCurURI(void *h);
+RURL *URL_new(char *s);
+char *URL_toAbsoluteURL(char *base, char *rel);
+void URL_free(RURL *u);
+void URL_setQuery(RURL *u, char *q);
+char *URL_toString(RURL *u);
+int URL_equals(RURL *a, RURL *b);
+int URL_checkFileStrage(RURL *u);
+int searchDestinationAnchor(int dom, char *name);
+void getViewPort(RBOX *b, int *x, int *y);
+void *findFocusInView(RBOX *b, int items, int focus, RBOX *t);
+void actSetFocusByFocusList(RBOX *b, void *f, int a);
+void *HST_getHeadHistoryNode(void);
+RFRAG *HST_getFragmentIDs(void *h, int a);
+int HST_createFragmentIDs(void *h);
+void HST_setFragmentIDs(void *h, int id, int x, int y, char *frag);
+char *HST_getDefaultTarget(void *h);
+char *HST_getTargetName(void *h);
+void *HST_getParentHistoryNode(void *h);
+int actLinkJumpInner(int lp, void *h, char *url, int a3, char *target, char *query, int p6, int p7, int p8) {
+    RJSRUN js;
+    int vx;
+    int vy;
+    RURL *nu;
+    RURL *bu;
+    int dom;
+    char *p;
+    char *base;
+    RJSEV *ev;
+    unsigned short *code;
+    int a;
+    RBOX *b;
+    RBOX *body;
+    void *hh;
+    RFRAG *f;
+    char *t;
+
+    dom = HST_getDomObject(h);
+    if (strncasecmp(url, "javascript:", 11) == 0) {
+        query = strchr(url, ':');
+        if (query[1] == '\0') {
+            return -1;
+        }
+        query++;
+        js.type = 4;
+        js.sid = HST_getSessionID(h);
+        js.x08 = 0;
+        js.cmd = 0x402;
+        js.x10 = 0;
+        js.x14 = 1;
+        ev = MEM_malloc(0, 8);
+        code = MEM_malloc(0, strlen(query) * 3 + 1);
+        ev->obj = Node_getJSObj(dom);
+        ev->code = code;
+        code[utf8ToUcs2(code, query, strlen(query))] = 0;
+        js.x18 = 8;
+        js.x1C = ev;
+        JSRun(&js);
+        return 0;
+    }
+    if (strncasecmp(url, "mailto:", 7) == 0 || strncasecmp(url, "proc:", 5) == 0
+        || strncasecmp(url, "fax:", 4) == 0 || strncasecmp(url, "tel:", 4) == 0) {
+        putLLIST(REQUEST_LLIST, make_msg_LP7(lp, url));
+        return 0;
+    }
+    base = HST_getBaseURI(h);
+    if (base == NULL) {
+        base = HST_getCurURI(h);
+    }
+    bu = URL_new(base);
+    if (bu == NULL) {
+        return -1;
+    }
+    base = URL_toAbsoluteURL(base, url);
+    if (base == NULL) {
+        URL_free(bu);
+        return -1;
+    }
+    nu = URL_new(base);
+    if (nu == NULL) {
+        URL_free(bu);
+        MEM_free(0, base);
+        return -1;
+    }
+    if (query != NULL) {
+        URL_setQuery(nu, query);
+        MEM_free(0, base);
+        base = URL_toString(nu);
+        if (base == NULL) {
+            URL_free(nu);
+            URL_free(bu);
+            return -1;
+        }
+    }
+    if (URL_equals(nu, bu) && nu->fragment != NULL && strlen(nu->fragment) >= 2 && query == NULL) {
+        a = searchDestinationAnchor(dom, nu->fragment + 1);
+        if (a != 0) {
+            while ((b = (RBOX *)Node_getBox(a)) == NULL) {
+                a = (int)Node_getParentNode((void *)a);
+            }
+            if (b->html == 0x45) {
+                while (b != NULL && b->content != 0x12) {
+                    b = b->parent;
+                }
+            }
+            if (b != NULL) {
+                body = (RBOX *)Node_getBox(dom);
+                getViewPort(body, &vx, &vy);
+                drawScroll((int)body, b->x - vx, b->y - vy);
+                actSetFocusByFocusList(body, findFocusInView(body, body->geom[0x68 / 4], body->geom[0x70 / 4], b), 1);
+                body = HST_getHeadHistoryNode();
+                if (body != NULL) {
+                    f = HST_getFragmentIDs(body, 0);
+                    f->x = vx;
+                    f->y = vy;
+                    f->id = M2C_FIELD(h, int *, 0x48);
+                    if (HST_createFragmentIDs(body) == 0) {
+                        HST_setFragmentIDs(body, M2C_FIELD(h, int *, 0x48), b->x, b->y, nu->fragment);
+                    }
+                }
+            }
+        }
+        MEM_free(0, base);
+        URL_free(bu);
+        URL_free(nu);
+        return 0;
+    }
+    if (URL_checkFileStrage(bu) == (a = 1) && URL_checkFileStrage(nu) != a) { /* STAND-IN: as checkFileStrage (parser.c): 1 kept in a callee-saved reg */
+        return 0;
+    }
+    url = target;
+    if (url == NULL) {
+        url = HST_getDefaultTarget(h);
+    }
+    if (url != NULL && strcasecmp(url, "_self") != 0) {
+        if (strcasecmp(url, "_parent") == 0) {
+            hh = HST_getParentHistoryNode(h);
+            url = NULL;
+            if (hh != NULL) {
+                url = HST_getTargetName(hh);
+            }
+        } else if (strcasecmp(url, "_top") == 0 || strcasecmp(url, "_blank") == 0) {
+            url = NULL;
+        }
+    } else {
+        url = HST_getTargetName(h);
+    }
+    putLLIST(REQUEST_LLIST, make_msg_LP8(lp, base, HST_getCurURI(h), url, p6, p7, p8));
+    MEM_free(0, base);
+    URL_free(nu);
+    URL_free(bu);
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/rnd_anim", actLinkJump);
