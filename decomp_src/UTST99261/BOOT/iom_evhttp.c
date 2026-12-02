@@ -47,10 +47,10 @@ int iom_sendRequestComplete(void *msg);
 int iom_translateMsg(void *msg);
 int iom_sendReceiveStatus(void *a, int b, int c, int d);
 int iom_saveFilesave(void *a, int b, void *ctx, LFILE *src, int half);
-typedef struct { void *f; int pos; int size; } MFPOS;
-typedef struct { int state; int x4; int h; int id; int x10; void *msg; MFPOS mf; int x24[3]; unsigned int t; } HTTPCTX;
+typedef struct { void *f; int pos; int size; int expires; int lastmod; int isText; } MFPOS;
+typedef struct { int state; int x4; int h; int id; int x10; void *msg; MFPOS mf; unsigned int t; } HTTPCTX;
 typedef struct { u8 x0[0x40]; int written; } FSAVE;
-typedef struct { int x0[3]; int type; int x10[4]; FSAVE *fs; } HMSG;
+typedef struct { int x0; int x4; int x8; int type; int x10[4]; FSAVE *fs; } HMSG;
 typedef struct { int tv_sec; int tv_nsec; } TSPEC;
 int http_getresponsebody(int h, void *buf, int len);
 int http_shutdown(int h, int how);
@@ -64,6 +64,30 @@ int UTL_mfilesize(void *f);
 int UTL_mfilepos(void *f);
 int OS_clock_gettime(int clk, TSPEC *ts);
 int iom_httpToLocalError(int e);
+typedef struct { char *start; char *end; } STRWORD;
+STRWORD UTL_strword(char *s, char *delim, char *stop);
+int http_state(int h);
+int http_getresponsestatus(int h, int a);
+char *http_getresponseheader(int h, char *name, int i);
+char *http_getresponseallheader(int h);
+char *http_getresponseheader_ContentLength(int h);
+char *http_getresponseheader_LastModified(int h);
+char *http_getresponseheader_Expires(int h);
+char *http_getresponseheader_Pragma(int h);
+char *http_getresponseheader_CacheControl(int h);
+char *http_getresponseheader_ContentType(int h);
+int iom_str2time(char *s);
+int CLIB_time(int *t);
+int atoi(const char *s);
+int iom_location(void *m, void *ctx, char *loc);
+int iom_createFilesave(FSAVE *fs);
+void *UTL_mfilecreate(int size);
+extern char htlib_cstrLOCATION[];
+extern char D_0013F2E4[];
+extern char D_0013F2E8[];
+extern char D_0013F2F0[];
+extern char D_0013F2F4[];
+extern char D_0013F2F8[];
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F290);
 
 int iom_evHttpCtx(void *msg) {
@@ -178,7 +202,213 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F2C0);
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", iom_setupStateHttpCtx);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", iom_connectingStateHttpCtx);
+int iom_connectingStateHttpCtx(int msg, HTTPCTX *ctx) {
+    STRWORD w;
+    HMSG *m;
+    MFPOS *mf;
+    int st;
+    int r;
+    int n;
+    char *loc;
+    char *hdr;
+    char *p;
+    static const char nocache[] = "no-cache"; /* arrays, not literals: strlen() is not folded in the original */
+    static const char nostore[] = "no-store";
+    static const char maxage[] = "max-age";
+
+    m = ctx->msg;
+    mf = &ctx->mf;
+    st = http_state(ctx->h);
+    if (st == 1) {
+        iom_sendMsg(msg, iom.mq);
+        return 0;
+    }
+    if (st < 0) {
+        r = iom_httpToLocalError(st);
+        if (r < 0) {
+            http_shutdown(ctx->h, 2);
+            iom_sendRequestFailed(m, r);
+            ctx->state = 6;
+            iom_sendMsg(msg, iom.mq);
+            return 0;
+        }
+    }
+    if (st == 2 || st == 3) {
+        ctx->id = http_getresponsestatus(ctx->h, 0);
+        if (ctx->id >= 200) {
+            if (ctx->id >= 300 && ctx->id < 400) {
+                loc = http_getresponseheader(ctx->h, htlib_cstrLOCATION, 0);
+                if (loc != NULL) {
+                    if (iom.x100 != 0) {
+                        iom_sendMsg(msg, iom.mq);
+                        return 0;
+                    }
+                    iom_setCookie2(ctx);
+                    r = iom_location(m, ctx, loc);
+                    if (r < 0) {
+                        iom_sendRequestFailed(m, r);
+                        ctx->state = 6;
+                    }
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+            }
+            if (ctx->id == 304 && mf->f != NULL) {
+                http_shutdown(ctx->h, 2);
+                if (iom_translateMsg(m) == 0xF) {
+                    r = iom_saveFilesave(m, 200, (char *)m->fs + 0x28, (LFILE *)mf, 0);
+                    if (r < 0) {
+                        iom_sendRequestFailed(m, r);
+                        ctx->state = 6;
+                        iom_sendMsg(msg, iom.mq);
+                        return 0;
+                    }
+                    iom_sendRequestComplete(m);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+                if (iom_translateMsg(m) == 5) {
+                    r = iom_sendContent(m, 200, mf->f, mf->pos);
+                    if (r < 0) {
+                        iom_sendRequestFailed(m, r);
+                        ctx->state = 6;
+                        iom_sendMsg(msg, iom.mq);
+                        return 0;
+                    }
+                    iom_sendRequestComplete(m);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+                iom_sendReceiveStatus(m, 200, 0, mf->size);
+                if (mf->isText != 0 && m->x4 == 2 && (iom_translateMsg(m) == 3 || iom_translateMsg(m) == 4)) {
+                    m->type = 0;
+                }
+                if (m->type == 1) {
+                    r = iom_sendContent(m, 200, mf->f, mf->pos);
+                    if (r < 0) {
+                        iom_sendRequestFailed(m, r);
+                        ctx->state = 6;
+                        iom_sendMsg(msg, iom.mq);
+                        return 0;
+                    }
+                    r = iom_sendContent(m, 200, mf->f, mf->size);
+                } else {
+                    r = iom_sendContent(m, 200, mf->f, mf->pos + mf->size);
+                }
+                if (r < 0) {
+                    iom_sendRequestFailed(m, r);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+                iom_sendReceiveStatus(m, 200, mf->size, mf->size);
+            complete:
+                iom_sendRequestComplete(m);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                return 0;
+            }
+            mf->f = (void *)UTL_mfiledelete((int)mf->f);
+            mf->f = UTL_mfilecreate(0x100);
+            if (mf->f == NULL || (p = http_getresponseallheader(ctx->h)) == NULL) {
+                iom_sendRequestFailed(m, -0x12D);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                return 0;
+            }
+            hdr = p;
+            mf->pos = strlen(p);
+            if (http_getresponseheader_ContentLength(ctx->h) != NULL) {
+                mf->size = atoi(http_getresponseheader_ContentLength(ctx->h));
+            } else {
+                mf->size = 0;
+            }
+            mf->lastmod = iom_str2time(http_getresponseheader_LastModified(ctx->h));
+            mf->expires = iom_str2time(http_getresponseheader_Expires(ctx->h));
+            p = http_getresponseheader_Pragma(ctx->h);
+            if (p != NULL) {
+                w = UTL_strword(p, D_0013F2E4, D_0013F2E8);
+                n = w.end - w.start;
+                if (n > 0 && n == strlen(nocache) && strncasecmp(w.start, nocache, n) == 0) {
+                    mf->expires = 0;
+                }
+            }
+            p = http_getresponseheader_CacheControl(ctx->h);
+            if (p != NULL) {
+                w = UTL_strword(p, D_0013F2E4, D_0013F2E8);
+                n = w.end - w.start;
+                if (n > 0) {
+                    if (n == strlen(nocache) && strncasecmp(w.start, nocache, n) == 0) {
+                        mf->expires = 0;
+                    } else if (n == strlen(nostore) && strncasecmp(w.start, nostore, n) == 0) {
+                        mf->expires = 0;
+                    } else if (n == strlen(maxage) && strncasecmp(w.start, maxage, n) == 0) {
+                        w = UTL_strword(w.end, D_0013F2F0, D_0013F2F4);
+                        mf->expires = CLIB_time(0) + atoi(w.start);
+                    }
+                }
+            }
+            if (mf->pos != UTL_mfilewrite(mf->f, hdr, mf->pos)) {
+                iom_sendRequestFailed(m, -0x12D);
+                ctx->state = 6;
+                iom_sendMsg(msg, iom.mq);
+                return 0;
+            }
+            if (iom_translateMsg(m) == 5) {
+                http_shutdown(ctx->h, 0);
+                r = iom_sendContent(m, ctx->id, mf->f, mf->pos);
+                if (r < 0) {
+                    iom_sendRequestFailed(m, r);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+                goto complete;
+            }
+            if (http_getresponseheader_ContentType(ctx->h) != NULL
+                && strncasecmp(http_getresponseheader_ContentType(ctx->h), D_0013F2F8, 10) == 0) {
+                mf->isText = 1;
+            }
+            if (mf->isText != 0 && m->x4 == 2 && (iom_translateMsg(m) == 3 || iom_translateMsg(m) == 4)) {
+                m->type = 0;
+            }
+            iom_sendReceiveStatus(m, ctx->id, 0, mf->size);
+            if (m->type == 1 && (iom_translateMsg(m) == 3 || iom_translateMsg(m) == 4)) {
+                r = iom_sendContent(m, ctx->id, mf->f, mf->pos);
+                if (r < 0) {
+                    iom_sendRequestFailed(m, r);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+            }
+            ctx->state = 4;
+            if (iom_translateMsg(m) == 0xF) {
+                r = iom_createFilesave(m->fs);
+                if (r < 0) {
+                    iom_sendRequestFailed(m, r);
+                    ctx->state = 6;
+                    iom_sendMsg(msg, iom.mq);
+                    return 0;
+                }
+            }
+            {
+                TSPEC ts;
+                OS_clock_gettime(0, &ts);
+                ctx->t = ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+            }
+            iom_sendMsg(msg, iom.mq);
+            return 0;
+        }
+    }
+    http_shutdown(ctx->h, 2);
+    iom_sendRequestFailed(m, -0x135);
+    ctx->state = 6;
+    iom_sendMsg(msg, iom.mq);
+    return 0;
+}
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F2E4);
 
