@@ -51,7 +51,20 @@ void Extrapolation(float *o0, float *o1, float x, float x0, float x1, float y, f
 }
 const float D_001094B0 = 1.0f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", I3dViewWindow__Modify);
+void I3dViewWindow__Modify(float *w)
+{
+	float min = 0.5f;
+	if (w[3] < w[2] + min) {
+		float c = (w[2] + w[3]) * 0.5f;
+		w[2] = c - min * 0.5f;
+		w[3] = c + min * 0.5f;
+	}
+	if (w[5] < w[4] + min) {
+		float c = (w[4] + w[5]) * 0.5f;
+		w[4] = c - min * 0.5f;
+		w[5] = c + min * 0.5f;
+	}
+}
 
 extern const float D_001094B8;
 extern const float D_001094BC;
