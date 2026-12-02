@@ -25,7 +25,7 @@ def section_name(data, shoff, shentsize, shstrndx, sh):
     return data[strtab_off + name_off:end].decode()
 
 
-def fix(path, text_align=None, data_align=None):
+def fix(path, text_align=None, data_align=None, keep_merge=False):
     data = bytearray(open(path, "rb").read())
     flags, = struct.unpack_from("<I", data, 0x24)
     if flags & EF_MIPS_MACH == OLD_ALLEGREX_MACH:
@@ -40,7 +40,7 @@ def fix(path, text_align=None, data_align=None):
             struct.pack_into("<I", data, sh + 0x20, text_align)
         if data_align and name in (".data", ".bss", ".rodata"):
             struct.pack_into("<I", data, sh + 0x20, data_align)
-        if name.startswith(".rodata.cst"):
+        if name.startswith(".rodata.cst") and not keep_merge:
             # keep each object's constants with it: modern ld would merge
             # SHF_MERGE constants of all objects into the first one
             sh_flags, = struct.unpack_from("<I", data, sh + 8)
@@ -81,6 +81,9 @@ if __name__ == "__main__":
     ap.add_argument("objects", nargs="+")
     ap.add_argument("--text-align", type=int)
     ap.add_argument("--data-align", type=int, help="also set .data/.bss/.rodata alignment (asm objects)")
+    ap.add_argument("--keep-merge", action="store_true",
+                    help="keep .rodata.cst* mergeable: ld drops the object's duplicate constants "
+                         "(unit marker /* ldmerge */)")
     args = ap.parse_args()
     for p in args.objects:
-        fix(p, args.text_align, args.data_align)
+        fix(p, args.text_align, args.data_align, args.keep_merge)

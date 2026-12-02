@@ -91,7 +91,9 @@ with `-fmerge-constants` (its floats all before its strings) has two pools:
 a `cst4 LO-HI UNIT` (or `cst8`) line puts the asm functions' and
 INCLUDE_RODATA data from LO to HI in `.rodata.cst4` (`.rodata.cst8`), where
 cc1 puts the C code's constants, and pairs each pool with the functions
-separately (each function gets its constants and its strings/jump tables).
+separately (each function gets its constants and its strings/jump tables). A unit
+marked `/* ldmerge */` keeps its `.rodata.cst*` mergeable, so ld drops
+its duplicate constants as the linker of bleach's modules did.
 Data no code references (a static local of an asm function) goes with a
 function by `function_owner:FUNC` in its symbol_addrs line (with `nosplit`,
 so `gen_config --force` keeps it). A data label marked `size:0xN nosplit` in
