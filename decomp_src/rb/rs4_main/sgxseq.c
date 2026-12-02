@@ -829,7 +829,31 @@ void UnitMidiStrProc(void *a, char *u, int dec)
     if (*(int *)(u + 0x48) > 0) *(int *)(u + 0x48) -= dec;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", SlotUnitProc_84650);
+typedef struct { unsigned char lo:4, hi:4; } Nib_;
+int sgxPortGetStatus(int id);
+extern const float D_0010ACF8;
+void SlotUnitProc_84650(char *p, int t)
+{
+	char *s = *(char **)(p + 0x10);
+	char *u, *n;
+	for (u = SeqListFirst(p + 0x14); u != NULL; u = n) {
+		int st;
+		n = SeqListNext(u);
+		*(int *)(u + 0x48) -= (int)(*(float *)(*(char **)(p + 0x10) + 0xF8) * D_0010ACF8);
+		u[0x80] = ((Nib_ *)(s + 0xE0))->hi << 4;
+		u[0x81] = ((Nib_ *)(s + 0xE1))->hi << 4;
+		u[0x82] = ((Nib_ *)(s + 0xE0))->lo;
+		u[0x83] = ((Nib_ *)(s + 0xE1))->lo;
+		u[0x84] = s[0xE2];
+		u[0x85] = s[0xE3];
+		(*(void (**)(char *, char *, int))(u + 0x24))(p, u, t);
+		st = sgxPortGetStatus(*(short *)(u + 0x1A));
+		if (st & 0x40) *(int *)(p + 0xC) |= 0x40;
+		if (u[0x51] != 0 && !(st & 2)) UnitFree_81D64(u);
+	}
+}
+
+const float D_0010ACF8 = 1000000.0f;
 
 void SlotUnitProc_84650(char *p, int t);
 extern const float D_0010ACFC;

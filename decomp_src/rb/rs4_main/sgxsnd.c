@@ -150,7 +150,40 @@ void sgxSndTerm(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxsnd", SlotUpdateVolume);
+static inline void SndAttrSet_(short *a, int idx, int v)
+{
+	int t0, t1;
+	if (!((a[1] >> idx) & 1) || a[idx] != v) {
+		a[idx] = v;
+		t0 = a[0];
+		a[0] = t0 | (1 << idx);
+		t1 = a[1];
+		a[1] = t1 | (1 << idx);
+	}
+}
+void SlotUpdateVolume(void *p, int safe)
+{
+	char *s = p;
+	SndWorkI_ *w = (SndWorkI_ *)&gWork_11FC84;
+	int l, r, cat, t;
+	l = *(short *)(s + 0x20);
+	r = *(short *)(s + 0x22);
+	l = (l * w->mv0) >> 12;
+	r = (r * w->mv1) >> 12;
+	cat = *(short *)(s + 0x1C);
+	l = (l * w->catvol[cat].vol) >> 12;
+	r = (r * w->catvol[cat].vol2) >> 12;
+	t = (*(short *)(s + 0x26) * *(short *)(s + 0x24)) >> 7;
+	l = (l * t) >> 12;
+	r = (r * t) >> 12;
+	if (safe) {
+		sgxAttrSetValueSafe(s + 0x38, 2, l);
+		sgxAttrSetValueSafe(s + 0x38, 3, r);
+	} else {
+		SndAttrSet_((short *)(s + 0x52), 2, l);
+		SndAttrSet_((short *)(s + 0x52), 3, r);
+	}
+}
 
 typedef struct SndNode { struct SndNode *prev, *next; } SndNode;
 typedef struct { void *a; void (*term)(void *); int pad[4]; void (*stop)(void *, int); } SndCb;
@@ -1066,7 +1099,32 @@ int sgxSndGetSyncSignalCount(int id)
     return M2C_FIELD(s, int *, 0xE8);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxsnd", sgxSndCheckMarkerLoop);
+typedef struct { int a; int pos; int c; } SndMarker_;
+int sgxSndCheckMarkerLoop(int snd, char *info, SndMarker_ *mk, int nmk, int pos, int len, unsigned int *flag)
+{
+	int lbeg = *(int *)(info + 0x24);
+	int lend = *(int *)(info + 0x28);
+	int done = 0;
+	int n, end, i;
+	while (done < len) {
+		n = len - done;
+		if (lend >= 0)
+			n = n < lend - pos ? n : lend - pos;
+		if (n > 0) {
+			for (i = 0; i < nmk; i++) {
+				if (mk[i].pos >= pos && mk[i].pos < pos + n)
+					sgxSndDoMarkerCallback(snd, i);
+			}
+		}
+		pos += n;
+		if (lend >= 0 && pos >= lend) {
+			pos = lbeg;
+			if (flag) *flag |= 0x100;
+		}
+		done += n;
+	}
+	return pos;
+}
 
 typedef struct { char pad[0x2C]; int mv0, mv1; } SndWorkMV;
 void sgxSndSetMasterVolume(int a, int b)
