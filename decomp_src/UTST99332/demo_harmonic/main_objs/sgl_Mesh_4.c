@@ -860,7 +860,31 @@ void sgl::Mesh::reverseVerticesNormals()
         *it = ToNormal(-*it);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh14calcPrimitivesERKNS_10MeshParamsE);
+extern const char pf_calcPrimitives[] __asm__("_ZZN3sgl4Mesh14calcPrimitivesERKNS_10MeshParamsEE19__PRETTY_FUNCTION__");
+inline sgl::Stripper::Stripper(Mesh &m, int max_length, bool b, int, int) : _mesh(m), _max_length(max_length), _f18(b)
+{
+}
+void sgl::Mesh::calcPrimitives(const MeshParams &params)
+{
+    if (params.get(ParamsBool(16))) {
+        FINISH_ASSERT(_finish, D_0016C23C, pf_calcPrimitives, 1445);
+        if (_edges.empty())
+            calcEdges(15);
+        if (_tnormals.empty())
+            calcHardNormals(_tnormals);
+        int max_length = params.get(ParamsInt(1));
+        bool b = params.get(ParamsBool(17));
+        int x = params.get(ParamsInt(3));
+        int y = params.get(ParamsInt(2));
+        Stripper s(*this, max_length, b, x, y);
+        s.run();
+    } else {
+        _prims.clear();
+        for (std::vector<Triangle>::const_iterator t = _triangles.begin(); t != _triangles.end(); ++t)
+            for (int j = 0; j != 3; j++)
+                _prims.tri().push_back((*t)[j]);
+    }
+}
 
 extern "C" {
 void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_B3EAC");

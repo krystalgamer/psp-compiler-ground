@@ -528,6 +528,7 @@ public:
     void sync_positions_with_vertices();
     void calc_initial_edges();
     void calcEdges(unsigned int);
+    void calcPrimitives(const MeshParams &);
     void calcNormals(float);
     size_t removeFlatTriangles(float);
     void removeUnusedEdges();
@@ -555,6 +556,7 @@ public:
         int _untagged;              /* 0x18 */
         int _heap_id;               /* 0x1C */
     };
+    Stripper(Mesh &, int, bool, int, int);
     void adjacent_check(const char *);
     void run();
     void build_path(int, int, const int *);
