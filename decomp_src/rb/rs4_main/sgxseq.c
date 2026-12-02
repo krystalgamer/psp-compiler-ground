@@ -455,19 +455,10 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010AA94);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010AAB8);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010AACC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010ACCC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010ACE8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010ACEC);
-
 extern const float D_0010ACF0;
 void SesqWait(char *s, int x) {
     *(int *)(s + 0x48) += SesqCalcTime(s, x, D_0010ACF0);
 }
-const float D_0010ACF0 = 1.0f;
 
 int SesqJump(char *u, int n, int v)
 {
@@ -727,7 +718,114 @@ void MidiCMNoteOnOff(void *u, char *s, int ch, int on) {
     sgxPortCommand(*(short *)(s + 0x1A), (int)cmd);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", MidiCMCtrlChg);
+typedef struct { char pad[0x50]; unsigned char st; char p51; unsigned short h52; unsigned short h54; char p56[2]; unsigned char cc[16]; } SeqUC_;
+void LoopBegProc(char *s, int n);
+int MidiCMCtrlChg(char *u, int ch)
+{
+	int c[12];
+	int no = (*(SeqReadFn *)(u + 0x30))(u);
+	int v = (*(SeqReadFn *)(u + 0x30))(u);
+	if (no >= (signed char)u[0x84] && no <= (signed char)u[0x85])
+		sgxSndDoMarkerCallback(*(int *)(*(char **)(*(char **)(u + 0x10) + 0x10) + 8), ((ch | 0xB0) << 16) | (no << 8) | v);
+	switch (no) {
+	case 0:
+		c[0] = 0xB;
+		c[1] = ch;
+		c[2] = 0;
+		c[3] = v;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 6:
+		((SeqUC_ *)u)->cc[ch] = v;
+		break;
+	case 7:
+		c[0] = 0xB;
+		c[1] = ch;
+		c[2] = 2;
+		c[3] = v;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 10:
+		c[0] = 0xB;
+		c[1] = ch;
+		c[2] = 4;
+		c[3] = v;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 11:
+		c[0] = 0xB;
+		c[1] = ch;
+		c[2] = 3;
+		c[3] = v;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 64:
+		if (v >= 0x40) {
+			*(unsigned short *)(u + 0x54) |= 1 << ch;
+		} else {
+			if ((*(unsigned short *)(u + 0x54) >> ch) & 1) {
+				c[0] = 5;
+				c[1] = ch;
+				c[2] = 0;
+				sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+			}
+			*(unsigned short *)(u + 0x54) &= ~(1 << ch);
+		}
+		break;
+	case 96:
+		((SeqUC_ *)u)->cc[ch]++;
+		break;
+	case 97:
+		((SeqUC_ *)u)->cc[ch]--;
+		break;
+	case 99:
+		switch (v) {
+		case 20:
+			LoopBegProc(u, ((SeqUC_ *)u)->cc[ch]);
+			break;
+		case 30:
+			if (LoopEndProc(u) == 0) return 0;
+			break;
+		case 22:
+			sgxSndDoMarkerCallback(*(int *)(*(char **)(*(char **)(u + 0x10) + 0x10) + 8), ((SeqUC_ *)u)->cc[ch]);
+			break;
+		}
+		break;
+	case 120:
+		c[0] = 8;
+		c[1] = ch;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 121:
+		c[0] = 0xC;
+		c[1] = ch;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 123:
+		c[0] = 5;
+		c[1] = ch;
+		c[2] = 0;
+		sgxPortCommand(*(short *)(u + 0x1A), (int)c);
+		break;
+	case 126:
+		*(unsigned short *)(u + 0x52) |= 1 << ch;
+		break;
+	case 127:
+		*(unsigned short *)(u + 0x52) &= ~(1 << ch);
+		break;
+	}
+	return 1;
+}
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010ACCC);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010ACE8);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", D_0010ACEC);
+
+const float D_0010ACF0 = 1.0f;
+/* STAND-IN: SesqCtrl's own 0.001f (SesqCtrl is still asm), placed after MidiCMCtrlChg's jump table */
+const float D_0010ACF4_ __asm__("D_0010ACF4") = 0.001f;
 
 void MidiCMProgChg(char *s, int ch) {
     int cmd[12];
