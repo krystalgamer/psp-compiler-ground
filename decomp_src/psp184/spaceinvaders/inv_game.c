@@ -1706,7 +1706,43 @@ void zako_end_anime(ENEMY *e, int vis)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", zako_disp);
+void zako_disp(void)
+{
+	int i, j, k;
+
+	gmain.zwrap = 0;
+	gmain.zclip[1] = gmain.zclip[0] = (&gmain.cam)->f4c;
+	while (gmain.zclip[0] <= 0)
+		gmain.zclip[0] += gmain.f10bc - 0.0f;
+	while (gmain.zclip[0] >= gmain.f10bc)
+		gmain.zclip[0] -= gmain.f10bc - 0.0f;
+	while (gmain.zclip[1] <= 0)
+		gmain.zclip[1] += gmain.f10bc - 0.0f;
+	while (gmain.zclip[1] >= gmain.f10bc)
+		gmain.zclip[1] -= gmain.f10bc - 0.0f;
+	if (gmain.zclip[0] < gmain.f10bc - 35.0f && 35 < gmain.zclip[0]) {
+		gmain.zclip[0] -= 35;
+		gmain.zclip[1] += 35;
+	} else {
+		gmain.zwrap = 1;
+		if (gmain.f10bc - 35.0f <= gmain.zclip[0]) {
+			gmain.zclip[0] -= 35;
+			gmain.zclip[1] += 35.0f - gmain.f10bc;
+		} else {
+			gmain.zclip[1] += 35;
+			gmain.zclip[0] -= 35.0f - gmain.f10bc;
+		}
+	}
+	for (i = 0; i < 4; i++) {
+		gmain.zcnt[i] = 0;
+		for (j = 0; j < 11; j++) {
+			int *row = gmain.zako_gmo[i][j];
+			for (k = 0; k < 3; k++)
+				if (row[k] >= 0)
+					((GMO_T *)gmo)[row[k]].f4 = 0;
+		}
+	}
+}
 
 typedef struct { int f0, f4; u8 _p8[0x20 - 8]; L2V3 pos; L2V3 rot; u8 _p38[0x68 - 0x38]; } ZDO_GMO;
 extern unsigned char zako_type_color[][4];
