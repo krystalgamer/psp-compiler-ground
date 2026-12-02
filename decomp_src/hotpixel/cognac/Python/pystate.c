@@ -1,14 +1,9 @@
 /* Python/pystate.c: Python 2.4.1's Python/pystate.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -230,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1304,7 +1306,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1843,7 +1845,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1907,7 +1909,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1918,9 +1920,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1965,11 +1967,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1984,13 +1986,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2009,10 +2011,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -2976,7 +2978,6 @@ void PyInterpreterState_Delete(PyInterpreterState *);
 
 PyThreadState * PyThreadState_New(PyInterpreterState *);
 void PyThreadState_Clear(PyThreadState *);
-
 void PyThreadState_Delete(PyThreadState *);
 
 
@@ -3552,9 +3553,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 static PyInterpreterState *interp_head__data __attribute__((section(".discard.data"), used)) = ((void *)0);
 extern PyInterpreterState *interp_head;
@@ -3694,9 +3695,33 @@ PyThreadState_New(PyInterpreterState *interp)
 
         return tstate;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", PyThreadState_Clear);
 
 
+void
+PyThreadState_Clear(PyThreadState *tstate)
+{
+        if (Py_VerboseFlag && tstate->frame != ((void *)0))
+                fprintf(((__getreent())->_stderr),
+                  "PyThreadState_Clear: warning: thread still has a frame\n");
+
+        { PyObject *tmp = (PyObject *)(tstate->frame); (tstate->frame) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+
+        { PyObject *tmp = (PyObject *)(tstate->dict); (tstate->dict) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+        { PyObject *tmp = (PyObject *)(tstate->async_exc); (tstate->async_exc) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+
+        { PyObject *tmp = (PyObject *)(tstate->curexc_type); (tstate->curexc_type) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+        { PyObject *tmp = (PyObject *)(tstate->curexc_value); (tstate->curexc_value) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+        { PyObject *tmp = (PyObject *)(tstate->curexc_traceback); (tstate->curexc_traceback) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+
+        { PyObject *tmp = (PyObject *)(tstate->exc_type); (tstate->exc_type) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+        { PyObject *tmp = (PyObject *)(tstate->exc_value); (tstate->exc_value) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+        { PyObject *tmp = (PyObject *)(tstate->exc_traceback); (tstate->exc_traceback) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+
+        tstate->c_profilefunc = ((void *)0);
+        tstate->c_tracefunc = ((void *)0);
+        { PyObject *tmp = (PyObject *)(tstate->c_profileobj); (tstate->c_profileobj) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+        { PyObject *tmp = (PyObject *)(tstate->c_traceobj); (tstate->c_traceobj) = ((void *)0); if ((tmp) == ((void *)0)) ; else if ( --(tmp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(tmp))))->tp_dealloc)((PyObject *)((PyObject *)(tmp)))); };
+}
 
 
 
@@ -3814,11 +3839,6 @@ PyThreadState_Next(PyThreadState *tstate) {
         return tstate->next;
 }
 
-void Python_pystate__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_pystate__keep(void)
-{
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -3826,11 +3846,12 @@ static void hotpixel_asm_names(void)
 {
     __asm__(".globl threadstate_getframe\n"
             ".globl zapthreads\n"
-            ".globl D_002F89C4\nD_002F89C4 = $LC4\n"
-            ".globl D_002F89F0\nD_002F89F0 = $LC5\n"
-            ".globl D_002F8A20\nD_002F8A20 = $LC1\n"
-            ".globl D_002F8A44\nD_002F8A44 = $LC2\n"
-            ".globl D_002F8A68\nD_002F8A68 = $LC3\n"
-            ".globl D_002F8A90\nD_002F8A90 = $LC0\n"
-            ".globl D_002F8AC0\nD_002F8AC0 = $LC6\n");
+            ".globl D_002F898C\nD_002F898C = $LC0\n"
+            ".globl D_002F89C4\nD_002F89C4 = $LC5\n"
+            ".globl D_002F89F0\nD_002F89F0 = $LC6\n"
+            ".globl D_002F8A20\nD_002F8A20 = $LC2\n"
+            ".globl D_002F8A44\nD_002F8A44 = $LC3\n"
+            ".globl D_002F8A68\nD_002F8A68 = $LC4\n"
+            ".globl D_002F8A90\nD_002F8A90 = $LC1\n"
+            ".globl D_002F8AC0\nD_002F8AC0 = $LC7\n");
 }

@@ -1,13 +1,23 @@
 /* Modules/arraymodule.c: Python 2.4.1's Modules/arraymodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
 
 __asm__(".include \"include/labels.inc\"\n");
+/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
+   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
+   labels go to a discarded section */
+__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
+#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
+/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
+#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
+#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
+#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
+#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
 #define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
@@ -230,6 +240,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1304,7 +1321,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1843,7 +1860,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1907,7 +1924,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1918,9 +1935,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1965,11 +1982,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1984,13 +2001,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2009,10 +2026,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3551,9 +3568,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 struct memberlist {
 
@@ -3890,23 +3907,12 @@ LL_setitem(arrayobject *ap, int i, PyObject *v)
                 ((unsigned long *)ap->ob_item)[i] = x;
         return 0;
 }
-static PyObject *
-f_getitem(arrayobject *ap, int i);
-static PyObject *
-f_getitem__c(arrayobject *ap, int i) __attribute__((section(".discard.text")));
-static void f_getitem__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-f_getitem__c(arrayobject *ap, int i)
+f_getitem(arrayobject *ap, int i)
 {
-        return PyFloat_FromDouble((double) ((float *)ap->ob_item)[i]);
+        return PyFloat_FromDouble((float) ((float *)ap->ob_item)[i]);
 }
-static void f_getitem__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", f_getitem);
-}
-
 
 static int
 f_setitem(arrayobject *ap, int i, PyObject *v)
@@ -3918,32 +3924,23 @@ f_setitem(arrayobject *ap, int i, PyObject *v)
                      ((float *)ap->ob_item)[i] = x;
         return 0;
 }
-static PyObject *
-d_getitem(arrayobject *ap, int i);
-static PyObject *
-d_getitem__c(arrayobject *ap, int i) __attribute__((section(".discard.text")));
-static void d_getitem__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-d_getitem__c(arrayobject *ap, int i)
+d_getitem(arrayobject *ap, int i)
 {
-        return PyFloat_FromDouble(((double *)ap->ob_item)[i]);
-}
-static void d_getitem__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", d_getitem);
+        return PyFloat_FromDouble(((float *)ap->ob_item)[i]);
 }
 
 static int
-d_setitem(arrayobject *ap, int i, PyObject *v);
-static void d_setitem__asm(void) __attribute__((section(".discard.asm")));
-
-static void d_setitem__asm(void)
+d_setitem(arrayobject *ap, int i, PyObject *v)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", d_setitem);
+        float x;
+        if (!PyArg_Parse(v, "d;array item must be float", &x))
+                return -1;
+        if (i >= 0)
+                     ((float *)ap->ob_item)[i] = x;
+        return 0;
 }
-
 
 
 static struct arraydescr descriptors__data[] __attribute__((section(".discard.data"), used)) = {
@@ -3960,7 +3957,7 @@ static struct arraydescr descriptors__data[] __attribute__((section(".discard.da
         {'l', sizeof(long), l_getitem, l_setitem},
         {'L', sizeof(long), LL_getitem, LL_setitem},
         {'f', sizeof(float), f_getitem, f_setitem},
-        {'d', sizeof(double), d_getitem, d_setitem},
+        {'d', sizeof(float), d_getitem, d_setitem},
         {'\0', 0, 0, 0}
 };
 extern struct arraydescr descriptors[sizeof descriptors__data / sizeof descriptors__data[0]];
@@ -5317,8 +5314,123 @@ static PyBufferProcs array_as_buffer__data __attribute__((section(".discard.data
 extern PyBufferProcs array_as_buffer;
 static PyObject *
 array_new(PyTypeObject *type, PyObject *args, PyObject *kwds);
+static PyObject *
+array_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds) __attribute__((section(".discard.text")));
 static void array_new__asm(void) __attribute__((section(".discard.asm")));
 
+
+static PyObject *
+array_new__c(PyTypeObject *type, PyObject *args, PyObject *kwds)
+{
+        char c;
+        PyObject *initial = ((void *)0), *it = ((void *)0);
+        struct arraydescr *descr;
+
+        if (kwds != ((void *)0)) {
+                int i = PyObject_Size(kwds);
+                if (i < 0)
+                        return ((void *)0);
+                else if (i > 0) {
+                        PyErr_SetString(PyExc_TypeError,
+                            "array.array constructor takes "
+                            "no keyword arguments");
+                        return ((void *)0);
+                }
+        }
+
+        if (!PyArg_ParseTuple(args, "c|O:array", &c, &initial))
+                return ((void *)0);
+
+        if (!(initial == ((void *)0) || (_PyExt_GetObjType((PyObject *)((initial))) == (&PyList_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyList_Type)))
+              || (_PyExt_GetObjType((PyObject *)((initial))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyString_Type))) || (_PyExt_GetObjType((PyObject *)((initial))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyTuple_Type)))
+              || (c == 'u' && (_PyExt_GetObjType((PyObject *)((initial))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyUnicode_Type)))))) {
+                it = PyObject_GetIter(initial);
+                if (it == ((void *)0))
+                        return ((void *)0);
+
+
+
+
+
+                initial = ((void *)0);
+        }
+        for (descr = descriptors; descr->typecode != '\0'; descr++) {
+                if (descr->typecode == c) {
+                        PyObject *a;
+                        int len;
+
+                        if (initial == ((void *)0) || !((_PyExt_GetObjType((PyObject *)((initial))) == (&PyList_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyList_Type)))
+                                || (_PyExt_GetObjType((PyObject *)((initial))) == (&PyTuple_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyTuple_Type)))))
+                                len = 0;
+                        else
+                                len = PySequence_Size(initial);
+
+                        a = newarrayobject(type, len, descr);
+                        if (a == ((void *)0))
+                                return ((void *)0);
+
+                        if (len > 0) {
+                                int i;
+                                for (i = 0; i < len; i++) {
+                                        PyObject *v =
+                                                PySequence_GetItem(initial, i);
+                                        if (v == ((void *)0)) {
+                                                if ( --(a)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(a))))->tp_dealloc)((PyObject *)((PyObject *)(a))));
+                                                return ((void *)0);
+                                        }
+                                        if (setarrayitem(a, i, v) != 0) {
+                                                if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+                                                if ( --(a)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(a))))->tp_dealloc)((PyObject *)((PyObject *)(a))));
+                                                return ((void *)0);
+                                        }
+                                        if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+                                }
+                        } else if (initial != ((void *)0) && (_PyExt_GetObjType((PyObject *)((initial))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyString_Type)))) {
+                                PyObject *t_initial = PyTuple_Pack(1,
+                                                                    initial);
+                                PyObject *v =
+                                        array_fromstring((arrayobject *)a,
+                                                         t_initial);
+                                if ( --(t_initial)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(t_initial))))->tp_dealloc)((PyObject *)((PyObject *)(t_initial))));
+                                if (v == ((void *)0)) {
+                                        if ( --(a)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(a))))->tp_dealloc)((PyObject *)((PyObject *)(a))));
+                                        return ((void *)0);
+                                }
+                                if ( --(v)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(v))))->tp_dealloc)((PyObject *)((PyObject *)(v))));
+
+                        } else if (initial != ((void *)0) && (_PyExt_GetObjType((PyObject *)((initial))) == (&PyUnicode_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((initial))), (&PyUnicode_Type)))) {
+                                int n = (((PyUnicodeObject *)(initial))->length * sizeof(Py_UNICODE));
+                                if (n > 0) {
+                                        arrayobject *self = (arrayobject *)a;
+                                        char *item = self->ob_item;
+                                        item = PyMem_Realloc(item, n);
+                                        if (item == ((void *)0)) {
+                                                PyErr_NoMemory();
+                                                if ( --(a)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(a))))->tp_dealloc)((PyObject *)((PyObject *)(a))));
+                                                return ((void *)0);
+                                        }
+                                        self->ob_item = item;
+                                        self->ob_size = n / sizeof(Py_UNICODE);
+                                        memcpy(item, ((const char *)((PyUnicodeObject *)(initial))->str), n);
+                                        self->allocated = self->ob_size;
+                                }
+
+                        }
+                        if (it != ((void *)0)) {
+                                if (array_iter_extend((arrayobject *)a, it) == -1) {
+                                        if ( --(it)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(it))))->tp_dealloc)((PyObject *)((PyObject *)(it))));
+                                        if ( --(a)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(a))))->tp_dealloc)((PyObject *)((PyObject *)(a))));
+                                        return ((void *)0);
+                                }
+                                if ( --(it)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(it))))->tp_dealloc)((PyObject *)((PyObject *)(it))));
+                        }
+                        return a;
+                }
+        }
+        PyErr_SetString(PyExc_ValueError,
+                "bad typecode (must be c, b, B, u, h, H, i, I, l, L, f or d)");
+        return ((void *)0);
+}
 static void array_new__asm(void)
 {
     __asm__ volatile ("# %0 %1" : : "i"(array_fromstring), "i"(newarrayobject));
@@ -5482,7 +5594,26 @@ static PyMethodDef a_methods__data[] __attribute__((section(".discard.data"), us
 extern PyMethodDef a_methods[sizeof a_methods__data / sizeof a_methods__data[0]];
 void
 initarray(void);
+void
+initarray__c(void) __attribute__((section(".discard.text")));
 
+
+
+void
+initarray__c(void)
+{
+        PyObject *m;
+
+        Arraytype.ob_type = &PyType_Type;
+        PyArrayIter_Type.ob_type = &PyType_Type;
+        m = Py_InitModule4("array", a_methods, module_doc, (PyObject *)((void *)0), 1012);
+
+        ( ((PyObject *)&Arraytype)->ob_refcnt++);
+        PyModule_AddObject(m, "ArrayType", (PyObject *)&Arraytype);
+        ( ((PyObject *)&Arraytype)->ob_refcnt++);
+        PyModule_AddObject(m, "array", (PyObject *)&Arraytype);
+
+}
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", initarray);
 
 
@@ -5490,7 +5621,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/arraymodule", initarra
 void Modules_arraymodule__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Modules_arraymodule__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5" : : "i"(array_new__asm), "i"(d_getitem__asm), "i"(d_getitem__c), "i"(d_setitem__asm), "i"(f_getitem__asm), "i"(f_getitem__c));
+    __asm__ volatile ("# %0 %1" : : "i"(array_new__asm), "i"(array_new__c));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -5554,6 +5685,9 @@ static void hotpixel_asm_names(void)
             ".globl b_setitem\n"
             ".globl c_getitem\n"
             ".globl c_setitem\n"
+            ".globl d_getitem\n"
+            ".globl d_setitem\n"
+            ".globl f_getitem\n"
             ".globl f_setitem\n"
             ".globl h_getitem\n"
             ".globl h_setitem\n"
@@ -5592,38 +5726,41 @@ static void hotpixel_asm_names(void)
             ".globl D_002FB7B0\nD_002FB7B0 = $LC39\n"
             ".globl D_002FB7BC\nD_002FB7BC = $LC40\n"
             ".globl D_002FB7C8\nD_002FB7C8 = $LC41\n"
-            ".globl D_002FB7D0\nD_002FB7D0 = $LC51\n"
-            ".globl D_002FB7DC\nD_002FB7DC = $LC52\n"
-            ".globl D_002FB800\nD_002FB800 = $LC53\n"
-            ".globl D_002FB81C\nD_002FB81C = $LC54\n"
-            ".globl D_002FB83C\nD_002FB83C = $LC55\n"
-            ".globl D_002FB860\nD_002FB860 = $LC56\n"
-            ".globl D_002FB884\nD_002FB884 = $LC57\n"
-            ".globl D_002FB8A4\nD_002FB8A4 = $LC58\n"
-            ".globl D_002FB8CC\nD_002FB8CC = $LC59\n"
-            ".globl D_002FB8F4\nD_002FB8F4 = $LC60\n"
-            ".globl D_002FB914\nD_002FB914 = $LC61\n"
-            ".globl D_002FB938\nD_002FB938 = $LC62\n"
+            ".globl D_002FB7D0\nD_002FB7D0 = $LC54\n"
+            ".globl D_002FB7DC\nD_002FB7DC = $LC55\n"
+            ".globl D_002FB7EC\nD_002FB7EC = $LC79\n"
+            ".globl D_002FB7F4\nD_002FB7F4 = $LC80\n"
+            ".globl D_002FB800\nD_002FB800 = $LC56\n"
+            ".globl D_002FB81C\nD_002FB81C = $LC57\n"
+            ".globl D_002FB83C\nD_002FB83C = $LC58\n"
+            ".globl D_002FB860\nD_002FB860 = $LC59\n"
+            ".globl D_002FB884\nD_002FB884 = $LC60\n"
+            ".globl D_002FB8A4\nD_002FB8A4 = $LC61\n"
+            ".globl D_002FB8CC\nD_002FB8CC = $LC62\n"
+            ".globl D_002FB8F4\nD_002FB8F4 = $LC63\n"
+            ".globl D_002FB914\nD_002FB914 = $LC64\n"
+            ".globl D_002FB938\nD_002FB938 = $LC65\n"
             ".globl D_002FB960\nD_002FB960 = $LC0\n"
             ".globl D_002FB980\nD_002FB980 = $LC1\n"
             ".globl D_002FB9A4\nD_002FB9A4 = $LC3\n"
-            ".globl D_002FB9C8\nD_002FB9C8 = $LC63\n"
+            ".globl D_002FB9C8\nD_002FB9C8 = $LC66\n"
+            ".globl D_002FB9E4\nD_002FB9E4 = $LC67\n"
             ".globl D_002FBA00\nD_002FBA00 = $LC5\n"
             ".globl D_002FBA30\nD_002FBA30 = $LC46\n"
-            ".globl D_002FBA4C\nD_002FBA4C = $LC64\n"
+            ".globl D_002FBA4C\nD_002FBA4C = $LC68\n"
             ".globl D_002FBA7C\nD_002FBA7C = $LC48\n"
-            ".globl D_002FBAA0\nD_002FBAA0 = $LC66\n"
-            ".globl D_002FBAD0\nD_002FBAD0 = $LC67\n"
-            ".globl D_002FBAF0\nD_002FBAF0 = $LC68\n"
-            ".globl D_002FBB10\nD_002FBB10 = $LC69\n"
-            ".globl D_002FBB18\nD_002FBB18 = $LC71\n"
-            ".globl D_002FBB30\nD_002FBB30 = $LC70\n"
-            ".globl D_002FBB48\nD_002FBB48 = $LC72\n"
+            ".globl D_002FBAA0\nD_002FBAA0 = $LC70\n"
+            ".globl D_002FBAD0\nD_002FBAD0 = $LC71\n"
+            ".globl D_002FBAF0\nD_002FBAF0 = $LC72\n"
+            ".globl D_002FBB10\nD_002FBB10 = $LC73\n"
+            ".globl D_002FBB18\nD_002FBB18 = $LC75\n"
+            ".globl D_002FBB30\nD_002FBB30 = $LC74\n"
+            ".globl D_002FBB48\nD_002FBB48 = $LC76\n"
             ".globl D_002FBB54\nD_002FBB54 = $LC7\n"
             ".globl D_002FBB80\nD_002FBB80 = $LC8\n"
             ".globl D_002FBB8C\nD_002FBB8C = $LC10\n"
             ".globl D_002FBBA8\nD_002FBBA8 = $LC9\n"
-            ".globl D_002FBBC0\nD_002FBBC0 = $LC73\n"
+            ".globl D_002FBBC0\nD_002FBBC0 = $LC77\n"
             ".globl D_002FBBD8\nD_002FBBD8 = $LC11\n"
             ".globl D_002FBBEC\nD_002FBBEC = $LC12\n"
             ".globl D_002FBBFC\nD_002FBBFC = $LC13\n"
@@ -5636,8 +5773,11 @@ static void hotpixel_asm_names(void)
             ".globl D_002FBCC0\nD_002FBCC0 = $LC47\n"
             ".globl D_002FBCE0\nD_002FBCE0 = $LC50\n"
             ".globl D_002FBD20\nD_002FBD20 = $LC49\n"
-            ".globl D_002FBD4C\nD_002FBD4C = $LC74\n"
-            ".globl D_002FBDF0\nD_002FBDF0 = $LC65\n"
+            ".globl D_002FBD4C\nD_002FBD4C = $LC78\n"
+            ".globl D_002FBD74\nD_002FBD74 = $LC52\n"
+            ".globl D_002FBD80\nD_002FBD80 = $LC53\n"
+            ".globl D_002FBDBC\nD_002FBDBC = $LC51\n"
+            ".globl D_002FBDF0\nD_002FBDF0 = $LC69\n"
             ".globl D_002FB7B4\nD_002FB7B4 = $LC39 + 4\n"
             ".globl D_002FBA18\nD_002FBA18 = $LC5 + 24\n");
 }

@@ -1,6 +1,7 @@
 /* Parser/tokenizer.c: Python 2.4.1's Parser/tokenizer.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
 
@@ -10,8 +11,13 @@ __asm__(".include \"include/labels.inc\"\n");
    labels go to a discarded section */
 __asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
+#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
+/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
+#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
+#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
+#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
+#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
 #define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
@@ -234,6 +240,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1308,7 +1321,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1847,7 +1860,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1911,7 +1924,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1935,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1982,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,13 +2001,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2013,10 +2026,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,9 +3568,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 void PySys_WriteStdout(const char *format, ...)
                         __attribute__((format(printf, 1, 2)));
@@ -3616,10 +3629,6 @@ extern int PyTokenizer_Get(struct tok_state *, char **, char **);
 extern char *PyOS_Readline(FILE *, FILE *, char *);
 static struct tok_state *tok_new(void);
 static int tok_nextc(struct tok_state *tok);
-static int
-tok_nextc__c(register struct tok_state *tok) __attribute__((section(".discard.text")));
-static void tok_nextc__asm(void) __attribute__((section(".discard.asm")));
-
 static void tok_backup(struct tok_state *tok, int c);
 
 
@@ -4211,22 +4220,16 @@ PyTokenizer_Free(struct tok_state *tok)
                 PyObject_Free(tok->buf);
         PyObject_Free(tok);
 }
-static int
-tok_stdin_decode(struct tok_state *tok, char **inp);
-static int
-tok_stdin_decode__c(struct tok_state *tok, char **inp) __attribute__((section(".discard.text")));
-static void tok_stdin_decode__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static int
-tok_stdin_decode__c(struct tok_state *tok, char **inp)
+tok_stdin_decode(struct tok_state *tok, char **inp)
 {
         PyObject *enc, *sysstdin, *decoded, *utf8;
         const char *encoding;
         char *converted;
 
-        if (PySys_GetFile((char *)"stdin", ((void *)0)) != (_impure_ptr->_stdin))
+        if (PySys_GetFile((char *)"stdin", ((void *)0)) != ((__getreent())->_stdin))
                 return 0;
         sysstdin = PySys_GetObject("stdin");
         if (sysstdin == ((void *)0) || !(_PyExt_GetObjType((PyObject *)((sysstdin))) == (&PyFile_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((sysstdin))), (&PyFile_Type))))
@@ -4274,17 +4277,12 @@ error_clear:
         PyErr_Clear();
         return 0;
 }
-static void tok_stdin_decode__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/tokenizer", tok_stdin_decode);
-}
-
 
 
 
 
 static int
-tok_nextc__c(register struct tok_state *tok)
+tok_nextc(register struct tok_state *tok)
 {
         for (;;) {
                 if (tok->cur != tok->inp) {
@@ -4310,7 +4308,7 @@ tok_nextc__c(register struct tok_state *tok)
                         return ((*tok->cur++) & 0xff);
                 }
                 if (tok->prompt != ((void *)0)) {
-                        char *new = PyOS_Readline((_impure_ptr->_stdin), (_impure_ptr->_stdout), tok->prompt);
+                        char *new = PyOS_Readline(((__getreent())->_stdin), ((__getreent())->_stdout), tok->prompt);
                         if (tok->nextprompt != ((void *)0))
                                 tok->prompt = tok->nextprompt;
                         if (new == ((void *)0))
@@ -4436,12 +4434,6 @@ tok_nextc__c(register struct tok_state *tok)
         }
 
 }
-static void tok_nextc__asm(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(decoding_feof), "i"(decoding_fgets__asm), "i"(tok_stdin_decode__asm));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/tokenizer", tok_nextc);
-}
-
 
 
 
@@ -5046,7 +5038,7 @@ tok_get__c(register struct tok_state *tok, char **p_start, char **p_end)
 }
 static void tok_get__asm(void)
 {
-    __asm__ volatile ("# %0" : : "i"(tok_nextc__asm));
+    __asm__ volatile ("# %0" : : "i"(tok_nextc));
     DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/tokenizer", tok_get);
 }
 
@@ -5072,7 +5064,7 @@ static void hotpixel_keep_3(void)
 static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
 static void hotpixel_keep_2(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6" : : "i"(decoding_fgets__asm), "i"(decoding_fgets__c), "i"(tok_nextc__asm), "i"(tok_nextc__c), "i"(tok_stdin_decode__asm), "i"(tok_stdin_decode__c), "i"(hotpixel_keep_3));
+    __asm__ volatile ("# %0 %1 %2" : : "i"(decoding_fgets__asm), "i"(decoding_fgets__c), "i"(hotpixel_keep_3));
 }
 void Parser_tokenizer__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Parser_tokenizer__keep(void)
@@ -5096,6 +5088,8 @@ static void hotpixel_asm_names(void)
             ".globl fp_setreadl\n"
             ".globl fp_ungetc\n"
             ".globl tok_new\n"
+            ".globl tok_nextc\n"
+            ".globl tok_stdin_decode\n"
             ".globl D_00303FD4\nD_00303FD4 = $LC0\n"
             ".globl D_00303FE0\nD_00303FE0 = $LC1\n"
             ".globl D_00303FE8\nD_00303FE8 = $LC2\n"

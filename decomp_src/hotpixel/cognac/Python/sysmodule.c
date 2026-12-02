@@ -1,6 +1,7 @@
 /* Python/sysmodule.c: Python 2.4.1's Python/sysmodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
 
@@ -239,6 +240,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1313,7 +1321,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1852,7 +1860,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1916,7 +1924,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1927,9 +1935,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1974,11 +1982,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1993,13 +2001,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2018,10 +2026,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3138,9 +3146,6 @@ const char * Py_GetBuildInfo(void);
 
 PyObject * _PyBuiltin_Init(void);
 PyObject * _PySys_Init(void);
-PyObject *
-_PySys_Init__c(void) __attribute__((section(".discard.text")));
-
 void _PyImport_Init(void);
 void _PyExc_Init(void);
 void _PyImportHooks_Init(void);
@@ -3245,14 +3250,8 @@ void PySys_SetPath__asm(void) __attribute__((section(".discard.asm")));
 
 void PySys_WriteStdout(const char *format, ...)
                         __attribute__((format(printf, 1, 2)));
-void
-PySys_WriteStdout__c(const char *format, ...) __attribute__((section(".discard.text")));
-
 void PySys_WriteStderr(const char *format, ...)
                         __attribute__((format(printf, 1, 2)));
-void
-PySys_WriteStderr__c(const char *format, ...) __attribute__((section(".discard.text")));
-
 
 extern PyObject * _PySys_TraceFunc, *_PySys_ProfileFunc;
 extern int _PySys_CheckInterval;
@@ -3573,9 +3572,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef struct {
     int b_type;
@@ -4227,7 +4226,7 @@ _check_and_flush (FILE *stream)
 }
 
 PyObject *
-_PySys_Init__c(void)
+_PySys_Init(void)
 {
         PyObject *m, *v, *sysdict;
         PyObject *sysin, *sysout, *syserr;
@@ -4238,9 +4237,9 @@ _PySys_Init__c(void)
 
         m = Py_InitModule4("sys", sys_methods, sys_doc, (PyObject *)((void *)0), 1012);
         sysdict = PyModule_GetDict(m);
-        sysin = PyFile_FromFile((_impure_ptr->_stdin), "<stdin>", "r", ((void *)0));
-        sysout = PyFile_FromFile((_impure_ptr->_stdout), "<stdout>", "w", _check_and_flush);
-        syserr = PyFile_FromFile((_impure_ptr->_stderr), "<stderr>", "w", _check_and_flush);
+        sysin = PyFile_FromFile(((__getreent())->_stdin), "<stdin>", "r", ((void *)0));
+        sysout = PyFile_FromFile(((__getreent())->_stdout), "<stdout>", "w", _check_and_flush);
+        syserr = PyFile_FromFile(((__getreent())->_stderr), "<stderr>", "w", _check_and_flush);
         if (PyErr_Occurred())
                 return ((void *)0);
         PyDict_SetItemString(sysdict, "stdin", sysin);
@@ -4329,9 +4328,6 @@ _PySys_Init__c(void)
                 return ((void *)0);
         return m;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/sysmodule", _PySys_Init);
-
-
 
 static PyObject *
 makepathobject(char *path, int delim)
@@ -4489,35 +4485,29 @@ mywrite(char *name, FILE *fp, const char *format, va_list va)
 }
 
 void
-PySys_WriteStdout__c(const char *format, ...)
+PySys_WriteStdout(const char *format, ...)
 {
         va_list va;
 
         __builtin_va_start(va,format);
-        mywrite("stdout", (_impure_ptr->_stdout), format, va);
+        mywrite("stdout", ((__getreent())->_stdout), format, va);
         __builtin_va_end(va);
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/sysmodule", PySys_WriteStdout);
-
-
 
 void
-PySys_WriteStderr__c(const char *format, ...)
+PySys_WriteStderr(const char *format, ...)
 {
         va_list va;
 
         __builtin_va_start(va,format);
-        mywrite("stderr", (_impure_ptr->_stderr), format, va);
+        mywrite("stderr", ((__getreent())->_stderr), format, va);
         __builtin_va_end(va);
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/sysmodule", PySys_WriteStderr);
-
-
 
 void Python_sysmodule__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Python_sysmodule__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(_check_and_flush), "i"(list_builtin_module_names), "i"(mywrite), "i"(sys_getframe__asm), "i"(sys_getframe__c));
+    __asm__ volatile ("# %0 %1" : : "i"(sys_getframe__asm), "i"(sys_getframe__c));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:

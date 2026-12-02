@@ -1,14 +1,9 @@
 /* Objects/unicodectype.c: Python 2.4.1's Objects/unicodectype.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -230,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1304,7 +1306,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1843,10 +1845,9 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
-
 
 int _PyUnicodeUCS2_IsDecimalDigit(
     Py_UNICODE ch
@@ -1859,9 +1860,6 @@ int _PyUnicodeUCS2_IsDigit(
 int _PyUnicodeUCS2_IsNumeric(
     Py_UNICODE ch
     );
-int _PyUnicodeUCS2_IsNumeric__c(Py_UNICODE ch) __attribute__((section(".discard.text")));
-void _PyUnicodeUCS2_IsNumeric__asm(void) __attribute__((section(".discard.asm")));
-
 
 int _PyUnicodeUCS2_IsAlpha(
     Py_UNICODE ch
@@ -1911,7 +1909,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1920,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1967,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,13 +1986,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2013,10 +2011,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,9 +3553,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef struct {
     const Py_UNICODE upper;
@@ -4752,21 +4750,206 @@ int _PyUnicodeUCS2_IsDigit(Py_UNICODE ch)
         return 0;
     return 1;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodectype", _PyUnicodeUCS2_ToNumeric);
 
 
 
-int _PyUnicodeUCS2_IsNumeric__c(Py_UNICODE ch)
+
+
+
+float _PyUnicodeUCS2_ToNumeric(Py_UNICODE ch)
+{
+    switch (ch) {
+    case 0x3007:
+        return (float) 0;
+    case 0x09F4:
+    case 0x215F:
+    case 0x2160:
+    case 0x2170:
+    case 0x3021:
+    case 0x3280:
+        return (float) 1;
+    case 0x00BD:
+        return (float) 1 / 2;
+    case 0x2153:
+        return (float) 1 / 3;
+    case 0x00BC:
+        return (float) 1 / 4;
+    case 0x2155:
+        return (float) 1 / 5;
+    case 0x2159:
+        return (float) 1 / 6;
+    case 0x215B:
+        return (float) 1 / 8;
+    case 0x0BF0:
+    case 0x1372:
+    case 0x2169:
+    case 0x2179:
+    case 0x2469:
+    case 0x247D:
+    case 0x2491:
+    case 0x277F:
+    case 0x2789:
+    case 0x2793:
+    case 0x3038:
+    case 0x3289:
+        return (float) 10;
+    case 0x0BF1:
+    case 0x137B:
+    case 0x216D:
+    case 0x217D:
+        return (float) 100;
+    case 0x0BF2:
+    case 0x216F:
+    case 0x217F:
+    case 0x2180:
+        return (float) 1000;
+    case 0x137C:
+    case 0x2182:
+        return (float) 10000;
+    case 0x216A:
+    case 0x217A:
+    case 0x246A:
+    case 0x247E:
+    case 0x2492:
+        return (float) 11;
+    case 0x216B:
+    case 0x217B:
+    case 0x246B:
+    case 0x247F:
+    case 0x2493:
+        return (float) 12;
+    case 0x246C:
+    case 0x2480:
+    case 0x2494:
+        return (float) 13;
+    case 0x246D:
+    case 0x2481:
+    case 0x2495:
+        return (float) 14;
+    case 0x246E:
+    case 0x2482:
+    case 0x2496:
+        return (float) 15;
+    case 0x09F9:
+    case 0x246F:
+    case 0x2483:
+    case 0x2497:
+        return (float) 16;
+    case 0x16EE:
+    case 0x2470:
+    case 0x2484:
+    case 0x2498:
+        return (float) 17;
+    case 0x16EF:
+    case 0x2471:
+    case 0x2485:
+    case 0x2499:
+        return (float) 18;
+    case 0x16F0:
+    case 0x2472:
+    case 0x2486:
+    case 0x249A:
+        return (float) 19;
+    case 0x09F5:
+    case 0x2161:
+    case 0x2171:
+    case 0x3022:
+    case 0x3281:
+        return (float) 2;
+    case 0x2154:
+        return (float) 2 / 3;
+    case 0x2156:
+        return (float) 2 / 5;
+    case 0x1373:
+    case 0x2473:
+    case 0x2487:
+    case 0x249B:
+    case 0x3039:
+        return (float) 20;
+    case 0x09F6:
+    case 0x2162:
+    case 0x2172:
+    case 0x3023:
+    case 0x3282:
+        return (float) 3;
+    case 0x00BE:
+        return (float) 3 / 4;
+    case 0x2157:
+        return (float) 3 / 5;
+    case 0x215C:
+        return (float) 3 / 8;
+    case 0x1374:
+    case 0x303A:
+        return (float) 30;
+    case 0x09F7:
+    case 0x2163:
+    case 0x2173:
+    case 0x3024:
+    case 0x3283:
+        return (float) 4;
+    case 0x2158:
+        return (float) 4 / 5;
+    case 0x1375:
+        return (float) 40;
+    case 0x2164:
+    case 0x2174:
+    case 0x3025:
+    case 0x3284:
+        return (float) 5;
+    case 0x215A:
+        return (float) 5 / 6;
+    case 0x215D:
+        return (float) 5 / 8;
+    case 0x1376:
+    case 0x216C:
+    case 0x217C:
+        return (float) 50;
+    case 0x216E:
+    case 0x217E:
+        return (float) 500;
+    case 0x2181:
+        return (float) 5000;
+    case 0x2165:
+    case 0x2175:
+    case 0x3026:
+    case 0x3285:
+        return (float) 6;
+    case 0x1377:
+        return (float) 60;
+    case 0x2166:
+    case 0x2176:
+    case 0x3027:
+    case 0x3286:
+        return (float) 7;
+    case 0x215E:
+        return (float) 7 / 8;
+    case 0x1378:
+        return (float) 70;
+    case 0x2167:
+    case 0x2177:
+    case 0x3028:
+    case 0x3287:
+        return (float) 8;
+    case 0x1379:
+        return (float) 80;
+    case 0x2168:
+    case 0x2178:
+    case 0x3029:
+    case 0x3288:
+        return (float) 9;
+    case 0x137A:
+        return (float) 90;
+    default:
+        return (float) _PyUnicodeUCS2_ToDigit(ch);
+    }
+}
+
+int _PyUnicodeUCS2_IsNumeric(Py_UNICODE ch)
 {
     if (_PyUnicodeUCS2_ToNumeric(ch) < 0.0)
         return 0;
     return 1;
 }
-void _PyUnicodeUCS2_IsNumeric__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodectype", _PyUnicodeUCS2_IsNumeric);
-}
-
 
 
 
@@ -4832,9 +5015,4 @@ int _PyUnicodeUCS2_IsAlpha(Py_UNICODE ch)
     const _PyUnicode_TypeRecord *ctype = gettyperecord(ch);
 
     return (ctype->flags & 0x01) != 0;
-}
-
-void Objects_unicodectype__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_unicodectype__keep(void)
-{
 }

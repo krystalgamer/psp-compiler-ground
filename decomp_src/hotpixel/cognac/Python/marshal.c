@@ -1,6 +1,7 @@
 /* Python/marshal.c: Python 2.4.1's Python/marshal.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
 /* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
@@ -242,6 +243,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1316,7 +1324,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1855,7 +1863,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1919,7 +1927,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1930,9 +1938,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1977,11 +1985,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1996,13 +2004,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2021,10 +2029,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3563,9 +3571,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef unsigned short digit;
 typedef unsigned int wdigit;
@@ -3654,13 +3662,7 @@ w_long(long x, WFILE *p)
         if (((p)->fp)) (--((p)->fp)->_w < 0 ? ((p)->fp)->_w >= ((p)->fp)->_lbfsize ? (*((p)->fp)->_p = (((char)((x>>24) & 0xff)))), *((p)->fp)->_p != '\n' ? (int)*((p)->fp)->_p++ : __swbuf('\n', (p)->fp) : __swbuf((int)(((char)((x>>24) & 0xff))), (p)->fp) : (*((p)->fp)->_p = (((char)((x>>24) & 0xff))), (int)*((p)->fp)->_p++)); else if ((p)->ptr != (p)->end) *(p)->ptr++ = ((char)((x>>24) & 0xff)); else w_more((char)((x>>24) & 0xff), p);
 }
 static void
-w_object(PyObject *v, WFILE *p);
-static void
-w_object__c(PyObject *v, WFILE *p) __attribute__((section(".discard.text")));
-static void *w_object__ref __attribute__((section(".discard.data"), used)) = (void *)w_object__c;
-
-static void
-w_object__c(PyObject *v, WFILE *p)
+w_object(PyObject *v, WFILE *p)
 {
         int i, n;
 
@@ -3834,9 +3836,6 @@ w_object__c(PyObject *v, WFILE *p)
    exit:
         p->depth--;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", w_object);
-
-
 
 
 void
@@ -3953,7 +3952,7 @@ read_object(RFILE *p)
 {
         PyObject *v;
         if (PyErr_Occurred()) {
-                fprintf((_impure_ptr->_stderr), "XXX readobject called with exception set\n");
+                fprintf(((__getreent())->_stderr), "XXX readobject called with exception set\n");
                 return ((void *)0);
         }
         v = r_object(p);
@@ -4119,15 +4118,9 @@ marshal_dump(PyObject *self, PyObject *args)
         ( ((&_Py_NoneStruct))->ob_refcnt++);
         return (&_Py_NoneStruct);
 }
-static PyObject *
-marshal_load(PyObject *self, PyObject *args);
-static PyObject *
-marshal_load__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void marshal_load__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-marshal_load__c(PyObject *self, PyObject *args)
+marshal_load(PyObject *self, PyObject *args)
 {
         RFILE rf;
         PyObject *f, *result;
@@ -4144,11 +4137,6 @@ marshal_load__c(PyObject *self, PyObject *args)
         if ( --(rf.strings)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(rf.strings))))->tp_dealloc)((PyObject *)((PyObject *)(rf.strings))));
         return result;
 }
-static void marshal_load__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", marshal_load);
-}
-
 
 static PyObject *
 marshal_dumps(PyObject *self, PyObject *args)
@@ -4159,15 +4147,9 @@ marshal_dumps(PyObject *self, PyObject *args)
                 return ((void *)0);
         return PyMarshal_WriteObjectToString(x, version);
 }
-static PyObject *
-marshal_loads(PyObject *self, PyObject *args);
-static PyObject *
-marshal_loads__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void marshal_loads__asm(void) __attribute__((section(".discard.asm")));
-
 
 static PyObject *
-marshal_loads__c(PyObject *self, PyObject *args)
+marshal_loads(PyObject *self, PyObject *args)
 {
         RFILE rf;
         char *s;
@@ -4183,11 +4165,6 @@ marshal_loads__c(PyObject *self, PyObject *args)
         if ( --(rf.strings)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(rf.strings))))->tp_dealloc)((PyObject *)((PyObject *)(rf.strings))));
         return result;
 }
-static void marshal_loads__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/marshal", marshal_loads);
-}
-
 
 static PyMethodDef marshal_methods__data[] __attribute__((section(".discard.data"), used)) = {
         {"dump", marshal_dump, 0x0001},
@@ -4208,7 +4185,6 @@ PyMarshal_Init(void)
 void Python_marshal__keep(void) __attribute__((section(".discard.asm"), noinline));
 void Python_marshal__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(marshal_load__asm), "i"(marshal_load__c), "i"(marshal_loads__asm), "i"(marshal_loads__c));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -4218,7 +4194,10 @@ static void hotpixel_asm_names(void)
 {
     __asm__(".globl marshal_dump\n"
             ".globl marshal_dumps\n"
+            ".globl marshal_load\n"
+            ".globl marshal_loads\n"
             ".globl w_long\n"
+            ".globl w_object\n"
             ".globl D_002F8330\nD_002F8330 = $LC4\n"
             ".globl D_002F8338\nD_002F8338 = $LC5\n"
             ".globl D_002F8340\nD_002F8340 = $LC6\n"

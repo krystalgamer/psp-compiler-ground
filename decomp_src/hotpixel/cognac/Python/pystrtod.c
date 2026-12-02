@@ -1,14 +1,9 @@
 /* Python/pystrtod.c: Python 2.4.1's Python/pystrtod.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -230,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1304,7 +1306,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1843,7 +1845,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1907,7 +1909,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1918,9 +1920,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1965,11 +1967,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1984,13 +1986,13 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
-    double real;
-    double imag;
+    float real;
+    float imag;
 } Py_complex;
 Py_complex _Py_c_sum(Py_complex, Py_complex);
 Py_complex _Py_c_diff(Py_complex, Py_complex);
@@ -2009,10 +2011,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3551,14 +3553,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double
-PyOS_ascii_strtod__c(const char *nptr,
-            char **endptr) __attribute__((section(".discard.text")));
-
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
-
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 
 
@@ -3594,12 +3591,12 @@ char *_setlocale_r (struct _reent *, int category, const char *locale);
 struct lconv *_localeconv_r (struct _reent *);
 
 
-double
-PyOS_ascii_strtod__c(const char *nptr,
+float
+PyOS_ascii_strtod(const char *nptr,
             char **endptr)
 {
         char *fail_pos;
-        double val;
+        float val;
         struct lconv *locale_data;
         const char *decimal_point;
         int decimal_point_len;
@@ -3720,20 +3717,87 @@ PyOS_ascii_strtod__c(const char *nptr,
 
         return val;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystrtod", PyOS_ascii_strtod);
+char *
+PyOS_ascii_formatd(char *buffer,
+                   int buf_len,
+                   const char *format,
+                   float d)
+{
+        struct lconv *locale_data;
+        const char *decimal_point;
+        int decimal_point_len;
+        char *p;
+        int rest_len;
+        char format_char;
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystrtod", PyOS_ascii_formatd);
 
 
 
-double
+        format_char = format[strlen(format) - 1];
+
+
+
+
+
+
+        if (format[0] != '%')
+                return ((void *)0);
+
+        if (strpbrk(format + 1, "'l%"))
+                return ((void *)0);
+
+        if (!(format_char == 'e' || format_char == 'E' ||
+              format_char == 'f' || format_char == 'F' ||
+              format_char == 'g' || format_char == 'G'))
+                return ((void *)0);
+
+
+        PyOS_snprintf(buffer, buf_len, format, d);
+
+        locale_data = localeconv();
+        decimal_point = locale_data->decimal_point;
+        decimal_point_len = strlen(decimal_point);
+
+        ((void)0);
+
+        if (decimal_point[0] != '.' ||
+            decimal_point[1] != 0)
+        {
+                p = buffer;
+
+                if (*p == '+' || *p == '-')
+                        p++;
+
+                while (((_ctype_+1)[(unsigned)((unsigned char)*p)]&04))
+                        p++;
+
+                if (strncmp(p, decimal_point, decimal_point_len) == 0)
+                {
+                        *p = '.';
+                        p++;
+                        if (decimal_point_len > 1) {
+                                rest_len = strlen(p + (decimal_point_len - 1));
+                                memmove(p, p + (decimal_point_len - 1),
+                                        rest_len);
+                                p[rest_len] = 0;
+                        }
+                }
+        }
+
+        return buffer;
+}
+
+float
 PyOS_ascii_atof(const char *nptr)
 {
         return PyOS_ascii_strtod(nptr, ((void *)0));
 }
 
-void Python_pystrtod__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_pystrtod__keep(void)
+/* names the asm (data blob, other units) uses for this unit's static functions and strings:
+   from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
+    __asm__(".globl D_002F98CC\nD_002F98CC = $LC0\n");
 }
