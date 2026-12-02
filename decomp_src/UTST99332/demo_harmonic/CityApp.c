@@ -5,6 +5,9 @@
 /* Identity()'s 1.0f stays in the module's .rodata (asm) */
 extern const float D_0015B668;
 #define MATH_IDENTITY_ONE D_0015B668
+/* Frame()'s 1.0f (AnimableTrackball::get) stays in the module's .rodata (asm) */
+extern const float D_0015B6B0;
+#define MATH_QUAT_ONE D_0015B6B0
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define INTERP_LINKONCE_VKFS
@@ -1605,7 +1608,19 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZSt24__unin
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7glutils17AnimableTrackball3setEN4math5FrameE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK7glutils17AnimableTrackball3getEv);
+SGL_LINKONCE_BEGIN
+inline math::Frame glutils::AnimableTrackball::get() const
+{
+    const math::matrix &m = getTransform();
+    math::Frame f;
+    const math::vector_xyzw &t = m.r[3];
+    f.pos.x = t.x;
+    f.pos.y = t.y;
+    f.pos.z = t.z;
+    f.rot = math::quaternion(m);
+    return f;
+}
+SGL_LINKONCE_END
 
 SGL_LINKONCE_BEGIN
 inline void common::CmdLine::Token(std::vector<std::string> &v, std::string s)
