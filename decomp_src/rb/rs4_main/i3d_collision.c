@@ -809,7 +809,52 @@ int I3dcs_IsIntersectCapBoxA(const float *a, const float *b, const float *box) {
     return ((int (*)(const float *, const float *, const float *))I3dcs_IsIntersectSegBoxA)(a, b, t);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3dcs_IsIntersectRRayBoxA);
+static inline void iI3dVecAbsA_(float *d, const float *a)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"vabs.q C000.q,C010.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a) : "memory");
+}
+static inline void iI3dVecSubA_(float *d, const float *a, const float *b)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vsub.q C000.q,C010.q,C020.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+static inline void iI3dVecMulA_(float *d, const float *a, const float *b)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vmul.q C000.q,C010.q,C020.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+int I3dcs_IsIntersectRRayBoxA(const float *p, const float *d, const float *c, const void *b)
+{
+	float t0[4] __attribute__((aligned(16)));
+	float t1[4] __attribute__((aligned(16)));
+	float r = p[3];
+	iI3dVecAbsA_(t0, p);
+	iI3dVecSubA_(t0, t0, c);
+	iI3dVecMulA_(t1, p, d);
+	{
+		int ret = 0;
+		float x0 = t0[0], y0 = t0[1], z0 = t0[2];
+		float x1 = t1[0], y1 = t1[1], z1 = t1[2];
+		if (r < x0 && 0.0f <= x1) goto end;
+		if (r < y0 && 0.0f <= y1) goto end;
+		if (r < z0 && 0.0f <= z1) goto end;
+		ret = I3dcs_IsIntersectRLineBoxA(p, d, c, b);
+	end:
+		return ret;
+	}
+}
 
 int I3dcs_IsIntersectRLineBoxA()
 {
