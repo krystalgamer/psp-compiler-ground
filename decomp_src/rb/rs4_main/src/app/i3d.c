@@ -453,7 +453,172 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCFA4);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCFB4);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", _i3dMakeMdl);
+typedef struct { float x, y, z, w; } I3dVec;
+typedef struct { I3dVec r[4]; } I3dMat;
+typedef struct { I3dVec pos; float rot[4]; float scl[4]; } I3dPosture;
+typedef struct {
+	void *root;
+	I3dMat *matLocal;
+	I3dMat *matModel;
+	int fC;
+	char *dat;
+	int vap[6];
+	int nTex;
+	void *tex;
+	int nMot;
+	void **i3m;
+	int *opt;
+	void **assign;
+	char **motDat;
+	I3dPosture *now;
+	I3dPosture *motPost;
+	int _50[7];
+	int f6C, f70, f74, f78;
+} I3dMdl;
+extern unsigned char D_000FCFD0, D_000FCFD8, D_000FCFE4, D_000FCFEC, D_000FCFF8, D_000FD004, D_000FD010, D_000FD01C, D_000FD024, D_000FD030, D_000FD03C, D_000FD048;
+extern const float D_000FD4F0;
+void *_memAllocZero(int, void *, int);
+void I3dVertexAnimParam__Clear(void *);
+int I3rRoot__AssignTex(void *, void *, int);
+int I3rRoot__CopyLocalBasicTransformA(void *, void *);
+void copMatQuat(void *, void *);
+void i3dMotUpdate(char *m, int mot, float t, float rate, int conv);
+int i3dMotSetMotion(void *, int);
+int i3dMotSetTime(void *, float);
+int i3dMotSetSpeed(void *, float);
+int i3dMotSetRate(void *, float);
+int i3dMotSetSmooth(void *, float);
+int i3dMotSetLoop(void *, int);
+int i3dMotSetPause(void *, int);
+I3dMdl *_i3dMakeMdl(char **dat, int n)
+{
+	I3dMdl *m;
+	char *d;
+	void *root, *hroot;
+	int ntex, nmot, nnode, maxn, i, j, k, hopt, tbl;
+	char **motDat;
+	void **i3m, **assign;
+	int *opt;
+	I3dPosture *now, *post, *q;
+	I3dMat *local, *model;
+	int size;
+
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCDE0, "_i3dMakeMdl");
+	if (dat == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2A8, "_i3dMakeMdl", &D_000FCFD0);
+	if (n <= 0)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2A9, "_i3dMakeMdl", &D_000FCFD8);
+	m = _memAllocZero(sizeof(I3dMdl), &D_000FCCA8, 0x2AC);
+	if (m == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2AD, "_i3dMakeMdl", &D_000FCFE4);
+	nmot = n - 1;
+	d = dat[0];
+	root = *(void **)d;
+	ntex = I3rRoot__Get_nTex(root);
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCFEC, resArg(d, 0), resArg(d, 1), resArg(d, 2));
+	m->dat = d;
+	m->root = root;
+	m->nTex = ntex;
+	m->nMot = nmot;
+	m->fC = 0;
+	I3dVertexAnimParam__Clear(m->vap);
+	m->vap[0] = 0x1F;
+	if (ntex > 0) {
+		m->tex = *(void **)(d + 0x10);
+		if (I3rRoot__AssignTex(root, m->tex, m->nTex))
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2C9, "_i3dMakeMdl", &D_000FCDB0);
+	} else {
+		m->tex = NULL;
+	}
+	size = I3rRoot__Get_nNode((int)root) * sizeof(I3dMat);
+	local = _memAlloc(size, &D_000FCCA8, 0x2D3);
+	model = _memAlloc(size, &D_000FCCA8, 0x2D4);
+	if (local == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2D6, "_i3dMakeMdl", &D_000FCFF8);
+	if (model == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2D7, "_i3dMakeMdl", &D_000FD004);
+	m->matModel = model;
+	m->matLocal = local;
+	if (I3rRoot__CopyLocalBasicTransformA(root, local))
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2DE, "_i3dMakeMdl", &D_000FCDB0);
+	if (nmot > 0) {
+		nnode = I3rRoot__Get_nNode((int)root);
+		motDat = _memAllocZero(nmot * 4, &D_000FCCA8, 0x2E8);
+		i3m = _memAllocZero(nmot * 4, &D_000FCCA8, 0x2E9);
+		opt = _memAllocZero(nmot * 4, &D_000FCCA8, 0x2EA);
+		assign = _memAllocZero(nmot * 4, &D_000FCCA8, 0x2EB);
+		maxn = nnode;
+		if (motDat == NULL)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2ED, "_i3dMakeMdl", &D_000FD010);
+		if (i3m == NULL)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2EE, "_i3dMakeMdl", &D_000FD01C);
+		if (opt == NULL)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2EF, "_i3dMakeMdl", &D_000FD024);
+		if (assign == NULL)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x2F0, "_i3dMakeMdl", &D_000FD030);
+		m->i3m = i3m;
+		m->opt = opt;
+		m->assign = assign;
+		m->motDat = motDat;
+		for (i = 0; i < nmot; i++) {
+			d = dat[i + 1];
+			if (sceKernelGetGPI() & 1)
+				consPrintf(&D_000FCFEC, resArg(d, 0), resArg(d, 1), resArg(d, 2));
+			motDat[i] = d;
+			if (resCmpExt(d, &D_000FCF6C) == 0) {
+				hroot = *(void **)d;
+				hopt = *(int *)(d + 0x10);
+				tbl = i3dMakeMotAssignTbl((int)root, (int)hroot);
+				k = I3mRoot__Get_nNode(hroot);
+				if (k > maxn) maxn = k;
+				if (tbl) {
+					i3m[i] = hroot;
+					opt[i] = hopt;
+					assign[i] = (void *)tbl;
+				}
+			}
+		}
+		now = _memAllocZero(nnode * sizeof(I3dPosture), &D_000FCCA8, 0x311);
+		post = _memAllocZero(maxn * sizeof(I3dPosture), &D_000FCCA8, 0x312);
+		if (now == NULL)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x314, "_i3dMakeMdl", &D_000FD03C);
+		if (post == NULL)
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x315, "_i3dMakeMdl", &D_000FD048);
+		m->motPost = post;
+		m->now = now;
+		for (j = 0, q = now; j < nnode; j++, q++) {
+			copMatQuat(&m->matLocal[j], q->rot);
+			q->pos = m->matLocal[j].r[3];
+			q->scl[0] = D_000FD4F0;
+			q->scl[1] = D_000FD4F0;
+			q->scl[2] = D_000FD4F0;
+			q->scl[3] = D_000FD4F0;
+		}
+		i3dMotUpdate((char *)m, -1, 0.0f, 0.0f, 1);
+	} else {
+		m->i3m = NULL;
+		m->opt = NULL;
+		m->assign = NULL;
+		m->now = NULL;
+		m->motPost = NULL;
+	}
+	i3dMotSetMotion(m, -1);
+	i3dMotSetTime(m, 0.0f);
+	i3dMotSetSpeed(m, D_000FD4F0);
+	i3dMotSetRate(m, 0.0f);
+	i3dMotSetSmooth(m, 0.0f);
+	i3dMotSetLoop(m, 1);
+	i3dMotSetPause(m, 0);
+	m->f6C = 0;
+	m->f70 = 0;
+	m->f74 = 0;
+	m->f78 = 0;
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCE38);
+	return m;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCFD0);
 
@@ -480,7 +645,6 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD03C);
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD048);
 
 extern unsigned char D_000FD068, D_000FCFD0;
-int _i3dMakeMdl(int *, int);
 int i3dMakeMdl(char *r)
 {
 	int n, res, i, ret;
