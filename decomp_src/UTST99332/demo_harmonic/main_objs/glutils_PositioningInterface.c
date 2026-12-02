@@ -6,6 +6,7 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_INTERP
 #include "../main.hpp"
+#include <fstream>
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
    first public symbol, the deferred-asm wrapper of the (still asm) first function */
@@ -61,7 +62,19 @@ void glutils::PositioningInterface::set_inverse_transform(math::matrix m)
 void glutils::PositioningInterface::set_callback() {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterface4saveESs);
+extern "C" const char D_001627B8[], D_001627D4[];
+void glutils::PositioningInterface::save(std::string name)
+{
+    std::fstream f;
+    f.open(name.c_str(), std::ios::out);
+    if (!f.is_open()) {
+        common::Log() << D_001627B8 << name << D_001627D0;
+        return;
+    }
+    print(f);
+    f.close();
+    common::Log() << D_001627D4 << name << D_001627D0;
+}
 
 void glutils::PositioningInterface::print(std::ostream &os)
 {

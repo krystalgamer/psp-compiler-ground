@@ -6,6 +6,7 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_INTERP
 #include "../main.hpp"
+#include <fstream>
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor */
 __asm__(".globl _GLOBAL__I__ZN6interp13VectorRGBAnimC2Ev");
@@ -97,7 +98,31 @@ sh::VectorRGB interp::VectorRGBAnim::evaluate(float t)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/interp_VectorRGBAnim", _ZN6interp13VectorRGBAnim4loadESs);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/interp_VectorRGBAnim", _ZN6interp13VectorRGBAnim4saveESs);
+extern const char D_0017167C[], D_00171680[], D_00171698[], D_0017169C[], D_001716A0[];
+void interp::VectorRGBAnim::save(std::string name)
+{
+    std::fstream f;
+    f.open(name.c_str(), std::ios::out);
+    if (!f.is_open()) {
+        common::Log() << D_00171680 << name << D_00171698;
+        return;
+    }
+    f << (unsigned int)sh::COEFFS << D_00171698;
+    for (unsigned int i = 0; i != _count; i++) {
+        for (int k = 0; k != 4; k++)
+            f << _seq[0][k].getKeyAbsRelValue(i) << D_0017169C;
+        f << D_00171698;
+        for (int k = 0; k != 4; k++)
+            f << _seq[1][k].getKeyAbsRelValue(i) << D_0017169C;
+        f << D_00171698;
+        for (int k = 0; k != 4; k++)
+            f << _seq[2][k].getKeyAbsRelValue(i) << D_0017169C;
+        f << D_00171698;
+        f << D_00171698;
+    }
+    f.close();
+    common::Log() << D_001716A0 << name << D_0017167C;
+}
 
 int interp::VectorRGBAnim::size() const
 {
