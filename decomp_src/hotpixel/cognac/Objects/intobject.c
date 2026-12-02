@@ -3,7 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    int statistics/leak logging: BLOCK_SIZE 80000, fill_free_list memsets the new block, PyIntExt_GetFreeLists(IntFreeListInfo *)
    (typedef in zslide's object.h, lines 25-31), LeakLogger_PyAlloc in PyInt_FromLong, LeakLogger_Dealloc in int_dealloc/int_free. */

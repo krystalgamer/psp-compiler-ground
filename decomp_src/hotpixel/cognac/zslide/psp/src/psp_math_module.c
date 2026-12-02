@@ -3,7 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    zslide's PSP math module, reconstructed from the asm and DWARF (lines, names): FUNC1 (METH_O, single precision, VFPU/FPU helpers) / FUNC2 one-line macros, the upstream mathmodule's frexp/ldexp/modf without is_error, degrees/radians, initmath. */
 typedef unsigned int size_t;

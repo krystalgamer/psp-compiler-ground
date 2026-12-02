@@ -1,6 +1,6 @@
 /* zslide/psp/src/minimal_posix_support.c: zslide's minimal POSIX layer for the PSP port (reconstructed from the asm
    and DWARF: names, parameters, lines). */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 typedef unsigned int size_t; extern int *__errno(void); size_t strlen(const char *); char *strncpy(char *, const char *, size_t);
 int sceIoChdir(const char *); int sceIoRmdir(const char *); int sceIoMkdir(const char *, int); int sceKernelDelayThread(unsigned int);
 #define errno (*__errno())

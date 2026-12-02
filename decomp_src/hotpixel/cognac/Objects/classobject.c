@@ -2,7 +2,7 @@
    pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
    _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    method free-list statistics: free_list = NULL and static int num_max_allocs, num_max_freeMethods,
    num_current_freeMethods, num_current_allocs = 0 (DWARF), counted in PyMethod_New/instancemethod_dealloc,

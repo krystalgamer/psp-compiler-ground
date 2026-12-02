@@ -3,7 +3,7 @@
    _PyExt_Get/SetInstanceClass for in_class)
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
-/* cflags: -O3 -fno-strict-aliasing */
+/* cflags: -O3 -fno-strict-aliasing -Wall */
 /* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
    zslide's accessors and leak-logger hooks at the end of object.c: _PyExt_SetObjType (registers GC/plain objects with
    LeakLogger_SetPythonObjectType/SetPythonReferenceCounterPtr), _PyExt_GetObjType, _PyExt_SetInstanceClass ("instance of
