@@ -1330,7 +1330,7 @@ M2C_UNK target_area_check(float base, float x, float w)
 	return 0;
 }
 
-typedef struct { u8 pad[0x14]; float f14; u8 pad2[0xB4 - 0x18]; L2V3 st; float amp[3]; } ZAKO_ST;
+typedef struct { u8 pad[0x14]; float f14; u8 pad2[0xB4 - 0x18]; L2V3 st; float amp[3]; L2V3 tgt; } ZAKO_ST;
 extern const double D_0007E5A8, D_0007E5B0, D_0007E5B8, D_0007E5C0, D_0007E5C8, D_0007E5D0;
 void zako_in_anime(ENEMY *e, int vis)
 {
@@ -1424,7 +1424,80 @@ void zako_in_anime(ENEMY *e, int vis)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", zako_attack_anime);
+extern const double D_0007E5D8, D_0007E5E0;
+int hit_check_shield(float *pos, float r);
+int hit_check_player(float *pos, float r);
+void zako_death(ENEMY *e, int a, int b);
+void zako_attack_anime(ENEMY *e, int vis)
+{
+	ZAKO_ST *z = (ZAKO_ST *)e;
+	L2V3 o, d;
+	int n;
+	PARTICLE *q;
+
+	if ((&gmain.egroup[e->grp])->disp == 0) {
+		e->dead = 1;
+		e->f1c = 0;
+		e->f10 = 0;
+		e->f18 = 0;
+		return;
+	}
+	if (e->f10 == 0.0f) {
+		IST.f24++;
+		if (IST.f24 > 2000000000)
+			IST.f24 = 2000000000;
+		o = D_0007DEB8;
+		root_rot_get(&e->rot, &o, e->f68);
+		z->f14 = genrand_real2() * D_0007E5D8 + D_0007E5D8;
+		if (IST.fc >= 2) {
+			z->f14 = z->f14 * IST.fc;
+			if (5.0f < z->f14)
+				z->f14 = 5.0f;
+		}
+		z->amp[0] = (genrand_real3() - D_0007E5D8) * D_0007E5E0;
+		z->amp[1] = (genrand_real3() - D_0007E5D8) * D_0007E5E0;
+		z->amp[2] = (genrand_real3() - D_0007E5D8) * D_0007E5E0;
+		d.x = 0;
+		d.y = 0;
+		d.z = 0;
+		root_pos_get(&z->tgt, &d, (&gmain.ziki)->x, 400.0f);
+		if (vis == 1) {
+			n = particle_set(gmain.ff64[3], 0x3A);
+			if (n >= 0) {
+				q = &gmain.part[n];
+				q->f2c = 255.0f;
+				q->f30 = -8.0f;
+				q->pos.x = z->st.x;
+				q->pos.y = z->st.y;
+				q->pos.z = z->st.z;
+				q->f60 = q->f5c = 1.0f;
+				q->f68 = q->f64 = 0.4f;
+			}
+		}
+		e->dmg = 0;
+		e->f2c = 0;
+		e->f40 = 0;
+	}
+	e->f10 += z->f14 * gmain.f10;
+	if (90.0f < e->f10)
+		e->f10 = 90.0f;
+	if (vis == 1) {
+		e->pos.x = z->st.x + sinf(e->f10 / 180.0f * 3.1415927f) * (z->tgt.x - z->st.x) + sinf((e->f10 + e->f10) / 180.0f * 3.1415927f) * z->amp[0];
+		e->pos.y = z->st.y + sinf(e->f10 / 180.0f * 3.1415927f) * (z->tgt.y - z->st.y) + sinf((e->f10 + e->f10) / 180.0f * 3.1415927f) * z->amp[1];
+		e->pos.z = z->st.z + sinf(e->f10 / 180.0f * 3.1415927f) * (z->tgt.z - z->st.z) + sinf((e->f10 + e->f10) / 180.0f * 3.1415927f) * z->amp[2];
+		e->fc = sinf(e->f44 / 180.0f * 3.1415927f) * 64.0f + 64.0f;
+		e->f8 = 255;
+	}
+	if (90.0f <= e->f10) {
+		e->dead = 1;
+		e->f18 = 0;
+		e->f1c = 0;
+		e->f10 = 0;
+	}
+	hit_check_shield((float *)&e->pos, 30.0f);
+	if (hit_check_player((float *)&e->pos, 25.0f) >= 0)
+		zako_death(e, 0, 0);
+}
 
 extern const double D_0007E5E8, D_0007E5F0, D_0007E5F8, D_0007E600, D_0007E608, D_0007E610, D_0007E618;
 int bgm_rank_max(void);
