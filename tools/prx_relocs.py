@@ -83,6 +83,11 @@ def main():
             if info & 0xFF == R_MIPS_32 and segs[ofs_base]["p_vaddr"] + ofs == mi_addr + 0x20:
                 gp_target = word(file_offset(ofs_base, ofs)) + segs[addr_base]["p_vaddr"]
 
+    static = prxinfo.is_static(elf)
+    if static and mi_addr is not None:
+        # a static executable's module info holds the absolute gp value
+        gp_target = word(file_offset(0, mi_addr + 0x20 - segs[0]["p_vaddr"]))
+
     absolute = set()
 
     def sym_name(target, typ):
@@ -106,7 +111,15 @@ def main():
     all_roms = set()
     resolved = []  # (typ, rom, loc_vram, target, link_value, addr_base)
     jal_targets = set()
-    for data in prxinfo.reloc_tables(elf):
+    # static executables: relocations recovered from the code and data
+    for typ, loc, target in prxinfo.static_relocs(elf, raw) if static else []:
+        rom = file_offset(0, loc - segs[0]["p_vaddr"])
+        all_roms.add(rom)
+        if typ == R_MIPS_26 and word(rom) >> 26 == 3:
+            jal_targets.add(target)
+        if typ in REL_NAMES:
+            resolved.append((typ, rom, loc, target, target, 0))
+    for data in prxinfo.reloc_tables(elf) if not static else []:
         ents = [struct.unpack_from("<II", data, i) for i in range(0, len(data), 8)]
         hi_value = {}
         for i, (ofs, info) in enumerate(ents):

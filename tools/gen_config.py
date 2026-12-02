@@ -16,6 +16,9 @@ symbol table (config/TARGET/symbol_addrs.MODULE.txt).
 Segment 0 (code + rodata) is one splat segment at vram 0; segment 1 (.data,
 .bss) becomes `<name>_seg1`, linked at VMA 0 because PRX segment 1 is
 relocated independently.  Gaps between sections become `prxpad`.
+Static (ET_EXEC) executables: the code segment at its own vram, .data on
+as `<name>_data` at its address (prxinfo.static_relocs gives the
+relocations).
 """
 import argparse
 import collections
@@ -197,7 +200,7 @@ def symbol_lines(elf, text_end):
             continue
         if not elf.get_section(sym["st_shndx"])["sh_flags"] & 2:
             continue
-        addr = sym["st_value"] + elf.get_section(sym["st_shndx"])["sh_addr"]
+        addr = sym["st_value"] + (0 if prxinfo.is_static(elf) else elf.get_section(sym["st_shndx"])["sh_addr"])
         syms[sym.name].append((addr, t, sym["st_size"], sym["st_info"]["bind"] == "STB_GLOBAL"))
     by_addr = {}
     for name, ents in syms.items():
@@ -251,7 +254,7 @@ def dwarf_objects(elf, text_addr, rodata):
         top = cu.get_top_DIE()
         if "DW_AT_low_pc" not in top.attributes:
             continue
-        lo = top.attributes["DW_AT_low_pc"].value + text_addr
+        lo = top.attributes["DW_AT_low_pc"].value + (0 if prxinfo.is_static(elf) else text_addr)
         stack = [top]
         while stack:
             for d in stack.pop().iter_children():
@@ -265,7 +268,7 @@ def dwarf_objects(elf, text_addr, rodata):
                 v = int.from_bytes(bytes(loc[1:]), "little")
                 n = d.attributes["DW_AT_name"].value.decode() if "DW_AT_name" in d.attributes else None
                 if (n, v) in syms:
-                    out[v + rodata.addr] = (max(syms[(n, v)], 1), lo)
+                    out[v + (0 if prxinfo.is_static(elf) else rodata.addr)] = (max(syms[(n, v)], 1), lo)
     return out
 
 
@@ -311,31 +314,41 @@ def rodata_owners(elf, data, segs, units, rodata):
     for a, b, u in obj_spans:
         if u is not None:
             refs[a].add(u)
-    for d in prxinfo.reloc_tables(elf):
-        ents = [struct.unpack_from("<II", d, i) for i in range(0, len(d), 8)]
-        hi = {}
-        for i, (ofs, info) in enumerate(ents):
-            typ, ob, ab = info & 0xFF, (info >> 8) & 0xFF, (info >> 16) & 0xFF
-            if ob >= len(segs) or ab >= len(segs):
-                continue
-            loc = segs[ob]["p_vaddr"] + ofs
-            insn = word(segs[ob]["p_offset"] + ofs)
-            if typ == 5:
-                hi[ab] = insn & 0xFFFF
-                continue
+    def relocs():
+        """(type, vaddr, LO16 target or R_MIPS_32 value) of the relocations"""
+        if prxinfo.is_static(elf):
+            yield from ((typ, loc, t) for typ, loc, t in prxinfo.static_relocs(elf, data) if typ in (2, 6))
+            return
+        for d in prxinfo.reloc_tables(elf):
+            ents = [struct.unpack_from("<II", d, i) for i in range(0, len(d), 8)]
+            hi = {}
+            for i, (ofs, info) in enumerate(ents):
+                typ, ob, ab = info & 0xFF, (info >> 8) & 0xFF, (info >> 16) & 0xFF
+                if ob >= len(segs) or ab >= len(segs):
+                    continue
+                loc = segs[ob]["p_vaddr"] + ofs
+                insn = word(segs[ob]["p_offset"] + ofs)
+                if typ == 5:
+                    hi[ab] = insn & 0xFFFF
+                elif typ == 6:
+                    yield typ, loc, (hi.get(ab, 0) << 16) + sext16(insn & 0xFFFF) + segs[ab]["p_vaddr"]
+                else:
+                    yield typ, loc, insn + segs[ab]["p_vaddr"]
+    for typ, loc, val in relocs():
+        if True:
             if typ == 6:
-                target = (hi.get(ab, 0) << 16) + sext16(insn & 0xFFFF) + segs[ab]["p_vaddr"]
+                target = val
                 src = unit_at(loc) if loc < units[-1][0] + 0x10000000 and loc < rodata.addr else None
             elif typ == 2 and dsec is not None and dsec.addr <= loc < dsec.addr + dsec.size:
                 # strings an initialized pointer in .data points to
-                ptr = insn + segs[ab]["p_vaddr"]
+                ptr = val
                 src = data_owner(loc)
                 if src is not None and rodata.addr <= ptr < rodata.addr + rodata.size and obj_owner(ptr) is None:
                     refs[ptr].add(src)
                 continue
             elif typ == 2 and rodata.addr <= loc < rodata.addr + rodata.size:
                 # e.g. jump tables: owned by the unit of the code they point to
-                ptr = insn + segs[ab]["p_vaddr"]
+                ptr = val
                 if ptr < rodata.addr:
                     target, src = loc, unit_at(ptr)
                 elif ptr < rodata.addr + rodata.size and obj_owner(loc) is not None:
@@ -429,7 +442,16 @@ def main():
     elf = ELFFile(io.BytesIO(data))
     segs = [p for p in elf.iter_segments() if p["p_type"] == "PT_LOAD"]
     secs = prxinfo.sections(elf, data)
-    seg1 = segs[1]
+    static = prxinfo.is_static(elf)
+    if static:
+        # one segment: .data on is linked like a PRX's segment 1 (but at its
+        # own address), the code part before it at its own address too
+        d0 = next(s for s in secs if s.name == ".data")
+        filled = [s for s in secs if s.addr >= d0.addr and not s.nobits]
+        seg1 = {"p_vaddr": d0.addr, "p_offset": d0.offset, "p_filesz": max(s.addr + s.size for s in filled) - d0.addr,
+                "p_memsz": max(s.addr + s.size for s in secs) - d0.addr}
+    else:
+        seg1 = segs[1]
     text = next(s for s in secs if s.name == ".text")
     text_end = max(s.addr + s.size for s in secs if s.executable)
 
@@ -440,14 +462,15 @@ def main():
     units, used = [], set()
     # DWARF and symbol values are section-relative: the modules are
     # relocatable (PRX) ELFs whose .text does not start at 0
-    cus = [(lo + text.addr, hi + text.addr, src, ver) for lo, hi, src, ver in compile_units(elf)]
+    rel = 0 if static else text.addr
+    cus = [(lo + rel, hi + rel, src, ver) for lo, hi, src, ver in compile_units(elf)]
     cus = [c for c in cus if text.addr <= c[0] < text.addr + text.size]
     cus += file_units(t, name, cus, text.addr + text.size)
     cus.sort()
     func_at = {}
     for sym in symbols(elf):
         if sym["st_info"]["type"] == "STT_FUNC" and sym.name and isinstance(sym["st_shndx"], int):
-            func_at.setdefault(sym["st_value"] + elf.get_section(sym["st_shndx"])["sh_addr"], sym.name)
+            func_at.setdefault(sym["st_value"] + (0 if static else elf.get_section(sym["st_shndx"])["sh_addr"]), sym.name)
     srcs = collections.Counter(c[2] for c in cus)
     pos = text.addr
     for lo, hi, src, ver in cus:
@@ -478,14 +501,15 @@ def main():
                f"  undefined_funcs_auto_path: {b}/undefined_funcs_auto.{name}.txt\n"
                f"  undefined_syms_auto_path: {b}/undefined_syms_auto.{name}.txt\n\n")
     mi = prxinfo.module_info_addr(elf, data)
-    gp_value = struct.unpack_from("<I", data, segs[0]["p_offset"] + mi + 0x20)[0] if mi is not None else 0x7FF0
+    v0 = segs[0]["p_vaddr"] if static else 0
+    gp_value = struct.unpack_from("<I", data, segs[0]["p_offset"] + mi - v0 + 0x20)[0] if mi is not None else 0x7FF0
     out.append(OPTIONS.replace("gp_value: 0x7FF0", f"gp_value: 0x{gp_value:X}"))
     end_vram = max(s.addr + s.size for s in secs)
     out.append(f"  global_vram_start: 0x0\n  global_vram_end: 0x{end_vram + 0x10:X}\n\n")
 
     out.append("segments:\n  - [0x0, bin, elf_header]\n")
-    out.append(f"  - name: {name}\n    type: code\n    start: 0x{segs[0]['p_offset']:X}\n    vram: 0x0\n    subsegments:\n")
-    off0 = segs[0]["p_offset"]
+    out.append(f"  - name: {name}\n    type: code\n    start: 0x{segs[0]['p_offset']:X}\n    vram: 0x{v0:X}\n    subsegments:\n")
+    off0 = segs[0]["p_offset"] - v0
     prev_end, prev_kind = None, ".text"
     for s in secs:
         if in_seg1(s) or s.nobits or not s.size:
@@ -533,7 +557,7 @@ def main():
             out.append(f"      - {{ start: 0x{off:X}, type: {typ}, name: {nm}, linker_section: {s.name} }}\n")
             prev_kind = ".text" if typ == "asm" else ".rodata"
         prev_end = off + s.size
-    seg0_end = segs[0]["p_offset"] + segs[0]["p_filesz"]
+    seg0_end = seg1["p_offset"] if static else segs[0]["p_offset"] + segs[0]["p_filesz"]
     if prev_end < seg0_end:
         out.append(f"      - {{ start: 0x{prev_end:X}, type: prxpad, order: {prev_kind} }}\n")
     if seg0_end < seg1["p_offset"]:
@@ -546,7 +570,8 @@ def main():
     fpos = seg1["p_offset"]
     # kernel modules without data have nothing in segment 1
     if s1:
-        out.append(f"  - name: {name}_seg1\n    type: code\n    start: 0x{seg1['p_offset']:X}\n    vram: 0x{base:X}\n")
+        # (static executables: `_data`, linked at its address)
+        out.append(f"  - name: {name}{'_data' if static else '_seg1'}\n    type: code\n    start: 0x{seg1['p_offset']:X}\n    vram: 0x{base:X}\n")
         if any(s.nobits for s in s1):
             out.append(f"    bss_size: 0x{seg1['p_memsz'] - seg1['p_filesz']:X}\n")
         out.append("    subsegments:\n")

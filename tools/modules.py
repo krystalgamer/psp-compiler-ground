@@ -98,6 +98,15 @@ NAMED = {
         "tales": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Tales of the World - Radiant Mythology "
                   "(Japan) (PSP System Bundle)/USRDIR/browser.prx"),
     },
+    # Bleach - Heat the Soul 3 / 5 (JP): the browser target's inet sample
+    # program (psp-1.7.1, SDK objects 1.8.4.internal), symbols and DWARF;
+    # static executables linked at 0x8804000 (no PRX relocations)
+    "bleach": {
+        "hts3": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Bleach - Heat the Soul 3 (Japan)/USRDIR/"
+                 "data/browser/browser.prx"),
+        "hts5": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Bleach - Heat the Soul 5 (Japan)/USRDIR/"
+                 "data/browser/blowser.prx"),
+    },
     # Hot Pixel (EU): psp-1.9.2 C++ game (cognac engine, zlib/libpng: no
     # DWARF; Python 2.4.1, newlib/libgcc/libstdc++: DWARF); SDK crt0/libgu/
     # libfpu/libvfpu/kernel_bridge 1.12.1.internal

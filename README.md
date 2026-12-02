@@ -19,7 +19,9 @@ original machine code.
   Radiant Mythology's browser.prx, 1.9.2 and 1.10.2.internal with DWARF;
   target `hotpixel`: Hot Pixel's cognac_release.prx, a 1.9.2 C++ game
   with Python 2.4.1 and newlib/libgcc/libstdc++ DWARF, SDK units
-  1.12.1.internal),
+  1.12.1.internal; target `bleach`: Bleach Heat the Soul 3/5's
+  browser.prx, the browser program built by 1.7.1, as static
+  executables),
   `tony_libs.zip`, 13 stripped
   1.5.1.internal firmware modules, and `psp_devkit.zip`/`psp_sdk150.zip`/
   `psp_sdk_660.7z`, SDKs with library sources: `tools/libtest.py` compares
@@ -51,6 +53,13 @@ newlib-1.12.0/... */`) include the original file from `tmp/src`, fetched by
 `tools/setup_toolchain.sh`, and are preprocessed like Sony's newlib build
 (`tools/nlcpp.sh`). `tools/libsrc.py TARGET MODULE --write` converts the
 ones that reproduce; Sony's modified functions stay asm.
+
+Static (ET_EXEC) executables, linked at their address without PRX
+relocations, get their relocations from their own code and data
+(`prxinfo.static_relocs`: every j/jal; lui values followed through each
+function to the addiu/loads/stores that complete them; data words that
+point into the module); their code and data are linked at their real
+addresses.
 
 Modules without a symbol table (`tony_libs`) get their export and import
 names from their NIDs: `tools/nids.py` accepts a name only if the first four

@@ -34,12 +34,16 @@ def module_funcs(target, module):
     data = rom.read_bytes()
     elf = ELFFile(io.BytesIO(data))
     seg0 = next(p for p in elf.iter_segments() if p["p_type"] == "PT_LOAD")
-    off0 = seg0["p_offset"]
+    import prxinfo  # noqa
+    # static executables: vram 0 is at file offset p_offset - p_vaddr
+    off0 = seg0["p_offset"] - (seg0["p_vaddr"] if prxinfo.is_static(elf) else 0)
     relocs = {}
     build = ROOT / "tmp" / "build" / target
     # PRX relocation types by file offset (from the module's own tables)
     import prxinfo  # noqa
     segs = [p for p in elf.iter_segments() if p["p_type"] == "PT_LOAD"]
+    for typ, loc, _ in prxinfo.static_relocs(elf, data) if prxinfo.is_static(elf) else []:
+        relocs[off0 + loc] = typ
     for d in prxinfo.reloc_tables(elf):
         for i in range(0, len(d), 8):
             ofs, info = struct.unpack_from("<II", d, i)

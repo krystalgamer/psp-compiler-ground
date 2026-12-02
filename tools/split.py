@@ -9,7 +9,8 @@
   rewrite such lines as raw `.word`s.
 - PRX segment 1 (.bss) is relocated independently of segment 0, so the
   original HI16/LO16 immediates are relative to the segment start. Link the
-  bss output section at VMA 0 to reproduce them.
+  bss output section at VMA 0 to reproduce them (not in static executables,
+  whose code segment has its real vram).
 """
 import re
 import sys
@@ -128,7 +129,18 @@ def fix_ld_script(ld_path: Path, config_path: Path):
                 m = re.search(rf"^\s*\.{name}_bss ", text, re.M)
                 head, tail = text[:m.start()], text[m.start():]
                 text = re.sub(rf"^\s*\S+{obj}\n", "", head, count=1, flags=re.M) + tail
-    text = re.sub(r"^(\s*\.\w+_bss) \(NOLOAD\)", r"\1 0x0 (NOLOAD)", text, flags=re.M)
+    # a static executable (code linked at its address, config from
+    # gen_config) has no segment 1: its bss stays where splat puts it
+    code = next(seg for seg in cfg["segments"] if isinstance(seg, dict) and seg.get("type") == "code")
+    if not code.get("vram"):
+        text = re.sub(r"^(\s*\.\w+_bss) \(NOLOAD\)", r"\1 0x0 (NOLOAD)", text, flags=re.M)
+    else:
+        # its bss at its address (not right after the data)
+        for seg in cfg["segments"]:
+            bss = [sub for sub in seg.get("subsegments", []) if isinstance(sub, dict)
+                   and sub.get("type") in ("bss", ".bss")] if isinstance(seg, dict) else []
+            if bss:
+                text = re.sub(rf"^(\s*\.{seg['name']}_bss) \(NOLOAD\)", rf"\1 0x{bss[0]['vram']:X} (NOLOAD)", text, flags=re.M)
     text = cxx_linkonce(text, cfg)
     # PRX parts are packed at their real file offsets (gaps are prxpad).
     text = re.sub(r"^\s*__romPos = ALIGN\(__romPos, \d+\);\n", "", text, flags=re.M)
