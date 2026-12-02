@@ -38,7 +38,44 @@ static SceUID load_module(const char *path);
 static int unload_module(SceUID modid);
 
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/load_modules", _load_module_video);
+#define SCE_KERNEL_ERROR_ILLEGAL_CONTEXT 0x80020064
+#define SCE_KERNEL_ERROR_ILLEGAL_OBJECT 0x8002012d
+#define SCE_KERNEL_ERROR_NO_MEMORY 0x80020190
+#define SCE_KERNEL_ERROR_NOFILE 0x8002012f
+#define SCE_ERROR_ERRNO_ENOENT 0x80010002
+#define SCE_KERNEL_ERROR_FILEERR 0x80020130
+#define SCE_KERNEL_ERROR_MODULE_MGR_BUSY 0x80020143
+SceUID sceKernelLoadModule(const char *path, int flags, SceKernelLMOption *option);
+int sceKernelStartModule(SceUID modid, SceSize argsize, void *argp, int *status, SceKernelSMOption *option);
+int sceKernelDelayThreadCB(unsigned int delay);
+static SceUID _load_module_video(const SceChar8 *filename, SceKernelLMOption *lm_opt, SceKernelSMOption *sm_opt)
+{
+	SceUID mid;
+	SceInt32 ret;
+
+	for (;;) {
+		mid = sceKernelLoadModule((const char *)filename, 0, lm_opt);
+		if (mid < 0) {
+			if (mid == SCE_KERNEL_ERROR_ILLEGAL_CONTEXT ||
+			    mid == SCE_KERNEL_ERROR_ILLEGAL_OBJECT ||
+			    mid == SCE_KERNEL_ERROR_NO_MEMORY ||
+			    mid == SCE_KERNEL_ERROR_NOFILE ||
+			    mid == SCE_ERROR_ERRNO_ENOENT ||
+			    mid == SCE_KERNEL_ERROR_FILEERR ||
+			    mid == SCE_KERNEL_ERROR_MODULE_MGR_BUSY) {
+				return mid;
+			} else {
+				sceKernelDelayThreadCB(3 * 1000 * 1000);
+				continue;
+			}
+		}
+		break;
+	}
+	ret = sceKernelStartModule(mid, 0, NULL, NULL, sm_opt);
+	if (ret < 0)
+		return ret;
+	return mid;
+}
 
 int sceKernelStopModule(SceUID modid, SceSize argsize, void *argp, int *status, void *option);
 int sceKernelUnloadModule(SceUID modid);
