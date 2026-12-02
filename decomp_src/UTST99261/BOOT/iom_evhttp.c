@@ -48,7 +48,7 @@ int iom_translateMsg(void *msg);
 int iom_sendReceiveStatus(void *a, int b, int c, int d);
 int iom_saveFilesave(void *a, int b, void *ctx, LFILE *src, int half);
 typedef struct { void *f; int pos; int size; int expires; int lastmod; int isText; } MFPOS;
-typedef struct { int state; int x4; int h; int id; int x10; void *msg; MFPOS mf; unsigned int t; } HTTPCTX;
+typedef struct { int state; int x4; int h; int id; int x10; void *msg; MFPOS mf; unsigned int t; int redirects; } HTTPCTX;
 typedef struct { u8 x0[0x40]; int written; } FSAVE;
 typedef struct { int x0; int x4; int x8; int type; int x10[4]; FSAVE *fs; } HMSG;
 typedef struct { int tv_sec; int tv_nsec; } TSPEC;
