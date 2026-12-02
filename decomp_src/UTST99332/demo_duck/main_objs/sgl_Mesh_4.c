@@ -451,7 +451,34 @@ void sgl::Mesh::quantizeVertices(bool remove)
         removeUsusedVertices();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh20removeUsusedVerticesEv);
+extern const char D_0016F390[];     /* "i->getVertexIndex(k) >=0 && i->getVertexIndex(k) < (int)n" */
+extern const char pf_removeUsusedVertices[] __asm__("_ZZN3sgl4Mesh20removeUsusedVerticesEvE19__PRETTY_FUNCTION__");
+void sgl::Mesh::removeUsusedVertices()
+{
+    FINISH_ASSERT(_finish, D_0016F164, pf_removeUsusedVertices, 634);
+    unsigned int n = _vertices.size();
+    std::vector<int> map(n, -1);
+    {
+        std::vector<bool> used(n, false);
+        for (std::vector<Triangle>::const_iterator i = _triangles.begin(); i != _triangles.end(); ++i)
+            for (int k = 0; k != 3; k++)
+                used[(*i)[k]] = true;
+        unsigned int m = 0;
+        for (unsigned int j = 0; j != n; j++)
+            if (used[j]) {
+                map[j] = m;
+                _vertices[m] = _vertices[j];
+                m++;
+            }
+        _vertices.resize(m);
+        n = _vertices.size();
+    }
+    for (std::vector<Triangle>::iterator i = _triangles.begin(); i != _triangles.end(); ++i)
+        for (int k = 0; k != 3; k++) {
+            i->v[k & 3] = map[(*i)[k]];
+            FINISH_ASSERT((*i)[k] >= 0 && (*i)[k] < (int)n, D_0016F390, pf_removeUsusedVertices, 682);
+        }
+}
 
 extern const float D_0016F004;      /* 1.0f */
 extern const char pf_removeFlatTriangles[] __asm__("_ZZN3sgl4Mesh19removeFlatTrianglesEfE19__PRETTY_FUNCTION__");
