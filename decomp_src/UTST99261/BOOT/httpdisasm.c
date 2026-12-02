@@ -40,6 +40,47 @@ typedef struct SDomiDocumentType {
 
 typedef struct { char *start; char *end; } STRWORD;
 #define ISEOL(c) ((c) == '\r' || (c) == '\n')
+void *memset(void *s, int c, unsigned int n);
+typedef struct { char *scheme; char *realm; } HTTPAUTH;
+typedef struct HTTPCOOKIE {
+    char *name;
+    char *value;
+    char *expires;
+    char *domain;
+    char *path;
+    int flags;
+    struct HTTPCOOKIE *next;
+} HTTPCOOKIE;
+typedef struct {
+    char *version;
+    int status;
+    int contentLength;
+    char *contentType;
+    char *charset;
+    char *location;
+    char *connection;
+    char *transferEncoding;
+    char *lastModified;
+    HTTPAUTH *wwwAuth;
+    HTTPAUTH *proxyAuth;
+    HTTPCOOKIE *cookies;
+} HTTPHDR;
+extern char str_HTTP[];
+extern char str_CONTENTLENGTH[];
+extern char str_CONTENTTYPE[];
+extern char str_CHARSET[];
+extern char str_LOCATION[];
+extern char str_CONNECTION[];
+extern char str_TRANSFERENCODING[];
+extern char str_LASTMODIFIED[];
+extern char str_WWWAUTHENTICATE[];
+extern char str_PROXYAUTHENTICATE[];
+extern char str_REALM[];
+extern char str_SETCOOKIE[];
+extern char str_EXPIRES[];
+extern char str_DOMAIN[];
+extern char str_PATH[];
+extern char str_SECURE[];
 char *strlinecmp(const char *s, char *line) {
     while (*s && !ISEOL(*line)) {
         if (HD_UPPER(*s) != HD_UPPER(*line))
@@ -104,7 +145,295 @@ char *strlinedup(const char *s, int n)
     return p;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/httpdisasm", httpHeaderParse);
+int httpHeaderParse(HTTPHDR *h, char *line, int len) {
+    STRWORD w;
+    char *p;
+    int n;
+    HTTPCOOKIE *c;
+    HTTPCOOKIE *q;
+
+    if ((p = strlinecmp(str_HTTP, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->version != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t/", " \t");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->version = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+            w = strlineword(w.end, " \t", " \t");
+            n = w.end - w.start;
+            if (n > 0) {
+                h->status = strlinevalue(w.start);
+            }
+        }
+    } else if ((p = strlinecmp(str_CONTENTLENGTH, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->contentLength >= 0) {
+            return 0;
+        }
+        w = strlineword(p, " \t", " \t");
+        n = w.end - w.start;
+        if (n > 0) {
+            h->contentLength = strlinevalue(w.start);
+        }
+    } else if ((p = strlinecmp(str_CONTENTTYPE, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->contentType != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", " \t;");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->contentType = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+            if (h->charset != NULL) {
+                return 0;
+            }
+            while (w.end != NULL && !ISEOL(*w.end)) {
+                w = strlineword(w.end, " \t;", " \t=");
+                n = w.end - w.start;
+                if (n > 0) {
+                    if (strlinecmp(str_CHARSET, w.start) != NULL) {
+                        w = strlineword(w.end, " \t=", " \t;");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                            if ((h->charset = strlinedup(w.start, n)) == NULL) {
+                                return -1;
+                            }
+                        }
+                        break;
+                    }
+                } else if (w.end != NULL) {
+                    w.end++;
+                }
+            }
+        }
+    } else if ((p = strlinecmp(str_LOCATION, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->location != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", "");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->location = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+        }
+    } else if ((p = strlinecmp(str_CONNECTION, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->connection != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", " \t;");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->connection = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+        }
+    } else if ((p = strlinecmp(str_TRANSFERENCODING, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->transferEncoding != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", " \t;");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->transferEncoding = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+        }
+    } else if ((p = strlinecmp(str_LASTMODIFIED, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->lastModified != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", ";");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->lastModified = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+        }
+    } else if ((p = strlinecmp(str_WWWAUTHENTICATE, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->wwwAuth != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", " \t;");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->wwwAuth = MEM_malloc(0, 8)) == NULL) {
+                return -1;
+            }
+            memset(h->wwwAuth, 0, sizeof(HTTPAUTH));
+            if ((h->wwwAuth->scheme = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+            while (w.end != NULL && !ISEOL(*w.end)) {
+                w = strlineword(w.end, " \t;", " \t=");
+                n = w.end - w.start;
+                if (n > 0) {
+                    if (strlinecmp(str_REALM, w.start) != NULL) {
+                        w = strlineword(w.end, " \t=", " \t;");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                            if ((h->wwwAuth->realm = strlinedup(w.start, n)) == NULL) {
+                                return -1;
+                            }
+                        }
+                        break;
+                    }
+                } else if (w.end != NULL) {
+                    w.end++;
+                }
+            }
+        }
+    } else if ((p = strlinecmp(str_PROXYAUTHENTICATE, line)) != NULL) {
+        len -= p - line;
+        if (len <= 0) {
+            return 0;
+        }
+        if (h->proxyAuth != NULL) {
+            return 0;
+        }
+        w = strlineword(p, " \t", " \t;");
+        n = w.end - w.start;
+        if (n > 0) {
+            if ((h->proxyAuth = MEM_malloc(0, 8)) == NULL) {
+                return -1;
+            }
+            memset(h->proxyAuth, 0, sizeof(HTTPAUTH));
+            if ((h->proxyAuth->scheme = strlinedup(w.start, n)) == NULL) {
+                return -1;
+            }
+            while (w.end != NULL && !ISEOL(*w.end)) {
+                w = strlineword(w.end, " \t;", " \t=");
+                n = w.end - w.start;
+                if (n > 0) {
+                    if (strlinecmp(str_REALM, w.start) != NULL) {
+                        w = strlineword(w.end, " \t=", " \t;");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                            if ((h->proxyAuth->realm = strlinedup(w.start, n)) == NULL) {
+                                return -1;
+                            }
+                        }
+                        break;
+                    }
+                } else if (w.end != NULL) {
+                    w.end++;
+                }
+            }
+        }
+    } else if ((p = strlinecmp(str_SETCOOKIE, line)) != NULL) {
+        len -= p - line;
+        if (len > 0) {
+            w = strlineword(p, " \t", " \t=");
+            n = w.end - w.start;
+            if (n > 0) {
+                if ((c = MEM_malloc(0, sizeof(HTTPCOOKIE))) == NULL) {
+                    return -1;
+                }
+                c->name = NULL;
+                c->value = NULL;
+                c->expires = NULL;
+                c->domain = NULL;
+                c->path = NULL;
+                c->flags = 0;
+                c->next = NULL;
+                if (h->cookies == NULL) {
+                    h->cookies = c;
+                } else {
+                    for (q = h->cookies; q->next != NULL; q = q->next)
+                        ;
+                    q->next = c;
+                }
+                if ((c->name = strlinedup(w.start, n)) == NULL) {
+                    return -1;
+                }
+                w = strlineword(w.end, " \t=", " \t;");
+                n = w.end - w.start;
+                if (n > 0) {
+                    if ((c->value = strlinedup(w.start, n)) == NULL) {
+                        return -1;
+                    }
+                    while (w.end != NULL && !ISEOL(*w.end)) {
+                        w = strlineword(w.end, " \t;", " \t=");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                    if ((p = strlinecmp(str_EXPIRES, w.start)) != NULL) {
+                        w = strlineword(w.end, " \t=", ";");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                            if ((c->expires = strlinedup(w.start, n)) == NULL) {
+                                return -1;
+                            }
+                        } else if (w.end != NULL) {
+                            w.end++;
+                        }
+                    } else if ((p = strlinecmp(str_DOMAIN, w.start)) != NULL) {
+                        w = strlineword(w.end, " \t=", ";");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                            if ((c->domain = strlinedup(w.start, n)) == NULL) {
+                                return -1;
+                            }
+                        } else if (w.end != NULL) {
+                            w.end++;
+                        }
+                    } else if ((p = strlinecmp(str_PATH, w.start)) != NULL) {
+                        w = strlineword(w.end, " \t=", ";");
+                        n = w.end - w.start;
+                        if (n > 0) {
+                            if ((c->path = strlinedup(w.start, n)) == NULL) {
+                                return -1;
+                            }
+                        } else if (w.end != NULL) {
+                            w.end++;
+                        }
+                    } else if ((p = strlinecmp(str_SECURE, w.start)) != NULL) {
+                        c->flags |= 1;
+                    }
+                        } else if (w.end != NULL) {
+                            w.end++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 int *AcsExterngDomiError(void) {
     return &gDomiError;
@@ -993,9 +1322,5 @@ SDomiNode *Document_getElementById(SDomiDocument *doc, const DOMString *id) {
 int DomiMoreMemory(void) {
     return SDomiDocManager_Free(&gDomiDocManager);
 }
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/httpdisasm", D_00134D90);
-
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/httpdisasm", D_00134D94);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/httpdisasm", gDomiCharacterDataVt);
