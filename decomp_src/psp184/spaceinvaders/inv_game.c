@@ -3040,7 +3040,67 @@ INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_init);
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_control);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_update);
+extern int D_005FB88C;
+void shield_update(float y)
+{
+	SHW_T *sh = &gmain.shield;
+	float buf[8];
+	int i, j, k, f, m, n;
+
+	sh->y = y;
+	while (sh->y < 0.0f)
+		sh->y += (gmain.f10bc - 1.0f) - 0.0f + 1.0f;
+	while (sh->y > gmain.f10bc - 1.0f)
+		sh->y -= (gmain.f10bc - 1.0f) - 0.0f + 1.0f;
+	for (k = 0; k < sh->fc; k++) {
+		buf[k] = sh->y + k * sh->f10 - (sh->fc - 1) * sh->f10 * 0.5f;
+		while (buf[k] <= 0.0f)
+			buf[k] += gmain.f10bc - 0.0f;
+		while (buf[k] >= gmain.f10bc)
+			buf[k] -= gmain.f10bc - 0.0f;
+	}
+	for (i = 0; i < 16; i++) {
+		SHU_T *u = &sh->u[i];
+		if (u->alive == 0)
+			continue;
+		f = 0;
+		for (j = 0; j < sh->fc; j++) {
+			if (u->f14 == buf[j]) {
+				buf[j] = -1.0f;
+				f = 1;
+				break;
+			}
+		}
+		if (f != 1) {
+			if (u->f4 == 1)
+				u->alive = 0;
+			else
+				u->alive = 2;
+		}
+	}
+	if (sh->f8 != 0 && D_005FB88C != 0) {
+		for (m = 0; m < 16; m++) {
+			SHU_T *u = &sh->u[m];
+			if (sh->f4 <= 0)
+				break;
+			if (u->alive != 0)
+				continue;
+			for (n = 0; n < sh->fc; n++) {
+				if (buf[n] != -1.0f) {
+					u->alive = 1;
+					u->f4 = 0;
+					u->f8 = 0;
+					u->fc = 0;
+					u->f10 = 0;
+					u->f14 = buf[n];
+					buf[n] = -1.0f;
+					sh->f4--;
+					break;
+				}
+			}
+		}
+	}
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_disp);
 
