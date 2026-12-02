@@ -445,7 +445,28 @@ void textures::Texture::resize_channel_nearest(Texture &dst, Channel c)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7Texture22resize_channel_bicubicERS0_NS_7ChannelERN4math7bspline7surfaceE);
+void textures::Texture::resize_channel_bicubic(Texture &dst, Channel c, math::bspline::surface &s)
+{
+    if (m.width == 0 || m.height == 0)
+        return;
+    math::vector_xyzw *v = s.ctrlnet()->addr();
+    unsigned char *src = image.addr() + c;
+    for (int i = 0; i < m.width * m.height; i++) {
+        v[i].z = *src;
+        src += 4;
+    }
+    s.globalEval();
+    v = s.net()->addr();
+    unsigned char *d = dst.image.addr() + c;
+    for (int i = 0; i < dst.m.width * dst.m.height; i++) {
+        if (v[i].z > 255.0f)
+            v[i].z = 255.0f;
+        if (v[i].z < 0.0f)
+            v[i].z = 0.0f;
+        *d = (unsigned int)v[i].z;
+        d += 4;
+    }
+}
 
 void textures::Texture::resize_nearest(int w, int h)
 {
