@@ -159,7 +159,24 @@ void sgxPspWaitReadyTerm(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", sgxPspTerm);
+void sgxPspTerm(void)
+{
+	int i;
+	if (gWork_1207F0[0] == 0) return;
+	sgxVoTerm();
+	((PspRun_ *)gWork_1207F0)->run = 0;
+	for (i = 0; i < gWork_1207F0[0x60 / 4]; i++)
+		PcmSendTerm((int *)(GW + 0x10 + i * 0x28));
+	if (gWork_1207F0[0x43C / 4]) At3Term();
+	if (gWork_1207F0[0x464 / 4]) SasTerm();
+	FreqTerm();
+	sceWaveExit();
+	if (gWork_1207F0[2] >= 0) {
+		sceKernelDeleteSema(gWork_1207F0[2]);
+		gWork_1207F0[2] = -1;
+	}
+	memset(gWork_1207F0, 0, 0x500);
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", sgxPspTickProc);
 
