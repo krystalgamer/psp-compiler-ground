@@ -2,7 +2,11 @@
 /* cflags: -O3 -fno-exceptions -fno-merge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define DEMO_STATICS_MATH
+#define DEMO_STATICS_IOSTREAM
 #define DEMO_TEMPLATE_DEFS
+/* std::__ioinit is the first .bss object */
+#include <iostream>
 #include "../main.hpp"
 
 /* this object's .gnu.linkonce.t sections in the original's order */
@@ -20,6 +24,12 @@ DEMO_LINKONCE_ORDER(
 #include <deque>
 #include "UTST99332/demo_duck/gl.hpp"
 
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZN2gl11_name_stackE");
+__asm__(".globl _GLOBAL__D__ZN2gl11_name_stackE");
+/* scene_Transform's asm names _matrix_stacks[0]'s finish iterator with a .bss label */
+__asm__(".globl D_0018EA68\nD_0018EA68 = _ZN2gl14_matrix_stacksE + 0x24");
+
 extern "C" {
 void glInitNames(void);
 void glLoadMatrixf(const float *);
@@ -35,9 +45,9 @@ extern const char gl_GetNameStackTop_fn[] __asm__("_ZZN2gl15GetNameStackTopEvE19
 
 namespace gl {
 enum MatrixModeEnum { };
-extern std::deque<unsigned int> _name_stack;
+extern std::stack<unsigned int> _name_stack;
 extern MatrixModeEnum _matrix_mode;
-extern std::deque<math::matrix> _matrix_stacks[];
+extern std::stack<math::matrix> _matrix_stacks[];
 void InitNames();
 void sync();
 void PushMatrix();
@@ -51,7 +61,7 @@ unsigned int GetNameStackTop();
 void GenTextures(int, unsigned int *);
 void DeleteTextures(int, const unsigned int *);
 bool IsNameStackEmpty();
-std::deque<math::matrix> &mstack();
+std::stack<math::matrix> &mstack();
 void Translatefv(const float *);
 void Translatefv(const math::vector_xyzw &);
 void ClearColorv(const math::vector_xyzw &);
@@ -77,7 +87,9 @@ inline matrix operator*(const matrix &a, const matrix &b)
 }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/gl__name_stack", _Z41__static_initialization_and_destruction_0ii_485D8);
+std::stack<unsigned int> gl::_name_stack;
+gl::MatrixModeEnum gl::_matrix_mode;
+std::stack<math::matrix> gl::_matrix_stacks[2];
 
 void gl::GenTextures(int n, unsigned int *names)
 {
@@ -104,20 +116,20 @@ bool gl::CheckTextures()
 void gl::InitNames()
 {
     while (!_name_stack.empty())
-        _name_stack.pop_back();
+        _name_stack.pop();
     glInitNames();
 }
 
 void gl::PushName(unsigned int name)
 {
-    _name_stack.push_back(name);
+    _name_stack.push(name);
     glPushName(name);
 }
 
 void gl::LoadName(unsigned int name)
 {
     if (!_name_stack.empty()) {
-        _name_stack.back() = name;
+        _name_stack.top() = name;
         glLoadName(name);
     }
 }
@@ -125,14 +137,14 @@ void gl::LoadName(unsigned int name)
 void gl::PopName()
 {
     SGL_ASSERT(!_name_stack.empty(), D_00167728, D_001676F0, D_00167708, gl_PopName_fn, 0xA2, D_00167724);
-    _name_stack.pop_back();
+    _name_stack.pop();
     glPopName();
 }
 
 unsigned int gl::GetNameStackTop()
 {
     SGL_ASSERT(!_name_stack.empty(), D_00167728, D_001676F0, D_00167708, gl_GetNameStackTop_fn, 0xAB, D_00167724);
-    return _name_stack.back();
+    return _name_stack.top();
 }
 
 bool gl::IsNameStackEmpty()
@@ -140,26 +152,26 @@ bool gl::IsNameStackEmpty()
     return _name_stack.empty();
 }
 
-std::deque<math::matrix> &gl::mstack()
+std::stack<math::matrix> &gl::mstack()
 {
     return _matrix_stacks[_matrix_mode];
 }
 
 void gl::sync()
 {
-    glLoadMatrixf(&mstack().back().r[0].x);
+    glLoadMatrixf(&mstack().top().r[0].x);
 }
 
 void gl::PushMatrix()
 {
-    std::deque<math::matrix> &st = mstack();
-    st.push_back(st.empty() ? math::matrix::Identity() : st.back());
+    std::stack<math::matrix> &st = mstack();
+    st.push(st.empty() ? math::matrix::Identity() : st.top());
     sync();
 }
 
 void gl::PopMatrix()
 {
-    mstack().pop_back();
+    mstack().pop();
     sync();
 }
 
@@ -169,7 +181,7 @@ void gl::MultMatrixf(const float *p)
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             t[i][j] = p[j * 4 + i];
-    math::matrix &m = mstack().back();
+    math::matrix &m = mstack().top();
     m = t * m;
     sync();
 }
@@ -189,13 +201,13 @@ void gl::MatrixMode(MatrixModeEnum m)
 
 void gl::LoadIdentity()
 {
-    mstack().back() = math::matrix::Identity();
+    mstack().top() = math::matrix::Identity();
     sync();
 }
 
 void gl::Rotatef(float a, float x, float y, float z)
 {
-    math::matrix &m = mstack().back();
+    math::matrix &m = mstack().top();
     const math::matrix &t = math::matrix::Rotation(a * 0.0174532925f, x, y, z);
     m = t * m;
     sync();
@@ -203,7 +215,7 @@ void gl::Rotatef(float a, float x, float y, float z)
 
 void gl::Scalef(float x, float y, float z)
 {
-    math::matrix &m = mstack().back();
+    math::matrix &m = mstack().top();
     const math::matrix &t = math::matrix::Scale(x, y, z);
     m = t * m;
     sync();
@@ -211,7 +223,7 @@ void gl::Scalef(float x, float y, float z)
 
 void gl::Translatef(float x, float y, float z)
 {
-    math::matrix &m = mstack().back();
+    math::matrix &m = mstack().top();
     const math::matrix &t = math::matrix::Translation(x, y, z);
     m = t * m;
     sync();
@@ -225,7 +237,7 @@ void gl::Frustum(float l, float r, float b, float t, float n, float f)
     float tx = (r + l) * a;
     float ty = (t + b) * c;
     float tz = (f + n) * e;
-    math::matrix &m = mstack().back();
+    math::matrix &m = mstack().top();
     const math::matrix &p = math::matrix_from_rows(math::matrix_row(2 * a, 0, 0, 0), math::matrix_row(0, 2 * c, 0, 0),
                                                    math::matrix_row(0, 0, 2 * e, 0), math::matrix_row(tx, ty, tz, 1.0f));
     m = p * m;
@@ -241,7 +253,7 @@ void gl::Ortho(float l, float r, float b, float t, float n, float f)
     float ty = (t + b) * c;
     float tz = (f + n) * e;
     float tw = 2 * f * n * e;
-    math::matrix &m = mstack().back();
+    math::matrix &m = mstack().top();
     const math::matrix &p = math::matrix_from_rows(math::matrix_row(2 * a * n, 0, 0, 0), math::matrix_row(0, 2 * c * n, 0, 0),
                                                    math::matrix_row(tx, ty, tz, -1.0f), math::matrix_row(0, 0, tw, 0));
     m = p * m;
@@ -281,21 +293,6 @@ void gl::Vertexv(const math::vector_xyzw &v)
 void gl::ErrorCheck(const char *, int) {
 }
 
-extern "C" {
-void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_485D8");
-void _GLOBAL__I__ZN2gl11_name_stackE(void);
-void _GLOBAL__D__ZN2gl11_name_stackE(void);
-}
-
-void _GLOBAL__I__ZN2gl11_name_stackE(void)
-{
-    static_init(1, 0xFFFF);
-}
-
-void _GLOBAL__D__ZN2gl11_name_stackE(void)
-{
-    static_init(0, 0xFFFF);
-}
 
 /* out-of-line inline members / instances that stay asm */
 #undef INCLUDE_ASM

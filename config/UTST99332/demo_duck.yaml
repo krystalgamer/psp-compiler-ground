@@ -432,8 +432,7 @@ segments:
       - [0x167074, .rodata, main_objs/gl_ext_pglBlendEquationExt]
       - [0x167090, rodata, asm/rodata_167010]
       - [0x167328, .rodata, main_objs/glutils__arrow_pstack]
-      - [0x16771C, rodata, asm/rodata_16769C]
-      - [0x167738, .rodata, main_objs/gl__name_stack]
+      - [0x16771C, .rodata, main_objs/gl__name_stack]
       - [0x167750, rodata, asm/rodata_1676D0]
       - [0x1677E4, .rodata, main_objs/vector_font_OutputText]
       - [0x167810, rodata, asm/rodata_167790]
@@ -700,7 +699,7 @@ segments:
       - { start: 0x18CFCC, type: .bss, vram: 0x18E7E8, name: main_objs/gl_ext_pglBlendEquationExt }
       - { start: 0x18CFCC, type: bss, vram: 0x18E868, name: bss_18E868 }
       - { start: 0x18CFCC, type: .bss, vram: 0x18E874, name: main_objs/glutils__arrow_pstack }
-      - { start: 0x18CFCC, type: bss, vram: 0x18E994, name: bss_18E994 }
+      - { start: 0x18CFCC, type: .bss, vram: 0x18E994, name: main_objs/gl__name_stack }
       - { start: 0x18CFCC, type: .bss, vram: 0x18EA94, name: main_objs/vector_font_OutputText }
       - { start: 0x18CFCC, type: .bss, vram: 0x18EAA8, name: main_objs/interp_KeyFrameSequence }
       - { start: 0x18CFCC, type: .bss, vram: 0x18EB6C, name: main_objs/math_SphericalCoord }

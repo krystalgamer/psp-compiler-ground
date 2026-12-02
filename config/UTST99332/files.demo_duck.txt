@@ -166,7 +166,6 @@ rodata 0x16D604 -
 rodata 0x175E68 main_objs/sys_timer_GetDeltaTime
 rodata 0x175E78 -
 # gl__name_stack: the float pools of gl::PushMatrix and gl::LoadIdentity (Identity()'s 1.0f)
-rodata 0x1676B8 main_objs/gl__name_stack
 rodata 0x1676D0 -
 # vector_font_Console: the float pools of Console::Console (C2, C1), draw()'s pool, strings and __PRETTY_FUNCTION__
 rodata 0x16374C main_objs/vector_font_Console
@@ -175,9 +174,10 @@ rodata 0x1637E0 -
 # top<T>'s, SetParam's jump tables) and .bss (header statics + the four ParamsStacks)
 rodata 0x1672A8 main_objs/glutils__arrow_pstack
 cst4 0x1672A8-0x1673AC main_objs/glutils__arrow_pstack
-rodata 0x16769C -
+# gl__name_stack: C++ static initializer (_name_stack, _matrix_stacks: std::stack); its float pool and .bss
+rodata 0x16769C main_objs/gl__name_stack
 bss 0x18E874 main_objs/glutils__arrow_pstack
-bss 0x18E994 -
+bss 0x18E994 main_objs/gl__name_stack
 # glutils_PickingBase: vector<unsigned>::reserve()'s "vector::reserve" (after PickingBase's typeinfo name)
 rodata 0x165458 main_objs/glutils_PickingBase
 rodata 0x165468 -
