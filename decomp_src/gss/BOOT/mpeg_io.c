@@ -338,7 +338,54 @@ SceInt32 DvdUmdRetryOpenCB(const char *filepath, int flag, SceMode mode)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_io", DvdUmdRetryRead);
+extern char D_0002F53C[];
+extern char D_0002F554[];
+extern char D_0002F574[];
+int sceIoRead(SceUID fd, void *buf, SceSize nbyte);
+const char D_0002F52C[] = "DvdUmdRetryRead";
+
+SceInt32 DvdUmdRetryRead(SceUID fd, void *readbuf, SceSize readsize)
+{
+	int ret = 0;
+
+	for (;;) {
+		if ((sceUmdGetDriveStat() & 0x20) == 0) {
+			printf(D_0002F4E0, D_0002F52C, 459);
+			ret = sceUmdWaitDriveStat(0x20);
+			if (ret < 0) {
+				break;
+			}
+		}
+		ret = DvdUmdRetryWaitSema();
+		if (ret < 0) {
+			printf(D_0002F574, D_0002F52C, ret);
+			break;
+		}
+
+		ret = sceIoRead(fd, readbuf, readsize);
+
+		DvdUmdRetrySignalSema();
+
+		if (ret >= 0) {
+			break;
+		}
+		else if (ret == (int)0x80010016 ||
+			 ret == (int)0x80010013 ||
+			 ret == (int)0x8001B003 ||
+			 ret == (int)0x8001000E ||
+			 ret == (int)0x80210002 ||
+			 ret == (int)0x8001B001 ||
+			 ret == (int)0x8001005B) {
+			printf(D_0002F4F4, ret);
+		}
+		printf(D_0002F53C, D_0002F52C, ret);
+		if (ret == (int)0x80010009) {
+			puts(D_0002F554);
+		}
+	}
+
+	return ret;
+}
 
 INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/mpeg_io", D_0002F53C);
 
