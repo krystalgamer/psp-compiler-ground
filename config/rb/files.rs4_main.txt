@@ -203,7 +203,7 @@ rodata 0x108D50 src/net/saru_petit_network_host
 0x5C8E0 i3d_gim_control 1.9.2           i3d_gim_control.c
 0x5DAD0 i3d_light_status 1.9.2           i3d_light_status.c
 0x5DBB0 i3d_packet_cache 1.9.2           i3d_packet_cache.c
-0x5F590 i3d_packet_util 1.9.2           i3d_packet_util.c
+0x5F3B4 i3d_packet_util 1.9.2           i3d_packet_util.c
 0x61B70 i3d_render      1.9.2           i3d_render.c
 0x62868 i3d_render_i3r  1.9.2           i3d_render_i3r.c
 0x64DE4 i3d_render_marker 1.9.2           i3d_render_marker.c

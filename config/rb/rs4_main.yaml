@@ -220,7 +220,7 @@ segments:
       - [0x5C9A0, c, i3d_gim_control]
       - [0x5DB90, c, i3d_light_status]
       - [0x5DC70, c, i3d_packet_cache]
-      - [0x5F650, c, i3d_packet_util]
+      - [0x5F474, c, i3d_packet_util]
       - [0x61C30, c, i3d_render]
       - [0x62928, c, i3d_render_i3r]
       - [0x64EA4, c, i3d_render_marker]

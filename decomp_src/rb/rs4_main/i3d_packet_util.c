@@ -5,6 +5,81 @@
    slot), like libxu's DWARF-attested xuSetD0/xuSetC0 asm helpers in this module; the SDK's sceAllegrexIns
    (__builtin_allegrex_ins) compiles differently (tmp/insext/NOTES.md).  The original spelling is unknown. */
 #define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
+/* STAND-IN: the unit's float pool (I3dPk3dSprite__Draw's 1.0f, the marker functions' constants) precedes
+   I3dPkSetPixelBlend's jump table in .rodata (orig .rodata.cst4 ahead of .rodata).  The functions use them
+   through `extern const float D_x` declarations; defining them here under other C names (same assembler
+   names) keeps them from being folded into literals. */
+const float D_00109158_ __asm__("D_00109158") = 1.0f;
+const float D_0010915C_ __asm__("D_0010915C") = 1.0f;
+const float D_00109160_ __asm__("D_00109160") = 0.7853981853f;
+const float D_00109164_ __asm__("D_00109164") = 1.0f;
+const float D_00109168_ __asm__("D_00109168") = 1.0f;
+const float D_0010916C_ __asm__("D_0010916C") = 0.0f; /* padding before the 16-aligned jump table */
+
+unsigned int *I3dPkSetPixelBlend(unsigned int *p, unsigned int mode)
+{
+	if (mode != 0) {
+	switch (mode) {
+	case 1:
+		p[0] = 0xDF0000AA; p[1] = 0xE0000000; p[2] = 0xE1FFFFFF;
+		break;
+	case 2:
+		p[0] = 0xDF0000AA; p[1] = 0xE0FFFFFF; p[2] = 0xE1000000;
+		break;
+	case 0x11:
+		p[0] = 0xDF0000A2; p[1] = 0xE0000000; p[2] = 0xE1FFFFFF;
+		break;
+	case 0x12:
+		p[0] = 0xDF0002A2; p[1] = 0xE0000000; p[2] = 0xE1FFFFFF;
+		break;
+	case 0x20:
+		p[0] = 0xDF000054; p[1] = 0xE0000000; p[2] = 0xE1000000;
+		break;
+	case 0x21:
+		p[0] = 0xDF0000A4; p[1] = 0xE0000000; p[2] = 0xE1FFFFFF;
+		break;
+	case 0x22:
+		p[0] = 0xDF0002A4; p[1] = 0xE0000000; p[2] = 0xE1FFFFFF;
+		break;
+	case 0x23:
+	default:
+		p[0] = 0xDF000032; p[1] = 0xE0000000; p[2] = 0xE1000000;
+		break;
+	}
+	p += 3;
+	}
+	return p;
+}
+
+unsigned int *I3dPkResetDrawState(unsigned int *p)
+{
+	p = I3dPkSetPixelBlend(p, 0x10);
+	p[0] = 0x21000001;
+	p[1] = 0x22000001;
+	p[2] = 0xDBFF0006;
+	p[3] = 0x23000001;
+	p[4] = 0xDE000007;
+	p[5] = 0x24000000;
+	p[6] = 0x1D000000;
+	p[7] = 0x1F000000;
+	p[8] = 0x27000000;
+	p[9] = 0x28000000;
+	p[10] = 0x1E000000;
+	p[11] = 0xD4000000;
+	p[12] = 0xD5043DDF;
+	return p + 13;
+}
+
+unsigned int *I3dPk2dPrim_DrawSpriteF();
+extern unsigned char D_00109200, D_00109210, D_00109220;
+unsigned int *I3dPkClearZBuffer(unsigned int *p)
+{
+	*p++ = 0xD3000401;
+	p = I3dPk2dPrim_DrawSpriteF(p, &D_00109210, &D_00109220, &D_00109200);
+	*p++ = 0xD3000700;
+	return p;
+}
+
 M2C_UNK I3dPk3dSprite__SetTransformMatrix(int, int); /* extern */
 int I3dRenderStage__GetCurrentViewStatus(int);      /* extern */
 int I3dViewStatus__GetViewToWorldMatrixA(int);      /* extern */
@@ -573,8 +648,6 @@ void *I3dPkDrawSphereMarkerA(void *pk, int a1, const void *m, const float *c, fl
 	return pk;
 }
 
-const float D_0010915C = 1.0f;
-const float D_00109160 = 0.7853981853f;
 
 extern const int g_aiVtx[];
 extern const int g_aSkip[];
@@ -602,7 +675,6 @@ void I3dPkDrawBoxMarkerA(void *pk, int a1, const void *a2, const float *c, const
 	I3dPkDrawScissorLineStripFA(pk, a1, a2, 16, color, v, g_aSkip);
 }
 
-const float D_00109164 = 1.0f;
 
 extern const float D_00109168;
 void I3dMatMulA(float *, const float *, const float *);
@@ -633,8 +705,6 @@ void I3dPkDrawObbMarkerA(void *pk, int a1, const float *mat, const float *obb, i
 	I3dPkDrawScissorLineStripFA(pk, a1, m, 16, color, v, g_aSkip);
 }
 
-const float D_00109168 = 1.0f;
-const float D_0010916C = 0.0f; /* padding before the 16-aligned D_00109170 */
 
 unsigned int *iI3dGuDrawSpline_PSP_61A38(unsigned int *p, int vtype, int ucount, int vcount, int uedge, int vedge, unsigned int indices, unsigned int vertices)
 {
@@ -684,8 +754,6 @@ unsigned int *I3dPkDefaultTermTag(unsigned int *p)
 }
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dRender__SetTexBuff_PSP);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", D_00109170);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", D_00109200);
 
