@@ -67,8 +67,20 @@ typedef struct GIFFRM {
     s8 *buf;
 } GIFFRM;
 int IMG_gifGetImageData();
-s16 dizCg(int x, int y, u8 r, u8 g, u8 b);
+s16 dizCg(int x, int y, u8 r, u8 g, u8 b) __attribute__((pure)); /* STAND-IN: callers here treat dizCg as pure (no call-heuristic prediction in GUI_Graphics_getImage); the diz* functions at 0x24D30..0x2504C are probably the start of this object, not gui_Component */
 extern int _iZwindDizF;
+typedef struct { int w; int h; int x8; int xC; int x10; s8 *data; } JPGINFO;
+typedef struct { int w; int h; int alpha; int xC; s8 *data; s8 *mask; } PNGINFO;
+int IMG_jpgCreateContext();
+int IMG_jpgInputData();
+int IMG_jpgReadHeader();
+int IMG_jpgGetImageData();
+void IMG_jpgDestroyContext();
+int IMG_pngCreateContext();
+int IMG_pngInputData();
+int IMG_pngReadHeader();
+int IMG_pngGetImageData();
+void IMG_pngDestroyContext();
 GUIGRAPHICS *GUI_Graphics_createGraphics(GUIWIDGET *w) {
     GUIGRAPHICS *g;
 
@@ -397,7 +409,245 @@ int GUI_Graphics_getImageProperty(void *data, int size, int *w, int *h, int *ani
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/gui_Graphic", GUI_Graphics_getImage);
+int GUI_Graphics_getImage(void *data, int size, int type) {
+    JPGINFO jinfo;
+    GIMGHDR ghdr;
+    PNGINFO pinfo;
+    int gctx;
+    int jctx;
+    int pctx;
+    int tr;
+    int tg;
+    int tb;
+    GUIPIXMAP *pm;
+    u16 *buf;
+    GIFFRM *f;
+    s8 *pal;
+    s8 *mask;
+    int n;
+    int i;
+    int j;
+    int x;
+    int y;
+
+    pm = GuipixmapCreate();
+    if (pm == NULL) {
+        puts("[X2]GUI_Graphics_getImage");
+        return 0;
+    }
+    switch (type) {
+    case 1:
+        if (IMG_gifCreateContext(&gctx) != 1) {
+            puts("[X gif0]IMG_gifCreateContext");
+            GuipixmapDelete(pm);
+            return 0;
+        }
+        if (IMG_gifInputData(gctx, data, size) != 1) {
+            puts("[X gif1]IMG_gifCreateContext");
+            GuipixmapDelete(pm);
+            IMG_gifDestroyContext(gctx);
+            return 0;
+        }
+        if (IMG_gifReadHeader(gctx, &ghdr) != 1) {
+            puts("[X gif2]IMG_gifCreateContext");
+            GuipixmapDelete(pm);
+            IMG_gifDestroyContext(gctx);
+            return 0;
+        }
+        if (IMG_gifGetImageData(gctx, &ghdr) != 1) {
+            puts("[X gif2x]IMG_gifCreateContext");
+            GuipixmapDelete(pm);
+            IMG_gifDestroyContext(gctx);
+            return 0;
+        }
+        pm->w = ghdr.width;
+        pm->h = ghdr.height;
+        buf = ESP_guiMemAlloc(pm->w * pm->h * 2);
+        if (buf == NULL) {
+            puts("[X gif2]IMG_gifCreateContext");
+            GuipixmapDelete(pm);
+            IMG_gifDestroyContext(gctx);
+            return 0;
+        }
+        f = (GIFFRM *)ghdr.unk10;
+        pal = f->buf;
+        n = pm->w * pm->h;
+        j = 0;
+        if (f->interlace == 1) {
+            tr = f->tr;
+            tg = f->tg;
+            tb = f->tb;
+            if (_iZwindDizF == 0) {
+                for (y = 0, i = 0; y < pm->h; y++) {
+                    for (x = 0; x < pm->w; x++, j += 3) {
+                        if (pal[i * 3] == tr && pal[j + 1] == tg && pal[j + 2] == tb) {
+                            buf[i++] = 0;
+                        } else {
+                            buf[i++] = dizCg(x, y, pal[j], pal[j + 1], pal[j + 2]) | 0x8000;
+                        }
+                    }
+                }
+            } else {
+                for (i = 0; i < n; i++, j += 3) {
+                    if (pal[i * 3] == tr && pal[j + 1] == tg && pal[j + 2] == tb) {
+                        buf[i] = 0;
+                    } else {
+                        buf[i] = ((pal[j] & 0xFF) >> 3) | (((pal[j + 1] & 0xFF) >> 3) << 5) | (((pal[j + 2] & 0xFF) >> 3) << 10) | 0x8000;
+                    }
+                }
+            }
+            pm->kind = 1;
+        } else {
+            if (_iZwindDizF == 0) {
+                for (y = 0, i = 0; y < pm->h; y++) {
+                    for (x = 0; x < pm->w; x++, j += 3) {
+                        buf[i++] = dizCg(x, y, pal[j], pal[j + 1], pal[j + 2]) | 0x8000;
+                    }
+                }
+            } else {
+                for (i = 0; i < n; i++, j += 3) {
+                    buf[i] = ((pal[j] & 0xFF) >> 3) | (((pal[j + 1] & 0xFF) >> 3) << 5) | (((pal[j + 2] & 0xFF) >> 3) << 10) | 0x8000;
+                }
+            }
+            pm->kind = 0;
+        }
+        pm->data = buf;
+        IMG_gifDestroyContext(gctx);
+        break;
+    case 4:
+        if (IMG_jpgCreateContext(&jctx) != 1) {
+            puts("[X jpeg0]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            return 0;
+        }
+        if (IMG_jpgInputData(jctx, data, size) != 1) {
+            puts("[X jpeg00]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            IMG_jpgDestroyContext(jctx);
+            return 0;
+        }
+        if (IMG_jpgReadHeader(jctx, &jinfo) < 0) {
+            puts("[X jpeg1]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            return 0;
+        }
+        buf = ESP_guiMemAlloc(jinfo.w * jinfo.h * 2);
+        if (buf == NULL) {
+            puts("[X jpeg3]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            IMG_jpgDestroyContext(jctx);
+            return 0;
+        }
+        if (IMG_jpgGetImageData(jctx, &jinfo) != 1) {
+            puts("[X jpeg4]GUI_Graphics_getImage");
+            ESP_guiMemFree(buf);
+            GuipixmapDelete(pm);
+            IMG_jpgDestroyContext(jctx);
+            return 0;
+        }
+        pm->w = jinfo.w;
+        pm->h = jinfo.h;
+        pal = jinfo.data;
+        n = pm->w * pm->h;
+        j = 0;
+        if (_iZwindDizF == 0) {
+            for (y = 0, i = 0; y < pm->h; y++) {
+                for (x = 0; x < pm->w; x++, j += 3) {
+                    buf[i++] = dizCg(x, y, pal[j], pal[j + 1], pal[j + 2]) | 0x8000;
+                }
+            }
+        } else {
+            for (i = 0; i < n; i++, j += 3) {
+                buf[i] = ((pal[j] & 0xFF) >> 3) | (((pal[j + 1] & 0xFF) >> 3) << 5) | (((pal[j + 2] & 0xFF) >> 3) << 10) | 0x8000;
+            }
+        }
+        pm->data = buf;
+        IMG_jpgDestroyContext(jctx);
+        pm->kind = 0;
+        break;
+    case 3:
+        if (IMG_pngCreateContext(&pctx) != 1) {
+            puts("[X png0]IMG_pngCreateContext");
+            GuipixmapDelete(pm);
+            return 0;
+        }
+        if (IMG_pngInputData(pctx, data, size) != 1) {
+            puts("[X png00]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            IMG_pngDestroyContext(pctx);
+            return 0;
+        }
+        if (IMG_pngReadHeader(pctx, &pinfo) != 1) {
+            puts("[X png1]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            IMG_pngDestroyContext(pctx);
+            return 0;
+        }
+        buf = ESP_guiMemAlloc(pinfo.w * pinfo.h * 2);
+        if (buf == NULL) {
+            puts("[X png3]GUI_Graphics_getImage");
+            GuipixmapDelete(pm);
+            IMG_pngDestroyContext(pctx);
+            return 0;
+        }
+        if (IMG_pngGetImageData(pctx, &pinfo) != 1) {
+            puts("[X png4]GUI_Graphics_getImage");
+            ESP_guiMemFree(buf);
+            GuipixmapDelete(pm);
+            IMG_pngDestroyContext(pctx);
+            return 0;
+        }
+        pm->w = pinfo.w;
+        pm->h = pinfo.h;
+        pal = pinfo.data;
+        n = pm->w * pm->h;
+        j = 0;
+        if (pinfo.alpha == 0) {
+            if (_iZwindDizF == 0) {
+                for (y = 0, i = 0; y < pm->h; y++) {
+                    for (x = 0; x < pm->w; x++, j += 3) {
+                        buf[i++] = dizCg(x, y, pal[j], pal[j + 1], pal[j + 2]) | 0x8000;
+                    }
+                }
+            } else {
+                for (i = 0; i < n; i++, j += 3) {
+                    buf[i] = ((pal[j] & 0xFF) >> 3) | (((pal[j + 1] & 0xFF) >> 3) << 5) | (((pal[j + 2] & 0xFF) >> 3) << 10) | 0x8000;
+                }
+            }
+            pm->kind = 0;
+        } else {
+            mask = pinfo.mask;
+            if (_iZwindDizF == 0) {
+                for (y = 0, i = 0; y < pm->h; y++) {
+                    for (x = 0; x < pm->w; x++, j += 3) {
+                        if (mask[i] == 0) {
+                            buf[i++] = 0;
+                        } else {
+                            buf[i++] = dizCg(x, y, pal[j], pal[j + 1], pal[j + 2]) | 0x8000;
+                        }
+                    }
+                }
+            } else {
+                for (i = 0; i < n; i++, j += 3) {
+                    if (mask[i] == 0) {
+                        buf[i] = 0;
+                    } else {
+                        buf[i] = ((pal[j] & 0xFF) >> 3) | (((pal[j + 1] & 0xFF) >> 3) << 5) | (((pal[j + 2] & 0xFF) >> 3) << 10) | 0x8000;
+                    }
+                }
+            }
+            pm->kind = 1;
+        }
+        pm->data = buf;
+        IMG_pngDestroyContext(pctx);
+        break;
+    default:
+        puts("[X10]GUI_Graphics_getImage");
+        GuipixmapDelete(pm);
+        return 0;
+    }
+    return (int)pm;
+}
 
 int GUI_Graphics_getPixmapSize(GUIPIXMAP *p, int *w, int *h) {
     *w = 0;
