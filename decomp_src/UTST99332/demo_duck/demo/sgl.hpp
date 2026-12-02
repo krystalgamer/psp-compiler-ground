@@ -1242,11 +1242,16 @@ inline FunctionEvaluator::~FunctionEvaluator() {}
 #if SGL_LINKONCE_FunctionEvaluator
 SGL_LINKONCE_END
 #endif
-/* sh::Env's sky model (its eval is still asm, an inline member held by sh_Env) */
+/* sh::Env's sky model (its eval is an inline member held by sh_Env) */
 class CIEClearSky : public SphericalRGBFn {
 public:
     virtual void eval(float theta, float phi, float &r, float &g, float &b) const;
     virtual ~CIEClearSky();
+    float _turbidity;                   /* 0x4 */
+    float _r, _g, _b;                   /* 0x8 */
+    float _sun_theta;                   /* 0x14 */
+    float _zenith;                      /* 0x18 */
+    bool _convert;                      /* 0x1C */
 };
 #if SGL_LINKONCE_FunctionEvaluator
 SGL_LINKONCE_BEGIN

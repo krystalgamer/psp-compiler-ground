@@ -532,7 +532,7 @@ segments:
       - [0x172290, .rodata, main_objs/sh_DebugMap]
       - [0x1722B8, rodata, asm/rodata_172238]
       - [0x172310, .rodata, main_objs/sh_Env]
-      - [0x17232C, rodata, asm/rodata_1722AC]
+      - [0x17236C, rodata, asm/rodata_1722EC]
       - [0x172580, .rodata, main_objs/sh_HDRMap]
       - [0x1725DC, rodata, asm/rodata_17255C]
       - [0x1727E0, .rodata, main_objs/Icosahedron_Bin]

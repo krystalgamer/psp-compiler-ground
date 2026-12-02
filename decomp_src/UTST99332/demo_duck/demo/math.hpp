@@ -41,6 +41,16 @@ struct vector_xyzw {
         static const vector_xyzw ORIGIN(0, 0, 0, 1);
         return ORIGIN;
     }
+    static const vector_xyzw &X()
+    {
+        static const vector_xyzw X(1, 0, 0, 0);
+        return X;
+    }
+    static const vector_xyzw &Z()
+    {
+        static const vector_xyzw Z(0, 0, 1, 0);
+        return Z;
+    }
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
     vector_xyzw operator+(const vector_xyzw &b) const { return vector_xyzw(x + b.x, y + b.y, z + b.z, w + b.w); }

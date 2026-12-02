@@ -479,7 +479,7 @@ bss 0x18CF9C main_objs/sgl_Frustum
 rodata 0x16AECC main_objs/sgl_Heap
 bss 0x18D020 main_objs/sgl_Heap
 rodata 0x16F368 main_objs/sh_Env
-rodata 0x16F384 -
+rodata 0x16F3C4 -
 bss 0x18DCA0 main_objs/sh_Env
 bss 0x18DD24 main_objs/sh_HDRMap
 rodata 0x170C78 main_objs/sh_SphereSampling_Sample

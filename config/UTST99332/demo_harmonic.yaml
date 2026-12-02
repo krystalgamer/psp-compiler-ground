@@ -524,7 +524,7 @@ segments:
       - [0x16F368, .rodata, main_objs/sh_DebugMap]
       - [0x16F390, rodata, asm/rodata_16F310]
       - [0x16F3E8, .rodata, main_objs/sh_Env]
-      - [0x16F404, rodata, asm/rodata_16F384]
+      - [0x16F444, rodata, asm/rodata_16F3C4]
       - [0x16F658, .rodata, main_objs/sh_HDRMap]
       - [0x16F6B4, rodata, asm/rodata_16F634]
       - [0x16F8B8, .rodata, main_objs/Icosahedron_Bin]

@@ -492,7 +492,7 @@ bss 0x19041C main_objs/sgl_Frustum
 rodata 0x16DDF4 main_objs/sgl_Heap
 bss 0x1904A0 main_objs/sgl_Heap
 rodata 0x172290 main_objs/sh_Env
-rodata 0x1722AC -
+rodata 0x1722EC -
 bss 0x191120 main_objs/sh_Env
 bss 0x1911A4 main_objs/sh_HDRMap
 rodata 0x173BA0 main_objs/sh_SphereSampling_Sample

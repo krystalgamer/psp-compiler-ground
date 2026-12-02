@@ -58,8 +58,35 @@ void sh::Env::draw(bool b)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_Env", _ZN2sh3Env4loadEb);
 
-/* inline members: .gnu.linkonce.t, after FunctionEvaluator's and CIEClearSky's dtors (splat only sees `INCLUDE_ASM(`) */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sh_Env", _ZNK2sh11CIEClearSky4evalEffRfS1_S1_);
+/* inline member: .gnu.linkonce.t, after FunctionEvaluator's and CIEClearSky's dtors */
+static inline float cie_luminance(float ct, float gamma)
+{
+    float l = expf(gamma * -3.0f) * 10.0f + 0.91f + cosf(gamma) * 0.45f * cosf(gamma);
+    if (!(fabsf(ct) < 1e-4f))
+        l *= 1.0f - expf(-0.32f / ct);
+    return l;
+}
+SGL_LINKONCE_BEGIN
+inline void sh::CIEClearSky::eval(float theta, float phi, float &r, float &g, float &b) const
+{
+    if (_convert) {
+        math::SphericalCoord sc(theta, phi);
+        math::vector_xyzw v(sc._dir.x, -sc._dir.z, sc._dir.y, 0);
+        math::vector_xyzw p = v;
+        p.z = 0;
+        theta = math::angle::BetweenTwoVectors(math::vector_xyzw::Z(), v);
+        phi = math::angle::BetweenTwoVectors2(math::vector_xyzw::X(), p);
+    }
+    if (theta > 1.5707963705f) {
+        r = g = b = 0;
+        return;
+    }
+    math::SphericalCoord sun(_sun_theta, 0);
+    math::SphericalCoord dir(theta, phi);
+    float gamma = math::angle::BetweenTwoVectors(sun._dir, dir._dir);
+    float y = _zenith * cie_luminance(cosf(theta), gamma) / cie_luminance(1, _sun_theta);
+    r = 1.0f - expf(-_turbidity * y * _r);
+    g = 1.0f - expf(-_turbidity * y * _g);
+    b = 1.0f - expf(-_turbidity * y * _b);
+}
+SGL_LINKONCE_END
