@@ -14,7 +14,7 @@ extern "C" {
 InstDat *resGetDatLocal(int a, int b);
 int I3dPicture__Get_wPixel(I3dPicture *p, int lv);
 int I3dPicture__Get_hPixel(I3dPicture *p, int lv);
-void i3dDrawImg(InstDat *d, void *a, void *b, void *c);
+void i3dDrawImg(InstDat *d, void *a, void *b);
 }
 
 namespace Ys {
@@ -72,7 +72,24 @@ void Image::Set_Image(int id, int group)
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/ys/ys_image", _ZN2Ys5Image4DrawEv); }
+namespace Ys {
+void Image::Draw()
+{
+	Cop::DrawAttribute &at = attr;
+	if (dat) {
+		Cop::Vector4 &p = pos;
+		float x = p.x;
+		float y = p.y;
+		float nx = x - (float)(w / 2) * at.sx;
+		float ny = y - (float)(h / 2) * at.sy;
+		p.x = nx;
+		p.y = ny;
+		i3dDrawImg(dat, &mtx.r[1], &attr);
+		p.x = x;
+		p.y = y;
+	}
+}
+}
 
 namespace Ys {
 
