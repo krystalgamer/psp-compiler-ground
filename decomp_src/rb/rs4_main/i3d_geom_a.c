@@ -420,7 +420,33 @@ void I3dMatScaleXYZA()
 		: : : "memory");
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_geom_a", I3dVecRotTransPersA_PS2);
+extern const float D_00109BEC;
+extern const float D_00109BF0;
+void I3dVecRotTransPersA_PS2(int *out, const void *m, const void *v, int mode)
+{
+	float t[4] __attribute__((aligned(16)));
+	float k;
+	I3dVecTransformA(t, m, v);
+	k = D_00109BEC / t[3];
+	t[0] *= k;
+	t[1] *= k;
+	t[2] *= k;
+	out[0] = (int)(t[0] * D_00109BF0);
+	out[1] = (int)(t[1] * D_00109BF0);
+	switch (mode) {
+	case 0:
+		out[2] = (int)(t[2] * D_00109BF0);
+		out[3] = (int)(t[3] * D_00109BF0);
+		break;
+	case 1:
+		out[2] = (int)t[2];
+		out[3] = (int)t[3];
+		break;
+	}
+}
+const float D_00109BEC = 1.0f;
+const float D_00109BF0 = 16.0f;
+const float D_00109BF4[3] = { 0.0f, 0.0f, 0.0f }; /* padding before the 16-aligned D_00109C00 */
 
 void I3dMatLookAtRHA(float *out, const float *eye, const float *dir, const float *up)
 {
