@@ -55,7 +55,26 @@ void scene::Graph::dot_output(std::string s)
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph_2", _ZN5scene5Group10dot_outputERSo);
+extern "C" const char D_00169D48[], D_00169D58[], D_00169DB0[], D_00169DCC[], D_00169D9C[];
+void scene::Group::dot_output(std::ostream &o)
+{
+    output_string(o, getName(), true);
+    o << D_00169D58 << D_00169D7C << (isMapped() ? D_00169D88 : D_00169D90) << D_00169D98 << std::endl;
+    for (std::list<common::handle<Node> >::iterator i = _children.begin(); i != _children.end(); ++i) {
+        output_string(o, getName(), true);
+        if (i->valid()) {
+            o << D_00169DAC;
+            output_string(o, (*i)->getName(), true);
+            o << D_00169DCC << std::endl;
+        } else {
+            o << D_00169D9C << NULL_COLOR << D_00169D7C << NULL_COLOR << D_00169D98 << std::endl;
+            output_string(o, getName(), true);
+            o << D_00169DAC << D_00169D48 << std::endl;
+            o << D_00169DB0 << std::endl;
+            o << D_00169D9C << DEFAULT_COLOR << D_00169D7C << DEFAULT_COLOR << D_00169D98 << std::endl;
+        }
+    }
+}
 
 void scene::Material::dot_output(std::ostream &o)
 {
