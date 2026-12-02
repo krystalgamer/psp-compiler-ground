@@ -306,6 +306,17 @@ void proc_msg_PL2(PMSG *msg) {
     JSDestroy(lo_global.js);
 }
 
+void *Node_getBox(int node);
+PBOX *getNextTerminalFrame(PBOX *b, int n);
+void setFocus(PBOX *b, PBOX *t, int a, int c);
+int GUI_Component_setEnabled(int w, int on);
+typedef struct PITEM {
+    int unk0;
+    struct PITEM *next;         /* 0x4 */
+    int unk8;
+    PBOX *box;                  /* 0xC */
+} PITEM;
+
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_msgBranch_ps", proc_msg_PL3);
 
 typedef struct PFORM {
@@ -535,17 +546,7 @@ void proc_msg_PL15(PMSG *m) {
     }
 }
 
-typedef struct PITEM {
-    int unk0;
-    struct PITEM *next;         /* 0x4 */
-    int unk8;
-    PBOX *box;                  /* 0xC */
-} PITEM;
 
-void *Node_getBox(int node);
-PBOX *getNextTerminalFrame(PBOX *b, int n);
-void setFocus(PBOX *b, PBOX *t, int a, int c);
-int GUI_Component_setEnabled(int w, int on);
 int GUI_ScrollPane_setVScrollbarMode(int w, int mode);
 int GUI_ScrollPane_setHScrollbarMode(int w, int mode);
 int strcasecmp(const char *a, const char *b);
