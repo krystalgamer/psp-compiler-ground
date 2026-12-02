@@ -21,9 +21,137 @@ void iom_finalizeEnvironment(void);
 int OS_mq_open(char *name, int flags);
 void OS_thread_exit(void *ret);
 void iom_sendMsg(IOMMSG *msg, int mq);
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D0C);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", iom_initializeEnvironment);
+typedef struct { int x[7]; int size; char *buf; } FATALMSG;
+char *CLIB_getenv(char *name);
+unsigned int strlen(const char *s);
+void *memset(void *d, int c, unsigned int n);
+void *memcpy(void *d, const void *s, unsigned int n);
+void iom_initializeEnvironment(void) {
+    char env[] = "ESPRIT_HOME";
+    char cache[] = "/cache";
+    int lcache = strlen(cache);
+    char index[] = "/index";
+    int lindex = strlen(index);
+    char fmt[] = "/%08u";
+    int lfmt = strlen(fmt);
+    char cookie[] = "/cookie";
+    int lcookie = strlen(cookie);
+    char cookies[] = "/cookies";
+    int lcookies = strlen(cookies);
+    char save[] = "/save";
+    int lsave = strlen(save);
+    char index2[] = "/index";
+    int lindex2 = strlen(index2);
+    char fmt2[] = "/%08u";
+    int lfmt2 = strlen(fmt2);
+    char tmp[] = "/.tmp";
+    int ltmp = strlen(tmp);
+    char data[] = "/data";
+    int ldata = strlen(data);
+    char ssl[] = "/ssl.ini";
+    int lssl = strlen(ssl);
+    char *root;
+    int lroot;
+    int n;
+    FATALMSG *p;
+
+    root = CLIB_getenv(env);
+    if (root == NULL) {
+        root = ".";
+    }
+    lroot = strlen(root);
+    if ((IOM_CONFIG[0] = MEM_malloc(0, lroot + lcache + 1)) != NULL) {
+        memset(IOM_CONFIG[0], 0, lroot + lcache + 1);
+        memcpy(IOM_CONFIG[0], root, lroot);
+        memcpy((char *)IOM_CONFIG[0] + lroot, cache, lcache);
+    }
+    if ((IOM_CONFIG[1] = MEM_malloc(0, lroot + lcache + lindex + 1)) != NULL) {
+        memset(IOM_CONFIG[1], 0, lroot + lcache + lindex + 1);
+        memcpy(IOM_CONFIG[1], root, lroot);
+        memcpy((char *)IOM_CONFIG[1] + lroot, cache, lcache);
+        memcpy((char *)IOM_CONFIG[1] + lroot + lcache, index, lindex);
+    }
+    if ((IOM_CONFIG[2] = MEM_malloc(0, lroot + lcache + lfmt + 1)) != NULL) {
+        memset(IOM_CONFIG[2], 0, lroot + lcache + lfmt + 1);
+        memcpy(IOM_CONFIG[2], root, lroot);
+        memcpy((char *)IOM_CONFIG[2] + lroot, cache, lcache);
+        memcpy((char *)IOM_CONFIG[2] + lroot + lcache, fmt, lfmt);
+    }
+    if ((IOM_CONFIG[3] = MEM_malloc(0, lroot + lcookie + 1)) != NULL) {
+        memset(IOM_CONFIG[3], 0, lroot + lcookie + 1);
+        memcpy(IOM_CONFIG[3], root, lroot);
+        memcpy((char *)IOM_CONFIG[3] + lroot, cookie, lcookie);
+    }
+    if ((IOM_CONFIG[4] = MEM_malloc(0, lroot + lcookie + lcookies + 1)) != NULL) {
+        memset(IOM_CONFIG[4], 0, lroot + lcookie + lcookies + 1);
+        memcpy(IOM_CONFIG[4], root, lroot);
+        memcpy((char *)IOM_CONFIG[4] + lroot, cookie, lcookie);
+        memcpy((char *)IOM_CONFIG[4] + lroot + lcookie, cookies, lcookies);
+    }
+    if ((IOM_CONFIG[5] = MEM_malloc(0, lroot + lsave + 1)) != NULL) {
+        memset(IOM_CONFIG[5], 0, lroot + lsave + 1);
+        memcpy(IOM_CONFIG[5], root, lroot);
+        memcpy((char *)IOM_CONFIG[5] + lroot, save, lsave);
+    }
+    if ((IOM_CONFIG[6] = MEM_malloc(0, lroot + lsave + lindex2 + 1)) != NULL) {
+        memset(IOM_CONFIG[6], 0, lroot + lsave + lindex2 + 1);
+        memcpy(IOM_CONFIG[6], root, lroot);
+        memcpy((char *)IOM_CONFIG[6] + lroot, save, lsave);
+        memcpy((char *)IOM_CONFIG[6] + lroot + lsave, index2, lindex2);
+    }
+    if ((IOM_CONFIG[7] = MEM_malloc(0, lroot + lsave + lfmt2 + 1)) != NULL) {
+        memset(IOM_CONFIG[7], 0, lroot + lsave + lfmt2 + 1);
+        memcpy(IOM_CONFIG[7], root, lroot);
+        memcpy((char *)IOM_CONFIG[7] + lroot, save, lsave);
+        memcpy((char *)IOM_CONFIG[7] + lroot + lsave, fmt2, lfmt2);
+    }
+    if ((IOM_CONFIG[8] = MEM_malloc(0, lindex2 + 1)) != NULL) {
+        memset(IOM_CONFIG[8], 0, lindex2 + 1);
+        memcpy(IOM_CONFIG[8], index2, lindex2);
+    }
+    if ((IOM_CONFIG[9] = MEM_malloc(0, lfmt2 + 1)) != NULL) {
+        memset(IOM_CONFIG[9], 0, lfmt2 + 1);
+        memcpy(IOM_CONFIG[9], fmt2, lfmt2);
+    }
+    if ((IOM_CONFIG[10] = MEM_malloc(0, lroot + lsave + ltmp + 1)) != NULL) {
+        memset(IOM_CONFIG[10], 0, lroot + lsave + ltmp + 1);
+        memcpy(IOM_CONFIG[10], root, lroot);
+        memcpy((char *)IOM_CONFIG[10] + lroot, save, lsave);
+        memcpy((char *)IOM_CONFIG[10] + lroot + lsave, tmp, ltmp);
+    }
+    if ((IOM_CONFIG[11] = MEM_malloc(0, lroot + ldata + lssl + 1)) != NULL) {
+        memset(IOM_CONFIG[11], 0, lroot + ldata + lssl + 1);
+        memcpy(IOM_CONFIG[11], root, lroot);
+        memcpy((char *)IOM_CONFIG[11] + lroot, data, ldata);
+        memcpy((char *)IOM_CONFIG[11] + lroot + ldata, ssl, lssl);
+    }
+    fatalErrMsg = (FATALMSG *)MEM_malloc(0, sizeof(FATALMSG));
+    fatalErrRepMsg = (FATALMSG *)MEM_malloc(0, sizeof(FATALMSG));
+    p = fatalErrMsg;
+    p->x[0] = 0;
+    p->x[1] = 0;
+    p->x[2] = 0;
+    p->x[3] = 0;
+    p->x[4] = 0;
+    p->x[5] = 0;
+    p->x[6] = 0;
+    p->size = 0;
+    p->buf = NULL;
+    p = fatalErrRepMsg;
+    p->x[0] = 0;
+    p->x[1] = 0;
+    p->x[2] = 0;
+    p->x[3] = 0;
+    p->x[4] = 0;
+    p->x[5] = 0;
+    p->x[6] = 0;
+    p->size = 0;
+    p->buf = NULL;
+    ((FATALMSG *)fatalErrMsg)->buf = MEM_malloc(0, 8);
+    memset(((FATALMSG *)fatalErrMsg)->buf, 0, 8);
+    ((FATALMSG *)fatalErrMsg)->size = 8;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -80,19 +208,12 @@ void iom_finalizeEnvironment(void) {
     }
 }
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D30);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D38);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D44);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D4C);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D54);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D5C);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", D_00139D68);
 
 void iom_halt(void) {
     IOMMSG m;
