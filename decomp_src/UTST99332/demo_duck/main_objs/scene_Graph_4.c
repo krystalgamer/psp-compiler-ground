@@ -40,7 +40,27 @@ void scene::Object::traverse(TraversalVarStack &tvs)
         traverse_children(tvs);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph_4", _ZN5scene5Shape8traverseERNS_17TraversalVarStackE);
+void scene::Shape::traverse(TraversalVarStack &tvs)
+{
+    if (!frustumTest(*tvs._frustum))
+        return;
+    if (!Graph::disable_pass0) {
+        tvs._pass = 0;
+        enter((Pass)0);
+        traverse_children(tvs);
+        leave((Pass)0);
+        tvs._pass = 0;
+    }
+    if (getSetup((Pass)1).valid()) {
+        if (!Graph::disable_reflection_mapping) {
+            tvs._pass = 1;
+            enter((Pass)1);
+            traverse_children(tvs);
+            leave((Pass)1);
+            tvs._pass = 0;
+        }
+    }
+}
 
 void scene::Transform::traverse(TraversalVarStack &tvs)
 {
