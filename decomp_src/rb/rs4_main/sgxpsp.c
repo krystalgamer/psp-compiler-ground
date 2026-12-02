@@ -262,7 +262,36 @@ int sgxPspSetMasterDecodeCallback(int cb)
     return old;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", SasInit);
+int sceSasInitWithGrain(int);
+int sceSasSetEffect(int, int);
+int SasInit(int n, int grain)
+{
+	int *w = gWork_1207F0;
+	int r;
+	w[0x468 / 4] = -1;
+	r = sceSasInitWithGrain(grain);
+	if (r < 0) {
+		SGX_ERR(0x48C, "failed to initialize SAS (%X)\n", r);
+		goto fail;
+	}
+	sceSasSetEffect(1, 0);
+	sceSasSetEffectVolume(0, 0);
+	w[0x480 / 4] = n;
+	w[0x47C / 4] = (int)sgxMalloc(n * 0x6C, 1);
+	if (w[0x47C / 4] == 0) goto fail;
+	w[0x468 / 4] = sceKernelCreateSema("sgx-psp-sas-attrsema", 0, 1, 1, 0);
+	if (w[0x468 / 4] < 0) {
+		SGX_ERR(0x4A2, "failed to create SAS attr-sema\n");
+		goto fail;
+	}
+	w[0x460 / 4] = 1;
+	return 1;
+fail:
+	if (gWork_1207F0[0x468 / 4] >= 0) sceKernelDeleteSema(gWork_1207F0[0x468 / 4]);
+	if (gWork_1207F0[0x47C / 4] != 0) sgxFree((int *)gWork_1207F0[0x47C / 4]);
+	sceSasExit();
+	return 0;
+}
 
 void SasTerm(void) {
     int *w = gWork_1207F0;
