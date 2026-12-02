@@ -460,29 +460,26 @@ static int func_000062D0(unsigned int args, void *argp)
 	return 0;
 }
 
-#ifdef NON_MATCHING
-/* near-miss: register allocation/loop invariants differ (size 0x1e0 vs 0x1e8) */
 static int func_000063EC(char *buf)
 {
-	SceWaveVoice *p;
 	int ch;
 	int n = 0;
 
 	wclr_i(buf, 0x70);
-	for (ch = 0, p = D_005CB13C; ch < 8; ch++, p++) {
-		if (p->stat == 0)
+	for (ch = 0; ch < 8; ch++) {
+		if (D_005CB13C[ch].stat == 0)
 			continue;
 		n++;
-		if (!(p->flags & 0x400)) {
-			if (!(p->flags & 0x100)) {
-				if (p->data != NULL)
+		if (!(D_005CB13C[ch].flags & 0x400)) {
+			if (!(D_005CB13C[ch].flags & 0x100)) {
+				if (D_005CB13C[ch].data != NULL)
 					func_00006718(ch, D_005CB60C);
 			} else {
-				if (p->data != NULL)
+				if (D_005CB13C[ch].data != NULL)
 					func_000069C4(ch, D_005CB60C);
 			}
 		} else {
-			if (p->unk44 != 0) {
+			if (D_005CB13C[ch].unk44 != 0) {
 				wclr_i(D_005CB60C, 0x70);
 				if (!(D_005CB13C[ch].flags & 0x100)) {
 					if (((SceWaveCallback)D_005CB13C[ch].unk44)(ch, D_005CB608, 0x10, D_005CB13C[ch].unk48))
@@ -494,13 +491,10 @@ static int func_000063EC(char *buf)
 				}
 			}
 		}
-		func_00006F34(ch, buf, D_005CB60C);
+		func_00006F34(ch, (short *)buf, D_005CB60C);
 	}
 	return n;
 }
-#else
-INCLUDE_ASM("tmp/asm/htmlviewer/bloodplus/nonmatchings/libwave", func_000063EC);
-#endif
 
 /* VAG (PS-ADPCM) block decoder: 28 samples from a 16-byte block */
 extern const signed char D_0001E6D4[2][5];
