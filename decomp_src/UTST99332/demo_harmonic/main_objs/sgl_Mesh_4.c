@@ -492,7 +492,52 @@ int sgl::Mesh::findTriangleEdge(int ti, int p0, int p1) const
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh17check_connectionsEv);
+extern const char D_0016C6AC[], D_0016C5F4[], D_0016C640[], D_0016C678[], D_0016C688[], D_0016C68C[], D_0016C690[],
+    D_0016C694[], D_0016C698[], D_0016C69C[], D_0016C6B8[];
+extern const char pf_check_connections[] __asm__("_ZZN3sgl4Mesh17check_connectionsEvE19__PRETTY_FUNCTION__");
+
+void sgl::Mesh::check_connections()
+{
+    if (getEdges().empty())
+        return;
+    unsigned int ti = 0;
+    for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++ti) {
+        int v[3];
+        getTriangleVertexIndex(ti, v[0], v[1], v[2]);
+        for (int k = 0; k != 3; k++) {
+            int ei = getTriangleEdgeIndex(ti, k);
+            FINISH_ASSERT(ei != -1, D_0016C6AC, pf_check_connections, 806);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) == (int)ti || getEdgeTriangleIndex(ei, 1) == (int)ti, D_0016C5F4, pf_check_connections, 810);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) != getEdgeTriangleIndex(ei, 1), D_0016C640, pf_check_connections, 814);
+            int e0, e1;
+            getEdgeVertexIndex(ei, e0, e1);
+            int count_ev0 = 0;
+            if (e0 == v[0])
+                count_ev0++;
+            if (e0 == v[1])
+                count_ev0++;
+            if (e0 == v[2])
+                count_ev0++;
+            FINISH_ASSERT(count_ev0 == 1, D_0016C678, pf_check_connections, 839);
+            int count_ev1 = 0;
+            if (e1 == v[0])
+                count_ev1++;
+            if (e1 == v[1])
+                count_ev1++;
+            if (e1 == v[2])
+                count_ev1++;
+            if (count_ev1 != 1) {
+                std::cout << D_0016C688 << e0 << std::endl;
+                std::cout << D_0016C68C << e1 << std::endl;
+                std::cout << D_0016C690 << v[0] << std::endl;
+                std::cout << D_0016C694 << v[1] << std::endl;
+                std::cout << D_0016C698 << v[2] << std::endl;
+            }
+            FINISH_ASSERT(count_ev1 == 1, D_0016C69C, pf_check_connections, 859);
+        }
+    }
+    common::Log() << D_0016C6B8;
+}
 
 extern "C" const char D_0016C700[], D_0016C72C[], D_0016C730[], D_0016C748[], D_0016C768[];
 extern const char pf_check_duplicate_pos_index[] __asm__("_ZZN3sgl4Mesh25check_duplicate_pos_indexEvE19__PRETTY_FUNCTION__");
