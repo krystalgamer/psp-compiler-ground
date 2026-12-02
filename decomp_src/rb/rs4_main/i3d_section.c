@@ -240,7 +240,40 @@ unsigned short I3mNodeAnim__Get_nSection(void *arg0) {
     return M2C_FIELD(arg0, unsigned short *, 6);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_section", I3mNodeAnim__GetSectionByTime);
+typedef struct { int p0; unsigned char stride; char p5; unsigned short num; unsigned short *sec; } I3mNodeAnimT;
+unsigned short *I3mNodeAnim__GetSectionByTime(I3mNodeAnimT *node, float *times, float t)
+{
+	int n = node->num;
+	int stride = node->stride;
+	unsigned short *ret = NULL;
+	unsigned short *p, *sec, *s;
+	int step, d, i;
+	if (n == 0) return ret;
+	s = node->sec;
+	if (s == NULL) return ret;
+	if (t <= times[s[0]]) return s;
+	sec = s;
+	i = (n - 1) * stride;
+	s += i;
+	if (times[s[0]] <= t) return s;
+	p = sec + (n >> 1) * stride;
+	step = (n + 3) >> 2;
+	d = stride * step;
+	for (;;) {
+		ret = p;
+		if (t < times[p[0]]) {
+			p -= d;
+		} else {
+			if (t <= times[p[stride]]) break;
+			p += d;
+		}
+		if (step != 1) {
+			step >>= 1;
+			d = stride * step;
+		}
+	}
+	return ret;
+}
 
 void I3dQtMul()
 {
