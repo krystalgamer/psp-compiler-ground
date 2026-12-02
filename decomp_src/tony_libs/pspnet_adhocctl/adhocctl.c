@@ -51,7 +51,30 @@ inval:
 	goto error;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhocctl/nonmatchings/adhocctl", sceNetAdhocctlCreateEnterGameMode);
+int sceNetAdhocctlCreateEnterGameMode(const struct SceNetAdhocctlGroupName *group_name, int type, int num, const struct SceNetEtherAddr *macs, int timeout, int flags)
+{
+	int ret;
+	const struct gm_param *p;
+
+	ret = ERR_NOT_INITIALIZED;
+	if (D_000068A0 == 0)
+		goto end;
+	if (group_name == NULL || type >= 2 || type < 1 || num < 2 || num > 16 || macs == NULL) {
+		ret = ERR_INVALID_ARG;
+		goto end;
+	}
+	ret = check_group_name(group_name);
+	if (ret < 0)
+		goto end;
+	p = &D_00006718[type];
+	if (p->max < num) {
+		ret = ERR_INVALID_ARG;
+		goto end;
+	}
+	ret = func_00001E04(group_name, num, macs, p, timeout, flags);
+end:
+	return ret;
+}
 
 int sceNetAdhocctlTerm(void)
 {
