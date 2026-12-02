@@ -1925,7 +1925,35 @@ PsLocation *ps_GetLocation(int id) {
     return NULL;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/UDomiString", ps_FreeLocation);
+void ps_FreeLocation(void) {
+    PsLocation *p;
+    PsLocation *prev;
+    PsLocation *q;
+
+    q = PS_LOCATION_HEAD;
+    /* STAND-IN: original predicts the empty-list branch taken */
+    if (__builtin_expect(q != NULL, 0)) {
+        p = q;
+        for (;;) {
+        test:
+            /* STAND-IN: original predicts the walk-to-tail branch taken, with the body out of line */
+            if (__builtin_expect(p->next != NULL, 1))
+                goto body;
+            prev = p->prev;
+            MEM_free(0, p->buf);
+            MEM_free(0, p);
+            if (prev == NULL)
+                break;
+            prev->next = NULL;
+            p = prev;
+            continue;
+        body:
+            p = p->next;
+            goto test;
+        }
+        PS_LOCATION_HEAD = NULL;
+    }
+}
 
 void ps_DomTerm(int sid) {
     PsDomBuild b;
