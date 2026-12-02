@@ -32,8 +32,9 @@ public:
 	int id;
 	Semaphore(const char *name, int init, int max, unsigned int attr);
 	virtual ~Semaphore();
-	void Wait() { sceKernelWaitSema(id, 1, 0); }
-	void Signal() { sceKernelSignalSema(id, 1); }
+	/* STAND-IN: id read into a local first (orig schedules the id load before independent stores) */
+	void Wait() { int i = id; sceKernelWaitSema(i, 1, 0); }
+	void Signal() { int i = id; sceKernelSignalSema(i, 1); }
 };
 
 class Thread : public Ys::Object {
@@ -202,7 +203,25 @@ Server::~Server()
 
 }
 }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer6Server10Get_StatusERNS0_12ServerStatusE); }
+namespace Net {
+namespace DataTransfer {
+ServerStatus &Server::Get_Status(ServerStatus &st)
+{
+	Lock();
+	ServerStartupParam &p = param;
+	st.f4 = Get_F14();
+	st.f0 = p.Get_F0();
+	st.f6 = Get_F16();
+	st.max_session = p.Get_MaxSession();
+	st.session_count = p.Get_SessionCount();
+	st.port = p.Get_Port();
+	st.running = (unsigned char)flags & 1;
+	st.state = state;
+	Unlock();
+	return st;
+}
+}
+}
 namespace Net {
 namespace DataTransfer {
 
@@ -391,17 +410,36 @@ namespace DataTransfer {
 
 }
 }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer13ServerSessionC2ERNS0_6ServerEi); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer13ServerSessionC1ERNS0_6ServerEi); }
+namespace Net {
+namespace DataTransfer {
+ServerSession::ServerSession(Server &s, int prio)
+	: MetaMagic::Thread(D_00105E54, 0x4000, prio, 0)
+{
+	semaphore = new MetaMagic::Semaphore(D_00105E70, 1, 1, 0);
+	Lock();
+	server = &s;
+	active = false;
+	Unlock();
+	socket = 0;
+}
+}
+}
 namespace Net {
 namespace DataTransfer {
 
 
 }
 }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer13ServerSessionD2Ev); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer13ServerSessionD1Ev); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_data_transfer_server", _ZN3Net12DataTransfer13ServerSessionD0Ev); }
+namespace Net {
+namespace DataTransfer {
+ServerSession::~ServerSession()
+{
+	if (Is_Active())
+		sceNetAdhocPtpClose(socket, 0);
+	delete semaphore;
+}
+}
+}
 namespace Net {
 namespace DataTransfer {
 
