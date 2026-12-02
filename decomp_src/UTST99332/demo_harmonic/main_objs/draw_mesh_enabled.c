@@ -38,19 +38,71 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_en
 
 std::vector<sh::VectorRGB> &scene::MeshDataInterleaved::getRadianceTransfers()
 {
-    return _shared->_radiance;
+    return _shared->_shl._c;
 }
 
 const std::vector<sh::VectorRGB> &scene::MeshDataInterleaved::getRadianceTransfers() const
 {
-    return _shared->_radiance;
+    return _shared->_shl._c;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved16convert_preserveERKNS_8MeshDataE);
+extern "C" const char D_00169590[], D_0016958C[], D_001695B8[]; /* " *** error ", " ", "../lib/scene/MeshData.inter.cpp" (operator='s, asm) */
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved14convert_expandERKNS_8MeshDataE);
+void scene::MeshDataInterleaved::convert_preserve(const MeshData &m)
+{
+    SharedData *s = _shared.operator->();
+    if (s->_p6C)
+        delete s->_p6C;
+    s->_p6C = 0;
+    s->_p6C = new DrawFuncIndex;
+    _shared->_index = m.getPrims();
+    _vertex->_va.extractFrom(m);
+    if (!m._shl._c.empty()) {
+        SGL_ASSERT(m._shl._c.size() == m.getVertices().size(), D_00169590,
+                   "_Src.getRadianceTransfers().size() == _Src.getVertices().size()", D_001695B8, __PRETTY_FUNCTION__, 117,
+                   D_0016958C);
+        SharedData *d = _shared.operator->();
+        d->_shl = m._shl;
+        d->_light = m._f6C;
+    }
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved7convertERKNS_8MeshDataE);
+void scene::MeshDataInterleaved::convert_expand(const MeshData &m)
+{
+    SharedData *s = _shared.operator->();
+    if (s->_p6C)
+        delete s->_p6C;
+    s->_p6C = 0;
+    s->_p6C = new DrawFuncNonIndex;
+    _shared->_index = m.getPrims();
+    std::vector<short> idx;
+    _shared->_index.unfold(idx);
+    common::Log() << "expand vertices " << m.getVertices().size() << " -> " << idx.size() << "\n";
+    _vertex->_va.extractFrom(m, idx);
+    if (_shared->_f67) {
+        SGL_ASSERT(m._shl._c.size() == m.getVertices().size(), D_00169590,
+                   "_Src.getRadianceTransfers().size() == _Src.getVertices().size()", D_001695B8, __PRETTY_FUNCTION__, 151,
+                   D_0016958C);
+        _shared->_shl._c.resize(idx.size());
+        for (unsigned int vi = 0; vi != idx.size(); vi++) {
+            SGL_ASSERT(vi < _shared->_shl._c.size(), D_00169590, "vi < _shared_data->_radiance_transfers.size()", D_001695B8,
+                       __PRETTY_FUNCTION__, 157, D_0016958C);
+            _shared->_shl._c[vi] = m._shl._c[idx[vi]];
+        }
+    }
+}
+
+void scene::MeshDataInterleaved::convert(const MeshData &m)
+{
+    _shared->_f67 = !m._shl._c.empty();
+    _shared->_f65 = !m.getNormals().empty();
+    _shared->_f64 = !m.getTexCoords().empty();
+    _shared->_f66 = !m.getColors().empty();
+    m.getPrims().check();
+    convert_expand(m);
+    SGL_ASSERT((unsigned int)(&(*_vertex->_va._v_ptr)[0]) % 16 == 0, D_00169590,
+               "(unsigned int)( _vertex_data->_va.getBasePointer() ) % 16 == 0", D_001695B8, __PRETTY_FUNCTION__, 216, D_0016958C);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved4drawERKNS_17TraversalVarStackE);
 

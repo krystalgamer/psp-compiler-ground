@@ -613,6 +613,8 @@ public:
     struct VertexData;
     bool draw(const TraversalVarStack &);
     void convert(const MeshData &);
+    void convert_preserve(const MeshData &);
+    void convert_expand(const MeshData &);
     MeshDataInterleaved();
     MeshDataInterleaved(const MeshDataInterleaved &);
     MeshDataInterleaved &operator=(const MeshDataInterleaved &);
@@ -624,15 +626,10 @@ public:
 
 /* (SharedData's dtor: a PrimitiveIndex<short> at 0x48, a deleted pointer at 0x6C) */
 struct MeshDataInterleaved::SharedData : common::shared_object_base {
-    struct Block {
-        Block() : _f0(0), _f4(0), _f8(0), _fC(0) {}
-        int _f0, _f4, _f8, _fC;
-    };
-    SharedData() : _f14(false), _f64(false), _f65(false), _f66(false), _f67(false), _p6C(0) {}
+    SharedData() : _f64(false), _f65(false), _f66(false), _f67(false), _p6C(0) {}
     virtual ~SharedData();
-    std::vector<sh::VectorRGB> _radiance;   /* 0x8 */
-    bool _f14;                              /* 0x14 */
-    Block _b18, _b28, _b38;                 /* 0x18 */
+    MeshData::ShlColors _shl;               /* 0x8: the radiance transfers (convert_preserve copies the MeshData's) */
+    sh::VectorRGB _light;                   /* 0x18 */
     sgl::PrimitiveIndex<short> _index;      /* 0x48 */
     bool _f64, _f65, _f66, _f67;            /* 0x64 */
     int _f68;
