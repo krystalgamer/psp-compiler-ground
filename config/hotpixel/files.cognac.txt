@@ -86,7 +86,7 @@ rodata 0x305D1C Objects/funcobject
 rodata 0x306114 Objects/methodobject
 rodata 0x3063B0 Objects/moduleobject
 rodata 0x3064B4 Objects/structseq
-rodata 0x30661C Python/bltinmodule
+rodata 0x306610 Python/bltinmodule
 rodata 0x3070A0 Python/frozen
 rodata 0x3070C8 Python/getplatform
 rodata 0x3070D0 Python/getversion

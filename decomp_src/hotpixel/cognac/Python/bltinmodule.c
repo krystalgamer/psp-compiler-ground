@@ -1,5 +1,7 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/bltinmodule", D_00306610);
+
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/bltinmodule", D_0030661C);
 
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/bltinmodule", D_00306620);

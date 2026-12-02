@@ -572,7 +572,7 @@ segments:
       - [0x306214, .rodata, Objects/methodobject]
       - [0x3064B0, .rodata, Objects/moduleobject]
       - [0x3065B4, .rodata, Objects/structseq]
-      - [0x30671C, .rodata, Python/bltinmodule]
+      - [0x306710, .rodata, Python/bltinmodule]
       - [0x3071A0, .rodata, Python/frozen]
       - [0x3071C8, .rodata, Python/getplatform]
       - [0x3071D0, .rodata, Python/getversion]
