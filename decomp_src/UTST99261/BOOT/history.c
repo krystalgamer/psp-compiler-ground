@@ -1604,7 +1604,63 @@ void deleteHistory(void *arg0) {
     MEM_free(0, arg0);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/history", searchHistoryNodeInner);
+#define HN(n, t, o) M2C_FIELD(n, t, o)
+void *searchHistoryNodeInner(int type, void *key, void *len) {
+    void *n;
+    void **r;
+    void *m;
+    r = (void **)HL(0);
+    if (r == NULL) {
+        return NULL;
+    }
+    n = *r;
+    if (n == NULL) {
+        return NULL;
+    }
+    do {
+        switch (type) {
+        case 1:
+            if (HN(n, int *, 0x48) == *(int *)key) {
+                return n;
+            }
+            break;
+        case 2:
+            if (HN(n, int *, 0x3C) == *(int *)key) {
+                return n;
+            }
+            break;
+        case 3:
+            if (HN(n, void **, 0x68) == key) {
+                return n;
+            }
+            break;
+        case 4:
+            if (HN(n, char **, 0x18) != NULL && strncmp(HN(n, char **, 0x18), key, *(int *)len) == 0) {
+                return n;
+            }
+            break;
+        default:
+            return NULL;
+        }
+        if (HN(n, void **, 0xAC) != NULL) {
+            n = HN(n, void **, 0xAC);
+            continue;
+        }
+        if ((m = HN(n, void **, 0xB0)) == NULL) {
+            n = HN(n, void **, 0xA8);
+            while (n != NULL) {
+                if (HN(n, void **, 0xB0) != NULL) {
+                    n = HN(n, void **, 0xB0);
+                    goto next;
+                }
+                n = HN(n, void **, 0xA8);
+            }
+            return NULL;
+        }
+        n = m;
+    next:;
+    } while (1);
+}
 
 void addHistoryGarbage(void *p) {
     void **g = MEM_malloc(0, 8);
