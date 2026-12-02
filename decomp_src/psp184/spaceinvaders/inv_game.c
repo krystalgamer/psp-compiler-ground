@@ -1845,7 +1845,137 @@ void bufo_in_anime(u8 *u)
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", bufo_enemy_start);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", bufo_move);
+typedef struct { int f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24, f28, f2c, f30, f34, mode, f3c, f40, f44; float x, vx, vmax, f54, vz, z, rot; L2V3 pos; L2V3 r; } BUFO_M2;
+extern const double D_0007E6E0;
+void bufo_move(void *up)
+{
+	BUFO_M2 *u = up;
+	int m = u->mode;
+	L2V3 o, r;
+
+	if (m == 1 || m == 2) {
+		if (u->vx < 0.0f) {
+			u->vx += 0.005f;
+			if (0.0f < u->vx)
+				u->vx = 0.0f;
+		} else if (0.0f < u->vx) {
+			u->vx -= 0.005f;
+			if (u->vx < 0.0f)
+				u->vx = 0.0f;
+		}
+		if (m == 1) {
+			u->vz -= 0.5f;
+			if (u->vz < -10.0f)
+				u->vz = -10.0f;
+			if (u->rot < 180.0f) {
+				u->rot -= 1.0f;
+				if (u->rot < 0.0f)
+					u->rot = 0.0f;
+			} else {
+				u->rot += 1.0f;
+				if (360.0f < u->rot)
+					u->rot = 360.0f;
+			}
+		} else if (m == 2) {
+			u->vz += 0.5f;
+			if (10.0f < u->vz)
+				u->vz = 10.0f;
+			if (u->rot < 180.0f) {
+				u->rot += 1.0f;
+				if (360.0f < u->rot)
+					u->rot = 360.0f;
+			} else {
+				u->rot -= 1.0f;
+				if (u->rot < 180.0f)
+					u->rot = 180.0f;
+			}
+		}
+	} else if (m == 3 || m == 4) {
+		if (u->vz < 0.0f) {
+			u->vz = u->vz + D_0007E6E0;
+			if (0.0f < u->vz)
+				u->vz = 0.0f;
+		} else if (0.0f < u->vz) {
+			u->vz -= 0.5f;
+			if (u->vz < 0.0f)
+				u->vz = 0.0f;
+		}
+		if (m == 4) {
+			u->vx -= 0.005f;
+			if (u->vx < -u->vmax)
+				u->vx = -u->vmax;
+			if (u->rot < 90.0f || 270.0f < u->rot) {
+				u->rot += 1.0f;
+				if (90.0f < u->rot)
+					u->rot = 90.0f;
+			} else {
+				u->rot -= 1.0f;
+				if (u->rot < 90.0f)
+					u->rot = 90.0f;
+			}
+		} else if (m == 3) {
+			u->vx += 0.005f;
+			if (u->vmax < u->vx)
+				u->vx = u->vmax;
+			if (u->rot < 90.0f || 270.0f < u->rot) {
+				u->rot -= 1.0f;
+				if (270.0f < u->rot)	/* sic: the inner test is never true (orig code) */
+					if (u->rot < 270.0f)
+						u->rot = 270.0f;
+			} else {
+				u->rot += 1.0f;
+				if (270.0f < u->rot)
+					u->rot = 270.0f;
+			}
+		}
+	} else {
+		if (u->vx < 0.0f) {
+			u->vx += 0.005f;
+			if (0.0f < u->vx)
+				u->vx = 0.0f;
+		} else if (0.0f < u->vx) {
+			u->vx -= 0.005f;
+			if (u->vx < 0.0f)
+				u->vx = 0.0f;
+		}
+		if (u->vz < 0.0f) {
+			u->vz += 0.005f;
+			if (0.0f < u->vz)
+				u->vz = 0.0f;
+		} else if (0.0f < u->vz) {
+			u->vz -= 0.005f;
+			if (u->vz < 0.0f)
+				u->vz = 0.0f;
+		}
+	}
+	while (u->rot < 0.0f)
+		u->rot += 360.0f;
+	while (359.0f < u->rot)
+		u->rot -= 360.0f;
+	u->x += u->vx * gmain.f10;
+	u->z += u->vz * gmain.f10;
+	while (u->x <= 0.0f)
+		u->x += gmain.f10bc - 0.0f;
+	while (u->x >= gmain.f10bc)
+		u->x -= gmain.f10bc - 0.0f;
+	o.x = 0;
+	o.y = 0;
+	o.z = 0;
+	root_pos_get(&u->pos, &o, u->x, u->z);
+	r.x = 0;
+	r.y = 0;
+	r.z = 0;
+	root_rot_get(&u->r, &r, u->x);
+	if (u->mode != 0 && gmain.timer.f[0x44 / 4] < 10) {
+		V3 s;
+
+		mat_local2screen((V3 *)&u->pos, &s);
+		if (0.0f < s.z && -16.0f <= s.x && s.x <= 496.0f && -16.0f <= s.y && s.y <= 288.0f) {
+			df_blur_start(-12, -13, 0x69, 0x69, 0xFF, 0xFF, 0xFF, 0x80, 2, 0x1E);
+			df_blur_scrpos_set(s.x, s.y);
+		}
+	}
+}
 
 typedef struct { u8 pad[0x6C]; L2V3 pos; } ZIKI_P;
 typedef struct { int f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24, f28, f2c, f30, f34, f38, f3c, f40, f44; float f48, f4c, f50, f54, f58, f5c, f60; L2V3 pos; } BUFO_MV;
