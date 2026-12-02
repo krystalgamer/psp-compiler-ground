@@ -3273,7 +3273,37 @@ void shield_update(float y)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_disp);
+void shield_disp(void)
+{
+	int i, j, n, g;
+	SHW_T *sh;
+	GMO_T *m;
+
+	if ((*&gmain.f1084) == 0)	/* STAND-IN: *& = direct gmain+off address (as orig) */
+		return;
+	for (i = 0; i < 16; i++)
+		if ((*&gmain.shield_gmo[i]) >= 0)
+			((GMO_T *)gmo)[(*&gmain.shield_gmo[i])].f4 = 0;
+	sh = &gmain.shield;
+	n = 0;
+	for (j = 0; j < 16; j++) {
+		SHU_T *u = &sh->u[j];
+		if (n >= 16)
+			break;
+		if (u->f4 == 1)
+			continue;
+		if (u->alive == 0)
+			continue;
+		g = (*&gmain.shield_gmo[n++]);
+		if (g < 0)
+			continue;
+		m = &((GMO_T *)gmo)[g];
+		m->f4 = 1;
+		*(L2V3 *)((int *)m + 11) = *(L2V3 *)&u->f24;
+		*(L2V3 *)((int *)m + 8) = *(L2V3 *)u->pos;
+		((int *)m)[3] = gmain.ff64[u->fc + 37];
+	}
+}
 
 void shield_damage(u8 *p, int n)
 {
