@@ -982,7 +982,22 @@ int FreqSync(int id, int wait) {
     return found;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", sgxVoAlloc);
+int sgxVoAllocDevice(int, int, int, int, int, int);
+int sgxVoAlloc(char *v)
+{
+	switch (**(int **)(v + 0x48)) {
+	case 1:
+		if (*(int *)(v + 0x18) < 4) {
+			if (*(int *)(v + 0x18) < 2) goto fail;
+			return sgxVoAllocDevice(1, *(int *)(v + 0x14), *(int *)(v + 4), *(int *)(v + 8), *(int *)(v + 0xC), *(int *)(v + 0x10));
+		}
+	case 2:
+		if (*(int *)(v + 0x18) != 4) goto fail;
+		return sgxVoAllocDevice(2, *(int *)(v + 0x14), -1, 0, 0, 0);
+	}
+fail:
+	return -1;
+}
 
 extern char *D_00120860;
 typedef struct { char pad[4]; unsigned char used:1; } SgxVo;
