@@ -20,7 +20,26 @@ static inline int check_group_name(const struct SceNetAdhocctlGroupName *group_n
 
 INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhocctl/nonmatchings/ptp", func_000047FC);
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhocctl/nonmatchings/ptp", func_00004BB4);
+int func_00004BB4(struct gm_request *gm, SceUInt64 start, int id, unsigned char *buf, int len)
+{
+	unsigned int tmo;
+	int size;
+	int ret;
+
+	ret = 0;
+	while (len > 0) {
+		ret = get_timeout(gm, start, &tmo);
+		if (ret < 0)
+			break;
+		size = len;
+		ret = sceNetAdhocPtpRecv(id, buf, &size, tmo, 0);
+		if (ret < 0)
+			break;
+		len -= size;
+		buf += size;
+	}
+	return ret;
+}
 
 unsigned char *func_00004CC4(int type, unsigned char *buf, int len, int *outlen)
 {

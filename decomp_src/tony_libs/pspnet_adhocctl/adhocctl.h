@@ -415,17 +415,17 @@ static inline int find_bss(struct adhocctl_ctx *p, const struct SceNetEtherAddr 
 static inline int get_timeout(struct gm_request *gm, SceUInt64 start, unsigned int *tmo)
 {
 	SceUInt64 now;
+	int t = gm->timeout;
 
-	if (gm->timeout == 0) {
+	if (t == 0) {
 		*tmo = 0;
 		return 0;
 	}
 	now = sceKernelGetSystemTimeWide();
-	if (now - start < (unsigned int)gm->timeout) {
-		*tmo = gm->timeout - (now - start);
-		return 0;
-	}
-	return 0x80410B05;
+	if (now - start >= (unsigned int)t)
+		return 0x80410B05;
+	*tmo = t - (now - start);
+	return 0;
 }
 
 static inline unsigned short ntohs16(unsigned short x)
