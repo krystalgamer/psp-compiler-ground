@@ -64,6 +64,28 @@ int UTL_mfilesize(void *f);
 int UTL_mfilepos(void *f);
 int OS_clock_gettime(int clk, TSPEC *ts);
 int iom_httpToLocalError(int e);
+int http_setrequestheader(int h, char *name, char *value);
+int http_setproxyheader(int h, char *name, char *value);
+int http_setuser(int h, char *user, char *pass);
+int http_setproxy(int h, char *host, int port, char *user, char *pass);
+int http_setrequestheader_UserAgent(int h, char *s);
+int http_setproxyheader_UserAgent(int h, char *s);
+int http_setrequestheader_Date(int h, char *s);
+int http_setrequestheader_Connection(int h, char *s);
+int http_setrequestheader_Accept(int h, char *s);
+int http_setrequestheader_AcceptEncoding(int h, char *s);
+int http_setrequestheader_IfModifiedSince(int h, char *s);
+int http_setrequestheader_Cookie(int h, char *s);
+int http_setproxyheader_ProxyConnection(int h, char *s);
+char *iom_preferenceUserAgent(void);
+char *iom_preferenceUnitId(void);
+int iom_preferenceHttpVersion(void);
+int iom_preferenceProxy(void *px);
+char *iom_time2str(int t);
+char *iom_getCookie(char *url);
+int strcasecmp(const char *a, const char *b);
+extern char D_0013F2C0[];
+extern char D_0013F390[];
 typedef struct { char *start; char *end; } STRWORD;
 STRWORD UTL_strword(char *s, char *delim, char *stop);
 int http_state(int h);
@@ -619,7 +641,180 @@ int iom_doneStateHttpCtx(void *arg0, void *arg1) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", iom_setHttpRequestHeader);
+int iom_setHttpRequestHeader(int h, char *url, int *ci, char *extra, int unit) {
+    struct { char *host; int port; } px;
+    STRWORD w;
+    char *ua;
+    char *uid;
+    char *buf;
+    char *c;
+    char *name;
+    char *value;
+    char *user;
+    char *pass;
+    char *puser;
+    char *ppass;
+    int n;
+    int r;
+
+    http_setrequestheader(h, NULL, NULL);
+    http_setproxyheader(h, NULL, NULL);
+    http_setuser(h, NULL, NULL);
+    http_setproxy(h, NULL, 0, NULL, NULL);
+    if (iom_preferenceUserAgent() != NULL) {
+        buf = NULL;
+        ua = iom_preferenceUserAgent();
+        uid = iom_preferenceUnitId();
+        if (unit != 0 && uid != NULL) {
+            n = strlen(ua);
+            n += strlen(uid);
+            n += 4;
+            buf = iom_malloc(n);
+            if (buf == NULL) {
+                return -0x12D;
+            }
+            sprintf(buf, "%s (%s)", ua, uid);
+            ua = buf;
+        }
+        if (http_setrequestheader_UserAgent(h, ua) < 0 || http_setproxyheader_UserAgent(h, ua) < 0) {
+            if (buf != NULL) {
+                iom_mfree(buf);
+            }
+            return -0x12D;
+        }
+        if (buf != NULL) {
+            iom_mfree(buf);
+        }
+    }
+    if (http_setrequestheader_Date(h, iom_time2str(CLIB_time(0))) < 0) {
+        return -0x12D;
+    }
+    if (iom_preferenceHttpVersion() >= 11) {
+        r = http_setrequestheader_Connection(h, "Keep-Alive");
+    } else {
+        r = http_setrequestheader_Connection(h, "close");
+    }
+    if (r < 0) {
+        return -0x12D;
+    }
+    if (http_setrequestheader_Accept(h, "text/html, image/png, image/gif, image/jpeg, */*;q=0.1") < 0) {
+        return -0x12D;
+    }
+    if (http_setrequestheader_AcceptEncoding(h, "identity") < 0) {
+        return -0x12D;
+    }
+    if (ci[0] != 0 && ci[4] != 0 && ci[4] != -1) {
+        if (http_setrequestheader_IfModifiedSince(h, iom_time2str(ci[4])) < 0) {
+            return -0x12D;
+        }
+    }
+    c = iom_getCookie(url);
+    if (c != NULL) {
+        if (http_setrequestheader_Cookie(h, c) < 0) {
+            iom_mfree(c);
+            return -0x12D;
+        }
+        iom_mfree(c);
+    }
+    name = NULL;
+    value = NULL;
+    user = NULL;
+    pass = NULL;
+    puser = NULL;
+    ppass = NULL;
+    w.end = extra;
+    while (w.end != NULL && *w.end != '\0') {
+        w = UTL_strword(w.end, " \t\r\n", ": \t\r\n");
+        n = w.end - w.start;
+        if (n > 0) {
+            name = iom_malloc(n + 1);
+            if (name == NULL) {
+                break;
+            }
+            iom_strnmcat(name, 1, n, w.start);
+            w = UTL_strword(w.end, ": \t", D_0013F2C0);
+            n = w.end - w.start;
+            value = iom_malloc(n + 1);
+            if (value == NULL) {
+                break;
+            }
+            iom_strnmcat(value, 1, n, w.start);
+            if (strcasecmp(name, "Authorization") == 0) {
+                STRWORD a;
+                STRWORD b;
+                a = UTL_strword(value, D_0013F2E4, D_0013F2E4);
+                b = UTL_strword(a.end, D_0013F2E4, ":");
+                n = b.end - b.start;
+                iom_mfree(user);
+                user = iom_malloc(n + 1);
+                if (user == NULL) {
+                    break;
+                }
+                iom_strnmcat(user, 1, n, b.start);
+                b = UTL_strword(b.end, ":", D_0013F38C);
+                n = b.end - b.start;
+                iom_mfree(pass);
+                pass = iom_malloc(n + 1);
+                if (pass == NULL) {
+                    break;
+                }
+                iom_strnmcat(pass, 1, n, b.start);
+            } else if (strcasecmp(name, D_0013F390) == 0) {
+                STRWORD a;
+                STRWORD b;
+                a = UTL_strword(value, D_0013F2E4, D_0013F2E4);
+                b = UTL_strword(a.end, D_0013F2E4, ":");
+                n = b.end - b.start;
+                iom_mfree(puser);
+                puser = iom_malloc(n + 1);
+                if (puser == NULL) {
+                    break;
+                }
+                iom_strnmcat(puser, 1, n, b.start);
+                b = UTL_strword(b.end, ":", D_0013F38C);
+                n = b.end - b.start;
+                iom_mfree(ppass);
+                ppass = iom_malloc(n + 1);
+                if (ppass == NULL) {
+                    break;
+                }
+                iom_strnmcat(ppass, 1, n, b.start);
+            } else if (http_setrequestheader(h, name, value) < 0) {
+                break;
+            }
+            name = (char *)iom_mfree(name);
+            value = (char *)iom_mfree(value);
+        }
+    }
+    iom_mfree(name);
+    iom_mfree(value);
+    if ((w.end != NULL && *w.end != '\0') || (user != NULL && http_setuser(h, user, pass) < 0)) {
+        iom_mfree(user);
+        iom_mfree(pass);
+        goto fail;
+    }
+    iom_mfree(user);
+    iom_mfree(pass);
+    if (iom_preferenceProxy(&px) != 0) {
+        if (http_setproxy(h, px.host, px.port, puser, ppass) < 0) {
+            goto fail;
+        }
+        if (iom_preferenceHttpVersion() >= 11) {
+            r = http_setproxyheader_ProxyConnection(h, "Keep-Alive");
+        } else {
+            r = http_setproxyheader_ProxyConnection(h, "close");
+        }
+        if (r < 0) {
+        fail:
+            iom_mfree(puser);
+            iom_mfree(ppass);
+            return -0x12D;
+        }
+    }
+    iom_mfree(puser);
+    iom_mfree(ppass);
+    return 0;
+}
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iom_evhttp", D_0013F38C);
 
