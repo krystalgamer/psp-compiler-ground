@@ -189,4 +189,92 @@ INCLUDE_RODATA("tmp/asm/psp184/UCJS90007/nonmatchings/draw_distribute", D_0002DC
 
 INCLUDE_RODATA("tmp/asm/psp184/UCJS90007/nonmatchings/draw_distribute", D_0002DCA4);
 
-INCLUDE_ASM("tmp/asm/psp184/UCJS90007/nonmatchings/draw_distribute", draw_distribute);
+int snprintf(char *buf, unsigned int size, const char *fmt, ...);
+void sceGuDebugPrint(int x, int y, unsigned int color, const char *str);
+int sceNetGetMallocStat(struct SceNetMallocStat *stat);
+int sceNetAdhocMatchingGetPoolStat(struct SceNetMallocStat *poolstat);
+int sceNetAdhocDistributeGetPoolStat(struct SceNetMallocStat *poolstat);
+struct server_ctx *_sce_pspnet_adhoc_distribute_get_server_ctx(void);
+struct worker_ctx *_sce_pspnet_adhoc_distribute_get_worker_ctx(int id);
+char *sceNetEtherNtostr(const struct SceNetEtherAddr *n, char *a);
+unsigned int strlen(const char *s);
+char *strcat(char *dst, const char *src);
+void draw_distribute(void)
+{
+	char mess_buff[128];
+	char ether_str[18];
+	int x;
+	int y;
+	int i;
+	int j;
+	int color;
+	int percent;
+	struct server_ctx *sctx;
+	struct worker_ctx *wctx;
+	struct SceNetMallocStat poolstat;
+
+	snprintf(mess_buff, sizeof(mess_buff), "[Network Status]");
+	sceGuDebugPrint(49, 31, 0xFFFFFF, mess_buff);
+
+	snprintf(mess_buff, sizeof(mess_buff), "CH: %d, BSSID: %02x:%02x:%02x:%02x:%02x:%02x, Peer #: %d",
+		 _info.ibss_param.channel,
+		 _info.ibss_param.bssid.data[0], _info.ibss_param.bssid.data[1], _info.ibss_param.bssid.data[2],
+		 _info.ibss_param.bssid.data[3], _info.ibss_param.bssid.data[4], _info.ibss_param.bssid.data[5],
+		 _info.peer_num);
+	sceGuDebugPrint(57, 41, 0xFFFFFF, mess_buff);
+
+	snprintf(mess_buff, sizeof(mess_buff), "[Server Statistics]");
+	sceGuDebugPrint(49, 61, 0xFFFFFF, mess_buff);
+
+	snprintf(mess_buff, sizeof(mess_buff), "Game Data File: %s  (%u bytes)", _info.bin_filename, _info.datasize);
+	sceGuDebugPrint(57, 71, 0xFFFFFF, mess_buff);
+
+	sceNetGetMallocStat(&poolstat);
+	snprintf(mess_buff, sizeof(mess_buff), "PSPNET Pool:     %6d / %6d", poolstat.poolsize - poolstat.freesize, poolstat.poolsize);
+	color = set_poolstat_color(&poolstat);
+	sceGuDebugPrint(57, 81, color, mess_buff);
+
+	sceNetAdhocMatchingGetPoolStat(&poolstat);
+	snprintf(mess_buff, sizeof(mess_buff), "Matching Pool:   %6d / %6d", poolstat.poolsize - poolstat.freesize, poolstat.poolsize);
+	color = set_poolstat_color(&poolstat);
+	sceGuDebugPrint(57, 91, color, mess_buff);
+
+	sceNetAdhocDistributeGetPoolStat(&poolstat);
+	snprintf(mess_buff, sizeof(mess_buff), "Distribute Pool: %6d / %6d", poolstat.poolsize - poolstat.freesize, poolstat.poolsize);
+	color = set_poolstat_color(&poolstat);
+	sceGuDebugPrint(57, 101, color, mess_buff);
+
+	sctx = _sce_pspnet_adhoc_distribute_get_server_ctx();
+	snprintf(mess_buff, sizeof(mess_buff), "Success: %u", sctx->success);
+	sceGuDebugPrint(57, 111, 0xFF00, mess_buff);
+
+	x = 57 + strlen(mess_buff) * 8 + 16;
+	sctx = _sce_pspnet_adhoc_distribute_get_server_ctx();
+	snprintf(mess_buff, sizeof(mess_buff), "Fail: %u", sctx->fail);
+	sceGuDebugPrint(x, 111, 0xFF, mess_buff);
+
+	y = 131;
+	snprintf(mess_buff, sizeof(mess_buff), "[Worker Thread Status]");
+	sceGuDebugPrint(49, y, 0xFFFFFF, mess_buff);
+
+	for (i = 0; i < 8; i++) {
+		wctx = _sce_pspnet_adhoc_distribute_get_worker_ctx(i);
+		if (wctx->state == SCE_NET_ADHOC_DISTRIBUTE_WORKER_STATE_DEAD)
+			continue;
+		y += 10;
+		if (wctx->state == SCE_NET_ADHOC_DISTRIBUTE_WORKER_STATE_READY) {
+			snprintf(mess_buff, sizeof(mess_buff), "(%d) %s --:--:--:--:--:--", i + 1, state_str[SCE_NET_ADHOC_DISTRIBUTE_WORKER_STATE_READY]);
+			color = 0xFFFFFF;
+		} else if (wctx->state == SCE_NET_ADHOC_DISTRIBUTE_WORKER_STATE_BUSY) {
+			sceNetEtherNtostr(&wctx->peer, ether_str);
+			percent = wctx->transferred * 100 / sctx->datasize;
+			snprintf(mess_buff, sizeof(mess_buff), "(%d) %s %s (%2d%%) ", i + 1, state_str[wctx->state], ether_str, percent);
+			for (j = 0; j < percent / 10 + 1; j++)
+				strcat(mess_buff, "+");
+			color = 0xFFFF;
+		}
+		sceGuDebugPrint(57, y, color, mess_buff);
+	}
+}
+
+

@@ -165,7 +165,65 @@ void mpeglist_init(void)
 	__builtin_strcpy(_info.movie_filename[0], "GSSVIDEO.PMF");
 }
 
-INCLUDE_ASM("tmp/asm/psp184/UCJS90007/nonmatchings/mpeg_list", get_mpeglist);
+int sceIoDopen(const char *dirname);
+int sceIoDread(int fd, struct SceIoDirent *dir);
+int sceIoDclose(int fd);
+void *memset(void *s, int c, unsigned int n);
+unsigned int strlen(const char *s);
+int strncasecmp(const char *s1, const char *s2, unsigned int n);
+int memcmp(const void *s1, const void *s2, unsigned int n);
+char *strcpy(char *dst, const char *src);
+void *malloc(unsigned int size);
+int get_mpeglist(void)
+{
+	int ret;
+	int fd;
+	struct SceIoDirent dirent;
+	struct mpeglist_entry *mpeglist;
+
+	_info.mpeglist_v_cursor_pos = 0;
+	_info.mpeglist_top_entry = 0;
+	_info.mpeglist_entry_num = 0;
+
+	ret = sceIoDopen("ms0:/");
+	if (ret < 0)
+		return ret;
+	fd = ret;
+
+	for (;;) {
+		memset(&dirent, 0, sizeof(dirent));
+		ret = sceIoDread(fd, &dirent);
+		if (ret <= 0)
+			break;
+		if ((dirent.d_stat.st_mode & 0x1000) || strlen(dirent.d_name) < 5
+		    || strncasecmp(&dirent.d_name[strlen(dirent.d_name) - 4], ".pmf", 4) != 0)
+			continue;
+		mpeglist = malloc(sizeof(*mpeglist));
+		if (mpeglist == NULL)
+			break;
+		memset(mpeglist, 0, sizeof(*mpeglist));
+		strcpy(mpeglist->name, dirent.d_name);
+		mpeglist->size = dirent.d_stat.st_size;
+		mpeglist->link.tqe_next = NULL;
+		mpeglist->link.tqe_prev = mpeglist_head.tqh_last;
+		*mpeglist_head.tqh_last = mpeglist;
+		mpeglist_head.tqh_last = &mpeglist->link.tqe_next;
+		if (strlen(_info.movie_filename[0]) == strlen(mpeglist->name)
+		    && memcmp(_info.movie_filename[0], mpeglist->name, strlen(mpeglist->name)) == 0) {
+			_info.mpeglist_v_cursor_pos = _info.mpeglist_entry_num;
+			if (_info.mpeglist_entry_num >= 16)
+				_info.mpeglist_top_entry = _info.mpeglist_entry_num - 15;
+		}
+		_info.mpeglist_entry_num++;
+	}
+	if (fd >= 0)
+		sceIoDclose(fd);
+	if (ret < 0)
+		free_mpeglist();
+	return (ret < 0) ? ret : _info.mpeglist_entry_num;
+}
+
+
 
 void free(void *p);
 void free(void *p);
