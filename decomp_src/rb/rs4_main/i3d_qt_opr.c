@@ -98,7 +98,39 @@ void I3dQtToMatrix()
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_qt_opr", I3dQtFromMatrix);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_qt_opr", I3dQtGetSplineCP);
+void I3dQtMul(float *, const float *, const float *);
+void I3dQtLog(float *, const float *);
+void I3dQtExp(float *, const float *);
+void I3dVecAdd(float *, const float *, const float *);
+void I3dVecScale(float *, const float *, float);
+extern const float D_001096E8;
+extern const float D_001096EC;
+void I3dQtGetSplineCP(float *out, const float *q0, const float *q, const float *q2)
+{
+	float t[4] __attribute__((aligned(16)));
+	float l0[4] __attribute__((aligned(16)));
+	float l2[4] __attribute__((aligned(16)));
+	float inv[4] __attribute__((aligned(16)));
+
+	__asm__ volatile(
+		"lv.q C000.q,0(%1)\n"
+		"mfc1 $6,%2\n"
+		"mtv $6,S010.s\n"
+		"vscl.t C000.t,C000.t,S010.s\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(inv), "r"(q), "f"(D_001096E8) : "$6", "memory");
+	inv[3] = q[3];
+	I3dQtMul(t, inv, q0);
+	I3dQtLog(l0, t);
+	I3dQtMul(t, inv, q2);
+	I3dQtLog(l2, t);
+	I3dVecAdd(t, l2, l0);
+	I3dVecScale(t, t, D_001096EC);
+	I3dQtExp(t, t);
+	I3dQtMul(out, q, t);
+}
+const float D_001096E8 = -1.0f;
+const float D_001096EC = -0.25f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_qt_opr", I3dQtFromEuler);
 
