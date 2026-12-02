@@ -125,4 +125,34 @@ int func_00002D18(AtracInfo *info)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/libatrac3plus/nonmatchings/decode", func_00002DD0);
+int func_00002DD0(AtracInfo *info)
+{
+	unsigned int frames = 0;
+
+	if (info->sampleSize != 0) {
+		unsigned int end = func_0000201C(info, info->unk1C);
+		unsigned int pos = info->unk28 + info->unk3C;
+
+		if (end + 1 < pos) {
+			unsigned int over = pos - end - 1;
+			int skip = func_00002064(info, info->unk18);
+			unsigned int len = end - func_00001FAC(info, info->unk18) + 1;
+			unsigned int q = over / len;
+			unsigned int r = over % len;
+			unsigned int size = info->sampleSize;
+
+			frames = (end - info->unk28 + 1) / size + q * (len / size - skip);
+			if (skip * size < r)
+				frames += r / size - skip;
+		} else {
+			frames = info->unk3C / info->sampleSize;
+		}
+	}
+	if (info->unk20 != 0) {
+		if (info->unk20 < frames)
+			frames -= info->unk20;
+		else
+			frames = 0;
+	}
+	return frames;
+}
