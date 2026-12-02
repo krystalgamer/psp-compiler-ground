@@ -3,7 +3,27 @@
 #include "m2c_macros.h"
 
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", Set_matWorld_to_Cone);
+void I3dVecCrossA(float *, float *, float *);
+void I3dVecNormalizeXYZA(float *, float *);
+void I3dMatMulA(float *, float *, float *);
+void Set_matWorld_to_Cone(float *out, float *mat, float *a, float *b, float *c, float *d)
+{
+	float v[4][4];
+	float m[4][4];
+	int i;
+	I3dVecCrossA(v[0], a, c);
+	I3dVecCrossA(v[1], c, d);
+	I3dVecCrossA(v[2], d, b);
+	I3dVecCrossA(v[3], b, a);
+	for (i = 0; i < 4; i++) {
+		I3dVecNormalizeXYZA(v[i], v[i]);
+		m[0][i] = v[i][0];
+		m[1][i] = v[i][1];
+		m[2][i] = v[i][2];
+		m[3][i] = 0;
+	}
+	I3dMatMulA(out, m[0], mat);
+}
 
 #ifndef NULL
 #define NULL ((void *)0)

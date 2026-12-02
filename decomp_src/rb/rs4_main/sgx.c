@@ -206,7 +206,31 @@ int sgxIsStrMatch(const char *a, const char *b)
     return *a == 0 && *b == 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgx", sgxIsStrMatchWC);
+int sgxIsStrMatchWC(const char *p, const char *s)
+{
+	int ret;
+	switch (*p) {
+	case '*': {
+		int r = 0;
+		if (sgxIsStrMatchWC(p + 1, s) || (*s != 0 && sgxIsStrMatchWC(p, s + 1)))
+			r = 1;
+		return r;
+	}
+	case 0:
+		return *s == 0;
+	case '?':
+		ret = 0;
+		if (*s != 0)
+			ret = sgxIsStrMatchWC(p + 1, s + 1) != 0;
+		break;
+	default:
+		ret = 0;
+		if (*p == *s)
+			ret = sgxIsStrMatchWC(p + 1, s + 1) != 0;
+		break;
+	}
+	return ret;
+}
 
 int sgxIsStrIncWC(const char *s)
 {
