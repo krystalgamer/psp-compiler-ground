@@ -54,7 +54,101 @@ int sgxVoAllocDevice(int, int, int, int, int, int);
 
 typedef struct { char pad[0x44C]; char *slots; int num; } PspWorkS;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", sgxPspInit);
+typedef struct { char pad[0x64]; volatile int run; } PspRun_;
+extern int gWork_1207F0[];
+extern const char D_0010B080[];
+extern const char D_0010B094[];
+extern const char D_0010B0AC[];
+void *memset(void *, int, unsigned int);
+int sgxConfReadInt(char *, const char *, int *, int);
+int sceKernelCreateSema(const char *name, unsigned int attr, int init, int max, void *option);
+int sceKernelDeleteSema(int);
+int sceWaveInit(void);
+int sceWaveExit(void);
+int FreqInit(char *conf, int n);
+void FreqTerm(void);
+int SasInit(int n, int grain);
+void SasTerm(void);
+int At3Init(int n);
+void At3Term(void);
+int sgxVoInit(int n);
+void sgxVoTerm(void);
+int sgxVoSetDeviceRange(unsigned int dev, int start, int num);
+int sgxVoGetSlotTop(void);
+int PcmSendInit(int *p, int a1, int prio, int a3, int n, int a5, int a6);
+void PcmSendTerm(int *p);
+int sgxPspInit(char *conf)
+{
+	int *w = gWork_1207F0;
+	int sasn = 0, at3n = 0, ndec = 0x100, pri = 0x10, ch0, ch1, dual = 1, delay = 1000;
+	int i, r;
+	memset(w, 0, 0x500);
+	w[0x488 / 4] = 1;
+	w[0x8 / 4] = -1;
+	sgxConfReadInt(conf, "sgx-psp-at3-nslot", &at3n, 4);
+	sgxConfReadInt(conf, "sgx-psp-sas-use", &w[0x464 / 4], 1);
+	sgxConfReadInt(conf, "sgx-psp-sas-nslot", &sasn, 0x20);
+	sgxConfReadInt(conf, "sgx-psp-sas-ndec", &ndec, 0x100);
+	sgxConfReadInt(conf, "sgx-psp-at3-pri", &w[0x440 / 4], 0x10);
+	sgxConfReadInt(conf, "sgx-psp-at3-use", &w[0x43C / 4], 1);
+	sgxConfReadInt(conf, "sgx-psp-at3-stack", &w[0x444 / 4], 0xC000);
+	sgxConfReadInt(conf, "sgx-psp-sse-use", &w[0x4A0 / 4], 0);
+	sgxConfReadInt(conf, "sgx-psp-pcm-pri", &pri, 0x10);
+	sgxConfReadInt(conf, "sgx-psp-pcm-ch0", &ch0, 0);
+	sgxConfReadInt(conf, "sgx-psp-pcm-ch1", &ch1, 1);
+	sgxConfReadInt(conf, "sgx-psp-pcm-dual", &dual, 0);
+	sgxConfReadInt(conf, "sgx-psp-pcm-delay", &delay, 1000);
+	sgxConfReadInt(conf, "sgx-psp-pcm-stack", &w[0x68 / 4], 0x4000);
+	sgxConfReadInt(conf, "sgx-psp-di-sema", &w[0xC / 4], 1);
+	sasn = sasn < 0 ? 0 : (sasn > 0x20 ? 0x20 : sasn);
+	gWork_1207F0[0x8 / 4] = sceKernelCreateSema("sgx-di-sema", 0, 1, 1, 0);
+	if (gWork_1207F0[0x8 / 4] < 0) {
+		SGX_ERR(0x1AB, D_0010B0AC);
+		goto fail;
+	}
+	if (sceWaveInit() != 0) {
+		SGX_ERR(0x1B3, D_0010B080);
+		goto fail;
+	}
+	if (!FreqInit(conf, at3n)) goto fail;
+	if (gWork_1207F0[0x464 / 4]) {
+		if (!SasInit(sasn, ndec)) goto fail;
+		if (gSgxDebugFlags & 4) sgxPrintf(D_0010B094, ndec);
+	}
+	if (gWork_1207F0[0x43C / 4]) {
+		if (!At3Init(at3n)) goto fail;
+	}
+	if (!sgxVoInit(sasn + at3n)) goto fail;
+	r = sgxVoSetDeviceRange(0, 0, 0);
+	r += sgxVoSetDeviceRange(1, r, sasn);
+	sgxVoSetDeviceRange(2, r, at3n);
+	gWork_1207F0[0x70 / 4] = sgxVoGetSlotTop();
+	gWork_1207F0[0x74 / 4] = sgxVoGetSlotNum();
+	for (i = 0; i < sasn; i++)
+		*(int *)(gWork_1207F0[0x70 / 4] + i * 0x30 + 0x1C) = i;
+	((PspRun_ *)gWork_1207F0)->run = 1;
+	if (dual) {
+		if (!PcmSendInit(&gWork_1207F0[0x10 / 4], 1, pri, ch0, ndec, 0, 0)) goto fail;
+		if (!PcmSendInit(&gWork_1207F0[0x38 / 4], 2, pri, ch1, 0x400, 1, delay)) goto fail;
+		gWork_1207F0[0x60 / 4] = 2;
+	} else {
+		if (!PcmSendInit(&gWork_1207F0[0x10 / 4], 0, pri, ch0, ndec, 0, 0)) goto fail;
+		gWork_1207F0[0x60 / 4] = 1;
+	}
+	gWork_1207F0[0] = 1;
+	return 1;
+fail:
+	((PspRun_ *)gWork_1207F0)->run = 0;
+	PcmSendTerm(&gWork_1207F0[0x38 / 4]);
+	PcmSendTerm(&gWork_1207F0[0x10 / 4]);
+	sgxVoTerm();
+	At3Term();
+	if (gWork_1207F0[0x464 / 4]) SasTerm();
+	FreqTerm();
+	sceWaveExit();
+	if (gWork_1207F0[0x8 / 4] >= 0) sceKernelDeleteSema(gWork_1207F0[0x8 / 4]);
+	return 0;
+}
 
 extern int gWork_1207F0[];
 void sgxPspWaitReadyTerm(void) {
