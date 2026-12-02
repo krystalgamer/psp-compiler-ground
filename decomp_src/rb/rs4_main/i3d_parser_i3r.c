@@ -75,7 +75,20 @@ int I3rRoot__Get_nNode(void *arg0) {
     return __builtin_allegrex_ext(M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), int *, 0x34), 0, 0x18);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_parser_i3r", I3rRoot__GetNodeName);
+char *I3rRoot__GetNodeName(char *root, unsigned int id)
+{
+	char *h = *(char **)(root + 0x10);
+	unsigned int n = *(unsigned short *)(h + 0x2E);
+	unsigned int i = 0;
+	unsigned short *ids;
+	if (n == 0) goto none;
+	ids = *(unsigned short **)(h + 0x1C);
+	do {
+		if (*ids++ == id) return (*(char ***)(h + 0x20))[i];
+	} while (++i < n);
+none:
+	return 0;
+}
 
 int I3dSearchName();
 int I3rRoot__GetNodeIndexByName(char *r, char *name)
