@@ -677,6 +677,8 @@ segments:
       - { start: 0x189CE4, type: bss, vram: 0x18B178, name: bss_18B178 }
       - { start: 0x189CE4, type: .bss, vram: 0x18B178, name: main_objs/glutils_TurnTable }
       - { start: 0x189CE4, type: bss, vram: 0x18B23C, name: bss_18B23C }
+      - { start: 0x189CE4, type: .bss, vram: 0x18B240, name: main_objs/glutils_vertex_cache1 }
+      - { start: 0x189CE4, type: bss, vram: 0x18B2E0, name: bss_18B2E0 }
       - { start: 0x189CE4, type: .bss, vram: 0x18B368, name: main_objs/gl_ext_pglBlendEquationExt }
       - { start: 0x189CE4, type: bss, vram: 0x18B3E8, name: bss_18B3E8 }
       - { start: 0x189CE4, type: .bss, vram: 0x18B3F4, name: main_objs/glutils__arrow_pstack }

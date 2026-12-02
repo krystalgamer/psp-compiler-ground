@@ -2,8 +2,14 @@
 /* cflags: -O3 -fno-exceptions */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define DEMO_STATICS_MATH
+#define DEMO_STATICS_IOSTREAM
 #include "../main.hpp"
 #include "UTST99332/demo_duck/gl.hpp"
+
+/* the module's .ctors/.dtors refer to the static constructor/destructor */
+__asm__(".globl _GLOBAL__I__ZN7glutils13vertex_cache1E");
+__asm__(".globl _GLOBAL__D__ZN7glutils13vertex_cache1E");
 
 /* this object's .gnu.linkonce.t sections in the original's order */
 DEMO_LINKONCE_ORDER(
@@ -22,8 +28,8 @@ public:
     {
         if (_data)
             delete[] _data;
-        _size = 0;
         _busy = false;
+        _size = 0;
     }
     T *get(unsigned int n);
     void release()
@@ -45,7 +51,7 @@ struct vertex {
     math::vector_xyzw f30;
     vertex() {}
 };
-extern bool false_colors, triangle_strips, wireframe, quads;
+static bool false_colors, triangle_strips, wireframe, quads;
 void DrawPrimMode(DrawMode, bool);
 void sample_unit_circle(vertex *, int, float);
 void DrawRevolution(vertex *, int, int);
@@ -62,7 +68,8 @@ void DrawFrame(math::vector_xyzw, math::vector_xyzw, math::vector_xyzw, math::ve
 extern common::tmp_array<vertex> vertex_cache1, vertex_cache2;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_vertex_cache1", _Z41__static_initialization_and_destruction_0ii_37A20);
+common::tmp_array<glutils::vertex> glutils::vertex_cache1(0);
+common::tmp_array<glutils::vertex> glutils::vertex_cache2(0);
 
 void glutils::DrawPrimMode(DrawMode m, bool b)
 {
@@ -290,21 +297,6 @@ void glutils::wire_revolution(const vertex *v, int n, int m, float a0, float a1)
     vertex_cache2.release();
 }
 
-extern "C" {
-void static_init(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_37A20");
-void _GLOBAL__I__ZN7glutils13vertex_cache1E(void);
-void _GLOBAL__D__ZN7glutils13vertex_cache1E(void);
-}
-
-void _GLOBAL__I__ZN7glutils13vertex_cache1E(void)
-{
-    static_init(1, 0xFFFF);
-}
-
-void _GLOBAL__D__ZN7glutils13vertex_cache1E(void)
-{
-    static_init(0, 0xFFFF);
-}
 
 template<class T> common::tmp_array<T>::tmp_array(unsigned int n)
 {
