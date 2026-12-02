@@ -8,7 +8,7 @@
 typedef struct I3dRSt { int tag[3]; int *last; int num; int *bucket[256]; int b2[256]; int render; int s818, s81C, s820, def, cur, light, fog, view; int reg[256][2]; } I3dRSt;
 int I3dRender__OpenTrashUca(void *arg0);
 int I3dRender__CloseTrashUca(void *arg0, int arg1);
-unsigned int *iI3dGuSetMatrix_PSP(unsigned int *p, int mode, char *inst);
+unsigned int *iI3dGuSetMatrix_PSP(unsigned int *p, int type, const unsigned int *m);
 int I3dViewStatus__ObbClipTestA(int vs, float *m);
 void I3dMatMulA(float *d, char *a, int b);
 int I3dRenderStage__RenderI3r_MaterialOperationGroup__Solid(I3dRSt *rs, char *b, char *e, int mtx, int clip, int flags, char *inst);
@@ -33,7 +33,7 @@ int I3dRenderStage__RenderI3r_SolidGroup(I3dRSt *rs, char *grp, int clip, char *
 		char *t2;
 		p = (unsigned int *)((I3dRender__OpenTrashUca((void *)rs->render) + 3) & ~3);
 		*(unsigned int *)(inst + 0xC0) = ((unsigned int)p << 2) >> 2;
-		p = iI3dGuSetMatrix_PSP(p, 2, inst);
+		p = iI3dGuSetMatrix_PSP(p, 2, (unsigned int *)inst);
 		if (flags & 2) {
 			unsigned int i, n;
 			unsigned int c;
@@ -61,7 +61,45 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3dRenderStage__R
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMeshInstance__MakeMorphInfo);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", iI3dGuSetMatrix_PSP);
+unsigned int *iI3dGuSetMatrix_PSP(unsigned int *p, int type, const unsigned int *m)
+{
+	unsigned int cmd;
+	cmd = type == 0 ? 0x3E000000 : type == 1 ? 0x3C000000 : type == 2 ? 0x3A000000 : type == 3 ? 0x40000000 : 0;
+	p[0] = cmd;
+	if (type == 0) {
+		p[1] = (cmd + 0x01000000) | (m[0] >> 8);
+		p[2] = (cmd + 0x01000000) | (m[1] >> 8);
+		p[3] = (cmd + 0x01000000) | (m[2] >> 8);
+		p[4] = (cmd + 0x01000000) | (m[3] >> 8);
+		p[5] = (cmd + 0x01000000) | (m[4] >> 8);
+		p[6] = (cmd + 0x01000000) | (m[5] >> 8);
+		p[7] = (cmd + 0x01000000) | (m[6] >> 8);
+		p[8] = (cmd + 0x01000000) | (m[7] >> 8);
+		p[9] = (cmd + 0x01000000) | (m[8] >> 8);
+		p[10] = (cmd + 0x01000000) | (m[9] >> 8);
+		p[11] = (cmd + 0x01000000) | (m[10] >> 8);
+		p[12] = (cmd + 0x01000000) | (m[11] >> 8);
+		p[13] = (cmd + 0x01000000) | (m[12] >> 8);
+		p[14] = (cmd + 0x01000000) | (m[13] >> 8);
+		p[15] = (cmd + 0x01000000) | (m[14] >> 8);
+		p[16] = (cmd + 0x01000000) | (m[15] >> 8);
+		return p + 17;
+	} else {
+		p[1] = (cmd + 0x01000000) | (m[0] >> 8);
+		p[2] = (cmd + 0x01000000) | (m[1] >> 8);
+		p[3] = (cmd + 0x01000000) | (m[2] >> 8);
+		p[4] = (cmd + 0x01000000) | (m[4] >> 8);
+		p[5] = (cmd + 0x01000000) | (m[5] >> 8);
+		p[6] = (cmd + 0x01000000) | (m[6] >> 8);
+		p[7] = (cmd + 0x01000000) | (m[8] >> 8);
+		p[8] = (cmd + 0x01000000) | (m[9] >> 8);
+		p[9] = (cmd + 0x01000000) | (m[10] >> 8);
+		p[10] = (cmd + 0x01000000) | (m[12] >> 8);
+		p[11] = (cmd + 0x01000000) | (m[13] >> 8);
+		p[12] = (cmd + 0x01000000) | (m[14] >> 8);
+		return p + 13;
+	}
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3dRenderStage__RenderI3r_MaterialOperationGroup__Solid);
 
