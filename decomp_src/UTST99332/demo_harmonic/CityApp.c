@@ -16,6 +16,10 @@ extern const float D_0015B6B0;
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define INTERP_LINKONCE_VKFS
+/* ~KeyFrameSequenceBase declared inline in the class: its first use (~KeyFrameSequence<quaternion>, KeyFrameSequence.h)
+   queues it before ~CityApp, so finish_file expands KeyFrameSequenceBase<quaternion>::D2 in its 2nd pass and emits
+   that vtable in the 3rd (with math::Trackball's typeinfo), as in the original */
+#define INTERP_KFSB_DTOR inline
 #define DEMO_LINKONCE_data_owner 1
 #define DEMO_LINKONCE_shared_object_base 1
 #define DEMO_LINKONCE_CityApp 1
@@ -68,6 +72,10 @@ extern const char TES_H_FILE[] __asm__("D_00159A24");
 extern const char TES_H_SEP[] __asm__("D_00159884");
 extern const char TES_H_GETENV_FN[] __asm__("_ZZNK2sh10TestEnvSet6getEnvENS0_7EnvEnumEE19__PRETTY_FUNCTION__");
 #include "main.hpp"
+/* inline (KeyFrameSequence.h, i.e. before CityApp.cpp's functions; interp_KeyFrameSequence.o holds its copy) */
+inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
+{
+}
 #include <sstream>
 
 /* this object's .gnu.linkonce.t sections in the original's order */
@@ -809,10 +817,6 @@ SGL_LINKONCE_END
 extern "C" const char D_00159954[]; /* " *** error " */
 extern "C" const char D_00159884[]; /* " " */
 
-/* inline (KeyFrameSequence.h; interp_KeyFrameSequence.o holds its copy) */
-inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
-{
-}
 /* interp:: template bodies (as in demo_duck's interp_Path) */
 /* interp's assert (common/assert) */
 #define INTERP_ASSERT(c, text, fn, line) \
@@ -1583,31 +1587,13 @@ extern template void interp::KeyFrameSequenceBase<math::quaternion>::setKeyValue
 extern template VKf &VKf::operator=(const VKf &);
 extern template VKq &VKq::operator=(const VKq &);
 
-/* interp instances this object holds: used from a discarded function (implicit instantiations) */
+/* interp instances this object holds that no emitted vtable references: used from a discarded function (implicit
+   instantiations; the vtables of KeyFrameSequence<float> and KeyFrameSequenceBase<T> instantiate their virtuals) */
 void CityApp_interp_instances() __attribute__((section(".discard.instances")));
 void CityApp_interp_instances()
 {
     typedef interp::HasPathInterface<interp::Path, math::Frame> HPf;
     typedef interp::HasPathInterface<interp::VectorRGBAnim, sh::VectorRGB> HPv;
-    ((HPf *)0)->HPf::startRecordingPath();
-    ((HPf *)0)->HPf::addRecord();
-    ((HPf *)0)->HPf::deleteLastRecord();
-    ((HPf *)0)->HPf::finishRecordingPath();
-    ((const HPf *)0)->HPf::isRecordingPath();
-    ((HPf *)0)->HPf::loadPath(*(std::string *)0);
-    ((HPf *)0)->HPf::savePath(*(std::string *)0);
-    ((HPf *)0)->HPf::evaluate(0);
-    ((const HPf *)0)->HPf::pathSize();
-    ((HPf *)0)->HPf::~HasPathInterface();
-    ((HPv *)0)->HPv::startRecordingPath();
-    ((HPv *)0)->HPv::addRecord();
-    ((HPv *)0)->HPv::deleteLastRecord();
-    ((HPv *)0)->HPv::finishRecordingPath();
-    ((const HPv *)0)->HPv::isRecordingPath();
-    ((HPv *)0)->HPv::loadPath(*(std::string *)0);
-    ((HPv *)0)->HPv::savePath(*(std::string *)0);
-    ((HPv *)0)->HPv::evaluate(0);
-    ((const HPv *)0)->HPv::pathSize();
     ((HPv *)0)->HPv::~HasPathInterface();
     /* called by the asm _M_fill_insert<quaternion> */
     std::__uninitialized_copy_aux((KFq *)0, (KFq *)0, (KFq *)0, __false_type());
@@ -1615,105 +1601,27 @@ void CityApp_interp_instances()
     std::__uninitialized_fill_n_aux((KFq *)0, 0u, *(const KFq *)0, __false_type());
     std::__uninitialized_copy_aux(VKq::iterator(), VKq::iterator(), (KFq *)0, __false_type());
     std::__uninitialized_fill_n_aux(VKq::iterator(), 0u, *(const KFq *)0, __false_type());
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setRelative(*(bool *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setClose(*(bool *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setCloseDt(*(float *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setRelative(*(bool *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setClose(*(bool *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setCloseDt(*(float *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::insert(*(float *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::insert(*(float *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::finish();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::finish();
     ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getKeyAbsRelValue(*(int *)0);
     ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getKeyAbsRelValue(*(int *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::invalidate_cached_key_interval();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::invalidate_cached_key_interval();
     ((const interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::isClosingKey();
     ((const interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::isClosingKey();
     ((interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::setValue(*(float *)0);
     ((interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::setValue(*(math::quaternion *)0);
     ((const interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::value();
     new ((void *)0) interp::KeyFrame<float>();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::evaluate_setup(*(float *)0, *(float *)0, *(float *)0, *(interp::KeyFrame<float> * *)0, *(interp::KeyFrame<float> * *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::evaluate_setup(*(float *)0, *(float *)0, *(math::quaternion *)0, *(interp::KeyFrame<math::quaternion> * *)0, *(interp::KeyFrame<math::quaternion> * *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setKeyTime(*(int *)0, *(float *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setKeyTime(*(int *)0, *(float *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::calc_tangent_setup(*(int *)0, *(float *)0, *(float *)0, *(float *)0, *(float *)0, *(float *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::calc_tangent_setup(*(int *)0, *(math::quaternion *)0, *(math::quaternion *)0, *(math::quaternion *)0, *(float *)0, *(float *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::insert(*(float *)0, *(float *)0);
     ((const interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::time();
     new ((void *)0) interp::KeyFrame<float>(*(float *)0, *(float *)0, *(bool *)0);
     ((interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::setTime(*(float *)0);
     ((const interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::value();
     ((const interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::time();
     ((interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::setTime(*(float *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::size();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::empty();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::sizeLessClosingKey();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::clear();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getLastTime();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getKeyTime(*(int *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::isClosingKey(*(int *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getCloseDt();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::isClosed();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setLoop(*(bool *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::isLoop();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::isRelative();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setTangentType(*(int *)0, *(interp::keyframe_tangent::Type *)0, *(int *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getTangentType(*(int *)0, *(interp::keyframe_tangent::Side *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::wrap_key_index(*(int *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::size();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::empty();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::sizeLessClosingKey();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::clear();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getLastTime();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getKeyTime(*(int *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::isClosingKey(*(int *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getCloseDt();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::isClosed();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setLoop(*(bool *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::isLoop();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::isRelative();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setTangentType(*(int *)0, *(interp::keyframe_tangent::Type *)0, *(int *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getTangentType(*(int *)0, *(interp::keyframe_tangent::Side *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::wrap_key_index(*(int *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::calc_all_tangent();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::setDefault(*(float *)0);
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getDefault();
-    ((const interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::getKeyList();
     ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::operator[](*(unsigned int *)0);
     ((interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::setTangentType(*(interp::keyframe_tangent::Type *)0, *(int *)0);
     ((const interp::KeyFrame<float> *)0)->interp::KeyFrame<float>::getTangentType(*(interp::keyframe_tangent::Side *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::calc_all_tangent();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::setDefault(*(math::quaternion *)0);
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getDefault();
-    ((const interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::getKeyList();
     ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::operator[](*(unsigned int *)0);
     ((interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::setTangentType(*(interp::keyframe_tangent::Type *)0, *(int *)0);
     ((const interp::KeyFrame<math::quaternion> *)0)->interp::KeyFrame<math::quaternion>::getTangentType(*(interp::keyframe_tangent::Side *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::makeRelative();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::makeAbsolute();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::get_key_abs_rel_value(*(int *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::makeRelative();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::makeAbsolute();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::get_key_abs_rel_value(*(int *)0);
-    ((const interp::KeyFrameSequence<float> *)0)->interp::KeyFrameSequence<float>::calc_gradient(*(float *)0, *(float *)0, *(float *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::update_closing_key();
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::on_set_key_value(*(int *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::set_key_abs_rel_value(*(int *)0, *(float *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::update_closing_key();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::on_set_key_value(*(int *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::set_key_abs_rel_value(*(int *)0, *(math::quaternion *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::push_closing_key();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::push_closing_key();
-    ((interp::KeyFrameSequence<float> *)0)->interp::KeyFrameSequence<float>::calc_tangent(*(int *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::remove(*(unsigned int *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::remove(*(unsigned int *)0);
-    ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::makeConsistantWith((const interp::VirtualKeyFrameSequence *)0);
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::makeConsistantWith((const interp::VirtualKeyFrameSequence *)0);
     ((interp::KeyFrameSequenceBase<float> *)0)->interp::KeyFrameSequenceBase<float>::~KeyFrameSequenceBase();
-    ((interp::KeyFrameSequenceBase<math::quaternion> *)0)->interp::KeyFrameSequenceBase<math::quaternion>::~KeyFrameSequenceBase();
 }
 
 /* asm (near-miss: cc1plus's frame is 16 bytes smaller) */

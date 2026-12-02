@@ -260,6 +260,10 @@ enum Side { };
 /* out-of-class template members: never inlined (their instances are called); the attribute also keeps
    cc1plus from instantiating them early for the inliner (instance order in interp_Path) */
 #define INTERP_NOINLINE __attribute__((noinline))
+/* `inline` where the unit defines ~KeyFrameSequenceBase inline (CityApp): mark_used then queues it at its first use */
+#ifndef INTERP_KFSB_DTOR
+#define INTERP_KFSB_DTOR
+#endif
 template<class T> class KeyFrame {
 public:
     KeyFrame() INTERP_NOINLINE;
@@ -316,7 +320,7 @@ _Pragma("interface")
 template<class T> class KeyFrameSequenceBase : public VirtualKeyFrameSequence {
 public:
     KeyFrameSequenceBase() INTERP_NOINLINE;
-    virtual ~KeyFrameSequenceBase();
+    virtual INTERP_KFSB_DTOR ~KeyFrameSequenceBase();
     virtual bool empty() const INTERP_NOINLINE;
     virtual int size() const INTERP_NOINLINE;
     virtual int sizeLessClosingKey() const INTERP_NOINLINE;
