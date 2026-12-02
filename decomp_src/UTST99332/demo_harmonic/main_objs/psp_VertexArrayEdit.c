@@ -10,6 +10,7 @@ extern const char D_0015F2A0[];
 #define VA_H D_0015F2A0
 #include "../../demo_duck/demo/vertexarray.hpp"
 #include "../main.hpp"
+#include <fstream>
 
 /* strings whose first user is an asm function (printFormat, import_bit): emitted by its .s */
 extern const char D_0015EE48[];
@@ -711,7 +712,74 @@ void VertexArrayEdit::DEBUG_printFormat() const
     std::cout << "===================================================== \n\n";
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/psp_VertexArrayEdit", _ZN3psp15VertexArrayEdit4saveERKSs);
+extern "C" int sprintf(char *, const char *, ...);
+void VertexArrayEdit::save(const std::string &name)
+{
+    std::fstream f;
+    f.open(name.c_str(), std::ios::out);
+    if (f.is_open()) {
+        f << "unsigned int data_num_vertices=" << (unsigned long)_va->_num_vertices << ";\n";
+        f << "unsigned int data_gumask=";
+        if (_desc._format & 0x10000)
+            f << "SCEGU_WEIGHT_NONE|";
+        else if (_desc._format & 0x20000)
+            f << "SCEGU_WEIGHT_UBYTE |";
+        else if (_desc._format & 0x40000)
+            f << "SCEGU_WEIGHT_USHORT|";
+        else if (_desc._format & 0x80000)
+            f << "SCEGU_WEIGHT_FLOAT|";
+        if (_desc._format & 1)
+            f << "SCEGU_TEXTURE_NONE|";
+        else if (_desc._format & 2)
+            f << "SCEGU_TEXTURE_UBYTE |";
+        else if (_desc._format & 4)
+            f << "SCEGU_TEXTURE_USHORT|";
+        else if (_desc._format & 8)
+            f << "SCEGU_TEXTURE_FLOAT|";
+        if (_desc._format & 0x10)
+            f << "SCEGU_COLOR_NONE|";
+        else if (_desc._format & 0x20)
+            f << "SCEGU_COLOR_PF5650|";
+        else if (_desc._format & 0x40)
+            f << "SCEGU_COLOR_PF5551|";
+        else if (_desc._format & 0x80)
+            f << "SCEGU_COLOR_PF4444|";
+        else if (_desc._format & 0x100)
+            f << "SCEGU_COLOR_PF8888|";
+        if (_desc._format & 0x200)
+            f << "SCEGU_NORMAL_NONE |";
+        else if (_desc._format & 0x400)
+            f << "SCEGU_NORMAL_BYTE|";
+        else if (_desc._format & 0x800)
+            f << "SCEGU_NORMAL_SHORT|";
+        else if (_desc._format & 0x1000)
+            f << "SCEGU_NORMAL_FLOAT|";
+        if (_desc._format & 0x2000)
+            f << "SCEGU_VERTEX_BYTE";
+        else if (_desc._format & 0x4000)
+            f << "SCEGU_VERTEX_SHORT";
+        else if (_desc._format & 0x8000)
+            f << "SCEGU_VERTEX_FLOAT";
+        f << ";\n";
+        f << "unsigned char data[" << (unsigned long)_va->_data.size() << "]=\n";
+        f << "{\n";
+        unsigned int col = 0;
+        for (unsigned int i = 0; i != _va->_data.size(); i++) {
+            char buf[16];
+            sprintf(buf, "0x%02X", _va->_data[i]);
+            f << buf;
+            if (i != _va->_data.size() - 1)
+                f << ", ";
+            if (col == 15 || i == _va->_data.size() - 1)
+                f << D_0015EE48;
+            col++;
+            if (col == 16)
+                col = 0;
+        }
+        f << "};\n";
+        f.close();
+    }
+}
 
 void VertexArray::DEBUG_printFormat()
 {
