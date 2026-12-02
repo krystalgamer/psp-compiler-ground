@@ -469,12 +469,12 @@ unsigned int *I3dPkDrawScissorLineStripA(unsigned int *p, int unused, float *m, 
 }
 
 unsigned int *I3dGuColor_PSP(unsigned int *, unsigned int);
-void I3dPkDrawScissorLineStripFA(void *p, int unused, const void *m, int n, int color, float (*v)[4], const int *skip)
+void *I3dPkDrawScissorLineStripFA(void *p, int unused, const void *m, int n, int color, float (*v)[4], const int *skip)
 {
 	if (m != NULL) p = (void *)I3dPk3dPrim__SetTransform((int)p, (float *)m);
 	else p = (void *)I3dPk3dPrim__SetTransform((int)p, I3dMatGetUnitPtr());
 	p = I3dGuColor_PSP(p, I3dColPackA8B8G8R8(color));
-	I3dPk3dPrim__DrawLineStrip(p, n, (int)v, 0, 0, 0, (int)skip);
+	return (void *)I3dPk3dPrim__DrawLineStrip(p, n, (int)v, 0, 0, 0, (int)skip);
 }
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawArray_PSP);
@@ -533,13 +533,54 @@ void I3dPkSetMatrix_PSP(void) {
     I3dGuSetMatrix_PSP();
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawSphereMarkerA);
+void I3dVecCopyA(float *, const float *);
+float sinf(float);
+float cosf(float);
+extern const float D_001093E0[][4];
+extern const float D_0010915C;
+extern const float D_00109160;
+void *I3dPkDrawSphereMarkerA(void *pk, int a1, const void *m, const float *c, float r)
+{
+	float v[10][4] __attribute__((aligned(16)));
+	int axis, i;
+
+	I3dVecCopyA(v[0], c);
+	v[0][3] = D_0010915C;
+	for (axis = 0; axis < 3; axis++) {
+		for (i = 1; i < 10; i++) {
+			float a = (float)(i - 1) * D_00109160;
+			switch (axis) {
+			case 0:
+				v[i][0] = c[0] + cosf(a) * r;
+				v[i][1] = c[1];
+				v[i][2] = c[2] + sinf(a) * r;
+				break;
+			case 1:
+				v[i][0] = c[0] + sinf(a) * r;
+				v[i][1] = c[1] + cosf(a) * r;
+				v[i][2] = c[2];
+				break;
+			case 2:
+				v[i][0] = c[0];
+				v[i][1] = c[1] + sinf(a) * r;
+				v[i][2] = c[2] + cosf(a) * r;
+				break;
+			}
+			v[i][3] = D_0010915C;
+		}
+		pk = I3dPkDrawScissorLineStripFA(pk, a1, m, 10, (int)D_001093E0[axis], v, 0);
+	}
+	return pk;
+}
+
+const float D_0010915C = 1.0f;
+const float D_00109160 = 0.7853981853f;
 
 extern const int g_aiVtx[];
 extern const int g_aSkip[];
 extern const float g_aPosTbl[];
 extern const float D_00109164;
-void I3dPkDrawScissorLineStripFA(void *, int, const void *, int, int, float (*)[4], const int *);
+void *I3dPkDrawScissorLineStripFA(void *, int, const void *, int, int, float (*)[4], const int *);
 void I3dPkDrawBoxMarkerA(void *pk, int a1, const void *a2, const float *c, const float *h, int color)
 {
 	float v[16][4] __attribute__((aligned(16)));
