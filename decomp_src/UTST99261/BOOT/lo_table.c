@@ -250,7 +250,10 @@ int getTableCellMaxWidth(int ctx, BOX *root, int cbw)
 }
 
 typedef struct {
-    u8 unk0[0x10];
+    int min;                    /* 0x0 */
+    int max;                    /* 0x4 */
+    int fixed;                  /* 0x8 */
+    int type;                   /* 0xC */
     int width;                  /* 0x10 */
 } COLSPEC;
 
@@ -271,7 +274,8 @@ typedef struct {
 typedef struct {
     u8 unk0[0x8];
     int spacing;                /* 0x8 */
-    u8 unkC[0x8];
+    int cbw;                    /* 0xC: containing block width of the last layout */
+    int avail;                  /* 0x10 */
     u16 rows;                   /* 0x14 */
     u8 unk16[0x2];
     u16 cols;                   /* 0x18 */
