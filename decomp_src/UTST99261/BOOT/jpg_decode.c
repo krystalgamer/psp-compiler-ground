@@ -89,7 +89,61 @@ int decodeHuffmanCode_2FCA4(JDCTX *ctx, int cls, int comp) {
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jpg_decode", decodeHuffmanBlock);
+int decodeHuffmanBlock(JDCTX *ctx, int c)
+{
+    s16 dc;
+    int s;
+    int r;
+    int k;
+    int v;
+    int n;
+
+    dc = 0;
+    n = decodeHuffmanCode_2FCA4(ctx, 0, c);
+    if (n > 0) {
+        dc = getBits(ctx->bs, n);
+        if (dc < 0)
+            goto err;
+        if (((dc >> (n - 1)) & 1) == 0)
+            dc = dc - (1 << n) + 1;
+    } else if (n < 0) {
+        goto err;
+    }
+    ctx->pred[c] += dc;
+    ctx->block[0] = ctx->pred[c];
+    k = 1;
+    do {
+        n = decodeHuffmanCode_2FCA4(ctx, 1, c);
+        if (n == 0) {
+            for (; k < 64; k++)
+                ctx->block[natural_order[k]] = 0;
+            goto ok;
+        }
+        if (n < 0)
+            goto err;
+        r = n >> 4;
+        s = n & 0xF;
+        v = 0;
+        if (s != 0) {
+            v = getBits(ctx->bs, s);
+            if (v < 0)
+                goto err;
+            if (((v >> (s - 1)) & 1) == 0)
+                v = v - (1 << s) + 1;
+        } else if (r != 15) {
+            goto err;
+        }
+        if (r + k >= 64)
+            goto err;
+        while (r-- > 0)
+            ctx->block[natural_order[k++]] = 0;
+        ctx->block[natural_order[k++]] = v;
+    } while (k < 64);
+ok:
+    return 1;
+err:
+    return -1;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
