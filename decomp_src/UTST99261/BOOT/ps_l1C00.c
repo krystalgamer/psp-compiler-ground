@@ -20,6 +20,36 @@ extern int buf_localUI;
 extern int buf_Loding_Stop_FLG;
 extern int SSLFlg;
 int OS_mq_send(int q, void *buf, int len, unsigned int prio);
+extern signed char PageGetType;
+extern int *RECIEVE_MSG;
+extern int ContntType;
+extern int *SaveURI;
+extern int *SaveREF;
+extern int *SaveTRAGETURI;
+extern int NOTARGET;
+extern int SaveUnitId;
+extern int *ContntHeader;
+extern int EX_MSG_BOX_NO[2];
+extern int Layout_Cont;
+extern int buf_ps_sts;
+void *MEM_malloc(int, unsigned int size);
+void MEM_free(int, void *);
+void *memcpy(void *d, const void *s, unsigned int n);
+void *memset(void *s, int c, unsigned int n);
+void ps_halt(char *msg);
+void ps_freeRecvInfo(void);
+int *parseDomBuild(int *msg);
+int HST_setUnitId(void *arg0, int arg1);
+int HST_setRequestFlag(void *arg0, int arg1);
+int HST_setMethodType(void *node, int t);
+int HST_getCurURIlen(void *arg0);
+int HST_getCurURI(void *arg0);
+void sendStart(PsIpc *a, PsIpc *b, int *data);
+void sendMPL_REQ_LOAD_PAGE(PsIpc *m, int sid);
+int ps_sessionGen(void);
+int ps_freeExMsgBox(int id);
+int ps_moveExMsgToExMsg(int from, int to, int sid);
+int ps_moveExMsgToTopExMsg(int from, int to, int sid);
 M2C_UNK RequestEnd(msg)
 PsIpc *msg;
 {
@@ -174,7 +204,244 @@ void ps_setUpdateType(int *req) {
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/ps_l1C00", D_00137764);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/ps_l1C00", ps_l1C14);
+int ps_l1C14(PsIpc *msg) {
+    PsIpc a;
+    PsIpc c;
+    PsDomBuild b;
+    void *hdr;
+    int hdrlen;
+    void *body;
+    int bodylen;
+    int *buf;
+    int *r;
+    void *node;
+    void *n;
+    int *rm;
+    int *t;
+    void *m;
+
+    buf = NULL;
+    r = NULL;
+    node = NULL;
+    rm = NULL;
+    hdr = NULL;
+    body = NULL;
+    ps_freeRecvInfo();
+    if (PageGetType == 1 && RECIEVE_MSG != NULL) {
+        rm = RECIEVE_MSG;
+        if (rm[1] == 1) {
+            ps_splitPostData(rm[10], rm[9], &hdr, &hdrlen, &body, &bodylen);
+        }
+    }
+    switch (ContntType) {
+    case 5:
+    case 6:
+        buf = MEM_malloc(0, SaveURI[0] + 5);
+        if (buf == NULL) {
+            ps_halt("Parser : (char*)E_malloc(ps_l1C14) failed");
+        }
+        memset(buf, 0, SaveURI[0] + 5);
+        buf[0] = SaveURI[0];
+        memcpy(buf + 1, (void *)SaveURI[1], SaveURI[0]);
+        b.x[0] = buf[0];
+        b.x[1] = (int)(buf + 1);
+        b.x[2] = SaveREF[0];
+        b.x[3] = SaveREF[1];
+        if (SaveTRAGETURI[0] != 0) {
+            b.x[4] = SaveTRAGETURI[0];
+            b.x[5] = SaveTRAGETURI[1];
+        } else {
+            b.x[4] = 0;
+            b.x[5] = 0;
+        }
+        b.x[6] = 0;
+        b.x[7] = 0;
+        b.x[8] = 0;
+        b.x[9] = GET_HEAD_SESSIONID;
+        b.x[11] = 0;
+        b.x[12] = 4;
+        b.x[13] = Accession;
+        b.x[15] = 0;
+        ps_setUpdateType(b.x);
+        r = parseDomBuild(b.x);
+        if (NOTARGET == 1) {
+            if (r != NULL) {
+                MEM_free(0, r);
+            }
+            b.x[0] = 0;
+            b.x[1] = 0;
+            b.x[2] = 0;
+            b.x[3] = 0;
+            b.x[4] = 0;
+            b.x[5] = 0;
+            b.x[9] = HST_getSessionID(HST_getHeadHistoryNode());
+            b.x[12] = 5;
+            NOTARGET = 0;
+            r = parseDomBuild(b.x);
+        }
+        n = HST_searchSessionIDHistoryNode(GET_HEAD_SESSIONID);
+        if (n != NULL) {
+            HST_setUnitId(n, SaveUnitId);
+        }
+        if (PageGetType == 1 && rm[1] == 1) {
+            node = HST_searchSessionIDHistoryNode(GET_HEAD_SESSIONID);
+            if (node != NULL) {
+                HST_setPostData(node, hdr, hdrlen, body, bodylen);
+                HST_setMethodType(node, 1);
+            }
+        }
+        node = HST_searchRequestFlagHistoryNode(0);
+        if (node == NULL) {
+            if (r != NULL) {
+                MEM_free(0, r);
+            }
+            if (hdr != NULL) {
+                MEM_free(0, hdr);
+            }
+            if (body != NULL) {
+                MEM_free(0, body);
+            }
+            return buf_ps_sts;
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        ps_freeExMsgBox(EX_MSG_BOX_NO[1]);
+        buf = MEM_malloc(0, SaveURI[0] + 5);
+        if (buf == NULL) {
+            ps_halt("Parser : (char*)E_malloc(ps_l1C14) failed");
+        }
+        memset(buf, 0, SaveURI[0] + 5);
+        buf[0] = SaveURI[0];
+        memcpy(buf + 1, (void *)SaveURI[1], SaveURI[0]);
+        memset(&b, 0, sizeof(b));
+        b.x[0] = buf[0];
+        b.x[1] = (int)(buf + 1);
+        b.x[2] = SaveREF[0];
+        b.x[3] = SaveREF[1];
+        if (SaveTRAGETURI[0] != 0) {
+            b.x[4] = SaveTRAGETURI[0];
+            b.x[5] = SaveTRAGETURI[1];
+        } else {
+            b.x[4] = 0;
+            b.x[5] = 0;
+        }
+        b.x[6] = 0;
+        b.x[7] = 0;
+        b.x[8] = 0;
+        b.x[9] = GET_HEAD_SESSIONID;
+        b.x[11] = 0;
+        b.x[12] = 4;
+        b.x[13] = Accession;
+        b.x[15] = 0;
+        ps_setUpdateType(b.x);
+        t = parseDomBuild(b.x);
+        if (t != NULL) {
+            MEM_free(0, t);
+        }
+        b.x[12] = 3;
+        r = parseDomBuild(b.x);
+        n = HST_searchSessionIDHistoryNode(GET_HEAD_SESSIONID);
+        if (n != NULL) {
+            HST_setUnitId(n, SaveUnitId);
+        }
+        m = HST_searchSessionIDHistoryNode(b.x[9]);
+        if (m != NULL && ContntHeader != NULL) {
+            HST_setHttpHeader(m, ContntHeader);
+        }
+        if (PageGetType == 1 && rm[1] == 1) {
+            node = HST_searchSessionIDHistoryNode(b.x[9]);
+            if (node != NULL) {
+                HST_setPostData(node, hdr, hdrlen, body, bodylen);
+                HST_setMethodType(node, 1);
+            }
+        }
+        node = HST_getHeadHistoryNode();
+        MEM_free(0, buf);
+        buf = MEM_malloc(0, HST_getCurURIlen(node) + 4);
+        buf[0] = HST_getCurURIlen(node);
+        memcpy(buf + 1, (void *)HST_getCurURI(node), buf[0]);
+        sendStart(&a, &c, buf);
+        sendMPL_REQ_LOAD_PAGE(&a, b.x[9]);
+        if (msg->x18 != 0) {
+            MEM_free(0, (void *)msg->x1C);
+        }
+        if (SaveURI != NULL) {
+            MEM_free(0, SaveURI);
+        }
+        if (SaveREF != NULL) {
+            MEM_free(0, SaveREF);
+        }
+        if (SaveTRAGETURI != NULL) {
+            MEM_free(0, SaveTRAGETURI);
+        }
+        if (r != NULL) {
+            MEM_free(0, r);
+        }
+        if (RECIEVE_MSG != NULL) {
+            MEM_free(0, RECIEVE_MSG);
+            RECIEVE_MSG = NULL;
+        }
+        if (hdr != NULL) {
+            MEM_free(0, hdr);
+        }
+        if (body != NULL) {
+            MEM_free(0, body);
+        }
+        SaveURI = NULL;
+        SaveREF = NULL;
+        SaveTRAGETURI = NULL;
+        Layout_Cont = 0;
+        ps_freeRecvInfo();
+        return 7;
+    default:
+        break;
+    }
+    if (HST_getSessionID(node) == 0) {
+        HST_setSessionID(node, ps_sessionGen());
+    }
+    HST_setRequestFlag(node, 1);
+    if (ContntType == 5 || ContntType == 6) {
+        ps_moveExMsgToTopExMsg(EX_MSG_BOX_NO[1], EX_MSG_BOX_NO[0], HST_getSessionID(node));
+    } else {
+        ps_moveExMsgToExMsg(EX_MSG_BOX_NO[1], EX_MSG_BOX_NO[0], HST_getSessionID(node));
+    }
+    node = HST_getHeadHistoryNode();
+    MEM_free(0, buf);
+    buf = MEM_malloc(0, HST_getCurURIlen(node) + 4);
+    buf[0] = HST_getCurURIlen(node);
+    memcpy(buf + 1, (void *)HST_getCurURI(node), buf[0]);
+    sendStart(&a, &c, buf);
+    if (SaveURI != NULL) {
+        MEM_free(0, SaveURI);
+    }
+    if (SaveREF != NULL) {
+        MEM_free(0, SaveREF);
+    }
+    if (SaveTRAGETURI != NULL) {
+        MEM_free(0, SaveTRAGETURI);
+    }
+    if (r != NULL) {
+        MEM_free(0, r);
+    }
+    if (RECIEVE_MSG != NULL) {
+        MEM_free(0, RECIEVE_MSG);
+        RECIEVE_MSG = NULL;
+    }
+    if (hdr != NULL) {
+        MEM_free(0, hdr);
+    }
+    if (body != NULL) {
+        MEM_free(0, body);
+    }
+    SaveURI = NULL;
+    SaveREF = NULL;
+    SaveTRAGETURI = NULL;
+    Layout_Cont = 0;
+    ContntType = 5;
+    return 6;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/ps_l1C00", ps_l1C18);
 
