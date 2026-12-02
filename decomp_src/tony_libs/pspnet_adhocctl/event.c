@@ -18,7 +18,43 @@ static inline int check_group_name(const struct SceNetAdhocctlGroupName *group_n
 }
 /* --- end declarations --- */
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_adhocctl/nonmatchings/event", func_00002C84);
+int func_00002C84(struct adhocctl_ctx *p)
+{
+	unsigned int bits;
+	int event, data;
+	int ret;
+
+	for (;;) {
+		ret = sceNetConfigGetIfEvent(D_0000670C, &event, &data);
+		if (ret == 0x80410184)
+			break;
+		if (ret < 0)
+			goto out;
+		if (event == 8) {
+			ret = 0;
+			goto out;
+		}
+	}
+	for (;;) {
+		ret = sceKernelWaitEventFlag(p->evf, 0x8, 1, &bits, NULL);
+		if (ret < 0)
+			goto out;
+		sceKernelClearEventFlag(p->evf, ~0x8);
+		for (;;) {
+			ret = sceNetConfigGetIfEvent(D_0000670C, &event, &data);
+			if (ret == 0x80410184)
+				break;
+			if (ret < 0)
+				goto out;
+			if (event == 8) {
+				ret = 0;
+				goto out;
+			}
+		}
+	}
+out:
+	return ret;
+}
 
 int func_00002D64(struct adhocctl_ctx *p)
 {
