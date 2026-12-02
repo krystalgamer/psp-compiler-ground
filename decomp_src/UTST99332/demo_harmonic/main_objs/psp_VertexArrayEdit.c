@@ -284,7 +284,25 @@ template<> float psp::convert<float, short>(const short &x)
     return (x + 32768.0f) * 2 * 1.525902189e-05f + -1.0f;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/psp_VertexArrayEdit", _ZN3psp15VertexArrayEdit6SizeofENS0_7BitTypeE);
+unsigned int VertexArrayEdit::Sizeof(BitType _Type)
+{
+    /* STAND-IN: the switch's jump table stays in the module's .rodata (asm data D_0015E9A8) */
+    static void *const cases[] __attribute__((section(".discard.jtbl"))) = { &&one, &&two, &&four, &&none };
+    extern void *const D_0015E9A8[];
+    if ((unsigned int)_Type >= 11)
+        return 0;
+    goto *D_0015E9A8[_Type];
+    {
+    one:
+        return 1;
+    two:
+        return 2;
+    four:
+        return 4;
+    none:
+        return 0;
+    }
+}
 
 void VertexArray::set_mask(unsigned int _Mask)
 {
