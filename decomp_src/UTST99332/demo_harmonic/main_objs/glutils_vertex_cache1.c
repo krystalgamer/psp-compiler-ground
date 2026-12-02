@@ -229,7 +229,51 @@ void glutils::DrawFrame(math::vector_xyzw o, math::vector_xyzw x, math::vector_x
     glEnd();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils9draw_cubeEfff);
+void glutils::draw_cube(float x, float y, float z)
+{
+    static math::vector_xyzw v[8];
+    float hx = x * 0.5f, hy = y * 0.5f, hz = z * 0.5f;
+    v[0] = math::vector_xyzw(-hx, -hy, -hz, 1);
+    v[1] = math::vector_xyzw(hx, -hy, -hz, 1);
+    v[2] = math::vector_xyzw(-hx, hy, -hz, 1);
+    v[3] = math::vector_xyzw(hx, hy, -hz, 1);
+    v[4] = math::vector_xyzw(-hx, -hy, hz, 1);
+    v[5] = math::vector_xyzw(hx, -hy, hz, 1);
+    v[6] = math::vector_xyzw(-hx, hy, hz, 1);
+    v[7] = math::vector_xyzw(hx, hy, hz, 1);
+    glBegin(GL_QUADS);
+    glNormal3f(0, 0, -1);
+    glTexCoord2f(0, 0); glVertex3fv(&v[1].x);
+    glTexCoord2f(1, 0); glVertex3fv(&v[0].x);
+    glTexCoord2f(0, 1); glVertex3fv(&v[2].x);
+    glTexCoord2f(1, 1); glVertex3fv(&v[3].x);
+    glNormal3f(0, 0, 1);
+    glTexCoord2f(0, 0); glVertex3fv(&v[4].x);
+    glTexCoord2f(1, 0); glVertex3fv(&v[5].x);
+    glTexCoord2f(0, 1); glVertex3fv(&v[7].x);
+    glTexCoord2f(1, 1); glVertex3fv(&v[6].x);
+    glNormal3f(1, 0, 0);
+    glTexCoord2f(0, 0); glVertex3fv(&v[5].x);
+    glTexCoord2f(1, 0); glVertex3fv(&v[1].x);
+    glTexCoord2f(0, 1); glVertex3fv(&v[3].x);
+    glTexCoord2f(1, 1); glVertex3fv(&v[7].x);
+    glNormal3f(-1, 0, 0);
+    glTexCoord2f(0, 0); glVertex3fv(&v[6].x);
+    glTexCoord2f(1, 0); glVertex3fv(&v[2].x);
+    glTexCoord2f(0, 1); glVertex3fv(&v[0].x);
+    glTexCoord2f(1, 1); glVertex3fv(&v[4].x);
+    glNormal3f(0, 1, 0);
+    glTexCoord2f(0, 0); glVertex3fv(&v[7].x);
+    glTexCoord2f(1, 0); glVertex3fv(&v[3].x);
+    glTexCoord2f(0, 1); glVertex3fv(&v[2].x);
+    glTexCoord2f(1, 1); glVertex3fv(&v[6].x);
+    glNormal3f(0, -1, 0);
+    glTexCoord2f(0, 0); glVertex3fv(&v[4].x);
+    glTexCoord2f(1, 0); glVertex3fv(&v[0].x);
+    glTexCoord2f(0, 1); glVertex3fv(&v[1].x);
+    glTexCoord2f(1, 1); glVertex3fv(&v[5].x);
+    glEnd();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils16solid_revolutionEPKNS_6vertexEiiff);
 
