@@ -38,6 +38,21 @@ extern int *iomCookie;
 void *UTL_peekqueue(void *q, int a1);
 void iom_deleteCookie(void *c);
 int iom_saveCookie(void);
+typedef struct CookieDom CookieDom;
+CookieDom *iom_domainCookie(char *domain);
+CookieDom *iom_subdomainCookie(char *host, CookieDom *d);
+int iom_getCookieData(CookieDom *dom, char *host, int secure, void *f, int first);
+void URL_splitURL(void **parts, char *url);
+char *iom_strnmcat(char *dst, int n, ...);
+void *UTL_mfilecreate(int size);
+int UTL_mfilesize(void *f);
+int UTL_mfileread(void *f, void *buf, int len);
+void UTL_mfiledelete(void *f);
+void UTL_relqueue(void *q, void *e);
+void UTL_enqueue(void *q, void *e);
+void *UTL_dequeue(void *q);
+extern char D_00139BE0[];
+extern char D_00139BE4[];
 int OS_thread_mutex_lock(int m);
 int OS_thread_mutex_unlock(int m);
 
@@ -1463,7 +1478,127 @@ int iom_setCookie(char *url, char *hdr, int x) {
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_CSS", iom_getCookie);
+char *iom_getCookie(char *url) {
+    int q1[4];
+    int q2[4];
+    void *parts[12];
+    char *host;
+    char *path;
+    int secure;
+    void *f;
+    CookieDom *d;
+    CookieDom *next;
+    int size;
+    char *buf;
+
+    OS_thread_mutex_lock(iomCookie[5]);
+    if (url == NULL) {
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    if (iom_preferenceCookie() == 0) {
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    iom_updateCookie();
+    if (iomCookie[0] != 0) {
+        iom_saveCookie();
+    }
+    URL_splitURL(parts, url);
+    if (parts[1] == NULL || parts[3] == NULL) {
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    host = iom_malloc((int)parts[3] + 1);
+    if (host == NULL) {
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    iom_strnmcat(host, 1, parts[3], parts[2]);
+    if (parts[7] == NULL) {
+        parts[6] = D_00139BE0;
+        parts[7] = (void *)1;
+    }
+    path = iom_malloc((int)parts[7] + 1);
+    if (path == NULL) {
+        iom_mfree(host);
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    iom_strnmcat(path, 1, parts[7], parts[6]);
+    secure = 0;
+    if ((int)parts[1] == 5 && strncasecmp(parts[0], D_00139BE4, 5) == 0) {
+        secure = 1;
+    }
+    UTL_initqueue(q1);
+    UTL_initqueue(q2);
+    f = UTL_mfilecreate(0x100);
+    if (f == NULL) {
+        iom_mfree(path);
+        iom_mfree(host);
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    d = iom_domainCookie(host);
+    if (d != NULL) {
+        if (iom_getCookieData(d, path, secure, f, 1) < 0) {
+            UTL_mfiledelete(f);
+            iom_mfree(path);
+            iom_mfree(host);
+            OS_thread_mutex_unlock(iomCookie[5]);
+            return NULL;
+        }
+        UTL_relqueue(iomCookie + 3, d);
+        UTL_enqueue(q1, d);
+    }
+    d = UTL_peekqueue(iomCookie + 3, 0);
+    while ((d = iom_subdomainCookie(host, d)) != NULL) {
+        next = UTL_peekqueue(iomCookie + 3, (int)d);
+        size = UTL_mfilesize(f);
+        if (size < 0) {
+            UTL_mfiledelete(f);
+            iom_mfree(path);
+            iom_mfree(host);
+            OS_thread_mutex_unlock(iomCookie[5]);
+            return NULL;
+        }
+        if (iom_getCookieData(d, path, secure, f, size == 0) < 0) {
+            UTL_mfiledelete(f);
+            iom_mfree(path);
+            iom_mfree(host);
+            while ((d = UTL_dequeue(q2)) != NULL) {
+                UTL_enqueue(iomCookie + 3, d);
+            }
+            while ((d = UTL_dequeue(q1)) != NULL) {
+                UTL_enqueue(iomCookie + 3, d);
+            }
+            OS_thread_mutex_unlock(iomCookie[5]);
+            return NULL;
+        }
+        UTL_relqueue(iomCookie + 3, d);
+        UTL_enqueue(q2, d);
+        d = next;
+    }
+    iom_mfree(path);
+    iom_mfree(host);
+    while ((d = UTL_dequeue(q2)) != NULL) {
+        UTL_enqueue(iomCookie + 3, d);
+    }
+    while ((d = UTL_dequeue(q1)) != NULL) {
+        UTL_enqueue(iomCookie + 3, d);
+    }
+    size = UTL_mfilesize(f);
+    if (size <= 0 || (buf = iom_malloc(size + 1)) == NULL) {
+        UTL_mfiledelete(f);
+        OS_thread_mutex_unlock(iomCookie[5]);
+        return NULL;
+    }
+    UTL_mfileread(f, buf, size);
+    buf[size] = 0;
+    UTL_mfiledelete(f);
+    OS_thread_mutex_unlock(iomCookie[5]);
+    return buf;
+}
 
 void iom_destroyCookie(void) {
     void *e;
