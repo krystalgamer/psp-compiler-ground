@@ -86,4 +86,89 @@ void GpSetGimTexture(GpGimTex *t)
 	I3dRenderStage__ClosePacket(stage, xuTexFlush(pk));
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/gp", GpDrawSpriteMtx);
+void *i3dGetRender(void);
+void *I3dRender__OpenTrash(void *r);
+int I3dRender__CloseTrash(void *r, void *end);
+void *xuColor(void *p, unsigned int c);
+void *xuDrawArray(void *p, int prim, int vtype, int count, const void *idx, const void *vtx);
+void sceGumStoreMatrix(void *m);
+void GtCalcPoint(void *m, float *in, float *out);
+typedef struct {
+	unsigned short u, v;
+	short x, y, z;
+} __attribute__((packed)) GpSprVtx;
+typedef struct {
+	int f0[4];
+	unsigned short w, h;
+	int f14;
+	float cx, cy;
+	int f20[3];
+	unsigned int color;
+} GpSprite;
+void GpDrawSpriteMtx(GpSprite *sp, void *m)
+{
+	float mtx[16];
+	float v[4];
+	void *r;
+	GpSprVtx *vt;
+	void *stage;
+	void *pk;
+
+	r = i3dGetRender();
+	if (m == NULL) {
+		sceGumStoreMatrix(mtx);
+		m = mtx;
+	}
+	__asm__ volatile(
+		"lv.q C000.q,0(%0)\n"
+		"lv.q C010.q,16(%0)\n"
+		"lv.q C020.q,32(%0)\n"
+		"lv.q C030.q,48(%0)\n"
+		: : "r"(m) : "memory");
+	vt = I3dRender__OpenTrash(r);
+	if (vt == NULL)
+		consPrintf(&D_000FC2EC, &D_000FC308, 0xA1, "GpDrawSpriteMtx", "v");
+	v[0] = -sp->cx;
+	v[1] = -sp->cy;
+	v[2] = 0.0f;
+	GtCalcPoint(m, v, v);
+	vt[1].x = v[0];
+	vt[1].y = v[1];
+	vt[1].z = v[2];
+	vt[1].u = 0;
+	vt[1].v = 0;
+	v[0] = sp->w - sp->cx;
+	v[1] = -sp->cy;
+	v[2] = 0.0f;
+	GtCalcPoint(m, v, v);
+	vt[3].x = v[0];
+	vt[3].y = v[1];
+	vt[3].z = v[2];
+	vt[3].u = sp->w;
+	vt[3].v = 0;
+	v[0] = sp->w - sp->cx;
+	v[1] = sp->h - sp->cy;
+	v[2] = 0.0f;
+	GtCalcPoint(m, v, v);
+	vt[2].x = v[0];
+	vt[2].y = v[1];
+	vt[2].z = v[2];
+	vt[2].u = sp->w;
+	vt[2].v = sp->h;
+	v[0] = -sp->cx;
+	v[1] = sp->h - sp->cy;
+	v[2] = 0.0f;
+	GtCalcPoint(m, v, v);
+	vt[0].x = v[0];
+	vt[0].y = v[1];
+	vt[0].z = v[2];
+	vt[0].u = 0;
+	vt[0].v = sp->h;
+	if (I3dRender__CloseTrash(r, vt + 4) != 0)
+		consPrintf(&D_000FC2EC, &D_000FC308, 0xBD, "GpDrawSpriteMtx", "Ret == I3D_OK");
+	stage = i3dGetStage();
+	pk = I3dRenderStage__OpenPacket(stage, 0.0f);
+	pk = xuColor(pk, sp->color);
+	pk = xuDrawArray(pk, 4, 0x800102, 4, 0, vt);
+	I3dRenderStage__ClosePacket(stage, pk);
+}
