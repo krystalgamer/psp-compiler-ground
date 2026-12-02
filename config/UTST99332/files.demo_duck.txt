@@ -29,6 +29,9 @@ rodata 0x17AC48 gcc-3.3.3/libstdc__-v3/src/ctype
 rodata 0x17AC58 -
 rodata 0x15DAC0 WaterPatch
 rodata 0x15DB14 -
+# main.cpp: basic_string<char *>::_S_construct's logic_error message (the instance is C++)
+rodata 0x15E670 main
+rodata 0x15E69C -
 rodata 0x179534 gcc-3.3.3/libstdc__-v3/src/ios
 rodata 0x17960C -
 bss 0x19A88C gcc-3.3.3/libstdc__-v3/src/ios

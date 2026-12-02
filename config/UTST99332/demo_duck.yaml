@@ -395,6 +395,8 @@ segments:
       - [0x15DB30, .rodata, crt0]
       - [0x15DB40, .rodata, WaterPatch]
       - [0x15DB94, rodata, asm/rodata_15DB14]
+      - [0x15E6F0, .rodata, main]
+      - [0x15E71C, rodata, asm/rodata_15E69C]
       - [0x15F030, .rodata, main_objs/app3d_Callbacks]
       - [0x15F04C, rodata, asm/rodata_15EFCC]
       - [0x160FE8, .rodata, main_objs/common_StateMachine_VirtualState]

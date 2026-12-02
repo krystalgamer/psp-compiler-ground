@@ -370,10 +370,6 @@ typedef std::vector<common::CmdLine::Option>::iterator OptionIt;
 extern template OptionIt std::__uninitialized_copy_aux<OptionIt, OptionIt>(OptionIt, OptionIt, OptionIt, __false_type);
 /* asm (near-miss: one branch delay slot filled differently near the end) */
 extern template common::handle<scene::Switch> scene::Graph::newNode<scene::Switch>(std::string, bool);
-/* asm: the basic_string<char *> range constructor's .s also holds _S_construct<char *> */
-extern template std::string::basic_string(char *, char *, const std::allocator<char> &);
-extern template char *std::string::_S_construct(char *, char *, const std::allocator<char> &, std::forward_iterator_tag);
-
 /* out-of-line copies of inline library members (address taken in a discarded section) */
 void (std::vector<std::string>::*main_ref_push_back_s)(const std::string &) __attribute__((section(".discard.refs"))) =
     &std::vector<std::string>::push_back;
@@ -401,6 +397,8 @@ extern "C" void main_instance_refs(common::handle<scene::Node> &n, common::handl
     g = g;
     sw = sw;
     v.push_back(std::string());
+    /* basic_string<char *>(char *, char *) + _S_construct<char *> (its message: rodata 0x15E670 main) */
+    std::string cs((char *)0, (char *)0);
     common::handle<scene::Node> a(g), b(sw);
     common::handle<scene::Group> c(n);
     common::handle<scene::Texture> d(n);
@@ -428,9 +426,6 @@ inline TestApp::~TestApp()
 SGL_LINKONCE_END
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN5scene5Group6searchIS0_EEN6common6handleIT_EERKSsb);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZNSsC1IPcEET_S1_RKSaIcE);
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", func_0000AB74, _ZNSsC1IPcEET_S1_RKSaIcE);
 
 SGL_LINKONCE_BEGIN
 inline void common::CmdLine::Token(std::vector<std::string> &v, std::string s)
