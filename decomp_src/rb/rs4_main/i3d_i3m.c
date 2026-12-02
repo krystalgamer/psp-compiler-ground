@@ -11,7 +11,26 @@ void GetBlendPosture(I3mPostureX *, void *, I3mNodeAnimX *, float, void *, I3mNo
 void I3mPosture__InterPolateA(int, int, int, float);
 
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_i3m", GetBlendPosture);
+void GetBlendPosture(I3mPostureX *out, void *m, I3mNodeAnimX *na, float t1, void *m2, I3mNodeAnimX *na2, float t2, float w, int flags)
+{
+	I3mPostureX tmp;
+	int sec[2];
+	int s[2];
+	int r1, r2;
+	/* STAND-IN: the sections are stored to two stack arrays (sp+0x40 and sp+0x30) in the original; the
+	   redundant copy reproduces that, the original source shape is unknown */
+	s[0] = I3mNodeAnim__GetSectionByTime(na, *(int *)((char *)m + 0x24), t1);
+	s[1] = I3mNodeAnim__GetSectionByTime(na2, *(int *)((char *)m2 + 0x24), t2);
+	sec[0] = s[0];
+	sec[1] = s[1];
+	r1 = I3mSection__GetPostureA(sec[0], out, t1, flags, m);
+	r2 = I3mSection__GetPostureA(sec[1], &tmp, t2, flags, m2);
+	if (r1) {
+		if (r2) I3mPosture__InterPolateA((int)out, (int)out, (int)&tmp, w);
+	} else if (r2) {
+		*out = tmp;
+	}
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
