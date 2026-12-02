@@ -443,7 +443,7 @@ segments:
       - [0x1685E8, .rodata, main_objs/math_basic_net_basic_net]
       - [0x168614, rodata, asm/rodata_168594]
       - [0x168730, .rodata, main_objs/math_bspline_curve_curve]
-      - [0x168780, rodata, asm/rodata_168700]
+      - [0x1687A0, rodata, asm/rodata_168720]
       - [0x168990, .rodata, main_objs/math_matrix_eigenVectors]
       - [0x168A78, .rodata, main_objs/math_safe_acosf]
       - [0x168AD4, rodata, asm/rodata_168A54]
