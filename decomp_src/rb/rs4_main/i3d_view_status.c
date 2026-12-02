@@ -229,7 +229,21 @@ int I3dViewStatus__ObbClipTest_SkinMeshA(void *vs, unsigned short **pidx, I3dSki
 	return I3dViewStatus__ObbClipTestA(vs, m);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", I3dViewStatus__SphereClipTestA);
+void I3dVecTransformA(float *, float *, float *);
+int I3dViewStatus__SphereClipTestA(char *vs, float r, float *center, float *depth)
+{
+	float b[4], a[4], c[4];
+	I3dVecTransformA(a, (float *)(vs + 0x300), center);
+	if (a[0] < -r || a[1] < -r || a[2] < -r || a[3] < -r) return 0;
+	I3dVecTransformA(b, (float *)(vs + 0x380), center);
+	if (b[0] < -r || b[1] < -r) return 0;
+	if (depth) *depth = b[2];
+	if (r < b[0] && r < b[1]) {
+		I3dVecTransformA(c, (float *)(vs + 0x340), center);
+		if (r < c[0] && r < c[1] && r < c[2] && r < c[3]) return 1;
+	}
+	return 2;
+}
 
 void I3dViewStatus__CreateSortKeyA()
 {

@@ -782,7 +782,47 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", VoVolume);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", VoCtrlSas);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", VoCtrlAt3);
+typedef struct { char pad[0x3F8]; short pitch[16]; } PspWorkP_;
+void VoVolume(void *, int);
+void VoCtrlAt3(void *ev, int cmd, int arg, int c)
+{
+	char *e = ev;
+	if (cmd == 0) {
+		char *p = (char *)arg;
+		int *src = *(int **)(p + 0x48);
+		int r;
+		if (src[0] == 1) {
+			r = At3PlayMem(*(int *)(p + 0), *(int *)(p + 0x24), *(int *)(p + 0x20), src[2] + *(int *)(p + 0x2C), *(int *)(p + 0x28), *(int *)(p + 0x38) < 0 ? -1 : *(int *)(p + 0x40));
+		} else if (src[0] == 2) {
+			r = At3PlayFile(*(int *)(p + 0), *(int *)(p + 0x24), *(int *)(p + 0x20), src[2], src[1] + *(int *)(p + 0x2C), *(int *)(p + 0x28), *(int *)(p + 0x38) < 0 ? -1 : *(int *)(p + 0x40), *(int *)(p + 0x4C));
+		} else {
+			goto clr;
+		}
+		*(int *)(e + 0x1C) = r;
+		if (r < 0) return;
+	clr:
+		e[4] &= ~0x12;
+		return;
+	}
+	if (*(int *)(e + 0x1C) < 0) return;
+	switch (cmd) {
+	case 1:
+	case 2:
+		At3Stop(*(int *)(e + 0x1C));
+		*(int *)(e + 0x1C) = -1;
+		break;
+	case 3:
+		VoVolume(e, arg);
+		break;
+	case 4:
+		((PspWorkP_ *)gWork_1207F0)->pitch[*(int *)(e + 0x1C)] = arg;
+		At3SetPitch(*(int *)(e + 0x1C), arg);
+		break;
+	case 5:
+		At3Pause(*(int *)(e + 0x1C), arg);
+		break;
+	}
+}
 
 void sgxVoCtrl(int v, int a, int b, int c) {
     char *e = (char *)gWork_1207F0[0x70 / 4] + v * 48;
