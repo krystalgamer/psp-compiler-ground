@@ -9,7 +9,59 @@ INCLUDE_ASM("tmp/asm/tony_libs/audiocodec/nonmatchings/audiocodec", sceAudiocode
 
 INCLUDE_ASM("tmp/asm/tony_libs/audiocodec/nonmatchings/audiocodec", sceAudiocodecInit);
 
-INCLUDE_ASM("tmp/asm/tony_libs/audiocodec/nonmatchings/audiocodec", sceAudiocodecDecode);
+int sceAudiocodecDecode(AudiocodecCtx *ctx, int codec)
+{
+	int ret;
+	int inSize;
+	int outSize;
+	unsigned int oldk1;
+
+	K1_SAVE(oldk1);
+	switch (codec) {
+	case 0x1002:
+		inSize = ctx->unk28;
+		break;
+	case 0x1004:
+		inSize = ctx->unk28;
+		break;
+	default:
+		inSize = func_000007B4(ctx, codec);
+		if (inSize < 0) {
+			ret = inSize;
+			goto end;
+		}
+		break;
+	}
+	outSize = func_00000894(ctx, codec);
+	if (outSize < 0) {
+		ret = outSize;
+		goto end;
+	}
+	if (!k1StaBufOk(ctx, 0x68)) {
+		ret = 0x80000023;
+		goto end;
+	}
+	if (!k1DynBufOk(ctx->edram, ctx->neededMem)) {
+		ret = 0x80000023;
+		goto end;
+	}
+	if (!k1DynBufOk(ctx->inBuf, inSize)) {
+		ret = 0x80000023;
+		goto end;
+	}
+	if (!k1DynBufOk(ctx->outBuf, outSize)) {
+		ret = 0x80000023;
+		goto end;
+	}
+	sceKernelDcacheWritebackRange((void *)ctx->inBuf, inSize);
+	sceKernelDcacheWritebackInvalidateRange((void *)ctx->outBuf, outSize);
+	ret = sceMeAudio_driver_BAC7C2BE(codec, ctx);
+	if (ret != 0)
+		ret = convErr(ret);
+end:
+	K1_RESTORE(oldk1);
+	return ret;
+}
 
 int sceAudiocodecGetInfo(AudiocodecCtx *ctx, int codec)
 {
