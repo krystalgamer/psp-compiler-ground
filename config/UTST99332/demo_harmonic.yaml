@@ -504,7 +504,7 @@ segments:
       - [0x16BCE0, rodata, asm/rodata_16BC60]
       - [0x16BE80, .rodata, main_objs/sgl_Mesh_3]
       - [0x16BE9C, rodata, asm/rodata_16BE1C]
-      - [0x16D040, .rodata, main_objs/sgl_Mesh_4]
+      - [0x16C120, .rodata, main_objs/sgl_Mesh_4]
       - [0x16D050, rodata, asm/rodata_16CFD0]
       - [0x16DBE8, .rodata, main_objs/sgl_MeshBuilder_extruded_var_extruded_var]
       - [0x16DCB0, rodata, asm/rodata_16DC30]

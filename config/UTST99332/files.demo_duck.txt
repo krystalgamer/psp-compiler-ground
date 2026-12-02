@@ -202,8 +202,9 @@ rodata 0x168DFC -
 # interp_KeyFrameSequence: the header statics' float pool, the float pools of KeyFrameSequence<quaternion>::calc_tangent, evaluate, op_identity
 rodata 0x167860 main_objs/interp_KeyFrameSequence
 rodata 0x16788C -
-# sgl_Mesh_4: vector<sgl::Edge>::reserve()'s "vector::reserve"
-rodata 0x16FEE8 main_objs/sgl_Mesh_4
+# sgl_Mesh_4: .rodata up to KdTree<Position>()'s strings (float pools in .rodata.cst4 first)
+rodata 0x16EFC8 main_objs/sgl_Mesh_4
+cst4 0x16EFC8-0x16F024 main_objs/sgl_Mesh_4
 rodata 0x16FEF8 -
 # psp_VertexArrayEdit: the float pools of the psp::convert<> specializations
 rodata 0x162B14 main_objs/psp_VertexArrayEdit
@@ -454,7 +455,6 @@ rodata 0x16B6EC -
 bss 0x18F6B0 main_objs/scene_Node
 # sgl_Mesh_3: C++ static initializer; .rodata: its float pool and save()'s (asm) strings; .bss: the header statics
 rodata 0x16ED28 main_objs/sgl_Mesh_3
-rodata 0x16EFC8 -
 bss 0x190830 main_objs/sgl_Mesh_3
 bss 0x190934 -
 # C++ static initializers (header statics): their float pools and .bss (the units' other data stays asm)

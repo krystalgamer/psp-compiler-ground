@@ -301,6 +301,11 @@ template<class T> void PrimitiveIndex<T>::swap(PrimitiveIndex &o)
 }
 #endif
 
+/* the attribute vectors (Mesh's __PRETTY_FUNCTION__s spell these typedefs) */
+typedef std::vector<Position> PositionsVector;
+typedef std::vector<Normal> NormalsVector;
+typedef std::vector<Color> ColorsVector;
+typedef std::vector<TexCoord> TexCoordsVector;
 class CoreMesh {
 public:
     CoreMesh();
@@ -366,7 +371,7 @@ public:
         unsigned int _cur;
     };
     VarlenListsList();
-    unsigned int getSize(unsigned int) const;
+    size_t getSize(unsigned int) const;
     int getElement(unsigned int, int) const;
     void reset();
     void setSize(unsigned int n)
@@ -525,7 +530,7 @@ public:
     void check_duplicate_pos_index();
     void check_connections();
     enum LocalAttr { };
-    void calcHardNormals(std::vector<Normal> &);
+    void calcHardNormals(NormalsVector &);
     void setHardNormals(LocalAttr);
     void quantizeVertices(bool);
     void removeUsusedVertices();

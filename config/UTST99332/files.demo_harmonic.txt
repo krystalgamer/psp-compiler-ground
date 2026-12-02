@@ -188,8 +188,9 @@ rodata 0x165EDC -
 # interp_KeyFrameSequence: the header statics' float pool, the float pools of KeyFrameSequence<quaternion>::calc_tangent, evaluate, op_identity
 rodata 0x164940 main_objs/interp_KeyFrameSequence
 rodata 0x16496C -
-# sgl_Mesh_4: vector<sgl::Edge>::reserve()'s "vector::reserve"
-rodata 0x16CFC0 main_objs/sgl_Mesh_4
+# sgl_Mesh_4: .rodata up to KdTree<Position>()'s strings (float pools in .rodata.cst4 first)
+rodata 0x16C0A0 main_objs/sgl_Mesh_4
+cst4 0x16C0A0-0x16C0FC main_objs/sgl_Mesh_4
 rodata 0x16CFD0 -
 # psp_VertexArrayEdit: the float pools of the psp::convert<> specializations
 rodata 0x160074 main_objs/psp_VertexArrayEdit

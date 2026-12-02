@@ -1,14 +1,8 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-exceptions */
+/* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
 #define SGL_TEMPLATE_DEFS 1
-/* Subdivide's Position(vector_xyzw) uses its pool's 1.0f (the unit's .rodata is asm) */
-extern const float D_0016F00C;
-#define SGL_POSITION_ONE D_0016F00C
-/* Mesh::finish()'s Position p[3] uses its own pool's 1.0f */
-extern const float D_0016EFE4;
-#define SGL_POSITION_DEFAULT_ONE D_0016EFE4
 #include "../main.hpp"
 
 /* this object's .gnu.linkonce.t sections in the original's order */
@@ -81,44 +75,17 @@ DEMO_LINKONCE_ORDER(
     DEMO_LINKONCE(_ZSt26__uninitialized_fill_n_auxIN9__gnu_cxx17__normal_iteratorIPN3sgl4EdgeESt6vectorIS3_SaIS3_EEEEjS3_ET_S9_T0_RKT1_12__false_type)
 );
 
-extern const char D_0016F0C0[];     /* " *** error " */
-extern const char D_0016F160[];     /* " " */
-extern const char D_0016F2C0[];     /* "../lib/sgl/VarlenListsList.h" */
-extern const char D_0016F33C[];     /* "_List < _n" */
-extern const char D_0016F0D8[];     /* "../lib/sgl/Mesh.finish.cpp" */
-extern const char D_0016F10C[];     /* "\n" */
-extern const char D_0016F474[];
-extern const char D_0016F49C[];
-extern const char D_0016F4D0[];     /* "didn't find edge p" */
-extern const char D_0016F4E4[];     /* " p" */
-extern const char D_0016F4E8[];     /* " in triangle " */
-extern const char findTriangleEdge_name[] __asm__("_ZZNK3sgl4Mesh16findTriangleEdgeEiiiE19__PRETTY_FUNCTION__");
-extern const char D_0016F164[];     /* "_finish" */
-extern const char explodeTriangleVertices_name[] __asm__("_ZZN3sgl4Mesh23explodeTriangleVerticesEvE19__PRETTY_FUNCTION__");
-extern const char D_0016F05C[];     /* "" */
-extern const char D_0016F0F4[];     /* "num (graph) edges     " */
-extern const char D_0016F110[];     /* "num (graph) triangles " */
-extern const char D_0016F6D8[];
-extern const char D_0016F714[];     /* "num < 9" */
-extern const char D_0016F71C[];
-extern const char searchCommonPosPair_name[] __asm__("_ZZN3sgl4Mesh19searchCommonPosPairEiiRiS1_E19__PRETTY_FUNCTION__");
-#define FINISH_ASSERT(c, text, fn, line) SGL_ASSERT(c, D_0016F0C0, text, D_0016F0D8, fn, line, D_0016F160)
-#define VLL_ASSERT(c, text, fn, line) SGL_ASSERT(c, D_0016F0C0, text, D_0016F2C0, fn, line, D_0016F160)
+#define FINISH_ASSERT(c, text, fn, line) SGL_ASSERT(c, " *** error ", text, "../lib/sgl/Mesh.finish.cpp", fn, line, " ")
+#define VLL_ASSERT(c, text, fn, line) SGL_ASSERT(c, " *** error ", text, "../lib/sgl/VarlenListsList.h", fn, line, " ")
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _Z41__static_initialization_and_destruction_0ii_B6290);
 
-extern const float D_0016EFE8;      /* 1.e-5f */
-extern const char D_0016F060[];     /* " flat triangles found!\n" */
-extern const char D_0016F078[];     /* "no normal vector data in the mesh\n" */
-extern const char D_0016F09C[];     /* "finish() has already been called" */
-extern const char D_0016F0CC[];     /* "! _finish" */
-extern const char pf_finish[] __asm__("_ZZN3sgl4Mesh6finishERKNS_10MeshParamsEE19__PRETTY_FUNCTION__");
 namespace sgl {
 void Subdivide(MeshBuilder &, int, Position *, Normal *, bool, Color *, bool, TexCoord *, bool);
 }
 void sgl::Mesh::finish(const MeshParams &params)
 {
-    SGL_ASSERT(!_finish, D_0016F0C0, D_0016F0CC, D_0016F0D8, pf_finish, 37, D_0016F09C);
+    SGL_ASSERT(!_finish, " *** error ", "! _finish", "../lib/sgl/Mesh.finish.cpp", __PRETTY_FUNCTION__, 37, "finish() has already been called");
     if (params.get(ParamsBool(18)))
         reverseTrianglesVertices();
     if (params.get(ParamsBool(19)))
@@ -161,7 +128,7 @@ void sgl::Mesh::finish(const MeshParams &params)
         discardTexCoords();
     if ((params.get(ParamsBool(1)) && getNormals().empty()) || params.get(ParamsBool(0))) {
         if (getNormals().empty())
-            common::Log() << D_0016F078;
+            common::Log() << "no normal vector data in the mesh\n";
         calcNormals(params.get(ParamsFloat(0)));
     }
     if (params.get(ParamsBool(2)))
@@ -173,9 +140,9 @@ void sgl::Mesh::finish(const MeshParams &params)
     if (params.get(ParamsBool(5)))
         quantizeColors(true, params.get(ParamsFloat(5)));
     if (params.get(ParamsBool(7))) {
-        size_t n = removeFlatTriangles(D_0016EFE8);
+        size_t n = removeFlatTriangles(1e-05f);
         if (n)
-            common::Log() << n << D_0016F060;
+            common::Log() << n << " flat triangles found!\n";
     }
     check_duplicate_pos_index();
     if (params.get(ParamsBool(6)))
@@ -187,44 +154,30 @@ void sgl::Mesh::finish(const MeshParams &params)
     if (params.get(ParamsBool(15)))
         calcPrimitives(params);
     if (params.get(ParamsBool(20)))
-        print(D_0016F05C);
+        print("");
 }
 
 void sgl::Mesh::print(std::string name)
 {
-    if (name != D_0016F05C)
+    if (name != "")
         common::Log() << name;
     CoreMesh::print(name);
     if (!getTriangles().empty())
-        common::Log() << D_0016F110 << (unsigned int)getTriangles().size() << D_0016F10C;
+        common::Log() << "num (graph) triangles " << (unsigned int)getTriangles().size() << "\n";
     if (!getEdges().empty())
-        common::Log() << D_0016F0F4 << (unsigned int)getEdges().size() << D_0016F10C;
+        common::Log() << "num (graph) edges     " << (unsigned int)getEdges().size() << "\n";
 }
 
 /* lib/sgl/Mesh.h: Mesh's template members */
 extern const char MESH_H_file[] __asm__("D_0016FB1C");         /* "../lib/sgl/Mesh.h" */
 extern const char MESH_H_index_n[] __asm__("D_0016FB30");      /* "index < (int)n" */
 extern const char MESH_H_index_range[] __asm__("D_0016FB40");  /* "index >=0 && index < (int)n" */
-namespace sgl {
-template<class T> struct MeshTemplateNames {
-    static const char removeUsusedAttributes[], quantizeVertexAttribute[];
-};
-}
-#define MESH_TEMPLATE_NAMES(T, M) \
-    template<> const char sgl::MeshTemplateNames<sgl::T>::removeUsusedAttributes[] __asm__( \
-        "_ZZN3sgl4Mesh22removeUsusedAttributesISt6vectorI" M "SaIS3_EES3_EEvNS_14VertexAttrEnumERT_E19__PRETTY_FUNCTION__"); \
-    template<> const char sgl::MeshTemplateNames<sgl::T>::quantizeVertexAttribute[] __asm__( \
-        "_ZZN3sgl4Mesh23quantizeVertexAttributeISt6vectorI" M "SaIS3_EES3_EEvNS_14VertexAttrEnumERT_jbfE19__PRETTY_FUNCTION__")
-MESH_TEMPLATE_NAMES(Position, "NS_8PositionE");
-MESH_TEMPLATE_NAMES(Normal, "NS_6NormalE");
-MESH_TEMPLATE_NAMES(Color, "NS_5ColorE");
-MESH_TEMPLATE_NAMES(TexCoord, "NS_8TexCoordE");
 #define MESH_H_ASSERT(c, text, fn, line) \
-    SGL_ASSERT(c, D_0016F0C0, text, MESH_H_file, MeshTemplateNames<T>::fn, line, D_0016F160)
+    SGL_ASSERT(c, " *** error ", text, MESH_H_file, __PRETTY_FUNCTION__, line, " ")
 
 template<class V, class T> void sgl::Mesh::removeUsusedAttributes(VertexAttrEnum attr, V &v)
 {
-    MESH_H_ASSERT(_finish, D_0016F164, removeUsusedAttributes, 334);
+    MESH_H_ASSERT(_finish, "_finish", removeUsusedAttributes, 334);
     unsigned int n = v.size();
     std::vector<int> map(n, -1);
     {
@@ -256,12 +209,12 @@ template<class V, class T> void sgl::Mesh::removeUsusedAttributes(VertexAttrEnum
 }
 
 /* removeUsusedAttributes<vector<Position>, Position>: near-miss (this/attr get each other's registers), asm */
-extern template void sgl::Mesh::removeUsusedAttributes<std::vector<sgl::Position>, sgl::Position>(sgl::VertexAttrEnum,
+extern template void sgl::Mesh::removeUsusedAttributes<sgl::PositionsVector, sgl::Position>(sgl::VertexAttrEnum,
                                                                                          std::vector<sgl::Position> &);
 
 template<class V, class T> void sgl::Mesh::quantizeVertexAttribute(VertexAttrEnum attr, V &v, unsigned int dim, bool remove, float eps)
 {
-    MESH_H_ASSERT(_finish, D_0016F164, quantizeVertexAttribute, 296);
+    MESH_H_ASSERT(_finish, "_finish", quantizeVertexAttribute, 296);
     KdTree<T> tree(v, dim, eps);
     unsigned int n = v.size();
     std::vector<int> map(n, -1);
@@ -280,42 +233,42 @@ template<class V, class T> void sgl::Mesh::quantizeVertexAttribute(VertexAttrEnu
 
 void sgl::Mesh::removeUsusedPositions()
 {
-    removeUsusedAttributes<std::vector<Position>, Position>(VertexAttrEnum(0), _positions);
+    removeUsusedAttributes<PositionsVector, Position>(VertexAttrEnum(0), _positions);
 }
 
 void sgl::Mesh::removeUsusedNormals()
 {
-    removeUsusedAttributes<std::vector<Normal>, Normal>(VertexAttrEnum(1), _normals);
+    removeUsusedAttributes<NormalsVector, Normal>(VertexAttrEnum(1), _normals);
 }
 
 void sgl::Mesh::removeUsusedColors()
 {
-    removeUsusedAttributes<std::vector<Color>, Color>(VertexAttrEnum(2), _colors);
+    removeUsusedAttributes<ColorsVector, Color>(VertexAttrEnum(2), _colors);
 }
 
 void sgl::Mesh::removeUsusedTexCoords()
 {
-    removeUsusedAttributes<std::vector<TexCoord>, TexCoord>(VertexAttrEnum(3), _texcoords);
+    removeUsusedAttributes<TexCoordsVector, TexCoord>(VertexAttrEnum(3), _texcoords);
 }
 
 void sgl::Mesh::quantizePositions(bool b, float eps)
 {
-    quantizeVertexAttribute<std::vector<Position>, Position>(VertexAttrEnum(0), _positions, 3, b, eps);
+    quantizeVertexAttribute<PositionsVector, Position>(VertexAttrEnum(0), _positions, 3, b, eps);
 }
 
 void sgl::Mesh::quantizeTexCoords(bool b, float eps)
 {
-    quantizeVertexAttribute<std::vector<TexCoord>, TexCoord>(VertexAttrEnum(3), _texcoords, 2, b, eps);
+    quantizeVertexAttribute<TexCoordsVector, TexCoord>(VertexAttrEnum(3), _texcoords, 2, b, eps);
 }
 
 void sgl::Mesh::quantizeColors(bool b, float eps)
 {
-    quantizeVertexAttribute<std::vector<Color>, Color>(VertexAttrEnum(2), _colors, 4, b, eps);
+    quantizeVertexAttribute<ColorsVector, Color>(VertexAttrEnum(2), _colors, 4, b, eps);
 }
 
 void sgl::Mesh::quantizeNormals(bool b, float eps)
 {
-    quantizeVertexAttribute<std::vector<Normal>, Normal>(VertexAttrEnum(1), _normals, 3, b, eps);
+    quantizeVertexAttribute<NormalsVector, Normal>(VertexAttrEnum(1), _normals, 3, b, eps);
 }
 
 void sgl::Mesh::discardColors()
@@ -339,18 +292,16 @@ void sgl::Mesh::discardTexCoords()
         it->_attr[TEX] = -1;
 }
 
-extern const float D_0016EFEC;          /* 1.0f: calcHardNormals' normalize() */
-extern const char pf_calcHardNormals[] __asm__("_ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__");
 /* STAND-IN: math::normalize with this function's 1.0f pool entry (the unit's .rodata is asm) */
 static inline math::vector_xyzw chn_normalize(const math::vector_xyzw &v)
 {
     float l = math::length(v);
-    float s = l == 0 ? 0 : D_0016EFEC / l;
+    float s = l == 0 ? 0 : 1.0f / l;
     return v * s;
 }
-void sgl::Mesh::calcHardNormals(std::vector<Normal> &normals)
+void sgl::Mesh::calcHardNormals(NormalsVector &normals)
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_calcHardNormals, 307);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 307);
     normals.resize(_triangles.size());
     int i = 0;
     for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++i) {
@@ -361,11 +312,9 @@ void sgl::Mesh::calcHardNormals(std::vector<Normal> &normals)
     }
 }
 
-extern "C" const char D_0016F1A4[];     /* "normalsx3.size() == _triangles.size() * 3" */
-extern const char pf_setHardNormals[] __asm__("_ZZN3sgl4Mesh14setHardNormalsENS0_9LocalAttrEE19__PRETTY_FUNCTION__");
 void sgl::Mesh::setHardNormals(LocalAttr a)
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_setHardNormals, 329);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 329);
     calcHardNormals(_normals);
     explodeTriangleVertices();
     switch (a) {
@@ -378,7 +327,7 @@ void sgl::Mesh::setHardNormals(LocalAttr a)
     }
     case 0: {
         std::vector<Normal> normalsx3(_normals.size() * 3);
-        FINISH_ASSERT(normalsx3.size() == _triangles.size() * 3, D_0016F1A4, pf_setHardNormals, 359);
+        FINISH_ASSERT(normalsx3.size() == _triangles.size() * 3, "normalsx3.size() == _triangles.size() * 3", __PRETTY_FUNCTION__, 359);
         int ti = 0;
         for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++ti)
             for (int j = 0; j != 3; j++) {
@@ -391,11 +340,9 @@ void sgl::Mesh::setHardNormals(LocalAttr a)
     }
 }
 
-extern "C" const char D_0016F164[];     /* "_finish" */
-extern const char pf_explodeTriangleVertices[] __asm__("_ZZN3sgl4Mesh23explodeTriangleVerticesEvE19__PRETTY_FUNCTION__");
 void sgl::Mesh::explodeTriangleVertices()
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_explodeTriangleVertices, 387);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 387);
     std::vector<Vertex> v(_triangles.size() * 3);
     int k = 0;
     for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t)
@@ -412,18 +359,6 @@ math::vector_xyzw sgl::ProjectOnPlane(const math::vector_xyzw &p, const math::ve
     return p + n * math::dot(q - p, n);
 }
 
-extern const float D_0016EFF0;      /* 180.0f */
-extern const float D_0016EFF4;      /* 1.e-6f */
-extern const float D_0016EFF8;      /* 1.e-5f */
-extern const float D_0016EFFC;      /* degree (pi / 180) */
-extern const float D_0016F000;      /* 1.0f */
-extern const char D_0016F29C[];     /* "compute normals with crease angle=" */
-extern const char D_0016F304[];     /* "vertex index mismatch" */
-extern const char D_0016F31C[];     /* "fabsf( dot1 - dot2 ) < 1.e-6f" */
-extern const char D_0016F348[];     /* "count" */
-extern const char D_0016F350[];     /* "found" */
-extern const char D_0016F358[];     /* "dot1_pb_count=" */
-extern const char pf_calcNormals[] __asm__("_ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__");
 static inline math::vector_xyzw &operator+=(math::vector_xyzw &a, const math::vector_xyzw &b)
 {
     a.x += b.x;
@@ -435,25 +370,25 @@ static inline math::vector_xyzw &operator+=(math::vector_xyzw &a, const math::ve
 static inline void cn_normalize(math::vector_xyzw &v)
 {
     float l = math::length(v);
-    float s = l == 0 ? 0 : D_0016F000 / l;
+    float s = l == 0 ? 0 : 1.0f / l;
     v = v * s;
 }
 void sgl::Mesh::calcNormals(float crease_angle)
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_calcNormals, 422);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 422);
     if (_vertices.empty())
         return;
     if (crease_angle < 0)
         crease_angle = 0;
-    else if (crease_angle > D_0016EFF0)
-        crease_angle = D_0016EFF0;
-    common::Log() << D_0016F29C << crease_angle << D_0016F10C;
+    else if (crease_angle > 180.0f)
+        crease_angle = 180.0f;
+    common::Log() << "compute normals with crease angle=" << crease_angle << "\n";
     if (crease_angle == 0) {
         setHardNormals(LocalAttr(1));
         return;
     }
-    quantizePositions(true, D_0016EFF4);
-    removeFlatTriangles(D_0016EFF8);
+    quantizePositions(true, 1e-06f);
+    removeFlatTriangles(1e-05f);
     setHardNormals(LocalAttr(0));
     VarlenListsList l;
     makePositionsAdjacentTrianglesLists(l);
@@ -488,16 +423,16 @@ void sgl::Mesh::calcNormals(float crease_angle)
                     p1 = a;
                     p2 = b;
                 } else
-                    SGL_ASSERT(false, D_0016F0C0, D_0016F05C, D_0016F0D8, pf_calcNormals, 506, D_0016F304);
+                    SGL_ASSERT(false, " *** error ", "", "../lib/sgl/Mesh.finish.cpp", __PRETTY_FUNCTION__, 506, "vertex index mismatch");
                 math::vector_xyzw n1 = hard_normals[ti];
                 math::vector_xyzw n2 = hard_normals[tk];
                 float dot1 = math::dot(n1, n2);
-                float dot2 = cosf(crease_angle * D_0016EFFC);
+                float dot2 = cosf(crease_angle * 0.017453292f);
                 if (dot1 < dot2) {
                     if (tk != ti)
                         continue;
                     dot1_pb_count++;
-                    FINISH_ASSERT(fabsf(dot1 - dot2) < D_0016EFF4, D_0016F31C, pf_calcNormals, 529);
+                    FINISH_ASSERT(fabsf(dot1 - dot2) < 1e-06f, "fabsf( dot1 - dot2 ) < 1.e-6f", __PRETTY_FUNCTION__, 529);
                 }
                 count++;
                 math::vector_xyzw P = _positions[p];
@@ -506,13 +441,13 @@ void sgl::Mesh::calcNormals(float crease_angle)
                 float w = math::angle::BetweenTwoVectors(P1 - P, P2 - P);
                 n += n2 * w;
             }
-            FINISH_ASSERT(found, D_0016F350, pf_calcNormals, 589);
-            FINISH_ASSERT(count, D_0016F348, pf_calcNormals, 590);
+            FINISH_ASSERT(found, "found", __PRETTY_FUNCTION__, 589);
+            FINISH_ASSERT(count, "count", __PRETTY_FUNCTION__, 590);
             cn_normalize(n);
             static_cast<math::vector_xyzw &>(_normals[ni]) = n;
         }
     }
-    common::Log() << D_0016F358 << dot1_pb_count << D_0016F10C;
+    common::Log() << "dot1_pb_count=" << dot1_pb_count << "\n";
 }
 
 void sgl::Mesh::quantizeVertices(bool remove)
@@ -528,11 +463,9 @@ void sgl::Mesh::quantizeVertices(bool remove)
         removeUsusedVertices();
 }
 
-extern const char D_0016F390[];     /* "i->getVertexIndex(k) >=0 && i->getVertexIndex(k) < (int)n" */
-extern const char pf_removeUsusedVertices[] __asm__("_ZZN3sgl4Mesh20removeUsusedVerticesEvE19__PRETTY_FUNCTION__");
 void sgl::Mesh::removeUsusedVertices()
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_removeUsusedVertices, 634);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 634);
     unsigned int n = _vertices.size();
     std::vector<int> map(n, -1);
     {
@@ -553,21 +486,19 @@ void sgl::Mesh::removeUsusedVertices()
     for (std::vector<Triangle>::iterator i = _triangles.begin(); i != _triangles.end(); ++i)
         for (int k = 0; k != 3; k++) {
             i->v[k & 3] = map[(*i)[k]];
-            FINISH_ASSERT((*i)[k] >= 0 && (*i)[k] < (int)n, D_0016F390, pf_removeUsusedVertices, 682);
+            FINISH_ASSERT((*i)[k] >= 0 && (*i)[k] < (int)n, "i->getVertexIndex(k) >=0 && i->getVertexIndex(k) < (int)n", __PRETTY_FUNCTION__, 682);
         }
 }
 
-extern const float D_0016F004;      /* 1.0f */
-extern const char pf_removeFlatTriangles[] __asm__("_ZZN3sgl4Mesh19removeFlatTrianglesEfE19__PRETTY_FUNCTION__");
 static inline math::vector_xyzw rf_normalize(const math::vector_xyzw &v)
 {
     float l = math::length(v);
-    float s = l == 0 ? 0 : D_0016F004 / l;
+    float s = l == 0 ? 0 : 1.0f / l;
     return v * s;
 }
 size_t sgl::Mesh::removeFlatTriangles(float eps)
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_removeFlatTriangles, 689);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 689);
     unsigned int n = 0;
     unsigned int i;
     for (i = 0; i != _triangles.size(); i++) {
@@ -590,10 +521,9 @@ size_t sgl::Mesh::removeFlatTriangles(float eps)
     return 0;
 }
 
-extern const char VLL_incrSize_name[] __asm__("_ZZN3sgl15VarlenListsList8incrSizeEjjE19__PRETTY_FUNCTION___16F3FC");
 inline void sgl::VarlenListsList::incrSize(unsigned int _List, unsigned int n)
 {
-    VLL_ASSERT(_List < _n, D_0016F33C, VLL_incrSize_name, 76);
+    VLL_ASSERT(_List < _n, "_List < _n", __PRETTY_FUNCTION__, 76);
     _lists[_List]._size += n;
 }
 void sgl::Mesh::makePositionsAdjacentTrianglesLists(VarlenListsList &l)
@@ -612,24 +542,21 @@ void sgl::Mesh::makePositionsAdjacentTrianglesLists(VarlenListsList &l)
 
 int sgl::Mesh::findTriangleEdge(int ti, int p0, int p1) const
 {
-    FINISH_ASSERT(ti >= 0 && ti < (int)_triangles.size(), D_0016F474, findTriangleEdge_name, 761);
+    FINISH_ASSERT(ti >= 0 && ti < (int)_triangles.size(), "ti >= 0 && ti < (int)_triangles.size()", __PRETTY_FUNCTION__, 761);
     const Triangle &t = _triangles[ti];
     for (int i = 0; i != 3; i++) {
         int edge_index = t.edge(i);
-        FINISH_ASSERT(edge_index >= 0 && edge_index < (int)_edges.size(), D_0016F49C, findTriangleEdge_name, 769);
+        FINISH_ASSERT(edge_index >= 0 && edge_index < (int)_edges.size(), "edge_index >= 0 && edge_index < (int)_edges.size()", __PRETTY_FUNCTION__, 769);
         const Edge &e = _edges[edge_index];
         int a = getVertexAttributeIndex(e.vertex(0), POS);
         int b = getVertexAttributeIndex(e.vertex(1), POS);
         if ((a == p0 && b == p1) || (a == p1 && b == p0))
             return edge_index;
     }
-    common::Log() << D_0016F4D0 << p0 << D_0016F4E4 << p1 << D_0016F4E8 << ti << D_0016F10C;
+    common::Log() << "didn't find edge p" << p0 << " p" << p1 << " in triangle " << ti << "\n";
     return -1;
 }
 
-extern const char D_0016F5D4[], D_0016F51C[], D_0016F568[], D_0016F5A0[], D_0016F5B0[], D_0016F5B4[], D_0016F5B8[],
-    D_0016F5BC[], D_0016F5C0[], D_0016F5C4[], D_0016F5E0[];
-extern const char pf_check_connections[] __asm__("_ZZN3sgl4Mesh17check_connectionsEvE19__PRETTY_FUNCTION__");
 
 void sgl::Mesh::check_connections()
 {
@@ -641,9 +568,9 @@ void sgl::Mesh::check_connections()
         getTriangleVertexIndex(ti, v[0], v[1], v[2]);
         for (int k = 0; k != 3; k++) {
             int ei = getTriangleEdgeIndex(ti, k);
-            FINISH_ASSERT(ei != -1, D_0016F5D4, pf_check_connections, 806);
-            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) == (int)ti || getEdgeTriangleIndex(ei, 1) == (int)ti, D_0016F51C, pf_check_connections, 810);
-            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) != getEdgeTriangleIndex(ei, 1), D_0016F568, pf_check_connections, 814);
+            FINISH_ASSERT(ei != -1, "ei != -1", __PRETTY_FUNCTION__, 806);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) == (int)ti || getEdgeTriangleIndex(ei, 1) == (int)ti, "getEdgeTriangleIndex(ei,0)==(int)ti || getEdgeTriangleIndex(ei,1)==(int)ti", __PRETTY_FUNCTION__, 810);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) != getEdgeTriangleIndex(ei, 1), "getEdgeTriangleIndex(ei,0)!= getEdgeTriangleIndex(ei,1)", __PRETTY_FUNCTION__, 814);
             int e0, e1;
             getEdgeVertexIndex(ei, e0, e1);
             int count_ev0 = 0;
@@ -653,7 +580,7 @@ void sgl::Mesh::check_connections()
                 count_ev0++;
             if (e0 == v[2])
                 count_ev0++;
-            FINISH_ASSERT(count_ev0 == 1, D_0016F5A0, pf_check_connections, 839);
+            FINISH_ASSERT(count_ev0 == 1, "count_ev0 == 1", __PRETTY_FUNCTION__, 839);
             int count_ev1 = 0;
             if (e1 == v[0])
                 count_ev1++;
@@ -662,20 +589,18 @@ void sgl::Mesh::check_connections()
             if (e1 == v[2])
                 count_ev1++;
             if (count_ev1 != 1) {
-                std::cout << D_0016F5B0 << e0 << std::endl;
-                std::cout << D_0016F5B4 << e1 << std::endl;
-                std::cout << D_0016F5B8 << v[0] << std::endl;
-                std::cout << D_0016F5BC << v[1] << std::endl;
-                std::cout << D_0016F5C0 << v[2] << std::endl;
+                std::cout << "e0 " << e0 << std::endl;
+                std::cout << "e1 " << e1 << std::endl;
+                std::cout << "v0 " << v[0] << std::endl;
+                std::cout << "v1 " << v[1] << std::endl;
+                std::cout << "v2 " << v[2] << std::endl;
             }
-            FINISH_ASSERT(count_ev1 == 1, D_0016F5C4, pf_check_connections, 859);
+            FINISH_ASSERT(count_ev1 == 1, "count_ev1 == 1", __PRETTY_FUNCTION__, 859);
         }
     }
-    common::Log() << D_0016F5E0;
+    common::Log() << "mesh connectivity check ok\n";
 }
 
-extern "C" const char D_0016F628[], D_0016F654[], D_0016F658[], D_0016F670[], D_0016F690[];
-extern const char pf_check_duplicate_pos_index[] __asm__("_ZZN3sgl4Mesh25check_duplicate_pos_indexEvE19__PRETTY_FUNCTION__");
 void sgl::Mesh::check_duplicate_pos_index()
 {
     int a, b, c;
@@ -684,18 +609,18 @@ void sgl::Mesh::check_duplicate_pos_index()
     for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++i) {
         getTriangleVertexAttributeIndex(i, POS, a, b, c);
         if (a == b || b == c || c == a) {
-            std::cout << D_0016F628 << i << D_0016F10C;
-            std::cout << a << D_0016F654 << b << D_0016F654 << c << D_0016F10C;
+            std::cout << "duplicate positions indexes in triangle " << i << "\n";
+            std::cout << a << "\t" << b << "\t" << c << "\n";
             count++;
         }
     }
     if (count)
-        std::cout << D_0016F670 << count << D_0016F690;
+        std::cout << "duplicate positions indexes in " << count << " triangles\n";
     i = 0;
     for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++i) {
         getTriangleVertexAttributeIndex(i, POS, a, b, c);
         bool duplicate_pos_index = a == b || b == c || c == a;
-        FINISH_ASSERT(! duplicate_pos_index, D_0016F658, pf_check_duplicate_pos_index, 918);
+        FINISH_ASSERT(! duplicate_pos_index, "! duplicate_pos_index", __PRETTY_FUNCTION__, 918);
     }
 }
 
@@ -704,14 +629,14 @@ bool sgl::Mesh::searchCommonPosPair(int ti, int tj, int &a, int &b)
     int tip[3], tjp[3];
     getTriangleVertexAttributeIndex(ti, POS, tip[0], tip[1], tip[2]);
     getTriangleVertexAttributeIndex(tj, POS, tjp[0], tjp[1], tjp[2]);
-    FINISH_ASSERT(tip[0] != tip[1] && tip[1] != tip[2] && tip[2] != tip[0], D_0016F71C, searchCommonPosPair_name, 936);
-    FINISH_ASSERT(tjp[0] != tjp[1] && tjp[1] != tjp[2] && tjp[2] != tjp[0], D_0016F6D8, searchCommonPosPair_name, 937);
+    FINISH_ASSERT(tip[0] != tip[1] && tip[1] != tip[2] && tip[2] != tip[0], "tip[0] != tip[1] && tip[1] != tip[2] && tip[2] != tip[0]", __PRETTY_FUNCTION__, 936);
+    FINISH_ASSERT(tjp[0] != tjp[1] && tjp[1] != tjp[2] && tjp[2] != tjp[0], "tjp[0] != tjp[1] && tjp[1] != tjp[2] && tjp[2] != tjp[0]", __PRETTY_FUNCTION__, 937);
     int common[9];
     int num = 0;
     for (int i = 0; i != 3; i++)
         for (int j = 0; j != 3; j++)
             if (tip[i] == tjp[j]) {
-                FINISH_ASSERT(num < 9, D_0016F714, searchCommonPosPair_name, 949);
+                FINISH_ASSERT(num < 9, "num < 9", __PRETTY_FUNCTION__, 949);
                 common[num++] = tip[i];
             }
     if (num == 0)
@@ -724,26 +649,17 @@ bool sgl::Mesh::searchCommonPosPair(int ti, int tj, int &a, int &b)
     return false;
 }
 
-/* the local arrays' initializers stay in the module's .rodata */
-struct CmpEdgesMasks {
-    unsigned int m[4];
-};
-struct CmpEdgesAttrs {
-    sgl::VertexAttrEnum a[4];
-};
-extern const CmpEdgesMasks D_0016F758;  /* {1, 2, 4, 8} */
-extern const CmpEdgesAttrs D_0016F768;  /* {POS, NOR, COL, TEX} */
 bool sgl::Mesh::cmpEdges(int e1, int e2, unsigned int mask)
 {
-    CmpEdgesMasks masks = D_0016F758;
-    CmpEdgesAttrs attrs = D_0016F768;
+    unsigned int masks[4] = {1, 2, 4, 8};
+    VertexAttrEnum attrs[4] = {POS, NOR, COL, TEX};
     for (int i = 0; i != 4; i++) {
-        if (!(mask & masks.m[i]))
+        if (!(mask & masks[i]))
             continue;
-        int a0 = getEdgeVertexAttributeIndex(e1, 0, attrs.a[i]);
-        int a1 = getEdgeVertexAttributeIndex(e1, 1, attrs.a[i]);
-        int b0 = getEdgeVertexAttributeIndex(e2, 0, attrs.a[i]);
-        int b1 = getEdgeVertexAttributeIndex(e2, 1, attrs.a[i]);
+        int a0 = getEdgeVertexAttributeIndex(e1, 0, attrs[i]);
+        int a1 = getEdgeVertexAttributeIndex(e1, 1, attrs[i]);
+        int b0 = getEdgeVertexAttributeIndex(e2, 0, attrs[i]);
+        int b1 = getEdgeVertexAttributeIndex(e2, 1, attrs[i]);
         if (!((a0 == b0 && a1 == b1) || (a0 == b1 && a1 == b0)))
             return false;
     }
@@ -768,43 +684,24 @@ void sgl::Mesh::calc_initial_edges()
     }
 }
 
-extern const char D_0016F2E0[];     /* "_Index >=0 && _lists[_List]._size" */
-extern const char D_0016F51C[];
-extern const char D_0016F568[];
-extern const char D_0016F5A0[];     /* "count_ev0 == 1" */
-extern const char D_0016F5C4[];     /* "count_ev1 == 1" */
-extern const char D_0016F5D4[];     /* "ei != -1" */
-extern const char D_0016F7A0[];
-extern const char D_0016F7CC[];
-extern const char D_0016F7F8[];     /* "ej_id != -1" */
-extern const char D_0016F804[];     /* "ei_id != -1" */
-extern const char D_0016F810[];
-extern const char D_0016F844[];
-extern const char D_0016F874[];
-extern const char D_0016F8F8[];     /* "p0 != p1 && p1 != p2 && p2 != p0" */
-extern const char D_0016F91C[];     /* "count_ev0 == 0" */
-extern const char D_0016F92C[];     /* "count_ev1 == 0" */
-extern const char pf_calcEdges[] __asm__("_ZZN3sgl4Mesh9calcEdgesEjE19__PRETTY_FUNCTION__");
-extern const char VLL_getSize_name[] __asm__("_ZZNK3sgl15VarlenListsList7getSizeEjE19__PRETTY_FUNCTION___16F220");
-extern const char VLL_getElement_name[] __asm__("_ZZNK3sgl15VarlenListsList10getElementEjiE19__PRETTY_FUNCTION___16F25C");
 inline sgl::VarlenListsList::VarlenListsList()
 {
     setSize(0);
 }
-inline unsigned int sgl::VarlenListsList::getSize(unsigned int _List) const
+inline size_t sgl::VarlenListsList::getSize(unsigned int _List) const
 {
-    VLL_ASSERT(_List < _n, D_0016F33C, VLL_getSize_name, 162);
+    VLL_ASSERT(_List < _n, "_List < _n", __PRETTY_FUNCTION__, 162);
     return _lists[_List]._size;
 }
 inline int sgl::VarlenListsList::getElement(unsigned int _List, int _Index) const
 {
-    VLL_ASSERT(_List < _n, D_0016F33C, VLL_getElement_name, 169);
-    VLL_ASSERT(_Index >= 0 && _lists[_List]._size, D_0016F2E0, VLL_getElement_name, 170);
+    VLL_ASSERT(_List < _n, "_List < _n", __PRETTY_FUNCTION__, 169);
+    VLL_ASSERT(_Index >= 0 && _lists[_List]._size, "_Index >=0 && _lists[_List]._size", __PRETTY_FUNCTION__, 170);
     return _data[_lists[_List]._head + _Index];
 }
 void sgl::Mesh::calcEdges(unsigned int mask)
 {
-    FINISH_ASSERT(_finish, D_0016F164, pf_calcEdges, 1035);
+    FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 1035);
     calc_initial_edges();
     if (_positions.empty())
         mask &= ~1;
@@ -819,16 +716,16 @@ void sgl::Mesh::calcEdges(unsigned int mask)
     for (unsigned int p = 0; p != _positions.size(); p++) {
         for (unsigned int i = 0; i < l.getSize(p); i++) {
             int ati = l.getElement(p, i);
-            FINISH_ASSERT(ati >= 0 && ati <= (int)_triangles.size(), D_0016F7A0, pf_calcEdges, 1056);
+            FINISH_ASSERT(ati >= 0 && ati <= (int)_triangles.size(), "ati >=0 && ati <= (int)_triangles.size()", __PRETTY_FUNCTION__, 1056);
             for (unsigned int j = i + 1; j < l.getSize(p); j++) {
                 int atj = l.getElement(p, j);
-                FINISH_ASSERT(atj >= 0 && atj <= (int)_triangles.size(), D_0016F7CC, pf_calcEdges, 1062);
+                FINISH_ASSERT(atj >= 0 && atj <= (int)_triangles.size(), "atj >=0 && atj <= (int)_triangles.size()", __PRETTY_FUNCTION__, 1062);
                 int a, b;
                 if (searchCommonPosPair(ati, atj, a, b)) {
                     int ei_id = findTriangleEdge(ati, a, b);
                     int ej_id = findTriangleEdge(atj, a, b);
-                    FINISH_ASSERT(ei_id != -1, D_0016F804, pf_calcEdges, 1077);
-                    FINISH_ASSERT(ej_id != -1, D_0016F7F8, pf_calcEdges, 1078);
+                    FINISH_ASSERT(ei_id != -1, "ei_id != -1", __PRETTY_FUNCTION__, 1077);
+                    FINISH_ASSERT(ej_id != -1, "ej_id != -1", __PRETTY_FUNCTION__, 1078);
                     Edge &ei = _edges[ei_id];
                     Edge &ej = _edges[ej_id];
                     if (cmpEdges(ei_id, ej_id, mask)) {
@@ -848,15 +745,15 @@ void sgl::Mesh::calcEdges(unsigned int mask)
     }
     removeUnusedEdges();
     for (std::vector<Edge>::iterator e = _edges.begin(); e != _edges.end(); ++e) {
-        FINISH_ASSERT(e->t[0] != e->t[1], D_0016F810, pf_calcEdges, 1117);
-        FINISH_ASSERT(e->v[0] != e->v[1], D_0016F844, pf_calcEdges, 1121);
+        FINISH_ASSERT(e->t[0] != e->t[1], "e->getTriangleIndex0( ) != e->getTriangleIndex1()", __PRETTY_FUNCTION__, 1117);
+        FINISH_ASSERT(e->v[0] != e->v[1], "e->getVertexIndex0() != e->getVertexIndex1()", __PRETTY_FUNCTION__, 1121);
     }
     int ti = 0;
     for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++ti) {
-        FINISH_ASSERT(t->e[0] != t->e[1] && t->e[1] != t->e[2] && t->e[2] != t->e[0], D_0016F874, pf_calcEdges, 1138);
+        FINISH_ASSERT(t->e[0] != t->e[1] && t->e[1] != t->e[2] && t->e[2] != t->e[0], "t->getEdgeIndex0() != t->getEdgeIndex1() && t->getEdgeIndex1() != t->getEdgeIndex2() && t->getEdgeIndex2() != t->getEdgeIndex0()", __PRETTY_FUNCTION__, 1138);
         int p0, p1, p2;
         getTriangleVertexAttributeIndex(ti, POS, p0, p1, p2);
-        FINISH_ASSERT(p0 != p1 && p1 != p2 && p2 != p0, D_0016F8F8, pf_calcEdges, 1144);
+        FINISH_ASSERT(p0 != p1 && p1 != p2 && p2 != p0, "p0 != p1 && p1 != p2 && p2 != p0", __PRETTY_FUNCTION__, 1144);
     }
     int tk = 0;
     for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++tk) {
@@ -864,9 +761,9 @@ void sgl::Mesh::calcEdges(unsigned int mask)
         getTriangleVertexIndex(tk, v[0], v[1], v[2]);
         for (int k = 0; k != 3; k++) {
             int ei = getTriangleEdgeIndex(tk, k);
-            FINISH_ASSERT(ei != -1, D_0016F5D4, pf_calcEdges, 1164);
-            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) == tk || getEdgeTriangleIndex(ei, 1) == tk, D_0016F51C, pf_calcEdges, 1168);
-            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) != getEdgeTriangleIndex(ei, 1), D_0016F568, pf_calcEdges, 1172);
+            FINISH_ASSERT(ei != -1, "ei != -1", __PRETTY_FUNCTION__, 1164);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) == tk || getEdgeTriangleIndex(ei, 1) == tk, "getEdgeTriangleIndex(ei,0)==(int)ti || getEdgeTriangleIndex(ei,1)==(int)ti", __PRETTY_FUNCTION__, 1168);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) != getEdgeTriangleIndex(ei, 1), "getEdgeTriangleIndex(ei,0)!= getEdgeTriangleIndex(ei,1)", __PRETTY_FUNCTION__, 1172);
             int ev0, ev1;
             getEdgeVertexIndex(ei, ev0, ev1);
             int count_ev0 = 0;
@@ -877,8 +774,8 @@ void sgl::Mesh::calcEdges(unsigned int mask)
             if (ev0 == v[2])
                 count_ev0++;
             if (count_ev0 != 1)
-                FINISH_ASSERT(count_ev0 == 0, D_0016F91C, pf_calcEdges, 1187);
-            FINISH_ASSERT(count_ev0 == 1, D_0016F5A0, pf_calcEdges, 1195);
+                FINISH_ASSERT(count_ev0 == 0, "count_ev0 == 0", __PRETTY_FUNCTION__, 1187);
+            FINISH_ASSERT(count_ev0 == 1, "count_ev0 == 1", __PRETTY_FUNCTION__, 1195);
             int count_ev1 = 0;
             if (ev1 == v[0])
                 count_ev1++;
@@ -887,14 +784,12 @@ void sgl::Mesh::calcEdges(unsigned int mask)
             if (ev1 == v[2])
                 count_ev1++;
             if (count_ev1 != 1)
-                FINISH_ASSERT(count_ev1 == 0, D_0016F92C, pf_calcEdges, 1207);
-            FINISH_ASSERT(count_ev1 == 1, D_0016F5C4, pf_calcEdges, 1215);
+                FINISH_ASSERT(count_ev1 == 0, "count_ev1 == 0", __PRETTY_FUNCTION__, 1207);
+            FINISH_ASSERT(count_ev1 == 1, "count_ev1 == 1", __PRETTY_FUNCTION__, 1215);
         }
     }
 }
 
-extern const char D_0016F960[];     /* "t->getEdgeIndex( k ) >=0 && t->getEdgeIndex( k ) < (int)n" */
-extern const char pf_removeUnusedEdges[] __asm__("_ZZN3sgl4Mesh17removeUnusedEdgesEvE19__PRETTY_FUNCTION__");
 void sgl::Mesh::removeUnusedEdges()
 {
     unsigned int n = _edges.size();
@@ -915,19 +810,22 @@ void sgl::Mesh::removeUnusedEdges()
     for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t)
         for (int k = 0; k != 3; k++) {
             t->e[k & 3] = map[t->edge(k)];
-            FINISH_ASSERT(t->edge(k) >= 0 && t->edge(k) < (int)n, D_0016F960, pf_removeUnusedEdges, 1273);
+            FINISH_ASSERT(t->edge(k) >= 0 && t->edge(k) < (int)n, "t->getEdgeIndex( k ) >=0 && t->getEdgeIndex( k ) < (int)n", __PRETTY_FUNCTION__, 1273);
         }
 }
 
+/* STAND-IN: the asm functions (dump, KdTree<T>() / build here, MeshDataInterleaved() in draw_mesh_enabled) address
+   these literals of the C++ functions by their labels (offsets from the functions' __PRETTY_FUNCTION__s) */
+__asm__("\t.globl D_0016F0C0\nD_0016F0C0 = _ZZN3sgl4Mesh6finishERKNS_10MeshParamsEE19__PRETTY_FUNCTION__ + 0x9C\n"
+"\t.globl D_0016F10C\nD_0016F10C = _ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__ - 0x1C\n"
+"\t.globl D_0016F160\nD_0016F160 = _ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__ + 0x38\n"
+"\t.globl D_0016F164\nD_0016F164 = _ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__ + 0x3C\n"
+"\t.globl D_0016F290\nD_0016F290 = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0x94\n"
+"\t.globl D_0016F2C0\nD_0016F2C0 = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0xC4\n"
+"\t.globl D_0016F33C\nD_0016F33C = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0x140\n"
+"\t.globl D_0016F654\nD_0016F654 = _ZZN3sgl4Mesh25check_duplicate_pos_indexEvE19__PRETTY_FUNCTION__ + 0x58\n");
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh4dumpEv);
 
-extern const float D_0016F008;  /* 0.5f */
-/* STAND-IN: the original multiplies by a literal 0.5f (this unit's .rodata is not carved); an rvalue of the
-   label is hoisted out of the loop like the constant, the label bound to a const float & is not */
-#define SD_HALF (+D_0016F008)
-extern const char D_0016FA64[];     /* "_Depth > 0" */
-extern const int Subdivide_wrap[6] __asm__("_ZZN3sgl9SubdivideERNS_11MeshBuilderEiPNS_8PositionEPNS_6NormalEbPNS_5ColorEbPNS_8TexCoordEbE4wrap");
-extern const char Subdivide_name[] __asm__("_ZZN3sgl9SubdivideERNS_11MeshBuilderEiPNS_8PositionEPNS_6NormalEbPNS_5ColorEbPNS_8TexCoordEbE19__PRETTY_FUNCTION__");
 namespace sgl {
 void Subdivide(MeshBuilder &, int, Position *, Normal *, bool, Color *, bool, TexCoord *, bool);
 /* STAND-IN: the original's Color probably derives from vector_xyzw (vector temporaries) */
@@ -941,12 +839,13 @@ static inline TexCoord ToTex(const math::vector_xy &v) { return TexCoord(v.x, v.
 static inline math::vector_xyzw sd_normalize(const math::vector_xyzw &v)
 {
     float l = math::length(v);
-    float s = l == 0 ? 0 : D_0016F00C / l;
+    float s = l == 0 ? 0 : 1.0f / l;
     return v * s;
 }
 }
 void sgl::Subdivide(MeshBuilder &mb, int _Depth, Position *p, Normal *n, bool use_n, Color *c, bool use_c, TexCoord *t, bool use_t)
 {
+    static const int wrap[6] = {0, 1, 2, 0, 1, 2};
     if (_Depth == 0) {
         for (int i = 0; i != 3; i++) {
             if (use_c)
@@ -959,20 +858,20 @@ void sgl::Subdivide(MeshBuilder &mb, int _Depth, Position *p, Normal *n, bool us
         }
         return;
     }
-    FINISH_ASSERT(_Depth > 0, D_0016FA64, Subdivide_name, 0x538);
+    FINISH_ASSERT(_Depth > 0, "_Depth > 0", __PRETTY_FUNCTION__, 0x538);
     for (int i = 0; i < 3; i++) {
-        int i1 = Subdivide_wrap[i + 1];
-        int i2 = Subdivide_wrap[i + 2];
-        Position np[3] = { p[i], Position((p[i] + p[i1]) * SD_HALF), Position((p[i] + p[i2]) * SD_HALF) };
+        int i1 = wrap[i + 1];
+        int i2 = wrap[i + 2];
+        Position np[3] = { p[i], Position((p[i] + p[i1]) * 0.5f), Position((p[i] + p[i2]) * 0.5f) };
         Normal nn[3] = { n[i], Normal(sd_normalize(n[i] + n[i1])), Normal(sd_normalize(n[i] + n[i2])) };
-        Color nc[3] = { c[i], ToColor((CV(c[i]) + CV(c[i1])) * SD_HALF), ToColor((CV(c[i]) + CV(c[i2])) * SD_HALF) };
-        TexCoord nt[3] = { t[i], ToTex((XY(t[i]) + XY(t[i1])) * SD_HALF), ToTex((XY(t[i]) + XY(t[i2])) * SD_HALF) };
+        Color nc[3] = { c[i], ToColor((CV(c[i]) + CV(c[i1])) * 0.5f), ToColor((CV(c[i]) + CV(c[i2])) * 0.5f) };
+        TexCoord nt[3] = { t[i], ToTex((XY(t[i]) + XY(t[i1])) * 0.5f), ToTex((XY(t[i]) + XY(t[i2])) * 0.5f) };
         Subdivide(mb, _Depth - 1, np, nn, use_n, nc, use_c, nt, use_t);
     }
-    Position np[3] = { Position((p[0] + p[1]) * SD_HALF), Position((p[1] + p[2]) * SD_HALF), Position((p[2] + p[0]) * SD_HALF) };
+    Position np[3] = { Position((p[0] + p[1]) * 0.5f), Position((p[1] + p[2]) * 0.5f), Position((p[2] + p[0]) * 0.5f) };
     Normal nn[3] = { Normal(sd_normalize(n[0] + n[1])), Normal(sd_normalize(n[1] + n[2])), Normal(sd_normalize(n[2] + n[0])) };
-    Color nc[3] = { ToColor((CV(c[0]) + CV(c[1])) * SD_HALF), ToColor((CV(c[1]) + CV(c[2])) * SD_HALF), ToColor((CV(c[2]) + CV(c[0])) * SD_HALF) };
-    TexCoord nt[3] = { ToTex((XY(t[0]) + XY(t[1])) * SD_HALF), ToTex((XY(t[1]) + XY(t[2])) * SD_HALF), ToTex((XY(t[2]) + XY(t[0])) * SD_HALF) };
+    Color nc[3] = { ToColor((CV(c[0]) + CV(c[1])) * 0.5f), ToColor((CV(c[1]) + CV(c[2])) * 0.5f), ToColor((CV(c[2]) + CV(c[0])) * 0.5f) };
+    TexCoord nt[3] = { ToTex((XY(t[0]) + XY(t[1])) * 0.5f), ToTex((XY(t[1]) + XY(t[2])) * 0.5f), ToTex((XY(t[2]) + XY(t[0])) * 0.5f) };
     Subdivide(mb, _Depth - 1, np, nn, use_n, nc, use_c, nt, use_t);
 }
 
@@ -988,14 +887,13 @@ void sgl::Mesh::reverseVerticesNormals()
         *it = ToNormal(-*it);
 }
 
-extern const char pf_calcPrimitives[] __asm__("_ZZN3sgl4Mesh14calcPrimitivesERKNS_10MeshParamsEE19__PRETTY_FUNCTION__");
 inline sgl::Stripper::Stripper(Mesh &m, int max_length, bool b, int, int) : _mesh(m), _max_length(max_length), _f18(b)
 {
 }
 void sgl::Mesh::calcPrimitives(const MeshParams &params)
 {
     if (params.get(ParamsBool(16))) {
-        FINISH_ASSERT(_finish, D_0016F164, pf_calcPrimitives, 1445);
+        FINISH_ASSERT(_finish, "_finish", __PRETTY_FUNCTION__, 1445);
         if (_edges.empty())
             calcEdges(15);
         if (_tnormals.empty())
@@ -1031,9 +929,7 @@ void _GLOBAL__D__ZN3sgl4Mesh6finishERKNS_10MeshParamsE(void)
 }
 
 /* lib/sgl/KdTree.h; its strings and float constants stay in the module's .rodata */
-extern const char KD_err[] __asm__("D_0016F0C0");          /* " *** error " */
 extern const char KD_warn[] __asm__("D_001701F0");         /* " *** warning " */
-extern const char KD_sep[] __asm__("D_0016F160");          /* " " */
 extern const char KD_file[] __asm__("D_0016FF94");         /* "../lib/sgl/KdTree.h" */
 extern const char KD_dim[] __asm__("D_0016FFD0");          /* "_dim == 2 || _dim == 3 || _dim == 4" */
 extern const char KD_dim_msg[] __asm__("D_0016FFA8");      /* "supported values for k are 2, 3 or 4" */
@@ -1053,25 +949,23 @@ extern const char KD_equal[] __asm__("D_0017055C");        /* "node_element(_Nod
 namespace sgl {
 template<class T> struct KdTreeNames {
     static const char ctor[], build[], find[], find_rec[], compute_longest_box[], merge_node_elements[];
-    static const float hundred;
 };
 }
-#define KDTREE_NAMES(T, M, HUNDRED, FIND, FIND_REC) \
+#define KDTREE_NAMES(T, M, FIND, FIND_REC) \
     template<> const char sgl::KdTreeNames<sgl::T>::ctor[] __asm__("_ZZN3sgl6KdTreeI" M "EC1ERSt6vectorIS1_SaIS1_EEifE19__PRETTY_FUNCTION__"); \
     template<> const char sgl::KdTreeNames<sgl::T>::build[] __asm__("_ZZN3sgl6KdTreeI" M "E5buildEPNS_10KdTreeNodeEjE19__PRETTY_FUNCTION__"); \
     template<> const char sgl::KdTreeNames<sgl::T>::find[] __asm__("_ZZN3sgl6KdTreeI" M "E4findERKS1_RiE19__PRETTY_FUNCTION__" FIND); \
     template<> const char sgl::KdTreeNames<sgl::T>::find_rec[] __asm__("_ZZN3sgl6KdTreeI" M "E8find_recEPNS_10KdTreeNodeERKS1_E19__PRETTY_FUNCTION__" FIND_REC); \
     template<> const char sgl::KdTreeNames<sgl::T>::compute_longest_box[] __asm__("_ZZN3sgl6KdTreeI" M "E19compute_longest_boxEPNS_10KdTreeNodeEE19__PRETTY_FUNCTION__"); \
-    template<> const char sgl::KdTreeNames<sgl::T>::merge_node_elements[] __asm__("_ZZN3sgl6KdTreeI" M "E19merge_node_elementsEPNS_10KdTreeNodeEE19__PRETTY_FUNCTION__"); \
-    template<> const float sgl::KdTreeNames<sgl::T>::hundred __asm__(HUNDRED)
+    template<> const char sgl::KdTreeNames<sgl::T>::merge_node_elements[] __asm__("_ZZN3sgl6KdTreeI" M "E19merge_node_elementsEPNS_10KdTreeNodeEE19__PRETTY_FUNCTION__")
 /* (KdTree<Position>::find(const Position &, int &) and find_rec are scene_MeshData's instances: this
    object's copies of their names are the suffixed labels) */
-KDTREE_NAMES(Position, "NS_8PositionE", "D_0016F014", "_170248", "_1705A8");
-KDTREE_NAMES(TexCoord, "NS_8TexCoordE", "D_0016F018", "", "");
-KDTREE_NAMES(Color, "NS_5ColorE", "D_0016F01C", "", "");
-KDTREE_NAMES(Normal, "NS_6NormalE", "D_0016F020", "", "");
-#define KD_ASSERT(c, text, fn, line) SGL_ASSERT(c, KD_err, text, KD_file, KdTreeNames<T>::fn, line, KD_sep)
-#define KD_ASSERT_MSG(c, text, msg, fn, line) SGL_ASSERT(c, KD_err, text, KD_file, KdTreeNames<T>::fn, line, msg)
+KDTREE_NAMES(Position, "NS_8PositionE", "_170248", "_1705A8");
+KDTREE_NAMES(TexCoord, "NS_8TexCoordE", "", "");
+KDTREE_NAMES(Color, "NS_5ColorE", "", "");
+KDTREE_NAMES(Normal, "NS_6NormalE", "", "");
+#define KD_ASSERT(c, text, fn, line) SGL_ASSERT(c, " *** error ", text, KD_file, KdTreeNames<T>::fn, line, " ")
+#define KD_ASSERT_MSG(c, text, msg, fn, line) SGL_ASSERT(c, " *** error ", text, KD_file, KdTreeNames<T>::fn, line, msg)
 #define KD_WARN(c, text, msg, fn, line) \
     if (!(c)) { \
         common::common_internal::assert_display(KD_warn, text, KD_file, KdTreeNames<T>::fn, line, msg); \
@@ -1244,8 +1138,8 @@ template<class T> T &KdTree<T>::node_element(KdTreeNode *_Node, unsigned int i)
 template<class T> void KdTree<T>::merge_node_elements(KdTreeNode *_Node)
 {
     for (unsigned int i = 1; i < _Node->_size; i++) {
-        KD_WARN(kd_equal(node_element(_Node, i), node_element(_Node, 0), _threshold * KdTreeNames<T>::hundred), KD_equal,
-                KD_sep, merge_node_elements, 219);
+        KD_WARN(kd_equal(node_element(_Node, i), node_element(_Node, 0), _threshold * 100.f), KD_equal,
+                " ", merge_node_elements, 219);
         node_element(_Node, i) = node_element(_Node, 0);
     }
 }
@@ -1307,6 +1201,22 @@ void sgl_Mesh_4_instances(void *p)
 
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh22removeUsusedAttributesISt6vectorINS_8PositionESaIS3_EES3_EEvNS_14VertexAttrEnumERT_);
+/* STAND-IN: removeUsusedAttributes<PositionsVector, Position>'s data (its Position() 1.0f, its __PRETTY_FUNCTION__ and
+   lib/sgl/Mesh.h's assert strings, which it is the first user of) while it is asm (symbol_addrs: force_not_migration;
+   with migrated .rodata its .s would switch back to .text, out of its .gnu.linkonce.t section) */
+extern "C" void sgl_Mesh_4_removeUsusedPositions_data(void) __attribute__((section(".discard.asm")));
+extern "C" void sgl_Mesh_4_removeUsusedPositions_data(void)
+{
+    __asm__(".section .rodata.cst4,\"aM\",@progbits,4\n"
+            "    .align 2\nD_0016F010: .float 1.0\n"
+            ".section .rodata\n"
+            "    .align 2\n_ZZN3sgl4Mesh22removeUsusedAttributesISt6vectorINS_8PositionESaIS3_EES3_EEvNS_14VertexAttrEnumERT_E19__PRETTY_FUNCTION__:\n"
+            "    .asciz \"void sgl::Mesh::removeUsusedAttributes(sgl::VertexAttrEnum, V&) [with V = sgl::PositionsVector, T = sgl::Position]\"\n"
+            "    .align 2\nD_0016FB1C: .asciz \"../lib/sgl/Mesh.h\"\n"
+            "    .align 2\nD_0016FB30: .asciz \"index < (int)n\"\n"
+            "    .align 2\nD_0016FB40: .asciz \"index >=0 && index < (int)n\"\n"
+            ".section .discard.asm\n");
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_8PositionEEC1ERSt6vectorIS1_SaIS1_EEif);
 
