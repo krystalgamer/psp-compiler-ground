@@ -653,7 +653,7 @@ void copStrVec()
 		: : : "memory");
 }
 
-void copSclVec()
+void copSclVec(float *src, float s, float *dst)
 {
 	__asm__ volatile(
 		"mfc1 $2,$f12\n"
