@@ -232,9 +232,9 @@ const L2V3 D_0007DEB8 = { 0.0f, 180.0f, 0.0f };
 
 const L2V3 D_0007DEC4 = { 2.0f, 2.0f, 2.0f };
 
-INCLUDE_RODATA("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", D_0007DED0);
+const L2V3 D_0007DED0 = { -175.0f, 65.6f, 0.0f };
 
-INCLUDE_RODATA("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", D_0007DEDC);
+const L2V3 D_0007DEDC = { -133.0f, -169.2f, 0.0f };
 
 INCLUDE_RODATA("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", D_0007DEE8);
 
@@ -1948,7 +1948,152 @@ void ufo_control_once(int *u)
 	ufo_tex_anime(u);
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_normal_anime);
+typedef struct { int f0, active, dead, fc, f10, f14, f18, tex, hit, life, maxlife, f2c, f30, mode, f38, f3c, f40;
+	float x, spd, max, vx, f54, f58; L2V3 pos; L2V3 rot; int f74[3]; int f80; int f84[2]; L2V3 f8c[2]; } UFO_N;
+void boss_laser_start(L2V3 *st, L2V3 *ed, float step);
+void vec_roll_zxy_rv(L2V3 *v, L2V3 *rot, L2V3 *out);
+void ufo_normal_anime(int *uu)
+{
+	UFO_N *u = (UFO_N *)uu;
+	UFO_N *o;
+	EGROUP *g;
+	ENEMY *e;
+	PARTICLE *p;
+	int i, j, k, m, n, no, hit = 0;
+	float half, s, ox;
+	L2V3 pos, rot, v1, v2;
+
+	half = gmain.f10bc / gmain.ufo_n * 0.5f;
+	for (i = 0; i < gmain.ufo_n; i++) {
+		o = (UFO_N *)&gmain.ufo[i];
+		if (o == u)
+			continue;
+		if (o->dead == 1)
+			continue;
+		ox = o->x;
+		if (u->x + gmain.f10bc * 0.5f < ox)
+			ox -= gmain.f10bc;
+		if (ox < u->x) {
+			if (u->x - half <= ox) {
+				hit = 1;
+				u->spd += u->max / 100.0f;
+			}
+			if (u->spd > 0.0f)
+				u->spd = 0.0f;
+		}
+	}
+	if (!hit && u->spd < u->max) {
+		u->spd -= u->max / 100.0f;
+		if (u->spd < -u->max)
+			u->spd = -u->max;
+		else if (u->spd > 0.0f)
+			u->spd = 0.0f;
+	}
+	if (gmain.f1c == 1) {
+		u->spd -= u->vx;
+		if (u->spd < -u->max * 2)
+			u->spd = -u->max * 2;
+		else if (u->spd > 0.0f)
+			u->spd = 0.0f;
+	}
+	u->x += u->spd * gmain.f10;
+	while (u->x <= 0.0f)
+		u->x += gmain.f10bc - 0.0f;
+	while (u->x >= gmain.f10bc)
+		u->x -= gmain.f10bc - 0.0f;
+	pos.x = 0;
+	pos.y = 0;
+	pos.z = 0;
+	root_pos_get(&u->pos, &pos, u->x, 7000.0f);
+	rot.x = 0;
+	rot.y = 0;
+	rot.z = 0;
+	root_rot_get(&u->rot, &rot, u->x);
+	if (u->x < u->f58 - 2.0f || u->f54 + gmain.f10bc * 0.5f < u->x) {
+		u->f3c = -1;
+		u->f18 = 0;
+		u->f58 = -1.0f;
+		u->f54 = -1.0f;
+	}
+	if (u->f3c == -1) {
+		for (i = 0; i < gmain.egroup_n; i++) {
+			EGROUP *eg = &gmain.egroup[i];
+
+			if (eg->x0 <= u->x && u->x < eg->x1) {
+				u->f54 = eg->x1;
+				u->f3c = i;
+				u->f58 = eg->x0;
+				u->f18 = 0;
+				break;
+			}
+		}
+	}
+	if (u->f3c >= 0 && u->f18 < 11 && u->x <= (&gmain.egroup[u->f3c])->x[u->f18]) {
+		g = &gmain.egroup[u->f3c];
+		for (j = 0, n = 0; j < 4; j++) {
+			e = &g->e[j][u->f18];
+			if (e->dead == 1) {
+				e->f10 = 0;
+				e->f18 = 1;
+				e->dead = 0;
+				e->f1c = 0;
+				e->ofs = *(L2V3 *)&e->fa8[3] = u->pos;
+				n++;
+				if (u->f40 > 0) {
+					u->f40--;
+					e->f18 = 4;
+				}
+				u->spd = 0;
+			}
+			if (n >= 2)
+				break;
+		}
+		u->f18++;
+	}
+	if (u->f0 == 0 && u->active == 1) {
+		u->f84[1] = u->f84[0] = sinf(gmain.timer.f[18] / 180.0f * 3.1415927f) * 255.0f;
+		v1 = D_0007DED0;
+		vec_roll_zxy_rv(&v1, &u->rot, &u->f8c[0]);
+		u->f8c[0].x += u->pos.x;
+		u->f8c[0].y += u->pos.y;
+		u->f8c[0].z += u->pos.z;
+		v2 = D_0007DEDC;
+		vec_roll_zxy_rv(&v2, &u->rot, &u->f8c[1]);
+		u->f8c[1].x += u->pos.x;
+		u->f8c[1].y += u->pos.y;
+		u->f8c[1].z += u->pos.z;
+		for (k = 0; k < 2; k++) {
+			if (u->f84[k] > 0) {
+				no = particle_set(gmain.ff64[3], 0x40);
+				if (no >= 0) {
+					L2V3 sc;
+
+					p = &gmain.part[no];
+					p->f8 = 1;
+					mat_local2screen((V3 *)&u->f8c[k], (V3 *)&sc);
+					p->pos = sc;
+					p->f2c = u->f84[k];
+					p->f38 = 0;
+					p->f30 = -8.0f;
+					p->f5c = 3.0f;
+					p->f60 = 3.0f;
+					p->f64 = -0.1f;
+					p->f68 = -0.1f;
+					p->f34 = 0x40;
+					p->f3c = 0;
+				}
+			}
+		}
+		u->f80 = (sinf(gmain.timer.f[18] / 180.0f * 3.1415927f) * 128.0f + 127.0f) * 0.5f;
+	}
+	if (gmain.timer.f[17] < 5 && (m = IST.fc) >= 3 && u->active == 1) {
+		s = 0.2f;
+		s = m * s;
+		if (s > 3.0f)
+			s = 3.0f;
+		{ ZIKI *z = &gmain.ziki; boss_laser_start(&u->pos, &z->pos, s); }
+	}
+}
 
 extern const double D_0007E638, D_0007E640, D_0007E648, D_0007E650, D_0007E658;
 double genrand_real2(void);
