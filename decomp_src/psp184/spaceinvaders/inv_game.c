@@ -4599,7 +4599,73 @@ void timer_stop(int a)
 	t->f[12] = -1;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", timer_control);
+unsigned int sceKernelGetSystemTimeLow(void);
+int sound_play_get(void);
+void timer_control(void)
+{
+	TIMER_W *t = &gmain.timer;
+	ZIKI *z = &gmain.ziki;
+	int s, q, r, old;
+
+	gmain.f10 = 1;
+	if (t->f[0] == 0)
+		return;
+	if (t->f[1] == 1)
+		return;
+	t->f[13] = sceKernelGetSystemTimeLow();
+	if (t->f[12] == -1)
+		t->f[12] = t->f[13];
+	t->f[11] = t->f[13] - t->f[12];
+	t->f[12] = t->f[13];
+	if (t->f[11] > 30000)
+		gmain.f10 = 2;
+	if (game_pause == 0) {
+		t->f[14] += t->f[11];
+		t->f[3] = (unsigned int)t->f[14] / 1000000;
+		/* STAND-IN: guarded unrotated for(;;) loops (orig loops are not loop.c-rotated) */
+		if (t->f[3] >= 60) {
+			for (;;) {
+				if ((unsigned int)t->f[14] < 60000000)
+					break;
+				t->f[14] -= 60000000;
+				t->f[3] -= 60;
+				t->f[4]++;
+			}
+		}
+		if (t->f[4] >= 60) {
+			for (;;) {
+				if (t->f[4] < 60)
+					break;
+				t->f[4] -= 60;
+				t->f[5]++;
+			}
+		}
+		if (t->f[5] >= 100)
+			t->f[5] = 99;
+	}
+	s = sound_play_get();
+	q = s / 400;
+	if (q < t->f[9])
+		t->f[10]++;
+	r = s / 100;
+	t->f[8] = r % 4;
+	t->f[9] = q;
+	old = t->f[7];
+	t->f[7] = s % 100;
+	if (z->f68 < 0) {
+		z->f68 = -1;
+	} else {
+		if (t->f[7] < old)
+			old -= 100;
+		z->f68 -= t->f[7] - old;
+	}
+	t->f[16] = t->f[7] * 180 / 100;
+	t->f[17] = ((t->f[8] % 2) * 100 + t->f[7]) * 180 / 200;
+	t->f[18] = (t->f[8] * 100 + t->f[7]) * 180 / 400;
+	t->f[19] = (t->f[7] << 8) / 100;
+	t->f[20] = (((t->f[8] % 2) * 100 + t->f[7]) << 8) / 200;
+	t->f[21] = ((t->f[8] * 100 + t->f[7]) << 8) / 400;
+}
 
 void bgm_init(int no)
 {
