@@ -383,7 +383,43 @@ unsigned int *I3dPk3dSprite__SetBillBoardMatrixWithZoom(int p, int rs, float sx,
 	return (unsigned int *)I3dPk3dSprite__SetTransformMatrix(p, (int)m);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dSprite__Init);
+extern unsigned char g_bUseTexture;
+extern void *g_pArrayTex;
+extern int LastColor;
+extern unsigned char g_aArrayNoTex[];
+void *I3dRenderStage__GetCurrentFogStatus(void *);
+unsigned int *I3dPkSendViewStatus(unsigned int *, void *);
+unsigned int *I3dPkSendFogStatus(unsigned int *, void *);
+static inline unsigned int *PkVtxType_(unsigned int *p, unsigned int vt)
+{
+	*p = 0x12000000 | vt;
+	return p + 1;
+}
+unsigned int *I3dPk3dSprite__Init(unsigned int *p, void *rs, unsigned char tex)
+{
+	int fog = I3dRenderStage__GetCurrentFogStatus(rs) != 0;
+	p = I3dPkSendViewStatus(p, rs);
+	if (fog) p = I3dPkSendFogStatus(p, rs);
+	g_bUseTexture = tex;
+	if (tex) g_pArrayTex = 0;
+	*p++ = 0x17000000;
+	*p++ = 0x1E000000 | tex;
+	if (tex) {
+		p[0] = 0x483F8000;
+		p[1] = 0x493F8000;
+		p[2] = 0x4A000000;
+		p[3] = 0x4B000000;
+		p[4] = 0xC0000000;
+		p += 5;
+	} else {
+		*p++ = 0x10000000 | __builtin_allegrex_ext((unsigned int)g_aArrayNoTex, 8, 20);
+	}
+	p = PkVtxType_(p, tex ? 0x183 : 0x180);
+	p = PkCmdX(p, 0x1D000000);
+	LastW = 0;
+	LastColor = 0;
+	return p;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
