@@ -237,10 +237,10 @@ MesValue mes_number_mul(MesContext *ctx, MesValue a, MesValue b)
     if (a == 0x1C || b == 0x1C)
         r = 0x1C;
     else if (a == 0x14) {
-        /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
-        if (__builtin_expect(b == 1 || b == 0x10, 0))
+        if (b == 1 || b == 0x10) {
             r = 0x1C;
-        else
+            goto done;
+        } else
             r = b == 0x14 || mes_num(b) > 0 ? 0x14 : 0x18;
     } else if (a == 0x18) {
         if (b == 1 || b == 0x10)
@@ -263,6 +263,7 @@ MesValue mes_number_mul(MesContext *ctx, MesValue a, MesValue b)
         r = mes_num(a) < 0 ? 1 : 0x10;
     else
         r = mes_number_alloc(ctx, mes_num(a) * mes_num(b));
+done:
     return r;
 }
 
