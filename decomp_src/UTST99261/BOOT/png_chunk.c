@@ -2,6 +2,13 @@
 #include "common.h"
 #include "UTST99261/BOOT/nfpng.h"
 
+static const u8 srow[7];
+static const u8 scol[7];
+static const u8 irow[7];
+static const u8 icol[7];
+static const u8 bheight[7];
+static const u8 bwidth[7];
+
 
 u32 READINT32(u8 **pp) {
     u8 *p;
@@ -44,7 +51,172 @@ int PaethPredictor(u8 a, u8 b, u8 c) {
     return c;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", do_scanline);
+u8 *do_scanline(PNGCTX *ctx, u8 *data, int pass, unsigned int row) {
+    u8 *src;
+    PNGRGBA px;
+    u8 *dst;
+    u8 *alpha;
+    unsigned int x;
+    int bit;
+    u16 r;
+    u16 g;
+    u16 b;
+    u8 v;
+    unsigned int i;
+    unsigned int j;
+    unsigned int n;
+    unsigned int idx;
+
+    dst = NULL;
+    alpha = NULL;
+    src = data;
+    if (ctx->interlace == 1) {
+        x = scol[pass];
+    } else {
+        x = 0;
+        dst = (u8 *)ctx->image + row * ctx->width * 3;
+        alpha = (u8 *)ctx->unk4C + row * ctx->width;
+    }
+    bit = 7;
+    while (x < ctx->width) {
+        if (!(ctx->colorType & 1)) {
+            if (ctx->colorType & 2) {
+                if (ctx->depth == 16) {
+                    px.c[1] = *src;
+                    r = (src[0] << 8) | src[1];
+                    src += 2;
+                    px.c[2] = *src;
+                    g = (src[0] << 8) | src[1];
+                    src += 2;
+                    px.c[3] = *src;
+                    b = (src[0] << 8) | src[1];
+                    src += 2;
+                } else {
+                    px.c[1] = *src;
+                    r = *src;
+                    src++;
+                    px.c[2] = *src;
+                    g = *src;
+                    src++;
+                    px.c[3] = *src;
+                    b = *src;
+                    src++;
+                }
+                if (ctx->colorType & 4) {
+                    px.c[0] = *src;
+                    if (ctx->depth == 16) {
+                        src += 2;
+                    } else {
+                        src++;
+                    }
+                } else if (ctx->hasTrans && ctx->trR == r && ctx->trG == g && ctx->trB == b) {
+                    px.c[0] = 0;
+                } else {
+                    px.c[0] = 0xFF;
+                }
+            } else {
+                if (ctx->depth < 8) {
+                    if (ctx->depth == 4) {
+                        v = ((7 - bit >= 0 ? *src << (7 - bit) : *src >> (bit - 7)) & 0xF0)
+                          | ((bit - 3 >= 0 ? *src >> (bit - 3) : *src << (3 - bit)) & 0x0F);
+                        r = v & 0xF;
+                    } else if (ctx->depth == 2) {
+                        v = ((7 - bit >= 0 ? *src << (7 - bit) : *src >> (bit - 7)) & 0xC0)
+                          | ((5 - bit >= 0 ? *src << (5 - bit) : *src >> (bit - 5)) & 0x30)
+                          | ((3 - bit >= 0 ? *src << (3 - bit) : *src >> (bit - 3)) & 0x0C)
+                          | ((1 - bit >= 0 ? *src << (1 - bit) : *src >> (bit - 1)) & 0x03);
+                        v &= 0xFF;
+                        r = v & 3;
+                    } else if ((*src >> bit) & 1) {
+                        v = 0xFF;
+                        r = 1;
+                    } else {
+                        v = 0;
+                        r = 0;
+                    }
+                    px.c[1] = v;
+                    px.c[2] = v;
+                    px.c[3] = v;
+                    bit -= ctx->depth;
+                    if (bit < 0) {
+                        src++;
+                        bit = 7;
+                    }
+                } else {
+                    if (ctx->depth == 16) {
+                        r = (src[0] << 8) | src[1];
+                    } else {
+                        r = *src;
+                    }
+                    px.c[1] = *src;
+                    px.c[2] = *src;
+                    px.c[3] = *src;
+                    if (ctx->depth == 16) {
+                        src += 2;
+                    } else {
+                        src++;
+                    }
+                }
+                if (ctx->colorType & 4) {
+                    px.c[0] = *src;
+                    if (ctx->depth == 16) {
+                        src += 2;
+                    } else {
+                        src++;
+                    }
+                } else if (ctx->hasTrans && ctx->trR == r) {
+                    px.c[0] = 0;
+                } else {
+                    px.c[0] = 0xFF;
+                }
+            }
+        } else {
+            idx = (*src >> (bit - ctx->depth + 1)) & ((1 << ctx->depth) - 1);
+            bit -= ctx->depth;
+            px = ((PNGRGBA *)ctx->palette)[idx]; /* struct copy: one movstrsi insn (lb x4, sb x4) */
+            if (bit < 0) {
+                src++;
+                bit = 7;
+            }
+        }
+        if (ctx->interlace == 1) {
+            for (j = 0; j < (bheight[pass] < ctx->height - row ? bheight[pass] : ctx->height - row); j++) {
+                n = (row + j) * ctx->width + x;
+                dst = (u8 *)ctx->image + n * 3;
+                alpha = (u8 *)ctx->unk4C + n;
+                for (i = 0; i < (bwidth[pass] < ctx->width - x ? bwidth[pass] : ctx->width - x); i++) {
+                    if (ctx->gammaTable != NULL) {
+                        *dst++ = ctx->gammaTable[px.c[1]];
+                        *dst++ = ctx->gammaTable[px.c[2]];
+                        *dst++ = ctx->gammaTable[px.c[3]];
+                    } else {
+                        *dst++ = px.c[1];
+                        *dst++ = px.c[2];
+                        *dst++ = px.c[3];
+                    }
+                    *alpha++ = px.c[0];
+                }
+            }
+            x += icol[pass];
+        } else {
+            if (ctx->gammaTable != NULL) {
+                *dst++ = ctx->gammaTable[px.c[1]];
+                *dst++ = ctx->gammaTable[px.c[2]];
+                *dst++ = ctx->gammaTable[px.c[3]];
+            } else {
+                *dst++ = px.c[1];
+                *dst++ = px.c[2];
+                *dst++ = px.c[3];
+            }
+            *alpha++ = px.c[0];
+            x++;
+        }
+    }
+    if (ctx->depth < 8 && bit < 7) {
+        return src + 1;
+    }
+    return src;
+}
 
 void do_filter_sub(PNGCTX *ctx, u8 *row, u8 *prior, int len, int bpp) {
     u8 *p;
@@ -151,17 +323,18 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", D_00132718);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", D_00132720);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", srow);
+static const u8 srow[7] = {0, 0, 4, 0, 2, 0, 1};
+static const u8 scol[7] = {0, 4, 0, 2, 0, 1, 0};
+static const u8 irow[7] = {8, 8, 8, 4, 4, 2, 2};
+static const u8 icol[7] = {8, 8, 4, 4, 2, 2, 1};
+static const u8 bheight[7] = {8, 8, 4, 4, 2, 2, 1};
+static const u8 bwidth[7] = {8, 4, 4, 2, 2, 1, 1};
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", scol);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", irow);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", icol);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", bheight);
 
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", bwidth);
+
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/png_chunk", handle_IDAT);
 

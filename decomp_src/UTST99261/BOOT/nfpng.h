@@ -2,6 +2,8 @@
 #define NFPNG_H
 /* browser PNG decoder (png_util.c, png_chunk.c) */
 
+typedef struct { u8 c[4]; } PNGRGBA; /* palette entry / pixel: A, R, G, B */
+
 typedef struct { /* size 0x58 */
     u8 *buf;                /* 0x0 */
     int size;               /* 0x4 */
@@ -23,9 +25,9 @@ typedef struct { /* size 0x58 */
     u8 *palette;            /* 0x34: RGBA entries */
     int hasTrans;           /* 0x38 */
     u8 *gammaTable;         /* 0x3C */
-    s16 trR;                /* 0x40 */
-    s16 trG;
-    s16 trB;
+    u16 trR;                /* 0x40 */
+    u16 trG;
+    u16 trB;
     void *image;            /* 0x48 */
     void *unk4C;
     int unk50;              /* 0x50: current pass */
