@@ -1540,18 +1540,10 @@ typedef std::vector<common::CmdLine::Option>::iterator OptionIt;
 extern template OptionIt std::__uninitialized_copy_aux<OptionIt, OptionIt>(OptionIt, OptionIt, OptionIt, __false_type);
 /* asm (near-miss: one branch delay slot filled differently near the end) */
 extern template common::handle<scene::Transform> scene::Graph::newNode<scene::Transform>(std::string, bool);
-/* asm: the start of Graph's map<const string, handle<Node> >::find is in the basic_string<char *> constructor's .s */
-extern template scene::Graph::NodeMap::_Rep_type::iterator scene::Graph::NodeMap::_Rep_type::find(const std::string &);
-/* asm: the basic_string<char *> range constructor's .s also holds _S_construct<char *> */
-extern template std::string::basic_string(char *, char *, const std::allocator<char> &);
-extern template char *std::string::_S_construct(char *, char *, const std::allocator<char> &, std::forward_iterator_tag);
 
 /* out-of-line inline members / instances that stay asm */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-
-/* Graph's map<const string, handle<Node> >::find stays asm: splat put its start at the end of the basic_string<char *>
-   constructor's .s (func_00008404 is the rest) */
 
 /* template instances of this object that only its asm functions use: called from here (a discarded function) so
    that cc1plus emits them (their order is DEMO_LINKONCE_ORDER's) */
@@ -1585,7 +1577,10 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
     common::handle<scene::Texture> h(n);
     common::handle<scene::Transform> i(n);
     common::handle<scene::Object> j;
+    ((scene::Graph::NodeMap *)0)->find(*(const std::string *)0);
     ((scene::Graph::NodeMultiMap *)0)->find(*(const std::string *)0);
+    /* basic_string<char *>(char *, char *) + _S_construct<char *> (its message: rodata 0x15A158 CityApp) */
+    std::string cs((char *)0, (char *)0);
     /* called by the asm vector<handle<Car> >::_M_insert_aux (near-miss: two registers swapped) */
     typedef std::vector<common::handle<CityApp::Car> >::iterator CarIt;
     std::__uninitialized_copy_aux(CarIt(), CarIt(), CarIt(), __false_type());
@@ -1605,13 +1600,8 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vectorIN6common6handleIN7CityApp3CarEEESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSsC1IPcEET_S1_RKSaIcE);
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_00008404, _ZNSsC1IPcEET_S1_RKSaIcE);
-
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6common7CmdLine6OptionESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSs12_S_constructIPcEES0_T_S1_RKSaIcESt20forward_iterator_tag);
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_000087B4, _ZNSs12_S_constructIPcEES0_T_S1_RKSaIcESt20forward_iterator_tag);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7glutils17AnimableTrackball3setEN4math5FrameE);
 

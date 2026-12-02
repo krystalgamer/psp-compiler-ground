@@ -51,6 +51,9 @@ bss 0x19B528 -
 # crt0, menu (C): their .rodata
 rodata 0x1597C0 crt0
 rodata 0x1597D0 -
+# CityApp.cpp: basic_string<char *>::_S_construct's logic_error message (the instance is C++)
+rodata 0x15A158 CityApp
+rodata 0x15A184 -
 rodata 0x1749A0 menu
 # kernel_bridge (Sony's newlib glue, C): its "UserSbrk"
 rodata 0x177FB4 kernel_bridge
