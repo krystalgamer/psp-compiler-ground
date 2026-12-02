@@ -115,7 +115,56 @@ void nodeProcAfter(int arg0) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_box_tree", nodeTreeLoop);
+void *Node_getLastChild(void *n);
+void *Node_getFirstChild(void *n);
+void *Node_getNextSibling(void *n);
+extern int D_00584D08;
+void nodeTreeLoop(void *node, int mode) {
+    void *last;
+    void *box;
+    void *n;
+    void *next;
+
+    last = NULL;
+    box = (void *)Node_getBox(node);
+    if (box == NULL)
+        return;
+    /* STAND-IN: the original's block frequencies give last a higher allocation priority than box (s2 vs s3) */
+    if (__builtin_expect(mode != 1, 1)) {
+        last = node;
+        for (;;) {
+            next = Node_getLastChild(last);
+            if (next == NULL)
+                break;
+            last = next;
+        }
+    }
+    n = M2C_FIELD(M2C_FIELD(box, void **, 0x20), void **, 0xB4);
+    if (n == NULL)
+        n = node;
+    D_00584D08 = 0;
+    for (;;) {
+        if ((mode != 1) & (n == last))
+            break;
+        nodeProc(n);
+        M2C_FIELD(M2C_FIELD(box, void **, 0x20), void **, 0xB4) = n;
+        next = Node_getFirstChild(n);
+        if (next == NULL) {
+            for (;;) {
+                next = Node_getNextSibling(n);
+                if (next != NULL)
+                    break;
+                next = Node_getParentNode(n);
+                if (next == NULL)
+                    return;
+                nodeProcAfter(n);
+                n = next;
+            }
+            nodeProcAfter(n);
+        }
+        n = next;
+    }
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
