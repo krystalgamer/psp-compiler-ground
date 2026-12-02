@@ -2,9 +2,9 @@
    and DWARF: names, parameters, lines). */
 /* cflags: -O3 -fno-strict-aliasing */
 typedef unsigned int size_t; extern int *__errno(void); size_t strlen(const char *); char *strncpy(char *, const char *, size_t);
+int sceIoChdir(const char *); int sceIoRmdir(const char *); int sceIoMkdir(const char *, int); int sceKernelDelayThread(unsigned int);
 #define errno (*__errno())
-#define EINVAL 22
-#define ERANGE 34 /* + the SDK prototypes: */ int sceIoChdir(const char *); int sceIoRmdir(const char *); int sceIoMkdir(const char *, int); int sceKernelDelayThread(unsigned int);
+enum { EINVAL = 22, ERANGE = 34 };
 char *getcwd(char *buf, size_t size)
 {
 	char localbuf[1025] = "";
