@@ -457,13 +457,9 @@ int *ShuffleRandAlloc(int seed, unsigned int n)
 	return t;
 }
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102340);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistGetOfficialDeck);
-
 typedef struct { unsigned char jan; char pad; unsigned short id; } DeckEnt;
 typedef struct { char name[0x80]; DeckEnt ent[20]; } EnemyDeck;
-typedef struct { char p0[0x200]; unsigned short id; char p1[0x218 - 0x202]; int janken[3]; char p2[0xA7C - 0x224]; int rarity; int point[5][3]; char p3[0xB44 - 0xABC]; int fB44; char p4[0xB60 - 0xB48]; } CardEntE;
+typedef struct { char p0[0x200]; unsigned short id; char p1[0x218 - 0x202]; int janken[3]; char p2[0x234 - 0x224]; int f234; char p2b[0xA7C - 0x238]; int rarity; int point[5][3]; char p3[0xB44 - 0xABC]; int fB44; char p4[0xB60 - 0xB48]; } CardEntE;
 typedef struct { unsigned short id, rarity; } CardPick;
 extern const float D_0010259C, D_001025A0, D_001025A4;
 int *ShuffleRandAlloc(int seed, unsigned int n);
@@ -480,6 +476,127 @@ static inline int cardF2I(float f)
 	__asm__ volatile ("cvt.w.s %1, %1\nmfc1 %0, %1" : "=r"(r), "+f"(f));
 	return r;
 }
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102340);
+
+typedef struct { int c[9]; } OffName;
+extern OffName D_00102340;
+unsigned long long randGetSeed(int);
+extern const float D_00102598;
+void cardlistGetOfficialDeck(EnemyDeck *deck, int seed)
+{
+	int times;
+	int rest;
+	int n;
+	int i, j, x, y;
+	unsigned long long s;
+	unsigned char *sp8;
+	int k;
+
+	rest = 20;
+	n = 0;
+	for (i = 0; i < l_nCardNum; i++) {
+		if (((CardEntE *)l_atCardList)[i].fB44 >= 3) {
+			consPrintf("%s : %d taiken use ... nRatioOfficial=%d\n", "cardlistGetOfficialDeck", ((CardEntE *)l_atCardList)[i].f234, ((CardEntE *)l_atCardList)[i].fB44);
+			n++;
+		}
+	}
+	s = randGetSeed(seed);
+	consPrintf("%s : use card kind=%d randch=%d ", "cardlistGetOfficialDeck", n, seed);
+	sp8 = (unsigned char *)&s;
+	for (i = 7; i >= 0; i--)
+		consPrintf("%02x", sp8[i]);
+	consPrintf("\n");
+	if (!(n * 3 >= 20))
+		consPrintf(&D_00101FB0, &D_00101FCC, 0x267, "cardlistGetOfficialDeck", "nUseCardKind*Janken_Num >= Game_CardMax");
+	times = 3;
+	do {
+		struct { int w; int id; } tbl[n];
+		int loop = 1;
+		int state = 0;
+		int total = 0;
+		int sel = 0;
+		while (loop) {
+			switch (state) {
+			case 0: {
+				int c, m, mx;
+				c = 0;
+				m = 0;
+				total = 0;
+				mx = 0;
+				for (; c < l_nCardNum && m < n; c++) {
+					int w = ((CardEntE *)l_atCardList)[c].fB44;
+					if (w >= 3) {
+						tbl[m].w = w;
+						total += w;
+						tbl[m].id = ((CardEntE *)l_atCardList)[c].id;
+						mx = amax(mx, w);
+						m++;
+					}
+				}
+				sel = total / mx;
+				state = 1;
+				consPrintf("%s : TotalRatio=%d MaxRatio=%d SelectTimes=%d\n", "cardlistGetOfficialDeck", total, mx, sel);
+				if (!(sel * 3 >= 20))
+					consPrintf(&D_00101FB0, &D_00101FCC, 0x292, "cardlistGetOfficialDeck", "nSelectTimes * Janken_Num >= Game_CardMax");
+				break;
+			}
+			case 1: {
+				unsigned int r, sum;
+				int x;
+				r = cardF2I(randU(seed, total));
+				x = 0;
+				sum = 0;
+				do {
+					sum += tbl[x].w;
+					x++;
+				} while (!(r < sum));
+				x--;
+				deck->ent[20 - rest].id = tbl[x].id;
+				rest--;
+				total -= tbl[x].w;
+				sel--;
+				tbl[x].w = 0;
+				if (rest <= 0) {
+					times = 0;
+					loop = 0;
+				} else if (total < 1 || sel < 1) {
+					loop = 0;
+					times--;
+				}
+				break;
+			}
+			}
+		}
+	} while (times);
+	if (rest > 0)
+		consPrintf(&D_00101FB0, &D_00101FCC, 0x2B3, "cardlistGetOfficialDeck", "Rest<=0");
+	for (y = 0; y < 20; y++) {
+		for (j = 19; y < j; j--) {
+			/* STAND-IN: integer address arithmetic gives the orig (j*4 + deck) operand order */
+			DeckEnt *a = (DeckEnt *)(j * 4 + (int)deck->ent - 4);
+			DeckEnt *b = (DeckEnt *)(j * 4 + (int)deck->ent);
+			if (b->id < a->id && a->id != b->id) {
+				unsigned short t = a->id;
+				a->id = b->id;
+				b->id = t;
+			}
+		}
+	}
+	k = randU(seed, D_00102598);
+	for (x = 0; x < 20; x++) {
+		deck->ent[x].jan = k;
+		k = (k + 1) % 3;
+	}
+	for (i = 0; i < 20; i++)
+		consPrintf("Deck : Player=%d [%d] ID=%d Janken=%d\n", 0, i, deck->ent[i].id, deck->ent[i].jan);
+	{
+		OffName name = D_00102340;
+		memset(deck, 0, 0x80);
+		textCpy(deck, &name);
+	}
+}
+
 void cardlistGetEnemyDeck(EnemyDeck *deck, int id, int seed)
 {
 	CardEntE c;
