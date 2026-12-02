@@ -107,6 +107,7 @@ FOCUSLIST *addFocusList(void *frame, s8 type, void *obj, s16 tab, FOCUSAREA *are
     FOCUSLIST *f;
     FOCUSLIST *p;
     void *navi;
+    FOCUSLIST *h;
     f = MEM_malloc(0, 0x1C);
     if (f == NULL) {
         return NULL;
@@ -120,8 +121,8 @@ FOCUSLIST *addFocusList(void *frame, s8 type, void *obj, s16 tab, FOCUSAREA *are
         navi = lo_getFocusNavi(M2C_FIELD(obj, void **, 0x28));
     }
     f->x18 = navi;
-    /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
-    if (__builtin_expect(FFRAME(frame)->head == NULL, 0)) {
+    h = FFRAME(frame)->head;
+    if (h == NULL) {
         f->next = NULL;
         f->prev = NULL;
         FFRAME(frame)->head = f;

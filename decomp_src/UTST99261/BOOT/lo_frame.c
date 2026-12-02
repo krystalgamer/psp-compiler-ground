@@ -322,7 +322,7 @@ void initFrameSize(BOX *box, char *cols, char *rows) {
     }
 }
 
-void reinitFrameSize(BOX *box, int docols, int dorows) {
+void reinitFrameSize(BOX *box, char *colspec, char *rowspec) {
     char cols[256];
     char rows[256];
     char buf[16];
@@ -335,8 +335,7 @@ void reinitFrameSize(BOX *box, int docols, int dorows) {
 
     memset(cols, 0, 256);
     memset(rows, 0, 256);
-    /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
-    if (__builtin_expect(docols, 1)) {
+    if (colspec != NULL) {
         arr = FSETD(box)->cols;
         for (i = 0; arr[i] != -1; i++) {
             sprintf(buf, D_001391E0, arr[i]);
@@ -353,7 +352,7 @@ void reinitFrameSize(BOX *box, int docols, int dorows) {
         n = DetFrameSize(cols, w, arr, 16);
         FSETD(box)->ncols = n;
     }
-    if (dorows) {
+    if (rowspec != NULL) {
         arr = FSETD(box)->rows;
         for (i = 0; arr[i] != -1; i++) {
             sprintf(buf, D_001391E0, arr[i]);

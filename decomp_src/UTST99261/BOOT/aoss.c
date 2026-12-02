@@ -367,11 +367,11 @@ int AstsRestartRes(int state, unsigned char *pkt, int *cnt, unsigned char *ctx)
     unsigned char *body;
     int r;
 
-    /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
-    if (__builtin_expect(state != 2, 1)) {
-        (*cnt)++;
-        return state;
-    }
+    if (state == 2)
+        goto restart;
+    (*cnt)++;
+    return state;
+restart:
     r = CheckRecvSeqID(ctx + 0x10, pkt + 0x1C);
     body = pkt + 0x24;
     if (r < 0 || pkt[0x24] != 7 || AOSS_Ntohs(*(unsigned short *)(body + 2)) == 0) {

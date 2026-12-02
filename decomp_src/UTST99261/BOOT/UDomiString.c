@@ -989,16 +989,15 @@ int ChkContentType(char *p, int len) {
 
 void *ps_searchRequestFlagHistoryNode(void *n, int flag) {
     void *root = n;
-    void *p;
+    int p;
     void *q;
-
-    /* STAND-IN: p reused for the first flag load so p (B0 head) becomes its own global pseudo in v0 (keeps the a0 = v0 copy) */
-    if ((int)(p = (void *)M2C_FIELD(n, int *, 0x3C)) == flag)
+    /* STAND-IN: one int temp p holds the flag, then the B0 link (int-typed, so PRED_POINTER does not fire:
+       50% -> beql to the AC walk). The reuse keeps the a0 = v0 copy. */
+    if ((p = M2C_FIELD(n, int *, 0x3C)) == flag)
         return n;
-    p = M2C_FIELD(root, void **, 0xB0);
-    /* STAND-IN: original predicts the empty-B0 branch taken (beql to the AC walk) */
-    if (__builtin_expect(p != NULL, 0)) {
-        n = p;
+    p = M2C_FIELD(root, int *, 0xB0);
+    if (p != 0) {
+        n = (void *)p;
 l1:
         if (n != NULL) {
             if (M2C_FIELD(n, int *, 0x3C) == flag)
@@ -1928,28 +1927,20 @@ PsLocation *ps_GetLocation(int id) {
 void ps_FreeLocation(void) {
     PsLocation *p;
     PsLocation *prev;
-    PsLocation *q;
 
-    q = PS_LOCATION_HEAD;
-    /* STAND-IN: original predicts the empty-list branch taken */
-    if (__builtin_expect(q != NULL, 0)) {
-        p = q;
+    if (PS_LOCATION_HEAD != NULL) {
+        p = PS_LOCATION_HEAD;
         for (;;) {
-        test:
-            /* STAND-IN: original predicts the walk-to-tail branch taken, with the body out of line */
-            if (__builtin_expect(p->next != NULL, 1))
-                goto body;
-            prev = p->prev;
-            MEM_free(0, p->buf);
-            MEM_free(0, p);
-            if (prev == NULL)
-                break;
-            prev->next = NULL;
-            p = prev;
-            continue;
-        body:
-            p = p->next;
-            goto test;
+            if (p->next == NULL) {
+                prev = p->prev;
+                MEM_free(0, p->buf);
+                MEM_free(0, p);
+                if (prev == NULL)
+                    break;
+                prev->next = NULL;
+                p = prev;
+            } else
+                p = p->next;
         }
         PS_LOCATION_HEAD = NULL;
     }

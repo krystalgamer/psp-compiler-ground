@@ -560,10 +560,9 @@ int mes_eval_delete_var(struct EvCtx *ctx, EvSc *s, unsigned int id) {
             }
             break;
         case 2:
-            /* STAND-IN: the original block frequencies give ctx/id the right s-reg priorities */
-            if (__builtin_expect(mes_eval_object_get(ctx, obj, id) != 0x20, 1))
+            if (mes_eval_object_get(ctx, obj, id) != 0x20)
                 return mes_eval_object_delete(ctx, (void *)obj, id);
-            break;
+            continue;
         }
     }
     return mes_eval_object_delete(ctx, M2C_FIELD(ctx, void **, 0xC), id);

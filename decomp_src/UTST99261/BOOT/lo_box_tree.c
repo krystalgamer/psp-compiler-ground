@@ -129,16 +129,16 @@ void nodeTreeLoop(void *node, int mode) {
     box = (void *)Node_getBox(node);
     if (box == NULL)
         return;
-    /* STAND-IN: the original's block frequencies give last a higher allocation priority than box (s2 vs s3) */
-    if (__builtin_expect(mode != 1, 1)) {
-        last = node;
-        for (;;) {
-            next = Node_getLastChild(last);
-            if (next == NULL)
-                break;
-            last = next;
-        }
+    if (mode == 1)
+        goto start;
+    last = node;
+    for (;;) {
+        next = Node_getLastChild(last);
+        if (next == NULL)
+            break;
+        last = next;
     }
+start:
     n = M2C_FIELD(M2C_FIELD(box, void **, 0x20), void **, 0xB4);
     if (n == NULL)
         n = node;
