@@ -395,3 +395,4 @@ newlib/libc/stdlib/mprec                     1.9.2           ../../../../../newl
 newlib/libc/reent/readr                      1.9.2           ../../../../../newlib-1.12.0/newlib/libc/reent/readr.c
 newlib/libm/math/s_isinf                     1.9.2           ../../../../../newlib-1.12.0/newlib/libm/math/s_isinf.c
 newlib/libc/stdio/vfprintf/__sprint_2        1.9.2           ../../../../../newlib-1.12.0/newlib/libc/stdio/vfprintf.c
+Python/frozen                                1.9.2           Python/frozen.c

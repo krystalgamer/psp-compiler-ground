@@ -1,3 +1,4 @@
+/* data-align: 8 */  /* the object's .rodata.cst8 (0.0, 1.0, -1.0) comes before its strings (psp-as section first-use order) */
 #include "common.h"
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", _Py_c_quot);

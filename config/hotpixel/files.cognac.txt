@@ -87,14 +87,14 @@ rodata 0x306114 Objects/methodobject
 rodata 0x3063B0 Objects/moduleobject
 rodata 0x3064B4 Objects/structseq
 rodata 0x30661C Python/bltinmodule
-rodata 0x3070A0 Python/getcopyright
+rodata 0x3070A0 Python/frozen
 rodata 0x3070C8 Python/getplatform
 rodata 0x3070D0 Python/getversion
 rodata 0x3070EC Python/structmember
 rodata 0x307A90 Modules/getbuildinfo
 rodata 0x307ABC Parser/parser
 rodata 0x307ADC Parser/myreadline
-rodata 0x307B14 Objects/enumobject
+rodata 0x307B08 Objects/enumobject
 rodata 0x307B74 Objects/rangeobject
 rodata 0x307CEC Objects/setobject
 rodata 0x307E90 Python/getcompiler
@@ -201,3 +201,4 @@ rodata 0x36CF20 newlib/libc/stdlib/mallocr/_malloc_stats_r
 rodata 0x36CF74 newlib/libc/stdlib/mbrtowc
 rodata 0x36CF78 newlib/libc/stdlib/mprec
 rodata 0x36D0B0 newlib/libc/stdio/vfprintf/__sprint_2
+dataunit Python/frozen 1.9.2 Python/frozen.c
