@@ -33,7 +33,42 @@ void math::bspline::curve::setCtrl(vector_xyzw *ctrl, int n)
     _Num = n;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/math_bspline_curve_curve", _ZN4math7bspline5curve9localEvalERNS_11vector_xyzwEf);
+/* the segment index and local parameter (t, k live in memory: the original passes them by reference) */
+static inline void bs_segment(int n, float &t, unsigned int &k)
+{
+    if (t >= 1.0f) {
+        k = n - 4;
+        t = 1.0f;
+    } else {
+        float s = (float)(unsigned int)n - 3.0f;
+        float d = 1.0f / s;
+        if (t <= 0)
+            t = 0;
+        k = (int)(t * s);
+        t = (t - k * d) * s;
+    }
+}
+
+void math::bspline::curve::localEval(vector_xyzw &out, float t)
+{
+    if (_Num < 4)
+        return;
+    unsigned int k;
+    bs_segment(_Num, t, k);
+    float t2 = t * t;
+    float t3 = t2 * t;
+    float h = t3 * 0.5f;
+    float u = 1.0f - t;
+    float b[4];
+    b[0] = u * u * u * (1.0f / 6);
+    b[1] = h - t2 + 2.0f / 3;
+    b[2] = (t2 + t) * 0.5f - h + 1.0f / 6;
+    b[3] = h * (1.0f / 3);
+    const vector_xyzw *p = _Ctrl + k;
+    vector_xyzw r = p[0] * b[0] + p[1] * b[1] + p[2] * b[2] + p[3] * b[3];
+    out = r;
+    out.w = 1.0f;
+}
 
 common::t_array2d<math::vector_xyzw> *math::bspline::surface::net()
 {
