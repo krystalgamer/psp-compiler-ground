@@ -20,6 +20,7 @@ typedef struct {
     int count;                  /* 0xC */
     int unk10;
     int loop;                   /* 0x14 */
+    int unk18;
 } GUIANIM;
 
 void _GUI_Graphics_Push(GUIGRAPHICS *g);
@@ -49,6 +50,25 @@ extern int _zWindDrawTexClipOffY;
 
 typedef struct { u16 width; u16 height; int unk4; int anim; int unkC; int unk10; } GIMGHDR;
 void zWindDrawClipSet(int x, int y, int w, int h);
+typedef struct GIFFRM {
+    struct GIFFRM *next;
+    u16 left;
+    u16 top;
+    u16 width;
+    u16 height;
+    int unkC;
+    int interlace;
+    s8 tr;
+    s8 tg;
+    s8 tb;
+    int disposal;
+    u16 delay;
+    u8 pad1E[0xA];
+    s8 *buf;
+} GIFFRM;
+int IMG_gifGetImageData();
+s16 dizCg(int x, int y, u8 r, u8 g, u8 b);
+extern int _iZwindDizF;
 GUIGRAPHICS *GUI_Graphics_createGraphics(GUIWIDGET *w) {
     GUIGRAPHICS *g;
 
@@ -494,7 +514,236 @@ void GUI_Graphics_flush(signed char *arg0) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/gui_Graphic", GUI_Graphics_createAnimationGIF);
+GUIANIM *GUI_Graphics_createAnimationGIF(void *data, int size) {
+    GIMGHDR hdr;
+    int ctx;
+    int n;
+    int h;
+    u16 *bg;
+    int tr;
+    int tg;
+    int tb;
+    GUIPIXMAP *pm;
+    GUIANIM *a;
+    GUIFRAME *fr;
+    GUIFRAME *prev;
+    int i;
+    GIFFRM *gf;
+    int p;
+    int y;
+    u16 *dst;
+    s8 *pal;
+    int x;
+    int w;
+
+    if (data == NULL) {
+        puts("[X1]GUI_Graphics_createAnimationGIF");
+        return NULL;
+    }
+    if (size < 2) {
+        puts("[X2]GUI_Graphics_createAnimationGIF");
+        return NULL;
+    }
+    if (IMG_gifCreateContext(&ctx) != 1) {
+        puts("[X3]GUI_Graphics_createAnimationGIF");
+        return NULL;
+    }
+    if (IMG_gifInputData(ctx, data, size) != 1) {
+        puts("[X4]GUI_Graphics_createAnimationGIF");
+        IMG_gifDestroyContext(ctx);
+        return NULL;
+    }
+    if (IMG_gifReadHeader(ctx, &hdr) != 1) {
+        puts("[X5]GUI_Graphics_createAnimationGIF");
+        IMG_gifDestroyContext(ctx);
+        return NULL;
+    }
+    if (IMG_gifGetImageData(ctx, &hdr) != 1) {
+        puts("[X6]GUI_Graphics_createAnimationGIF");
+        IMG_gifDestroyContext(ctx);
+        return NULL;
+    }
+    a = ESP_guiMemAlloc(0x1C);
+    if (a == NULL) {
+        puts("[X7]GUI_Graphics_createAnimationGIF");
+        IMG_gifDestroyContext(ctx);
+        return NULL;
+    }
+    a->type = 5;
+    a->frames = NULL;
+    a->count = hdr.unk4;
+    a->unk10 = hdr.anim;
+    a->loop = 0;
+    a->unk18 = 0;
+    gf = (GIFFRM *)hdr.unk10;
+    fr = NULL;
+    prev = NULL;
+    w = hdr.width;
+    h = hdr.height;
+    bg = ESP_guiMemAlloc(w * h * 2);
+    if (bg == NULL) {
+        puts("[X8]GUI_Graphics_createAnimationGIF");
+        ESP_guiMemFree(a);
+        IMG_gifDestroyContext(ctx);
+        return NULL;
+    }
+    for (i = 0; i < w * h; i++) {
+        bg[i] = 0;
+    }
+    n = 0;
+    for (; gf != NULL; gf = gf->next) {
+        fr = ESP_guiMemAlloc(0x14);
+        if (fr == NULL) {
+            puts("[XXXXXX0]GUI_Graphics_createAnimationGIF");
+            fr = a->frames;
+            while (fr != NULL) {
+                prev = fr->next;
+                pm = fr->pixmap;
+                GuipixmapDelete(pm);
+                ESP_guiMemFree(fr);
+                fr = prev;
+            }
+            ESP_guiMemFree(bg);
+            ESP_guiMemFree(a);
+            IMG_gifDestroyContext(ctx);
+            return NULL;
+        }
+        if (n == 0) {
+            a->frames = fr;
+            a->cur = NULL;
+        }
+        if (prev != NULL) {
+            prev->next = fr;
+        }
+        fr->x = 0;
+        fr->y = 0;
+        fr->w = w;
+        fr->h = h;
+        fr->delay = gf->delay;
+        fr->pixmap = NULL;
+        fr->next = NULL;
+        pal = gf->buf;
+        pm = GuipixmapCreate();
+        if (pm == NULL) {
+            puts("[XXXXXX1]GUI_Graphics_createAnimationGIF");
+            fr = a->frames;
+            while (fr != NULL) {
+                prev = fr->next;
+                pm = fr->pixmap;
+                GuipixmapDelete(pm);
+                ESP_guiMemFree(fr);
+                fr = prev;
+            }
+            ESP_guiMemFree(bg);
+            ESP_guiMemFree(a);
+            IMG_gifDestroyContext(ctx);
+            return NULL;
+        }
+        pm->w = w;
+        pm->h = h;
+        pm->data = ESP_guiMemAlloc(pm->w * pm->h * 2);
+        if (pm->data == NULL) {
+            puts("[XXXXXX2]GUI_Graphics_createAnimationGIF");
+            GuipixmapDelete(pm);
+            fr = a->frames;
+            while (fr != NULL) {
+                prev = fr->next;
+                pm = fr->pixmap;
+                GuipixmapDelete(pm);
+                ESP_guiMemFree(fr);
+                fr = prev;
+            }
+            ESP_guiMemFree(bg);
+            ESP_guiMemFree(a);
+            IMG_gifDestroyContext(ctx);
+            return NULL;
+        }
+        for (i = 0; i < w * h; i++) {
+            ((u16 *)pm->data)[i] = bg[i];
+        }
+        dst = pm->data;
+        n++;
+        tr = gf->tr;
+        tg = gf->tg;
+        tb = gf->tb;
+        i = 0;
+        if (gf->interlace == 1) {
+            p = gf->left + gf->top * w;
+            for (y = 0; y < gf->height; y++) {
+                for (x = 0; x < gf->width; x++) {
+                    if (pal[i] != tr || pal[i + 1] != tg || pal[i + 2] != tb) {
+                        if (_iZwindDizF == 0) {
+                            dst[p] = dizCg(x, y, pal[i], pal[i + 1], pal[i + 2]) | 0x8000;
+                        } else {
+                            dst[p] = ((pal[i] & 0xFF) >> 3) | (((pal[i + 1] & 0xFF) >> 3) << 5) | (((pal[i + 2] & 0xFF) >> 3) << 10) | 0x8000;
+                        }
+                    }
+                    p++;
+                    i += 3;
+                }
+                p += w - gf->width;
+            }
+            pm->kind = 1;
+        } else {
+            for (y = 0; y < gf->height; y++) {
+                for (x = 0; x < gf->width; x++) {
+                    if (_iZwindDizF == 0) {
+                        dst[x + gf->left + (y + gf->top) * w] = dizCg(x, y, pal[i], pal[i + 1], pal[i + 2]) | 0x8000;
+                    } else {
+                        dst[x + gf->left + (y + gf->top) * w] = ((pal[i] & 0xFF) >> 3) | (((pal[i + 1] & 0xFF) >> 3) << 5) | (((pal[i + 2] & 0xFF) >> 3) << 10) | 0x8000;
+                    }
+                    i += 3;
+                }
+            }
+            pm->kind = 1;
+        }
+        switch (gf->disposal) {
+        case 0:
+        case 1:
+            for (i = 0; i < w * h; i++) {
+                bg[i] = dst[i];
+            }
+            break;
+        case 2:
+            for (i = 0; i < w * h; i++) {
+                bg[i] = dst[i];
+            }
+            p = gf->left;
+            if (gf->interlace == 1) {
+                p += gf->top * w;
+                i = 0;
+                for (y = 0; y < gf->height; y++) {
+                    for (x = 0; x < gf->width; x++) {
+                        if (pal[i] != tr || pal[i + 1] != tg || pal[i + 2] != tb) {
+                            bg[p] = 0;
+                        }
+                        p++;
+                        i += 3;
+                    }
+                    p += w - gf->width;
+                }
+            } else {
+                p += gf->top * w;
+                for (y = 0; y < gf->height; y++) {
+                    for (x = 0; x < gf->width; x++) {
+                        bg[p] = 0;
+                        p++;
+                    }
+                    p += w - gf->width;
+                }
+            }
+            break;
+        }
+        fr->pixmap = pm;
+        prev = fr;
+    }
+    if (fr != NULL) {
+        fr->next = NULL;
+    }
+    ESP_guiMemFree(bg);
+    IMG_gifDestroyContext(ctx);
+    return a;
+}
 
 void GUI_Graphics_startAnimationGIF(void) {
 }
