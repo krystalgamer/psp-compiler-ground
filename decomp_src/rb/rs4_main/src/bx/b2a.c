@@ -99,6 +99,7 @@ struct B2aHdr {
 	int nScene;
 	ObjLink *link;
 	int _14;
+	ObjLink &Link(int i) { return link[i]; }
 	SceneEnt *ent;
 	int nObject;
 };
@@ -509,9 +510,17 @@ void B2A::B2aFile::ReAssign()
 		parts[i].ReAssign();
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7ManagerC2EPNS_7B2aFileE); }
+B2A::Manager::Manager(B2aFile *f)
+{
+	file = f;
+	scene = new Scene[f->hdr->nScene];
+	int n = file->hdr->nScene;
+	for (int i = 0; i < n; i++)
+		scene[i].link = file->hdr->Link(i);
+	_5c = 0;
+	copUnitMat(&mtx);
+}
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7ManagerC1EPNS_7B2aFileE); }
 
 B2A::Manager::~Manager()
 {
