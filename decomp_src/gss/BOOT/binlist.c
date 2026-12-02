@@ -168,7 +168,63 @@ void binlist_init(void)
 
 INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/binlist", D_0002F0C4);
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/binlist", get_binlist);
+int sceIoDopen(const char *dirname);
+int sceIoDread(int fd, struct SceIoDirent *dir);
+int sceIoDclose(int fd);
+void *memset(void *s, int c, unsigned int n);
+unsigned int strlen(const char *s);
+int strncasecmp(const char *s1, const char *s2, unsigned int n);
+int memcmp(const void *s1, const void *s2, unsigned int n);
+char *strcpy(char *dst, const char *src);
+void *malloc(unsigned int size);
+int get_binlist(void)
+{
+	int ret;
+	int fd;
+	struct SceIoDirent dirent;
+	struct binlist_entry *binlist;
+
+	_info.binlist_v_cursor_pos = 0;
+	_info.binlist_top_entry = 0;
+	_info.binlist_entry_num = 0;
+
+	ret = sceIoDopen("ms0:/");
+	if (ret < 0)
+		return ret;
+	fd = ret;
+
+	for (;;) {
+		memset(&dirent, 0, sizeof(dirent));
+		ret = sceIoDread(fd, &dirent);
+		if (ret <= 0)
+			break;
+		if ((dirent.d_stat.st_mode & 0x1000) || strlen(dirent.d_name) < 5
+		    || strncasecmp(&dirent.d_name[strlen(dirent.d_name) - 4], ".dat", 4) != 0)
+			continue;
+		binlist = malloc(sizeof(*binlist));
+		if (binlist == NULL)
+			break;
+		memset(binlist, 0, sizeof(*binlist));
+		strcpy(binlist->name, dirent.d_name);
+		binlist->size = dirent.d_stat.st_size;
+		binlist->link.tqe_next = NULL;
+		binlist->link.tqe_prev = binlist_head.tqh_last;
+		*binlist_head.tqh_last = binlist;
+		binlist_head.tqh_last = &binlist->link.tqe_next;
+		if (strlen(_info.bin_filename) == strlen(binlist->name)
+		    && memcmp(_info.bin_filename, binlist->name, strlen(binlist->name)) == 0) {
+			_info.binlist_v_cursor_pos = _info.binlist_entry_num;
+			if (_info.binlist_entry_num >= 16)
+				_info.binlist_top_entry = _info.binlist_entry_num - 15;
+		}
+		_info.binlist_entry_num++;
+	}
+	if (fd >= 0)
+		sceIoDclose(fd);
+	if (ret < 0)
+		free_binlist();
+	return (ret < 0) ? ret : _info.binlist_entry_num;
+}
 
 void free(void *p);
 void free(void *p);
