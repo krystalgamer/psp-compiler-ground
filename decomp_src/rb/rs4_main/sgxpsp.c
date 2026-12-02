@@ -995,7 +995,59 @@ void sgxVoFree(int i)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", VoVolume);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", VoCtrlSas);
+typedef struct { char pad[0x3B8]; short pitch[32]; } PspWorkSP_;
+#define SASV_(id) ((char *)(gWork_1207F0[0x47C / 4] + (id) * 0x6C))
+#define SASSET_(id, off, val, bit) { char *v_ = SASV_(id); *(int *)(v_ + (off)) = (val); *(int *)(v_ + 4) |= (bit); }
+void VoCtrlSas(void *ev, int cmd, int arg, int c)
+{
+	char *e = ev;
+	int id = *(int *)(e + 0x1C);
+	switch (cmd) {
+	case 0: {
+		char *p = (char *)arg;
+		if (*(int *)(p + 0x18) == 2) {
+			SASSET_(id, 0x14, *(int *)(p + 0x24), 0x10);
+			SASSET_(id, 8, 1, 2);
+		} else {
+			SASSET_(id, 0xC, *(int *)(*(char **)(p + 0x48) + 8) + *(int *)(p + 0x2C), 4);
+			SASSET_(id, 0x10, *(int *)(p + 0x44), 8);
+			SASSET_(id, 0x30, 0, 0x800);
+			SASSET_(id, 0x34, 0, 0x1000);
+			SASSET_(id, 8, 0, 2);
+		}
+		e[5] = 1;
+		e[4] = (e[4] | 2) & ~0x10;
+		break;
+	}
+	case 1:
+		SASSET_(id, 8, 2, 2);
+		break;
+	case 2:
+		SASSET_(id, 8, 3, 2);
+		e[5] = 1;
+		e[4] &= ~2;
+		break;
+	case 3:
+		VoVolume(e, arg);
+		break;
+	case 4:
+		{
+			char *v = SASV_(id);
+			((PspWorkSP_ *)gWork_1207F0)->pitch[id] = arg;
+			*(int *)(v + 0x2C) = arg;
+			*(int *)(v + 4) |= 0x400;
+		}
+		break;
+	case 5:
+		SASSET_(id, 0x18, arg, 0x20);
+		e[5] = 1;
+		break;
+	case 6:
+		SASSET_(id, 0x30, arg, 0x800);
+		SASSET_(id, 0x34, c, 0x1000);
+		break;
+	}
+}
 
 typedef struct { char pad[0x3F8]; short pitch[16]; } PspWorkP_;
 void VoVolume(void *, int);
