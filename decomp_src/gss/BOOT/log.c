@@ -241,7 +241,21 @@ void log_pagedown(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/log", draw_log);
+void sceGuDebugPrint(int x, int y, unsigned int color, const char *str);
+void draw_log(void)
+{
+	int i;
+	int x;
+	int y;
+	int line;
+
+x = 49;
+	for (i = 0, y = 41; i < 16; i++) {
+		line = i;
+		sceGuDebugPrint(x, y, log_color[line], log_line[line]);
+		y += 10;
+	}
+}
 
 INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/log", draw_log_ms);
 
