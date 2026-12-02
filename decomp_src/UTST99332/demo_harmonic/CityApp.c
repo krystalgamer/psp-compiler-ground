@@ -54,6 +54,14 @@ extern const char main_dl_pf[] __asm__("_ZZN3psp11DisplayList6finishEbE19__PRETT
 /* CityApp.cpp includes DisplayList.h before Args.h: finish()'s strings precede getArgs's "." in its .rodata */
 #include "../demo_duck/demo/displaylist.hpp"
 #include "../demo_duck/demo/args.hpp"
+/* TestEnvSet.h's getEnv (inlined by envChange) and its asserts' strings in this object */
+#define TESTENVSET_H_STRINGS
+extern const char TES_H_ERROR[] __asm__("D_00159954");
+extern const char TES_H_ENUM_TEXT[] __asm__("D_00159A94");
+extern const char TES_H_VALID_TEXT[] __asm__("D_00159A0C");
+extern const char TES_H_FILE[] __asm__("D_00159A24");
+extern const char TES_H_SEP[] __asm__("D_00159884");
+extern const char TES_H_GETENV_FN[] __asm__("_ZZNK2sh10TestEnvSet6getEnvENS0_7EnvEnumEE19__PRETTY_FUNCTION__");
 #include "main.hpp"
 #include <sstream>
 
@@ -354,7 +362,36 @@ void CityApp::init_lights()
     envChange();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp9envChangeEv);
+extern "C" const char D_00159948[], D_00159954[], D_00159A3C[], D_00159A58[], D_00159A7C[], D_00159A8C[], D_00159AA4[],
+    D_00159884[];
+extern const char CityApp_envChange_fn[] __asm__("_ZZN7CityApp9envChangeEvE19__PRETTY_FUNCTION__");
+/* STAND-IN: operator+(const string &, const char *) whose suffix argument is substituted by the inliner (a const
+   parameter): its address is formed after the copy of the name, as in the original */
+static inline std::string ce_plus(const std::string &l, const char *const r)
+{
+    std::string s(l);
+    s.append(r);
+    return s;
+}
+static inline const sh::Env &ce_cur(const sh::TestEnvSet &s)
+{
+    return s.getEnv((sh::TestEnvSet::EnvEnum)s._current_light);
+}
+void CityApp::envChange()
+{
+    sh::VectorRGB &light = _graph._light;
+    light = ce_cur(_env).getSH();
+    common::handle<scene::Texture> tex = _graph.getMappedNode<scene::Texture>(D_00159A3C);
+    int invalid = !hvalid_r(tex);
+    if (invalid)
+        return;
+    SCENE_ASSERT(tex.valid(), D_00159954, D_00159A58, D_00159948, CityApp_envChange_fn, 285, D_00159884);
+    tex->invalidate();
+    std::string path = _sh_proj ? ce_plus(ce_cur(_env).getName(), D_00159A7C)
+                                : ce_plus(ce_cur(_env).getName(), D_00159AA4);
+    path += D_00159A8C;
+    tex->setPath(path);
+}
 
 void CityApp::camera_idle()
 {

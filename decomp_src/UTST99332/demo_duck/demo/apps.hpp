@@ -91,7 +91,9 @@ private:
     ControledObject _control;   /* 0x11EC */
     char _pad11f0[0x1230 - 0x11F0];
     float _f1230;               /* 0x1230 */
-    char _pad1234[0x1244 - 0x1234];
+    char _p1234;
+    bool _sh_proj;              /* 0x1235 (envChange: the sh projection envmap) */
+    char _pad1236[0x1244 - 0x1236];
     sh::TestEnvSet _env;        /* 0x1244 */
     char _pad1254[0x1258 - 0x1254];
     float _anim_time;           /* 0x1258 */
