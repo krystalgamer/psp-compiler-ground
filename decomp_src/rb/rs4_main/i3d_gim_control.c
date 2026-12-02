@@ -1,5 +1,9 @@
 /* cflags: -O2 -fno-strict-aliasing */
 #include "common.h"
+static __inline__ unsigned int sceAllegrexExt(unsigned int x, unsigned int pos, unsigned int size)
+{
+ return ((((x>>pos)<<(32 - size)))>>(32 - size));
+}
 
 int I3rLayer__IsExistAdjustStq(void *arg0);
 int I3rLayer__GetAdjustStq(void *arg0);
@@ -20,7 +24,55 @@ int pow2(int n)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_gim_control", I3dGimPictureActivate);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_gim_control", I3rRoot__MakePresetPacket);
+typedef struct { unsigned int pad; unsigned int num; struct I3rEnt2T *ent; int pc; } I3rList2T;
+typedef struct I3rEnt2T { void *obj; int p4; I3rList2T *list; int pc; } I3rEnt2T;
+int I3rMesh__IsExistSkinGroup(I3rEnt2T *);
+int I3rMesh__IsExistSolidGroup(I3rEnt2T *);
+I3rEnt2T *I3rMesh__GetSkinGroup(I3rEnt2T *);
+I3rEnt2T *I3rMesh__GetSolidGroup(I3rEnt2T *);
+void *I3rMaterialOperationGroup__MakePresetPacket_PSP(I3rEnt2T *, void *);
+int I3rRoot__MakePresetPacket(char *root)
+{
+	I3rEnt2T *top = (I3rEnt2T *)(root + 0x10);
+	int **w = I3rModel__GetWork_PSP(top);
+	void *pk = (void *)**(int **)w;
+	I3rList2T *l = &top->list[2];
+	I3rEnt2T *mesh, *mend;
+	unsigned int n = sceAllegrexExt(l->num, 0, 24);
+	if (n == 0) return 0;
+	mesh = l->ent;
+	mend = mesh + n;
+	do {
+		if (I3rMesh__IsExistSkinGroup(mesh)) {
+			I3rList2T *g = &I3rMesh__GetSkinGroup(mesh)->list[0];
+			I3rEnt2T *e = g->ent, *ee = e + sceAllegrexExt(g->num, 0, 24);
+			do {
+				I3rList2T *m = e->list;
+				I3rEnt2T *p = m->ent, *pe = p + sceAllegrexExt(m->num, 0, 24);
+				do {
+					pk = I3rMaterialOperationGroup__MakePresetPacket_PSP(p, pk);
+					p++;
+				} while (p != pe);
+				e++;
+			} while (e != ee);
+		}
+		if (I3rMesh__IsExistSolidGroup(mesh)) {
+			I3rList2T *g = &I3rMesh__GetSolidGroup(mesh)->list[1];
+			I3rEnt2T *e = g->ent, *ee = e + sceAllegrexExt(g->num, 0, 24);
+			do {
+				I3rList2T *m = e->list;
+				I3rEnt2T *p = m->ent, *pe = p + sceAllegrexExt(m->num, 0, 24);
+				do {
+					pk = I3rMaterialOperationGroup__MakePresetPacket_PSP(p, pk);
+					p++;
+				} while (p != pe);
+				e++;
+			} while (e != ee);
+		}
+		mesh++;
+	} while (mesh != mend);
+	return 0;
+}
 
 int **I3rModel__GetWork_PSP();
 int I3rRoot__ClearPresetPacket(char *r)
@@ -34,10 +86,6 @@ int I3rRoot__ClearPresetPacket(char *r)
 	return 0;
 }
 
-static __inline__ unsigned int sceAllegrexExt(unsigned int x, unsigned int pos, unsigned int size)
-{
- return ((((x>>pos)<<(32 - size)))>>(32 - size));
-}
 typedef struct { unsigned int pad; unsigned int num; struct I3rEntT *ent; } I3rListT;
 typedef struct I3rEntT { void *obj; int p4; I3rListT *list; int pc; } I3rEntT;
 typedef struct { const char *name; int p[3]; } I3rTexT;
