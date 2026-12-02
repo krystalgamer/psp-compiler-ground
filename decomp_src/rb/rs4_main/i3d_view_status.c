@@ -94,7 +94,25 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", SetAxisAlignScal
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", SetClipMatrices);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", SetOrthoClipMatrices);
+void I3dVecCopyA(float *, const float *);
+void SetAxisAlignScaleTransMatrices(const float *, const float *, const float *, const float *, void *);
+extern const float D_001094CC;
+void SetOrthoClipMatrices(const float *mn, const float *mx, const float *cmn, const float *cmx, const float *n0, const float *n1, void *m1, void *m2)
+{
+	float a[4] __attribute__((aligned(16)));
+	float b[4] __attribute__((aligned(16)));
+	if (m1) SetAxisAlignScaleTransMatrices(mn, mx, cmn, cmx, m1);
+	if (m2) {
+		float d;
+		I3dVecCopyA(a, n0);
+		I3dVecCopyA(b, n1);
+		d = (a[2] - b[2]) * D_001094CC;
+		a[2] -= d;
+		b[2] += d;
+		SetAxisAlignScaleTransMatrices(cmn, cmx, a, b, m2);
+	}
+}
+const float D_001094CC = 1.0f / 4096.0f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", I3dViewStatus__ObbClipTestA);
 
