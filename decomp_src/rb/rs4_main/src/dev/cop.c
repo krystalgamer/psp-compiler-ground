@@ -107,7 +107,53 @@ float copCosSin(float *cs, float ang)
 
 const float D_000F9C08 = 0.63661975f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/cop", copAtan);
+/* STAND-IN (helper name unknown): the orig abs.s never fills a delay slot, so it is an inline asm, not __builtin_fabsf */
+static __inline__ float absf(float x)
+{
+	float r;
+	__asm__("abs.s %0,%1" : "=f"(r) : "f"(x));
+	return r;
+}
+extern const float D_000F9C0C, D_000F9C10, D_000F9C14;
+extern float D_00110F10[];
+int sceFpuIsZero(float);
+float copAtan(float y, float x)
+{
+	union { float f; int i; } uy, ux;
+	float t, t2, r;
+	unsigned int i;
+	int sy, sx;
+
+	uy.f = y;
+	ux.f = x;
+	__asm__ volatile ("mfc1 %0, %1" : "=r"(sy) : "f"(y));
+	__asm__ volatile ("mfc1 %0, %1" : "=r"(sx) : "f"(x));
+	if (sceFpuIsZero(y)) {
+		float z = 0.0f;
+		if (sx < 0)
+			z = D_000F9C0C;
+		return z;
+	}
+	{
+	float ay = absf(y), ax = absf(x);
+	t = (ay - ax) / (ay + ax);
+	}
+	t2 = t * t;
+	r = D_000F9C10;
+	for (i = 0; i < 7; i++) {
+		r += t * D_00110F10[i];
+		t *= t2;
+	}
+	r += t * D_00110F10[i];
+	if (sx < 0)
+		r -= D_000F9C14;
+	if ((sy ^ sx) < 0)
+		r = -r;
+	return r;
+}
+const float D_000F9C0C = -3.1415927f;
+const float D_000F9C10 = 0.78539819f;
+const float D_000F9C14 = 3.1415927f;
 
 float copAtan(float y, float x);
 extern const float D_000F9C18;
