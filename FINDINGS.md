@@ -648,6 +648,18 @@ Every archive says `3.3.3+allegrex-2.2.2-psp-1.6.1.internal` (`.comment`, and
   - newlib: 1.5.1's `dtoa` was built with constant merging, 1.6.1's
     without (library build flag); `memmove` is a different source
     (0x3E0 vs 0x2E8 bytes).
+- **Yarudora's htmlviewer (1.5.1) vs XI Coliseum's (1.7.1), one source.**
+  Yarudora Portable's htmlviewer.prx is an earlier 1.5.1 build of the
+  htmlviewer program; about 130 of its 141 application functions match
+  the 1.7.1 build's C unchanged.  The ones that differ are explained by
+  1.5.1 having no integer conditional moves: the same C gives Yarudora's
+  bytes under 1.5.1 and XI Coliseum's under 1.6.1/1.7.1 (and under
+  1.3.1-orig or 1.5.1 with `-mext`):
+  - `ret = f(); if (ret != 0) return ret; return 0;` (net's init/term
+    functions): 1.6.1+ folds it to `return ret`, 1.5.1 keeps the branch;
+  - `if (status == 0) fadeoutflag = 1;` (`play_atrac3plus`): 1.6.1+
+    stores an `sltiu` flag, 1.5.1 branches and keeps the flag on the stack
+    (frame 0x8090 vs 0x8080).
 - **Open lead (1.5.1): an argument passed in `$f16` and at `0($sp)`.**  In
   Puzzle Bobble's `DrawCharcter2`/`DrawCharcterFlip` one float goes both in
   `$f16` and on the stack; the original converts straight into `$f16` and
