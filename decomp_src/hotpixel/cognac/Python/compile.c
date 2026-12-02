@@ -4,35 +4,6 @@
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing -Wall */
-/* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
-   com_node: asm (it inlines com_addop_name only through another inlined callee). Mixed-scheme helpers: zsrc/Python/compile.asm, .redirect (D_002F5340). */
-/* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
-   the C functions through the asm label, else cc1 would emit them again */
-extern char D_002F5340__s[] __asm__("D_002F5340");
-extern char D_002F53F0__s[] __asm__("D_002F53F0");
-extern char D_002F5400__s[] __asm__("D_002F5400");
-extern char D_002F5424__s[] __asm__("D_002F5424");
-extern char D_002F5448__s[] __asm__("D_002F5448");
-extern char D_002F5470__s[] __asm__("D_002F5470");
-extern char D_002F5490__s[] __asm__("D_002F5490");
-extern char D_002F54B0__s[] __asm__("D_002F54B0");
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -3730,7 +3701,8 @@ validate_and_copy_tuple(PyObject *tup)
                 else if (!(_PyExt_GetObjType((PyObject *)((item))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((item))), (&PyString_Type)))) {
                         PyErr_Format(
                                 PyExc_TypeError,
-                                "name tuples must contain only strings, not '%.500s'",
+                                "name tuples must contain only "
+                                "strings, not '%.500s'",
                                 _PyExt_GetObjType((PyObject *)(item))->tp_name);
                         if ( --(newtuple)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(newtuple))))->tp_dealloc)((PyObject *)((PyObject *)(newtuple))));
                         return ((void *)0);
@@ -4521,7 +4493,7 @@ block_push(struct compiling *c, int type)
 {
         if (c->c_nblocks >= 20) {
                 com_error(c, PyExc_SystemError,
-                          ((char *)D_002F5400__s));
+                          "too many statically nested blocks");
         }
         else {
                 c->c_block[c->c_nblocks++] = type;
@@ -4534,7 +4506,7 @@ block_pop(struct compiling *c, int type)
         if (c->c_nblocks > 0)
                 c->c_nblocks--;
         if (c->c_block[c->c_nblocks] != type && c->c_errors == 0) {
-                com_error(c, PyExc_SystemError, ((char *)D_002F53F0__s));
+                com_error(c, PyExc_SystemError, "bad block pop");
         }
 }
 
@@ -4547,7 +4519,6 @@ static void com_push(struct compiling *, int);
 static void com_pop(struct compiling *, int);
 static void com_done(struct compiling *);
 static void com_node(struct compiling *, node *);
-
 static void com_factor(struct compiling *, node *);
 static void com_addbyte(struct compiling *, int);
 static void com_addint(struct compiling *, int);
@@ -6264,7 +6235,7 @@ com_arith_expr(struct compiling *c, node *n)
                         break;
                 default:
                         com_error(c, PyExc_SystemError,
-                                  ((char *)D_002F5424__s));
+                                  "com_arith_expr: operator not + or -");
                         op = 255;
                 }
                 com_addbyte(c, op);
@@ -6290,7 +6261,7 @@ com_shift_expr(struct compiling *c, node *n)
                         break;
                 default:
                         com_error(c, PyExc_SystemError,
-                                  ((char *)D_002F5448__s));
+                                  "com_shift_expr: operator not << or >>");
                         op = 255;
                 }
                 com_addbyte(c, op);
@@ -6312,7 +6283,7 @@ com_and_expr(struct compiling *c, node *n)
                 }
                 else {
                         com_error(c, PyExc_SystemError,
-                                  ((char *)D_002F5470__s));
+                                  "com_and_expr: operator not &");
                         op = 255;
                 }
                 com_addbyte(c, op);
@@ -6334,7 +6305,7 @@ com_xor_expr(struct compiling *c, node *n)
                 }
                 else {
                         com_error(c, PyExc_SystemError,
-                                  ((char *)D_002F5490__s));
+                                  "com_xor_expr: operator not ^");
                         op = 255;
                 }
                 com_addbyte(c, op);
@@ -6356,7 +6327,7 @@ com_expr(struct compiling *c, node *n)
                 }
                 else {
                         com_error(c, PyExc_SystemError,
-                                  ((char *)D_002F54B0__s));
+                                  "com_expr: expr operator not |");
                         op = 255;
                 }
                 com_addbyte(c, op);
@@ -6495,7 +6466,8 @@ com_make_closure(struct compiling *c, PyCodeObject *co)
                 else
                         arg = com_lookup_arg(c->c_freevars, name);
                 if (arg == -1) {
-                        fprintf(((__getreent())->_stderr), "lookup %s in %s %d %d\nfreevars of %s: %s\n",
+                        fprintf(((__getreent())->_stderr), "lookup %s in %s %d %d\n"
+                                "freevars of %s: %s\n",
                                 (((PyStringObject *)(PyObject_Repr(name)))->ob_sval),
                                 c->c_name,
                                 reftype, arg,
@@ -6969,7 +6941,7 @@ com_return_stmt(struct compiling *c, node *n)
         if (c->c_flags & 0x0020) {
                 if (((n)->n_nchildren) > 1) {
                         com_error(c, PyExc_SyntaxError,
-                                  ((char *)D_002F5340__s));
+                                  "'return' with argument inside generator");
                 }
         }
         if (((n)->n_nchildren) < 2) {
@@ -6994,7 +6966,8 @@ com_yield_stmt(struct compiling *c, node *n)
         for (i = 0; i < c->c_nblocks; ++i) {
                 if (c->c_block[i] == 122) {
                         com_error(c, PyExc_SyntaxError,
-                                  "'yield' not allowed in a 'try' block with a 'finally' clause");
+                                  "'yield' not allowed in a 'try' block "
+                                  "with a 'finally' clause");
                         return;
                 }
         }
@@ -7057,7 +7030,8 @@ com_import_stmt(struct compiling *c, node *n)
                         if ((((&(nn)->n_child[((nn)->n_nchildren) - 1]))->n_type) == 12 &&
                             (((&(n)->n_child[3]))->n_type) != 7) {
                                 com_error(c, PyExc_SyntaxError,
-                                    "trailing comma not allowed without surrounding parentheses");
+                                    "trailing comma not allowed "
+                                    "without surrounding parentheses");
                                 return;
                         }
                         ((void)0);
@@ -7280,7 +7254,8 @@ com_if_stmt(struct compiling *c, node *n)
                                         int savelineno = c->c_lineno;
                                         c->c_lineno = p->n_lineno;
                                         com_error(c, PyExc_SyntaxError,
-                                                ((char *)D_002F5340__s));
+                                                "'return' with argument "
+                                                "inside generator");
                                         c->c_lineno = savelineno;
                                 }
                         }
@@ -7841,24 +7816,161 @@ com_classdef(struct compiling *c, node *n)
                 if ( --(co)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(co))))->tp_dealloc)((PyObject *)((PyObject *)(co))));
         }
 }
-RO_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_node);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5340);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5368);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5384);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F53C4);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F53E0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F53F0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5400);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5424);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5448);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5470);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5490);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F54B0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F54D0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F54F0);
+
+static void
+com_node(struct compiling *c, node *n)
+{
+ loop:
+        if (c->c_errors)
+                return;
+        switch (((n)->n_type)) {
 
 
+
+        case 261:
+                com_funcdef(c, n);
+                break;
+        case 323:
+                com_classdef(c, n);
+                break;
+
+
+
+        case 266:
+        case 268:
+        case 274:
+                n = (&(n)->n_child[0]);
+                goto loop;
+
+        case 267:
+
+                com_set_lineno(c, n->n_lineno);
+                {
+                        int i;
+                        for (i = 0; i < ((n)->n_nchildren)-1; i += 2)
+                                com_node(c, (&(n)->n_child[i]));
+                }
+                break;
+
+        case 291:
+                com_set_lineno(c, n->n_lineno);
+                n = (&(n)->n_child[0]);
+                goto loop;
+
+
+
+        case 269:
+                com_expr_stmt(c, n);
+                break;
+        case 271:
+                com_print_stmt(c, n);
+                break;
+        case 272:
+                com_assign(c, (&(n)->n_child[1]), 0, ((void *)0));
+                break;
+        case 273:
+                break;
+        case 275:
+                if (c->c_loops == 0) {
+                        com_error(c, PyExc_SyntaxError,
+                                  "'break' outside loop");
+                }
+                com_addbyte(c, 80);
+                break;
+        case 276:
+                com_continue_stmt(c, n);
+                break;
+        case 277:
+                com_return_stmt(c, n);
+                break;
+        case 278:
+                com_yield_stmt(c, n);
+                break;
+        case 279:
+                com_raise_stmt(c, n);
+                break;
+        case 280:
+                com_import_stmt(c, n);
+                break;
+        case 288:
+                break;
+        case 289:
+                com_exec_stmt(c, n);
+                break;
+        case 290:
+                com_assert_stmt(c, n);
+                break;
+        case 292:
+                com_if_stmt(c, n);
+                break;
+        case 293:
+                com_while_stmt(c, n);
+                break;
+        case 294:
+                com_for_stmt(c, n);
+                break;
+        case 295:
+                com_try_stmt(c, n);
+                break;
+        case 297:
+                com_suite(c, n);
+                break;
+
+
+
+        case 320:
+        case 332:
+        case 321:
+                com_list(c, n, 0);
+                break;
+        case 298:
+                com_test(c, n);
+                break;
+        case 299:
+                com_and_test(c, n);
+                break;
+        case 300:
+                com_not_test(c, n);
+                break;
+        case 301:
+                com_comparison(c, n);
+                break;
+        case 319:
+                com_list(c, n, 0);
+                break;
+        case 303:
+                com_expr(c, n);
+                break;
+        case 304:
+                com_xor_expr(c, n);
+                break;
+        case 305:
+                com_and_expr(c, n);
+                break;
+        case 306:
+                com_shift_expr(c, n);
+                break;
+        case 307:
+                com_arith_expr(c, n);
+                break;
+        case 308:
+                com_term(c, n);
+                break;
+        case 309:
+                com_factor(c, n);
+                break;
+        case 310:
+                com_power(c, n);
+                break;
+        case 311:
+                com_atom(c, n);
+                break;
+
+        default:
+                com_error(c, PyExc_SystemError,
+                          "com_node: unexpected node type");
+        }
+}
 
 static void com_fplist(struct compiling *, node *);
 
@@ -8337,7 +8449,8 @@ get_ref_type(struct compiling *c, char *name)
                 }
         }
         PyOS_snprintf(buf, sizeof(buf),
-                "unknown scope for %.100s in %.100s(%s) in %s\nsymbols: %s\nlocals: %s\nglobals: %s\n",
+                "unknown scope for %.100s in %.100s(%s) "
+                "in %s\nsymbols: %s\nlocals: %s\nglobals: %s\n",
                 name, c->c_name,
                 (((PyStringObject *)(PyObject_Repr(c->c_symtable->st_cur->ste_id)))->ob_sval),
                 c->c_filename,
@@ -8624,7 +8737,7 @@ symtable_check_unoptimized(struct compiling *c,
                                       "contains a nested function with free variables");
                 else {
                         PyOS_snprintf(buf, sizeof(buf),
-                                      "function '%.100s' uses import * and bare exec, which are illegal because it %s",
+                                      "function '%.100s' uses import * and bare exec, which are illegal " "because it %s",
                                       (((PyStringObject *)(ste->ste_name))->ob_sval),
                                       "contains a nested function with free variables");
                 }
@@ -8641,7 +8754,7 @@ symtable_check_unoptimized(struct compiling *c,
                                       "is a nested function");
                 else {
                         PyOS_snprintf(buf, sizeof(buf),
-                                      "function '%.100s' uses import * and bare exec, which are illegal because it %s",
+                                      "function '%.100s' uses import * and bare exec, which are illegal " "because it %s",
                                       (((PyStringObject *)(ste->ste_name))->ob_sval),
                                       "is a nested function");
                 }
@@ -9755,12 +9868,6 @@ symtable_assign(struct symtable *st, node *n, int def_flag)
         }
 }
 
-void Python_compile__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_compile__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22 %23 %24 %25" : : "i"(com_add), "i"(com_addopname), "i"(com_arith_expr), "i"(com_assign), "i"(com_atom), "i"(com_backpatch), "i"(com_call_function), "i"(com_classdef), "i"(com_comparison), "i"(com_continue_stmt), "i"(com_error), "i"(com_expr_stmt), "i"(com_factor), "i"(com_funcdef), "i"(com_if_stmt), "i"(com_import_stmt), "i"(com_list), "i"(com_not_test), "i"(com_print_stmt), "i"(com_set_lineno), "i"(com_shift_expr), "i"(com_subscriptlist), "i"(com_term), "i"(com_test), "i"(com_try_except), "i"(com_xor_expr));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -9810,6 +9917,7 @@ static void hotpixel_asm_names(void)
             ".globl com_list_if\n"
             ".globl com_list_iter\n"
             ".globl com_make_closure\n"
+            ".globl com_node\n"
             ".globl com_not_test\n"
             ".globl com_print_stmt\n"
             ".globl com_set_lineno\n"
@@ -9879,105 +9987,120 @@ static void hotpixel_asm_names(void)
             ".globl D_002F4D08\nD_002F4D08 = $LC22\n"
             ".globl D_002F4D48\nD_002F4D48 = $LC20\n"
             ".globl D_002F4D5C\nD_002F4D5C = $LC21\n"
-            ".globl D_002F4D7C\nD_002F4D7C = $LC38\n"
-            ".globl D_002F4D98\nD_002F4D98 = $LC48\n"
-            ".globl D_002F4DC0\nD_002F4DC0 = $LC47\n"
-            ".globl D_002F4EB8\nD_002F4EB8 = $LC53\n"
-            ".globl D_002F4EE4\nD_002F4EE4 = $LC54\n"
-            ".globl D_002F4EF8\nD_002F4EF8 = $LC37\n"
-            ".globl D_002F4F18\nD_002F4F18 = $LC55\n"
-            ".globl D_002F4F20\nD_002F4F20 = $LC57\n"
-            ".globl D_002F4F58\nD_002F4F58 = $LC56\n"
-            ".globl D_002F4F84\nD_002F4F84 = $LC58\n"
-            ".globl D_002F4FA0\nD_002F4FA0 = $LC61\n"
-            ".globl D_002F4FB8\nD_002F4FB8 = $LC59\n"
-            ".globl D_002F4FD4\nD_002F4FD4 = $LC60\n"
+            ".globl D_002F4D7C\nD_002F4D7C = $LC40\n"
+            ".globl D_002F4D98\nD_002F4D98 = $LC50\n"
+            ".globl D_002F4DC0\nD_002F4DC0 = $LC49\n"
+            ".globl D_002F4EB8\nD_002F4EB8 = $LC60\n"
+            ".globl D_002F4EE4\nD_002F4EE4 = $LC61\n"
+            ".globl D_002F4EF8\nD_002F4EF8 = $LC38\n"
+            ".globl D_002F4F18\nD_002F4F18 = $LC62\n"
+            ".globl D_002F4F20\nD_002F4F20 = $LC64\n"
+            ".globl D_002F4F58\nD_002F4F58 = $LC63\n"
+            ".globl D_002F4F84\nD_002F4F84 = $LC65\n"
+            ".globl D_002F4FA0\nD_002F4FA0 = $LC68\n"
+            ".globl D_002F4FB8\nD_002F4FB8 = $LC66\n"
+            ".globl D_002F4FD4\nD_002F4FD4 = $LC67\n"
             ".globl D_002F4FF4\nD_002F4FF4 = $LC19\n"
             ".globl D_002F4FFC\nD_002F4FFC = $LC25\n"
             ".globl D_002F5010\nD_002F5010 = $LC26\n"
-            ".globl D_002F5020\nD_002F5020 = $LC63\n"
-            ".globl D_002F5068\nD_002F5068 = $LC62\n"
-            ".globl D_002F507C\nD_002F507C = $LC67\n"
-            ".globl D_002F5094\nD_002F5094 = $LC66\n"
-            ".globl D_002F50B8\nD_002F50B8 = $LC65\n"
-            ".globl D_002F50F8\nD_002F50F8 = $LC64\n"
-            ".globl D_002F510C\nD_002F510C = $LC68\n"
-            ".globl D_002F5124\nD_002F5124 = $LC69\n"
-            ".globl D_002F52F8\nD_002F52F8 = $LC79\n"
+            ".globl D_002F5020\nD_002F5020 = $LC70\n"
+            ".globl D_002F5068\nD_002F5068 = $LC69\n"
+            ".globl D_002F507C\nD_002F507C = $LC74\n"
+            ".globl D_002F5094\nD_002F5094 = $LC73\n"
+            ".globl D_002F50B8\nD_002F50B8 = $LC72\n"
+            ".globl D_002F50F8\nD_002F50F8 = $LC71\n"
+            ".globl D_002F510C\nD_002F510C = $LC75\n"
+            ".globl D_002F5124\nD_002F5124 = $LC76\n"
+            ".globl D_002F52F8\nD_002F52F8 = $LC87\n"
+            ".globl D_002F5328\nD_002F5328 = $LC88\n"
+            ".globl D_002F5340\nD_002F5340 = $LC83\n"
+            ".globl D_002F5368\nD_002F5368 = $LC89\n"
+            ".globl D_002F5384\nD_002F5384 = $LC91\n"
+            ".globl D_002F53C4\nD_002F53C4 = $LC90\n"
+            ".globl D_002F53E0\nD_002F53E0 = $LC92\n"
+            ".globl D_002F53F0\nD_002F53F0 = $LC39\n"
+            ".globl D_002F5400\nD_002F5400 = $LC36\n"
+            ".globl D_002F5424\nD_002F5424 = $LC54\n"
+            ".globl D_002F5448\nD_002F5448 = $LC55\n"
+            ".globl D_002F5470\nD_002F5470 = $LC56\n"
+            ".globl D_002F5490\nD_002F5490 = $LC57\n"
+            ".globl D_002F54B0\nD_002F54B0 = $LC58\n"
+            ".globl D_002F54D0\nD_002F54D0 = $LC93\n"
             ".globl D_002F5610\nD_002F5610 = $LC35\n"
-            ".globl D_002F5618\nD_002F5618 = $LC87\n"
-            ".globl D_002F562C\nD_002F562C = $LC88\n"
-            ".globl D_002F5680\nD_002F5680 = $LC89\n"
-            ".globl D_002F5688\nD_002F5688 = $LC90\n"
-            ".globl D_002F5698\nD_002F5698 = $LC96\n"
-            ".globl D_002F56D4\nD_002F56D4 = $LC97\n"
-            ".globl D_002F5704\nD_002F5704 = $LC74\n"
-            ".globl D_002F5824\nD_002F5824 = $LC80\n"
-            ".globl D_002F5828\nD_002F5828 = $LC98\n"
-            ".globl D_002F5850\nD_002F5850 = $LC100\n"
-            ".globl D_002F5884\nD_002F5884 = $LC99\n"
-            ".globl D_002F58BC\nD_002F58BC = $LC40\n"
-            ".globl D_002F58C4\nD_002F58C4 = $LC39\n"
-            ".globl D_002F58D0\nD_002F58D0 = $LC36\n"
-            ".globl D_002F58E4\nD_002F58E4 = $LC101\n"
-            ".globl D_002F58F0\nD_002F58F0 = $LC103\n"
-            ".globl D_002F5918\nD_002F5918 = $LC102\n"
-            ".globl D_002F5958\nD_002F5958 = $LC75\n"
-            ".globl D_002F5964\nD_002F5964 = $LC104\n"
+            ".globl D_002F5618\nD_002F5618 = $LC101\n"
+            ".globl D_002F562C\nD_002F562C = $LC102\n"
+            ".globl D_002F5680\nD_002F5680 = $LC103\n"
+            ".globl D_002F5688\nD_002F5688 = $LC104\n"
+            ".globl D_002F5698\nD_002F5698 = $LC110\n"
+            ".globl D_002F56D4\nD_002F56D4 = $LC111\n"
+            ".globl D_002F5704\nD_002F5704 = $LC81\n"
+            ".globl D_002F5824\nD_002F5824 = $LC94\n"
+            ".globl D_002F5828\nD_002F5828 = $LC112\n"
+            ".globl D_002F5850\nD_002F5850 = $LC114\n"
+            ".globl D_002F5884\nD_002F5884 = $LC113\n"
+            ".globl D_002F58BC\nD_002F58BC = $LC42\n"
+            ".globl D_002F58C4\nD_002F58C4 = $LC41\n"
+            ".globl D_002F58D0\nD_002F58D0 = $LC37\n"
+            ".globl D_002F58E4\nD_002F58E4 = $LC115\n"
+            ".globl D_002F58F0\nD_002F58F0 = $LC117\n"
+            ".globl D_002F5918\nD_002F5918 = $LC116\n"
+            ".globl D_002F5958\nD_002F5958 = $LC82\n"
+            ".globl D_002F5964\nD_002F5964 = $LC118\n"
             ".globl D_002F5980\nD_002F5980 = $LC15\n"
             ".globl D_002F599C\nD_002F599C = $LC17\n"
             ".globl D_002F59C0\nD_002F59C0 = $LC16\n"
-            ".globl D_002F59E4\nD_002F59E4 = $LC105\n"
-            ".globl D_002F59E8\nD_002F59E8 = $LC106\n"
+            ".globl D_002F59E4\nD_002F59E4 = $LC119\n"
+            ".globl D_002F59E8\nD_002F59E8 = $LC120\n"
             ".globl D_002F5C2C\nD_002F5C2C = $LC23\n"
             ".globl D_002F5C34\nD_002F5C34 = $LC24\n"
             ".globl D_002F5C38\nD_002F5C38 = $LC28\n"
             ".globl D_002F5C3C\nD_002F5C3C = $LC29\n"
             ".globl D_002F5C54\nD_002F5C54 = $LC27\n"
-            ".globl D_002F5CA8\nD_002F5CA8 = $LC41\n"
-            ".globl D_002F5D34\nD_002F5D34 = $LC46\n"
-            ".globl D_002F5D4C\nD_002F5D4C = $LC49\n"
-            ".globl D_002F5D74\nD_002F5D74 = $LC52\n"
-            ".globl D_002F5D9C\nD_002F5D9C = $LC73\n"
-            ".globl D_002F5DA0\nD_002F5DA0 = $LC72\n"
-            ".globl D_002F5DDC\nD_002F5DDC = $LC71\n"
-            ".globl D_002F5DE0\nD_002F5DE0 = $LC76\n"
-            ".globl D_002F5E00\nD_002F5E00 = $LC77\n"
-            ".globl D_002F5E20\nD_002F5E20 = $LC78\n"
-            ".globl D_002F5E54\nD_002F5E54 = $LC81\n"
-            ".globl D_002F5E5C\nD_002F5E5C = $LC82\n"
-            ".globl D_002F5E68\nD_002F5E68 = $LC83\n"
-            ".globl D_002F5E74\nD_002F5E74 = $LC84\n"
-            ".globl D_002F5E80\nD_002F5E80 = $LC86\n"
-            ".globl D_002F5EA4\nD_002F5EA4 = $LC85\n"
-            ".globl D_002F5FD4\nD_002F5FD4 = $LC94\n"
-            ".globl D_002F6024\nD_002F6024 = $LC92\n"
-            ".globl D_002F6054\nD_002F6054 = $LC93\n"
-            ".globl D_002F6090\nD_002F6090 = $LC91\n"
-            ".globl D_002F60CC\nD_002F60CC = $LC95\n"
+            ".globl D_002F5CA8\nD_002F5CA8 = $LC43\n"
+            ".globl D_002F5D34\nD_002F5D34 = $LC48\n"
+            ".globl D_002F5D4C\nD_002F5D4C = $LC51\n"
+            ".globl D_002F5D74\nD_002F5D74 = $LC59\n"
+            ".globl D_002F5D9C\nD_002F5D9C = $LC80\n"
+            ".globl D_002F5DA0\nD_002F5DA0 = $LC79\n"
+            ".globl D_002F5DDC\nD_002F5DDC = $LC78\n"
+            ".globl D_002F5DE0\nD_002F5DE0 = $LC84\n"
+            ".globl D_002F5E00\nD_002F5E00 = $LC85\n"
+            ".globl D_002F5E20\nD_002F5E20 = $LC86\n"
+            ".globl D_002F5E54\nD_002F5E54 = $LC95\n"
+            ".globl D_002F5E5C\nD_002F5E5C = $LC96\n"
+            ".globl D_002F5E68\nD_002F5E68 = $LC97\n"
+            ".globl D_002F5E74\nD_002F5E74 = $LC98\n"
+            ".globl D_002F5E80\nD_002F5E80 = $LC100\n"
+            ".globl D_002F5EA4\nD_002F5EA4 = $LC99\n"
+            ".globl D_002F5FD4\nD_002F5FD4 = $LC108\n"
+            ".globl D_002F6024\nD_002F6024 = $LC106\n"
+            ".globl D_002F6054\nD_002F6054 = $LC107\n"
+            ".globl D_002F6090\nD_002F6090 = $LC105\n"
+            ".globl D_002F60CC\nD_002F60CC = $LC109\n"
             ".globl D_002F60E4\nD_002F60E4 = $LC14\n"
-            ".globl D_002F6190\nD_002F6190 = $LC109\n"
+            ".globl D_002F6190\nD_002F6190 = $LC123\n"
             ".globl D_002F61AC\nD_002F61AC = $LC31\n"
             ".globl D_002F61B8\nD_002F61B8 = $LC33\n"
             ".globl D_002F61C4\nD_002F61C4 = $LC34\n"
             ".globl D_002F61D0\nD_002F61D0 = $LC32\n"
             ".globl D_002F61D8\nD_002F61D8 = $LC30\n"
-            ".globl D_002F61F4\nD_002F61F4 = $LC43\n"
-            ".globl D_002F6218\nD_002F6218 = $LC44\n"
-            ".globl D_002F6238\nD_002F6238 = $LC45\n"
-            ".globl D_002F6254\nD_002F6254 = $LC42\n"
-            ".globl D_002F6278\nD_002F6278 = $LC50\n"
-            ".globl D_002F627C\nD_002F627C = $LC51\n"
-            ".globl D_002F6300\nD_002F6300 = $LC70\n"
-            ".globl D_002F4DC4\nD_002F4DC4 = $LC47 + 4\n"
-            ".globl D_002F513C\nD_002F513C = $LC69 + 24\n"
-            ".globl D_002F51C8\nD_002F51C8 = $LC69 + 164\n"
-            ".globl D_002F5714\nD_002F5714 = $LC74 + 16\n"
-            ".globl D_002F5A1C\nD_002F5A1C = $LC106 + 52\n"
+            ".globl D_002F61F4\nD_002F61F4 = $LC45\n"
+            ".globl D_002F6218\nD_002F6218 = $LC46\n"
+            ".globl D_002F6238\nD_002F6238 = $LC47\n"
+            ".globl D_002F6254\nD_002F6254 = $LC44\n"
+            ".globl D_002F6278\nD_002F6278 = $LC52\n"
+            ".globl D_002F627C\nD_002F627C = $LC53\n"
+            ".globl D_002F6300\nD_002F6300 = $LC77\n"
+            ".globl D_002F4DC4\nD_002F4DC4 = $LC49 + 4\n"
+            ".globl D_002F513C\nD_002F513C = $LC76 + 24\n"
+            ".globl D_002F51C8\nD_002F51C8 = $LC76 + 164\n"
+            ".globl D_002F54F0\nD_002F54F0 = $LC93 + 32\n"
+            ".globl D_002F5714\nD_002F5714 = $LC81 + 16\n"
+            ".globl D_002F5A1C\nD_002F5A1C = $LC120 + 52\n"
             ".globl D_002F5C90\nD_002F5C90 = $LC27 + 60\n"
-            ".globl D_002F5CC8\nD_002F5CC8 = $LC41 + 32\n"
-            ".globl D_002F5EBC\nD_002F5EBC = $LC85 + 24\n"
+            ".globl D_002F5CC8\nD_002F5CC8 = $LC43 + 32\n"
+            ".globl D_002F5EBC\nD_002F5EBC = $LC99 + 24\n"
             ".globl D_002F6118\nD_002F6118 = $LC14 + 52\n"
-            ".globl D_002F6280\nD_002F6280 = $LC51 + 4\n"
-            ".globl D_002F631C\nD_002F631C = $LC70 + 28\n");
+            ".globl D_002F6280\nD_002F6280 = $LC53 + 4\n"
+            ".globl D_002F631C\nD_002F631C = $LC77 + 28\n");
 }

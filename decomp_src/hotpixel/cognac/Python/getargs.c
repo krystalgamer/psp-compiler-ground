@@ -4,25 +4,6 @@
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing -Wall */
-/* zslide's source changes (reconstructed from the strings, DWARF lines/variables and the code):
-   convertbuffer: asm with its rodata (its C copy is deferred once convertsimple is asm; the original outputs it at its definition). */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -3613,7 +3594,6 @@ static char *convertsimple(PyObject *, char **, va_list *, char *,
                            size_t, PyObject **);
 static int convertbuffer(PyObject *, void **p, char **);
 
-
 static int vgetargskeywords(PyObject *, PyObject *,
                             char *, char **, va_list *);
 static char *skipitem(char **, va_list *);
@@ -4620,9 +4600,27 @@ convertsimple(PyObject *arg, char **p_format, va_list *p_va, char *msgbuf,
         *p_format = format;
         return ((void *)0);
 }
-RO_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/getargs", convertbuffer);
 
-
+static int
+convertbuffer(PyObject *arg, void **p, char **errmsg)
+{
+        PyBufferProcs *pb = _PyExt_GetObjType((PyObject *)(arg))->tp_as_buffer;
+        int count;
+        if (pb == ((void *)0) ||
+            pb->bf_getreadbuffer == ((void *)0) ||
+            pb->bf_getsegcount == ((void *)0)) {
+                *errmsg = "string or read-only buffer";
+                return -1;
+        }
+        if ((*pb->bf_getsegcount)(arg, ((void *)0)) != 1) {
+                *errmsg = "string or single-segment read-only buffer";
+                return -1;
+        }
+        if ((count = (*pb->bf_getreadbuffer)(arg, 0, p)) < 0) {
+                *errmsg = "(unspecified)";
+        }
+        return count;
+}
 
 
 
@@ -5075,17 +5073,13 @@ PyArg_UnpackTuple(PyObject *args, char *name, int min, int max, ...)
         return 1;
 }
 
-void Python_getargs__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Python_getargs__keep(void)
-{
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl addcleanup\n"
+            ".globl convertbuffer\n"
             ".globl convertitem\n"
             ".globl convertsimple\n"
             ".globl converttuple\n"
@@ -5157,23 +5151,24 @@ static void hotpixel_asm_names(void)
             ".globl D_002F6FFC\nD_002F6FFC = $LC69\n"
             ".globl D_002F7018\nD_002F7018 = $LC51\n"
             ".globl D_002F703C\nD_002F703C = $LC50\n"
-            ".globl D_002F714C\nD_002F714C = $LC70\n"
-            ".globl D_002F7160\nD_002F7160 = $LC75\n"
-            ".globl D_002F718C\nD_002F718C = $LC77\n"
-            ".globl D_002F71C4\nD_002F71C4 = $LC76\n"
-            ".globl D_002F71E0\nD_002F71E0 = $LC74\n"
-            ".globl D_002F721C\nD_002F721C = $LC73\n"
-            ".globl D_002F7250\nD_002F7250 = $LC71\n"
-            ".globl D_002F7284\nD_002F7284 = $LC72\n"
-            ".globl D_002F739C\nD_002F739C = $LC80\n"
-            ".globl D_002F73A8\nD_002F73A8 = $LC79\n"
-            ".globl D_002F73CC\nD_002F73CC = $LC81\n"
-            ".globl D_002F7404\nD_002F7404 = $LC82\n"
-            ".globl D_002F7410\nD_002F7410 = $LC78\n"
+            ".globl D_002F7130\nD_002F7130 = $LC70\n"
+            ".globl D_002F714C\nD_002F714C = $LC71\n"
+            ".globl D_002F7160\nD_002F7160 = $LC76\n"
+            ".globl D_002F718C\nD_002F718C = $LC78\n"
+            ".globl D_002F71C4\nD_002F71C4 = $LC77\n"
+            ".globl D_002F71E0\nD_002F71E0 = $LC75\n"
+            ".globl D_002F721C\nD_002F721C = $LC74\n"
+            ".globl D_002F7250\nD_002F7250 = $LC72\n"
+            ".globl D_002F7284\nD_002F7284 = $LC73\n"
+            ".globl D_002F739C\nD_002F739C = $LC81\n"
+            ".globl D_002F73A8\nD_002F73A8 = $LC80\n"
+            ".globl D_002F73CC\nD_002F73CC = $LC82\n"
+            ".globl D_002F7404\nD_002F7404 = $LC83\n"
+            ".globl D_002F7410\nD_002F7410 = $LC79\n"
             ".globl D_002F7444\nD_002F7444 = $LC21\n"
             ".globl D_002F7468\nD_002F7468 = $LC22\n"
             ".globl D_002F748C\nD_002F748C = $LC23\n"
             ".globl D_002F74AC\nD_002F74AC = $LC24\n"
             ".globl D_002F704C\nD_002F704C = $LC50 + 16\n"
-            ".globl D_002F72B8\nD_002F72B8 = $LC72 + 52\n");
+            ".globl D_002F72B8\nD_002F72B8 = $LC73 + 52\n");
 }

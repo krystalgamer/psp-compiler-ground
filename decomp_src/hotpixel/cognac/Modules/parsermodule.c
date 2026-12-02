@@ -4,42 +4,6 @@
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing -Wall */
-/* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
-   the C functions through the asm label, else cc1 would emit them again */
-extern char D_0030043C__s[] __asm__("D_0030043C");
-extern char D_00300450__s[] __asm__("D_00300450");
-extern char D_0030045C__s[] __asm__("D_0030045C");
-extern char D_00300460__s[] __asm__("D_00300460");
-extern char D_0030046C__s[] __asm__("D_0030046C");
-extern char D_0030048C__s[] __asm__("D_0030048C");
-extern char D_00300490__s[] __asm__("D_00300490");
-extern char D_00300498__s[] __asm__("D_00300498");
-extern char D_003004A0__s[] __asm__("D_003004A0");
-extern char D_003004B0__s[] __asm__("D_003004B0");
-extern char D_003004D8__s[] __asm__("D_003004D8");
-extern char D_0030062C__s[] __asm__("D_0030062C");
-extern char D_00300638__s[] __asm__("D_00300638");
-extern char D_003006B8__s[] __asm__("D_003006B8");
-extern char D_003006C8__s[] __asm__("D_003006C8");
-extern char D_003006CC__s[] __asm__("D_003006CC");
-extern char D_00300710__s[] __asm__("D_00300710");
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -4125,7 +4089,8 @@ build_node_children(PyObject *tuple, node *root, int *line_num)
                 return 0;
             if (!(_PyExt_GetObjType((PyObject *)((temp))) == (&PyString_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((temp))), (&PyString_Type)))) {
                 PyErr_Format(parser_error,
-                             "second item in terminal node must be a string, found %s",
+                             "second item in terminal node must be a string,"
+                             " found %s",
                              _PyExt_GetObjType((PyObject *)(temp))->tp_name);
                 if ( --(temp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(temp))))->tp_dealloc)((PyObject *)((PyObject *)(temp))));
                 return 0;
@@ -4137,7 +4102,8 @@ build_node_children(PyObject *tuple, node *root, int *line_num)
                         *line_num = (((PyIntObject *)(o))->ob_ival);
                     else {
                         PyErr_Format(parser_error,
-                                     "third item in terminal node must be an integer, found %s",
+                                     "third item in terminal node must be an"
+                                     " integer, found %s",
                                      _PyExt_GetObjType((PyObject *)(temp))->tp_name);
                         if ( --(o)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(o))))->tp_dealloc)((PyObject *)((PyObject *)(o))));
                         if ( --(temp)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(temp))))->tp_dealloc)((PyObject *)((PyObject *)(temp))));
@@ -4256,8 +4222,7 @@ build_node_tree(PyObject *tuple)
 
 
 static int validate_terminal(node *terminal, int type, char *string);
-static int validate_node(node *tree);
- static int validate_small_stmt(node *tree);
+static int validate_node(node *tree); static int validate_small_stmt(node *tree);
 static int validate_class(node *tree); static int validate_node(node *tree);
 static int validate_parameters(node *tree); static int validate_suite(node *tree);
 static int validate_testlist(node *tree); static int validate_varargslist(node *tree);
@@ -4401,7 +4366,7 @@ validate_if(node *tree)
 
     if (res && ((nch % 4) == 3)) {
 
-        res = (validate_terminal((&(tree)->n_child[nch - 3]), 1, ((char *)D_003006B8__s))
+        res = (validate_terminal((&(tree)->n_child[nch - 3]), 1, "else")
                && validate_terminal((&(tree)->n_child[nch - 2]), 11, ":")
                && validate_suite((&(tree)->n_child[nch - 1])));
         nch -= 3;
@@ -4460,7 +4425,7 @@ validate_suite(node *tree)
         res = (validate_terminal((&(tree)->n_child[0]), 4, (char*)((void *)0))
                && validate_terminal((&(tree)->n_child[1]), 5, (char*)((void *)0))
                && validate_stmt((&(tree)->n_child[2]))
-               && validate_terminal((&(tree)->n_child[nch - 1]), 6, ((char *)D_0030048C__s)));
+               && validate_terminal((&(tree)->n_child[nch - 1]), 6, ""));
 
         if (res && (nch > 4)) {
             int i = 3;
@@ -4469,7 +4434,7 @@ validate_suite(node *tree)
                 res = validate_stmt((&(tree)->n_child[i]));
         }
         else if (nch < 4)
-            res = validate_numnodes(tree, 4, ((char *)D_00300498__s));
+            res = validate_numnodes(tree, 4, "suite");
     }
     return (res);
 }
@@ -4479,7 +4444,7 @@ static int
 validate_testlist(node *tree)
 {
     return (validate_repeating_list(tree, 320,
-                                    validate_test, ((char *)D_003004D8__s)));
+                                    validate_test, "testlist"));
 }
 
 
@@ -4487,7 +4452,7 @@ static int
 validate_testlist1(node *tree)
 {
     return (validate_repeating_list(tree, 332,
-                                    validate_test, ((char *)D_00300710__s)));
+                                    validate_test, "testlist1"));
 }
 
 
@@ -4522,7 +4487,7 @@ validate_varargslist_trailer(node *tree, int start)
         else if (nch-start == 5)
             res = (validate_terminal((&(tree)->n_child[start+1]), 1, ((void *)0))
                    && validate_terminal((&(tree)->n_child[start+2]), 12, ",")
-                   && validate_terminal((&(tree)->n_child[start+3]), 36, ((char *)D_003006C8__s))
+                   && validate_terminal((&(tree)->n_child[start+3]), 36, "**")
                    && validate_terminal((&(tree)->n_child[start+4]), 1, ((void *)0)));
     }
     else if (sym == 36) {
@@ -4790,7 +4755,7 @@ static int
 validate_stmt(node *tree)
 {
     int res = (validate_ntype(tree, 266)
-               && validate_numnodes(tree, 1, ((char *)D_00300490__s)));
+               && validate_numnodes(tree, 1, "stmt"));
 
     if (res) {
         tree = (&(tree)->n_child[0]);
@@ -4817,15 +4782,15 @@ validate_simple_stmt(node *tree)
                && validate_terminal((&(tree)->n_child[nch - 1]), 4, (char*)((void *)0)));
 
     if (nch < 2)
-        res = validate_numnodes(tree, 2, ((char *)D_00300450__s));
+        res = validate_numnodes(tree, 2, "simple_stmt");
     --nch;
     if (res && (((nch) & 1) == 0))
-        res = validate_terminal((&(tree)->n_child[--nch]), 13, ((char *)D_0030045C__s));
+        res = validate_terminal((&(tree)->n_child[--nch]), 13, ";");
     if (res && (nch > 2)) {
         int i;
 
         for (i = 1; res && (i < nch); i += 2)
-            res = (validate_terminal((&(tree)->n_child[i]), 13, ((char *)D_0030045C__s))
+            res = (validate_terminal((&(tree)->n_child[i]), 13, ";")
                    && validate_small_stmt((&(tree)->n_child[i + 1])));
     }
     return (res);
@@ -4836,7 +4801,7 @@ static int
 validate_small_stmt(node *tree)
 {
     int nch = ((tree)->n_nchildren);
-    int res = validate_numnodes(tree, 1, ((char *)D_00300460__s));
+    int res = validate_numnodes(tree, 1, "small_stmt");
 
     if (res) {
         int ntype = (((&(tree)->n_child[0]))->n_type);
@@ -4853,7 +4818,7 @@ validate_small_stmt(node *tree)
             res = validate_node((&(tree)->n_child[0]));
         else {
             res = 0;
-            err_string(((char *)D_0030046C__s));
+            err_string("illegal small_stmt child type");
         }
     }
     else if (nch == 1) {
@@ -4873,7 +4838,7 @@ static int
 validate_compound_stmt(node *tree)
 {
     int res = (validate_ntype(tree, 291)
-               && validate_numnodes(tree, 1, ((char *)D_003004A0__s)));
+               && validate_numnodes(tree, 1, "compound_stmt"));
     int ntype;
 
     if (!res)
@@ -4891,7 +4856,7 @@ validate_compound_stmt(node *tree)
     else {
         res = 0;
         PyErr_Format(parser_error,
-                     ((char *)D_003004B0__s), ((tree)->n_type));
+                     "Illegal compound statement type: %d.", ((tree)->n_type));
     }
     return (res);
 }
@@ -5063,10 +5028,10 @@ validate_import_as_name(node *tree)
             ok = validate_terminal((&(tree)->n_child[0]), 1, ((void *)0));
         else if (nch == 3)
             ok = (validate_terminal((&(tree)->n_child[0]), 1, ((void *)0))
-                  && validate_terminal((&(tree)->n_child[1]), 1, ((char *)D_0030062C__s))
+                  && validate_terminal((&(tree)->n_child[1]), 1, "as")
                   && validate_terminal((&(tree)->n_child[2]), 1, ((void *)0)));
         else
-            ok = validate_numnodes(tree, 3, ((char *)D_00300638__s));
+            ok = validate_numnodes(tree, 3, "import_as_name");
     }
     return ok;
 }
@@ -5104,7 +5069,7 @@ validate_dotted_as_name(node *tree)
             res = validate_dotted_name((&(tree)->n_child[0]));
         else if (nch == 3)
             res = (validate_dotted_name((&(tree)->n_child[0]))
-                   && validate_terminal((&(tree)->n_child[1]), 1, ((char *)D_0030062C__s))
+                   && validate_terminal((&(tree)->n_child[1]), 1, "as")
                    && validate_terminal((&(tree)->n_child[2]), 1, ((void *)0)));
         else {
             res = 0;
@@ -5292,7 +5257,7 @@ validate_while(node *tree)
                && validate_suite((&(tree)->n_child[3])));
 
     if (res && (nch == 7))
-        res = (validate_terminal((&(tree)->n_child[4]), 1, ((char *)D_003006B8__s))
+        res = (validate_terminal((&(tree)->n_child[4]), 1, "else")
                && validate_terminal((&(tree)->n_child[5]), 11, ":")
                && validate_suite((&(tree)->n_child[6])));
 
@@ -5314,7 +5279,7 @@ validate_for(node *tree)
                && validate_suite((&(tree)->n_child[5])));
 
     if (res && (nch == 9))
-        res = (validate_terminal((&(tree)->n_child[6]), 1, ((char *)D_003006B8__s))
+        res = (validate_terminal((&(tree)->n_child[6]), 1, "else")
                && validate_terminal((&(tree)->n_child[7]), 11, ":")
                && validate_suite((&(tree)->n_child[8])));
 
@@ -5365,7 +5330,7 @@ validate_try(node *tree)
         else if (res) {
             if (nch == (pos + 3)) {
                 res = ((strcmp((((&(tree)->n_child[pos]))->n_str), "except") == 0)
-                       || (strcmp((((&(tree)->n_child[pos]))->n_str), ((char *)D_003006B8__s)) == 0));
+                       || (strcmp((((&(tree)->n_child[pos]))->n_str), "else") == 0));
                 if (!res)
                     err_string("illegal trailing triple in try statement");
             }
@@ -5373,7 +5338,7 @@ validate_try(node *tree)
                 res = (validate_terminal((&(tree)->n_child[pos]), 1, "except")
                        && validate_terminal((&(tree)->n_child[pos + 1]), 11, ":")
                        && validate_suite((&(tree)->n_child[pos + 2]))
-                       && validate_terminal((&(tree)->n_child[pos + 3]), 1, ((char *)D_003006B8__s)));
+                       && validate_terminal((&(tree)->n_child[pos + 3]), 1, "else"));
             }
             else
                 res = validate_numnodes(tree, pos + 3, "try/except");
@@ -5665,11 +5630,11 @@ validate_power(node *tree)
         res = validate_trailer((&(tree)->n_child[pos++]));
     if (res && (pos < nch)) {
         if (!(((nch - pos) & 1) == 0)) {
-            err_string(((char *)D_003006CC__s));
+            err_string("illegal number of nodes for 'power'");
             return (0);
         }
         for ( ; res && (pos < (nch - 1)); pos += 2)
-            res = (validate_terminal((&(tree)->n_child[pos]), 36, ((char *)D_003006C8__s))
+            res = (validate_terminal((&(tree)->n_child[pos]), 36, "**")
                    && validate_factor((&(tree)->n_child[pos + 1])));
     }
     return (res);
@@ -5819,7 +5784,7 @@ validate_decorator(node *tree)
     int nch = ((tree)->n_nchildren);
     ok = (validate_ntype(tree, 259) &&
           (nch == 3 || nch == 5 || nch == 6) &&
-          validate_terminal((&(tree)->n_child[0]), 50, ((char *)D_0030043C__s)) &&
+          validate_terminal((&(tree)->n_child[0]), 50, "@") &&
           validate_dotted_name((&(tree)->n_child[1])) &&
           validate_terminal(((&(tree)->n_child[((tree)->n_nchildren) + -1])), 4, (char*)((void *)0)));
 
@@ -5939,7 +5904,8 @@ validate_arglist(node *tree)
         if (sym == 325) {
             ok = validate_argument((&(tree)->n_child[i]));
             if (ok && i+1 != nch) {
-                err_string("illegal arglist specification (extra stuff on end)");
+                err_string("illegal arglist specification"
+                           " (extra stuff on end)");
                 ok = 0;
             }
         }
@@ -5950,7 +5916,7 @@ validate_arglist(node *tree)
             else if (ok && (nch-i == 5))
                 ok = (validate_test((&(tree)->n_child[i+1]))
                       && validate_terminal((&(tree)->n_child[i+2]), 12, ",")
-                      && validate_terminal((&(tree)->n_child[i+3]), 36, ((char *)D_003006C8__s))
+                      && validate_terminal((&(tree)->n_child[i+3]), 36, "**")
                       && validate_test((&(tree)->n_child[i+4])));
             else {
                 err_string("illegal use of '*' in arglist");
@@ -5959,7 +5925,7 @@ validate_arglist(node *tree)
         }
         else if (sym == 36) {
             if (nch-i == 2)
-                ok = (validate_terminal((&(tree)->n_child[i]), 36, ((char *)D_003006C8__s))
+                ok = (validate_terminal((&(tree)->n_child[i]), 36, "**")
                       && validate_test((&(tree)->n_child[i+1])));
             else {
                 err_string("illegal use of '**' in arglist");
@@ -6175,75 +6141,194 @@ validate_eval_input(node *tree)
 
     return (res);
 }
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030043C);
-RO_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", validate_node);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300450);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030045C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300460);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030046C);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030048C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300490);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300498);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004A0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004B0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004D8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004E4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004F0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004F4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004F8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003004FC);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300500);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300504);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300508);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030050C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300510);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300514);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300518);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030051C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300520);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300548);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300554);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300558);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300560);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030056C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300584);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030058C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300598);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005A0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005AC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005B4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005BC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005C8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005E8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005F4);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003005FC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030062C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300630);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300638);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300648);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300664);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030066C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300684);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030068C);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006A8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006B0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006B8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006C0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006C8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006CC);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006F0);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_003006F8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_00300710);
-__asm__(".pushsection .rodata\n.align 2\n.popsection");
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/parsermodule", D_0030071C);
 
 
+static int
+validate_node(node *tree)
+{
+    int nch = 0;
+    int res = 1;
+    node* next = 0;
+
+    while (res && (tree != 0)) {
+        nch = ((tree)->n_nchildren);
+        next = 0;
+        switch (((tree)->n_type)) {
+
+
+
+          case 261:
+            res = validate_funcdef(tree);
+            break;
+          case 323:
+            res = validate_class(tree);
+            break;
+
+
+
+
+          case 266:
+            res = validate_stmt(tree);
+            break;
+          case 268:
+
+
+
+
+            res = validate_small_stmt(tree);
+            break;
+          case 274:
+            res = (validate_numnodes(tree, 1, "flow_stmt")
+                    && (((((&(tree)->n_child[0]))->n_type) == 275)
+                        || ((((&(tree)->n_child[0]))->n_type) == 276)
+                        || ((((&(tree)->n_child[0]))->n_type) == 278)
+                        || ((((&(tree)->n_child[0]))->n_type) == 277)
+                        || ((((&(tree)->n_child[0]))->n_type) == 279)));
+            if (res)
+                next = (&(tree)->n_child[0]);
+            else if (nch == 1)
+                err_string("illegal flow_stmt type");
+            break;
+          case 278:
+            res = validate_yield_stmt(tree);
+            break;
+
+
+
+          case 267:
+            res = validate_simple_stmt(tree);
+            break;
+          case 291:
+            res = validate_compound_stmt(tree);
+            break;
+
+
+
+          case 269:
+            res = validate_expr_stmt(tree);
+            break;
+          case 271:
+            res = validate_print_stmt(tree);
+            break;
+          case 272:
+            res = validate_del_stmt(tree);
+            break;
+          case 273:
+            res = (validate_numnodes(tree, 1, "pass")
+                   && validate_terminal((&(tree)->n_child[0]), 1, "pass"));
+            break;
+          case 275:
+            res = (validate_numnodes(tree, 1, "break")
+                   && validate_terminal((&(tree)->n_child[0]), 1, "break"));
+            break;
+          case 276:
+            res = (validate_numnodes(tree, 1, "continue")
+                   && validate_terminal((&(tree)->n_child[0]), 1, "continue"));
+            break;
+          case 277:
+            res = validate_return_stmt(tree);
+            break;
+          case 279:
+            res = validate_raise_stmt(tree);
+            break;
+          case 280:
+            res = validate_import_stmt(tree);
+            break;
+          case 281:
+            res = validate_import_name(tree);
+            break;
+          case 282:
+            res = validate_import_from(tree);
+            break;
+          case 288:
+            res = validate_global_stmt(tree);
+            break;
+          case 289:
+            res = validate_exec_stmt(tree);
+            break;
+          case 290:
+            res = validate_assert_stmt(tree);
+            break;
+          case 292:
+            res = validate_if(tree);
+            break;
+          case 293:
+            res = validate_while(tree);
+            break;
+          case 294:
+            res = validate_for(tree);
+            break;
+          case 295:
+            res = validate_try(tree);
+            break;
+          case 297:
+            res = validate_suite(tree);
+            break;
+
+
+
+          case 320:
+            res = validate_testlist(tree);
+            break;
+          case 332:
+            res = validate_testlist1(tree);
+            break;
+          case 298:
+            res = validate_test(tree);
+            break;
+          case 299:
+            res = validate_and_test(tree);
+            break;
+          case 300:
+            res = validate_not_test(tree);
+            break;
+          case 301:
+            res = validate_comparison(tree);
+            break;
+          case 319:
+            res = validate_exprlist(tree);
+            break;
+          case 302:
+            res = validate_comp_op(tree);
+            break;
+          case 303:
+            res = validate_expr(tree);
+            break;
+          case 304:
+            res = validate_xor_expr(tree);
+            break;
+          case 305:
+            res = validate_and_expr(tree);
+            break;
+          case 306:
+            res = validate_shift_expr(tree);
+            break;
+          case 307:
+            res = validate_arith_expr(tree);
+            break;
+          case 308:
+            res = validate_term(tree);
+            break;
+          case 309:
+            res = validate_factor(tree);
+            break;
+          case 310:
+            res = validate_power(tree);
+            break;
+          case 311:
+            res = validate_atom(tree);
+            break;
+
+          default:
+
+            err_string("unrecognized node type");
+            res = 0;
+            break;
+        }
+        tree = next;
+    }
+    return (res);
+}
 
 
 static int
@@ -6348,7 +6433,7 @@ static PyMethodDef parser_functions__data[] __attribute__((section(".discard.dat
         "Determines if an ST object was created from an expression."},
     {"issuite", (PyCFunction)parser_issuite, (0x0001|0x0002),
         "Determines if an ST object was created from a suite."},
-    {((char *)D_00300498__s), (PyCFunction)parser_suite, (0x0001|0x0002),
+    {"suite", (PyCFunction)parser_suite, (0x0001|0x0002),
         "Creates an ST object from a suite."},
     {"sequence2ast", (PyCFunction)parser_tuple2st, (0x0001|0x0002),
         "Creates an ST object from a tree representation."},
@@ -6437,12 +6522,6 @@ initparser(void)
     }
 }
 
-void Modules_parsermodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_parsermodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22 %23 %24" : : "i"(validate_and_expr), "i"(validate_and_test), "i"(validate_arglist), "i"(validate_atom), "i"(validate_comp_op), "i"(validate_comparison), "i"(validate_compound_stmt), "i"(validate_expr), "i"(validate_exprlist), "i"(validate_factor), "i"(validate_import_as_name), "i"(validate_not_test), "i"(validate_power), "i"(validate_print_stmt), "i"(validate_repeating_list), "i"(validate_shift_expr), "i"(validate_simple_stmt), "i"(validate_small_stmt), "i"(validate_suite), "i"(validate_term), "i"(validate_test), "i"(validate_trailer), "i"(validate_try), "i"(validate_varargslist), "i"(validate_xor_expr));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -6490,6 +6569,7 @@ static void hotpixel_asm_names(void)
             ".globl validate_list_for\n"
             ".globl validate_list_iter\n"
             ".globl validate_listmaker\n"
+            ".globl validate_node\n"
             ".globl validate_not_test\n"
             ".globl validate_power\n"
             ".globl validate_print_stmt\n"
@@ -6529,131 +6609,192 @@ static void hotpixel_asm_names(void)
             ".globl D_003000F0\nD_003000F0 = $LC19\n"
             ".globl D_00300108\nD_00300108 = $LC25\n"
             ".globl D_00300140\nD_00300140 = $LC27\n"
-            ".globl D_00300160\nD_00300160 = $LC37\n"
-            ".globl D_00300188\nD_00300188 = $LC38\n"
-            ".globl D_00300190\nD_00300190 = $LC35\n"
-            ".globl D_00300194\nD_00300194 = $LC36\n"
+            ".globl D_00300160\nD_00300160 = $LC38\n"
+            ".globl D_00300188\nD_00300188 = $LC39\n"
+            ".globl D_00300190\nD_00300190 = $LC36\n"
+            ".globl D_00300194\nD_00300194 = $LC37\n"
             ".globl D_00300198\nD_00300198 = $LC30\n"
-            ".globl D_003001B8\nD_003001B8 = $LC39\n"
+            ".globl D_003001B8\nD_003001B8 = $LC40\n"
             ".globl D_003001C0\nD_003001C0 = $LC31\n"
-            ".globl D_003001C4\nD_003001C4 = $LC45\n"
-            ".globl D_003001CC\nD_003001CC = $LC51\n"
-            ".globl D_003001D0\nD_003001D0 = $LC52\n"
-            ".globl D_003001D4\nD_003001D4 = $LC53\n"
-            ".globl D_003001D8\nD_003001D8 = $LC58\n"
-            ".globl D_003001E0\nD_003001E0 = $LC59\n"
-            ".globl D_003001FC\nD_003001FC = $LC55\n"
-            ".globl D_00300200\nD_00300200 = $LC54\n"
-            ".globl D_00300204\nD_00300204 = $LC56\n"
-            ".globl D_0030021C\nD_0030021C = $LC57\n"
-            ".globl D_003002C0\nD_003002C0 = $LC60\n"
-            ".globl D_003002C4\nD_003002C4 = $LC61\n"
-            ".globl D_003002C8\nD_003002C8 = $LC62\n"
-            ".globl D_003002CC\nD_003002CC = $LC65\n"
-            ".globl D_003002F0\nD_003002F0 = $LC72\n"
-            ".globl D_00300318\nD_00300318 = $LC69\n"
-            ".globl D_00300324\nD_00300324 = $LC70\n"
-            ".globl D_00300328\nD_00300328 = $LC71\n"
-            ".globl D_00300338\nD_00300338 = $LC67\n"
-            ".globl D_00300340\nD_00300340 = $LC68\n"
-            ".globl D_00300344\nD_00300344 = $LC66\n"
-            ".globl D_00300350\nD_00300350 = $LC73\n"
-            ".globl D_00300378\nD_00300378 = $LC77\n"
-            ".globl D_003003A4\nD_003003A4 = $LC76\n"
-            ".globl D_003003AC\nD_003003AC = $LC75\n"
-            ".globl D_003003B4\nD_003003B4 = $LC74\n"
-            ".globl D_003003C0\nD_003003C0 = $LC79\n"
-            ".globl D_003003C8\nD_003003C8 = $LC78\n"
-            ".globl D_003003D0\nD_003003D0 = $LC43\n"
-            ".globl D_003003D4\nD_003003D4 = $LC33\n"
-            ".globl D_003003D8\nD_003003D8 = $LC88\n"
-            ".globl D_003003E8\nD_003003E8 = $LC89\n"
-            ".globl D_00300418\nD_00300418 = $LC90\n"
-            ".globl D_00300424\nD_00300424 = $LC91\n"
-            ".globl D_00300428\nD_00300428 = $LC92\n"
-            ".globl D_00300430\nD_00300430 = $LC93\n"
-            ".globl D_0030083C\nD_0030083C = $LC94\n"
-            ".globl D_00300860\nD_00300860 = $LC95\n"
-            ".globl D_00300894\nD_00300894 = $LC44\n"
-            ".globl D_003008C0\nD_003008C0 = $LC96\n"
-            ".globl D_003008DC\nD_003008DC = $LC99\n"
-            ".globl D_003008E0\nD_003008E0 = $LC100\n"
-            ".globl D_003008EC\nD_003008EC = $LC104\n"
-            ".globl D_003008F8\nD_003008F8 = $LC105\n"
-            ".globl D_00300928\nD_00300928 = $LC106\n"
-            ".globl D_00300934\nD_00300934 = $LC107\n"
-            ".globl D_00300964\nD_00300964 = $LC108\n"
-            ".globl D_00300970\nD_00300970 = $LC109\n"
-            ".globl D_0030099C\nD_0030099C = $LC110\n"
-            ".globl D_003009A8\nD_003009A8 = $LC111\n"
-            ".globl D_003009B0\nD_003009B0 = $LC112\n"
-            ".globl D_003009DC\nD_003009DC = $LC113\n"
-            ".globl D_00300A18\nD_00300A18 = $LC114\n"
-            ".globl D_00300A50\nD_00300A50 = $LC115\n"
-            ".globl D_00300A74\nD_00300A74 = $LC116\n"
-            ".globl D_00300A84\nD_00300A84 = $LC117\n"
-            ".globl D_00300AB8\nD_00300AB8 = $LC118\n"
-            ".globl D_00300AC4\nD_00300AC4 = $LC119\n"
-            ".globl D_00300AD0\nD_00300AD0 = $LC120\n"
-            ".globl D_00300AD8\nD_00300AD8 = $LC121\n"
-            ".globl D_00300AE4\nD_00300AE4 = $LC122\n"
-            ".globl D_00300AF0\nD_00300AF0 = $LC123\n"
-            ".globl D_00300AFC\nD_00300AFC = $LC124\n"
-            ".globl D_00300B38\nD_00300B38 = $LC125\n"
-            ".globl D_00300B40\nD_00300B40 = $LC126\n"
-            ".globl D_00300B54\nD_00300B54 = $LC127\n"
-            ".globl D_00300B60\nD_00300B60 = $LC128\n"
-            ".globl D_00300B68\nD_00300B68 = $LC129\n"
-            ".globl D_00300B70\nD_00300B70 = $LC130\n"
-            ".globl D_00300B80\nD_00300B80 = $LC131\n"
-            ".globl D_00300B88\nD_00300B88 = $LC132\n"
-            ".globl D_00300B94\nD_00300B94 = $LC133\n"
-            ".globl D_00300BA0\nD_00300BA0 = $LC134\n"
-            ".globl D_00300BA8\nD_00300BA8 = $LC135\n"
-            ".globl D_00300BAC\nD_00300BAC = $LC139\n"
-            ".globl D_00300BB8\nD_00300BB8 = $LC146\n"
-            ".globl D_00300BC0\nD_00300BC0 = $LC101\n"
-            ".globl D_00300BD0\nD_00300BD0 = $LC102\n"
-            ".globl D_00300BDC\nD_00300BDC = $LC136\n"
-            ".globl D_00300BEC\nD_00300BEC = $LC137\n"
-            ".globl D_00300BF8\nD_00300BF8 = $LC138\n"
-            ".globl D_00300C08\nD_00300C08 = $LC140\n"
-            ".globl D_00300C18\nD_00300C18 = $LC141\n"
-            ".globl D_00300C24\nD_00300C24 = $LC142\n"
-            ".globl D_00300C30\nD_00300C30 = $LC143\n"
-            ".globl D_00300C38\nD_00300C38 = $LC144\n"
-            ".globl D_00300C44\nD_00300C44 = $LC145\n"
-            ".globl D_00300C50\nD_00300C50 = $LC147\n"
-            ".globl D_00300C58\nD_00300C58 = $LC148\n"
+            ".globl D_003001C4\nD_003001C4 = $LC55\n"
+            ".globl D_003001CC\nD_003001CC = $LC62\n"
+            ".globl D_003001D0\nD_003001D0 = $LC63\n"
+            ".globl D_003001D4\nD_003001D4 = $LC64\n"
+            ".globl D_003001D8\nD_003001D8 = $LC69\n"
+            ".globl D_003001E0\nD_003001E0 = $LC70\n"
+            ".globl D_003001FC\nD_003001FC = $LC66\n"
+            ".globl D_00300200\nD_00300200 = $LC65\n"
+            ".globl D_00300204\nD_00300204 = $LC67\n"
+            ".globl D_0030021C\nD_0030021C = $LC68\n"
+            ".globl D_003002C0\nD_003002C0 = $LC71\n"
+            ".globl D_003002C4\nD_003002C4 = $LC72\n"
+            ".globl D_003002C8\nD_003002C8 = $LC73\n"
+            ".globl D_003002CC\nD_003002CC = $LC77\n"
+            ".globl D_003002F0\nD_003002F0 = $LC84\n"
+            ".globl D_00300318\nD_00300318 = $LC81\n"
+            ".globl D_00300324\nD_00300324 = $LC82\n"
+            ".globl D_00300328\nD_00300328 = $LC83\n"
+            ".globl D_00300338\nD_00300338 = $LC79\n"
+            ".globl D_00300340\nD_00300340 = $LC80\n"
+            ".globl D_00300344\nD_00300344 = $LC78\n"
+            ".globl D_00300350\nD_00300350 = $LC85\n"
+            ".globl D_00300378\nD_00300378 = $LC89\n"
+            ".globl D_003003A4\nD_003003A4 = $LC88\n"
+            ".globl D_003003AC\nD_003003AC = $LC87\n"
+            ".globl D_003003B4\nD_003003B4 = $LC86\n"
+            ".globl D_003003C0\nD_003003C0 = $LC91\n"
+            ".globl D_003003C8\nD_003003C8 = $LC90\n"
+            ".globl D_003003D0\nD_003003D0 = $LC44\n"
+            ".globl D_003003D4\nD_003003D4 = $LC34\n"
+            ".globl D_003003D8\nD_003003D8 = $LC100\n"
+            ".globl D_003003E8\nD_003003E8 = $LC101\n"
+            ".globl D_00300418\nD_00300418 = $LC102\n"
+            ".globl D_00300424\nD_00300424 = $LC103\n"
+            ".globl D_00300428\nD_00300428 = $LC104\n"
+            ".globl D_00300430\nD_00300430 = $LC105\n"
+            ".globl D_0030043C\nD_0030043C = $LC108\n"
+            ".globl D_00300440\nD_00300440 = $LC106\n"
+            ".globl D_00300444\nD_00300444 = $LC107\n"
+            ".globl D_00300450\nD_00300450 = $LC48\n"
+            ".globl D_0030045C\nD_0030045C = $LC49\n"
+            ".globl D_00300460\nD_00300460 = $LC45\n"
+            ".globl D_0030046C\nD_0030046C = $LC46\n"
+            ".globl D_0030048C\nD_0030048C = $LC53\n"
+            ".globl D_00300490\nD_00300490 = $LC50\n"
+            ".globl D_00300498\nD_00300498 = $LC54\n"
+            ".globl D_003004A0\nD_003004A0 = $LC51\n"
+            ".globl D_003004B0\nD_003004B0 = $LC52\n"
+            ".globl D_003004D8\nD_003004D8 = $LC110\n"
+            ".globl D_003004E4\nD_003004E4 = $LC115\n"
+            ".globl D_003004F0\nD_003004F0 = $LC116\n"
+            ".globl D_003004F4\nD_003004F4 = $LC117\n"
+            ".globl D_003004F8\nD_003004F8 = $LC118\n"
+            ".globl D_003004FC\nD_003004FC = $LC119\n"
+            ".globl D_00300500\nD_00300500 = $LC120\n"
+            ".globl D_00300504\nD_00300504 = $LC121\n"
+            ".globl D_00300508\nD_00300508 = $LC122\n"
+            ".globl D_0030050C\nD_0030050C = $LC123\n"
+            ".globl D_00300510\nD_00300510 = $LC124\n"
+            ".globl D_00300514\nD_00300514 = $LC125\n"
+            ".globl D_00300518\nD_00300518 = $LC126\n"
+            ".globl D_0030051C\nD_0030051C = $LC127\n"
+            ".globl D_00300520\nD_00300520 = $LC128\n"
+            ".globl D_00300548\nD_00300548 = $LC129\n"
+            ".globl D_00300554\nD_00300554 = $LC130\n"
+            ".globl D_00300558\nD_00300558 = $LC131\n"
+            ".globl D_00300560\nD_00300560 = $LC111\n"
+            ".globl D_0030056C\nD_0030056C = $LC112\n"
+            ".globl D_00300584\nD_00300584 = $LC132\n"
+            ".globl D_0030058C\nD_0030058C = $LC133\n"
+            ".globl D_00300598\nD_00300598 = $LC134\n"
+            ".globl D_003005A0\nD_003005A0 = $LC113\n"
+            ".globl D_003005AC\nD_003005AC = $LC114\n"
+            ".globl D_003005B4\nD_003005B4 = $LC135\n"
+            ".globl D_003005BC\nD_003005BC = $LC136\n"
+            ".globl D_003005C8\nD_003005C8 = $LC137\n"
+            ".globl D_003005E8\nD_003005E8 = $LC139\n"
+            ".globl D_003005F4\nD_003005F4 = $LC140\n"
+            ".globl D_003005FC\nD_003005FC = $LC142\n"
+            ".globl D_0030062C\nD_0030062C = $LC141\n"
+            ".globl D_00300630\nD_00300630 = $LC143\n"
+            ".globl D_00300638\nD_00300638 = $LC144\n"
+            ".globl D_00300648\nD_00300648 = $LC145\n"
+            ".globl D_00300664\nD_00300664 = $LC146\n"
+            ".globl D_0030066C\nD_0030066C = $LC148\n"
+            ".globl D_00300684\nD_00300684 = $LC147\n"
+            ".globl D_0030068C\nD_0030068C = $LC150\n"
+            ".globl D_003006A8\nD_003006A8 = $LC149\n"
+            ".globl D_003006B0\nD_003006B0 = $LC151\n"
+            ".globl D_003006B8\nD_003006B8 = $LC59\n"
+            ".globl D_003006C0\nD_003006C0 = $LC152\n"
+            ".globl D_003006C8\nD_003006C8 = $LC32\n"
+            ".globl D_003006CC\nD_003006CC = $LC153\n"
+            ".globl D_003006F0\nD_003006F0 = $LC109\n"
+            ".globl D_003006F8\nD_003006F8 = $LC154\n"
+            ".globl D_00300710\nD_00300710 = $LC76\n"
+            ".globl D_0030083C\nD_0030083C = $LC155\n"
+            ".globl D_00300860\nD_00300860 = $LC156\n"
+            ".globl D_00300894\nD_00300894 = $LC47\n"
+            ".globl D_003008C0\nD_003008C0 = $LC157\n"
+            ".globl D_003008DC\nD_003008DC = $LC160\n"
+            ".globl D_003008E0\nD_003008E0 = $LC161\n"
+            ".globl D_003008EC\nD_003008EC = $LC165\n"
+            ".globl D_003008F8\nD_003008F8 = $LC166\n"
+            ".globl D_00300928\nD_00300928 = $LC167\n"
+            ".globl D_00300934\nD_00300934 = $LC168\n"
+            ".globl D_00300964\nD_00300964 = $LC169\n"
+            ".globl D_00300970\nD_00300970 = $LC170\n"
+            ".globl D_0030099C\nD_0030099C = $LC171\n"
+            ".globl D_003009A8\nD_003009A8 = $LC172\n"
+            ".globl D_003009B0\nD_003009B0 = $LC173\n"
+            ".globl D_003009DC\nD_003009DC = $LC174\n"
+            ".globl D_00300A18\nD_00300A18 = $LC175\n"
+            ".globl D_00300A50\nD_00300A50 = $LC176\n"
+            ".globl D_00300A74\nD_00300A74 = $LC177\n"
+            ".globl D_00300A84\nD_00300A84 = $LC178\n"
+            ".globl D_00300AB8\nD_00300AB8 = $LC179\n"
+            ".globl D_00300AC4\nD_00300AC4 = $LC180\n"
+            ".globl D_00300AD0\nD_00300AD0 = $LC181\n"
+            ".globl D_00300AD8\nD_00300AD8 = $LC182\n"
+            ".globl D_00300AE4\nD_00300AE4 = $LC183\n"
+            ".globl D_00300AF0\nD_00300AF0 = $LC184\n"
+            ".globl D_00300AFC\nD_00300AFC = $LC185\n"
+            ".globl D_00300B38\nD_00300B38 = $LC186\n"
+            ".globl D_00300B40\nD_00300B40 = $LC187\n"
+            ".globl D_00300B54\nD_00300B54 = $LC188\n"
+            ".globl D_00300B60\nD_00300B60 = $LC189\n"
+            ".globl D_00300B68\nD_00300B68 = $LC190\n"
+            ".globl D_00300B70\nD_00300B70 = $LC191\n"
+            ".globl D_00300B80\nD_00300B80 = $LC192\n"
+            ".globl D_00300B88\nD_00300B88 = $LC193\n"
+            ".globl D_00300B94\nD_00300B94 = $LC194\n"
+            ".globl D_00300BA0\nD_00300BA0 = $LC195\n"
+            ".globl D_00300BA8\nD_00300BA8 = $LC196\n"
+            ".globl D_00300BAC\nD_00300BAC = $LC200\n"
+            ".globl D_00300BB8\nD_00300BB8 = $LC207\n"
+            ".globl D_00300BC0\nD_00300BC0 = $LC162\n"
+            ".globl D_00300BD0\nD_00300BD0 = $LC163\n"
+            ".globl D_00300BDC\nD_00300BDC = $LC197\n"
+            ".globl D_00300BEC\nD_00300BEC = $LC198\n"
+            ".globl D_00300BF8\nD_00300BF8 = $LC199\n"
+            ".globl D_00300C08\nD_00300C08 = $LC201\n"
+            ".globl D_00300C18\nD_00300C18 = $LC202\n"
+            ".globl D_00300C24\nD_00300C24 = $LC203\n"
+            ".globl D_00300C30\nD_00300C30 = $LC204\n"
+            ".globl D_00300C38\nD_00300C38 = $LC205\n"
+            ".globl D_00300C44\nD_00300C44 = $LC206\n"
+            ".globl D_00300C50\nD_00300C50 = $LC208\n"
+            ".globl D_00300C58\nD_00300C58 = $LC209\n"
             ".globl D_00300C60\nD_00300C60 = $LC14\n"
             ".globl D_00300C70\nD_00300C70 = $LC16\n"
             ".globl D_00300CA0\nD_00300CA0 = $LC17\n"
             ".globl D_00300CC0\nD_00300CC0 = $LC15\n"
-            ".globl D_00300CF4\nD_00300CF4 = $LC32\n"
-            ".globl D_00300D28\nD_00300D28 = $LC34\n"
+            ".globl D_00300CF4\nD_00300CF4 = $LC33\n"
+            ".globl D_00300D28\nD_00300D28 = $LC35\n"
             ".globl D_00300D4C\nD_00300D4C = $LC29\n"
             ".globl D_00300D80\nD_00300D80 = $LC28\n"
-            ".globl D_00300DA0\nD_00300DA0 = $LC41\n"
-            ".globl D_00300DAC\nD_00300DAC = $LC40\n"
-            ".globl D_00300DB4\nD_00300DB4 = $LC46\n"
-            ".globl D_00300DE0\nD_00300DE0 = $LC47\n"
-            ".globl D_00300DE8\nD_00300DE8 = $LC48\n"
-            ".globl D_00300DF4\nD_00300DF4 = $LC50\n"
-            ".globl D_00300E00\nD_00300E00 = $LC49\n"
-            ".globl D_00300E2C\nD_00300E2C = $LC42\n"
-            ".globl D_00300E30\nD_00300E30 = $LC63\n"
-            ".globl D_00300E38\nD_00300E38 = $LC64\n"
-            ".globl D_00300EC0\nD_00300EC0 = $LC87\n"
-            ".globl D_00300EC8\nD_00300EC8 = $LC86\n"
-            ".globl D_00300EE8\nD_00300EE8 = $LC85\n"
-            ".globl D_00300F08\nD_00300F08 = $LC83\n"
-            ".globl D_00300F0C\nD_00300F0C = $LC84\n"
-            ".globl D_00300F2C\nD_00300F2C = $LC82\n"
-            ".globl D_00300F60\nD_00300F60 = $LC81\n"
-            ".globl D_00300F88\nD_00300F88 = $LC80\n"
-            ".globl D_00300F90\nD_00300F90 = $LC97\n"
-            ".globl D_00300F9C\nD_00300F9C = $LC98\n"
-            ".globl D_00300FA0\nD_00300FA0 = $LC103\n"
-            ".globl D_00300240\nD_00300240 = $LC57 + 36\n"
-            ".globl D_00300E54\nD_00300E54 = $LC64 + 28\n");
+            ".globl D_00300DA0\nD_00300DA0 = $LC42\n"
+            ".globl D_00300DAC\nD_00300DAC = $LC41\n"
+            ".globl D_00300DB4\nD_00300DB4 = $LC56\n"
+            ".globl D_00300DE0\nD_00300DE0 = $LC57\n"
+            ".globl D_00300DE8\nD_00300DE8 = $LC58\n"
+            ".globl D_00300DF4\nD_00300DF4 = $LC61\n"
+            ".globl D_00300E00\nD_00300E00 = $LC60\n"
+            ".globl D_00300E2C\nD_00300E2C = $LC43\n"
+            ".globl D_00300E30\nD_00300E30 = $LC74\n"
+            ".globl D_00300E38\nD_00300E38 = $LC75\n"
+            ".globl D_00300EC0\nD_00300EC0 = $LC99\n"
+            ".globl D_00300EC8\nD_00300EC8 = $LC98\n"
+            ".globl D_00300EE8\nD_00300EE8 = $LC97\n"
+            ".globl D_00300F08\nD_00300F08 = $LC95\n"
+            ".globl D_00300F0C\nD_00300F0C = $LC96\n"
+            ".globl D_00300F2C\nD_00300F2C = $LC94\n"
+            ".globl D_00300F60\nD_00300F60 = $LC93\n"
+            ".globl D_00300F88\nD_00300F88 = $LC92\n"
+            ".globl D_00300F90\nD_00300F90 = $LC158\n"
+            ".globl D_00300F9C\nD_00300F9C = $LC159\n"
+            ".globl D_00300FA0\nD_00300FA0 = $LC164\n"
+            ".globl D_00300240\nD_00300240 = $LC68 + 36\n"
+            ".globl D_0030071C\nD_0030071C = $LC76 + 12\n"
+            ".globl D_00300E54\nD_00300E54 = $LC75 + 28\n");
 }
