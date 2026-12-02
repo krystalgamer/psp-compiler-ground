@@ -795,17 +795,32 @@ void sgl::Mesh::removeUnusedEdges()
         }
 }
 
-/* STAND-IN: the asm functions (dump, KdTree<T>() / build here, MeshDataInterleaved() in draw_mesh_enabled) address
+/* STAND-IN: the asm functions (KdTree<T>() / build here, MeshDataInterleaved() in draw_mesh_enabled) address
    these literals of the C++ functions by their labels (offsets from the functions' __PRETTY_FUNCTION__s) */
 __asm__("\t.globl D_0016F0C0\nD_0016F0C0 = _ZZN3sgl4Mesh6finishERKNS_10MeshParamsEE19__PRETTY_FUNCTION__ + 0x9C\n"
-"\t.globl D_0016F10C\nD_0016F10C = _ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__ - 0x1C\n"
 "\t.globl D_0016F160\nD_0016F160 = _ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__ + 0x38\n"
 "\t.globl D_0016F164\nD_0016F164 = _ZZN3sgl4Mesh15calcHardNormalsERSt6vectorINS_6NormalESaIS2_EEE19__PRETTY_FUNCTION__ + 0x3C\n"
 "\t.globl D_0016F290\nD_0016F290 = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0x94\n"
 "\t.globl D_0016F2C0\nD_0016F2C0 = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0xC4\n"
-"\t.globl D_0016F33C\nD_0016F33C = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0x140\n"
-"\t.globl D_0016F654\nD_0016F654 = _ZZN3sgl4Mesh25check_duplicate_pos_indexEvE19__PRETTY_FUNCTION__ + 0x58\n");
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh4dumpEv);
+"\t.globl D_0016F33C\nD_0016F33C = _ZZN3sgl4Mesh11calcNormalsEfE19__PRETTY_FUNCTION__ + 0x140\n");
+void sgl::Mesh::dump()
+{
+    std::cout << "vertices" << "\n";
+    unsigned int i = 0;
+    for (std::vector<Vertex>::iterator v = _vertices.begin(); v != _vertices.end(); ++v, ++i)
+        std::cout << "v" << i << "\t" << "p" << v->_attr[POS] << "\t" << "n" << v->_attr[NOR] << "\n";
+    std::cout << "triangles" << "\n";
+    i = 0;
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++i)
+        std::cout << "t" << i << "\t" << "v" << t->v[0] << "\t" << "v" << t->v[1] << "\t"
+                  << "v" << t->v[2] << "\t" << "e" << t->e[0] << "\t" << "e" << t->e[1] << "\t"
+                  << "e" << t->e[2] << "\t" << "\n";
+    std::cout << "edges" << "\n";
+    i = 0;
+    for (std::vector<Edge>::iterator e = _edges.begin(); e != _edges.end(); ++e, ++i)
+        std::cout << "e" << i << "\t" << "v" << e->v[0] << "\t" << "v" << e->v[1] << "\t"
+                  << "t" << e->t[0] << "\t" << "t" << e->t[1] << "\t" << "\n";
+}
 
 namespace sgl {
 void Subdivide(MeshBuilder &, int, Position *, Normal *, bool, Color *, bool, TexCoord *, bool);
