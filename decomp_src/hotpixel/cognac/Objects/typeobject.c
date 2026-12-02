@@ -4,23 +4,6 @@
    and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing -Wall */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* 8-byte constants of an asm function: its .rodata.cst8 pool (the linker puts it after the object's .rodata) */
-#define CST8_INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
-#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
-#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
-#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
-#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -4087,7 +4070,7 @@ traverse_slots(PyTypeObject *type, PyObject *self, visitproc visit, void *arg)
         PyMemberDef *mp;
 
         n = type->ob_size;
-        mp = ((PyMemberDef *)(((char *)(PyHeapTypeObject *)type) + ((PyHeapTypeObject *)type)->type.ob_type->tp_basicsize));
+        mp = ((PyMemberDef *)(((char *)(PyHeapTypeObject *)type) + _PyExt_GetObjType((PyObject *)(((PyHeapTypeObject *)type)))->tp_basicsize));
         for (i = 0; i < n; i++, mp++) {
                 if (mp->type == 16) {
                         char *addr = (char *)self + mp->offset;
@@ -4101,15 +4084,9 @@ traverse_slots(PyTypeObject *type, PyObject *self, visitproc visit, void *arg)
         }
         return 0;
 }
-static int
-subtype_traverse(PyObject *self, visitproc visit, void *arg);
-static int
-subtype_traverse__c(PyObject *self, visitproc visit, void *arg) __attribute__((section(".discard.text")));
-static void *subtype_traverse__ref __attribute__((section(".discard.data"), used)) = (void *)subtype_traverse__c;
-
 
 static int
-subtype_traverse__c(PyObject *self, visitproc visit, void *arg)
+subtype_traverse(PyObject *self, visitproc visit, void *arg)
 {
         PyTypeObject *type, *base;
         traverseproc basetraverse;
@@ -4150,9 +4127,6 @@ subtype_traverse__c(PyObject *self, visitproc visit, void *arg)
                 return basetraverse(self, visit, arg);
         return 0;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/typeobject", subtype_traverse);
-
-
 
 static void
 clear_slots(PyTypeObject *type, PyObject *self)
@@ -4161,7 +4135,7 @@ clear_slots(PyTypeObject *type, PyObject *self)
         PyMemberDef *mp;
 
         n = type->ob_size;
-        mp = ((PyMemberDef *)(((char *)(PyHeapTypeObject *)type) + ((PyHeapTypeObject *)type)->type.ob_type->tp_basicsize));
+        mp = ((PyMemberDef *)(((char *)(PyHeapTypeObject *)type) + _PyExt_GetObjType((PyObject *)(((PyHeapTypeObject *)type)))->tp_basicsize));
         for (i = 0; i < n; i++, mp++) {
                 if (mp->type == 16 && !(mp->flags & 1)) {
                         char *addr = (char *)self + mp->offset;
@@ -4173,15 +4147,9 @@ clear_slots(PyTypeObject *type, PyObject *self)
                 }
         }
 }
-static int
-subtype_clear(PyObject *self);
-static int
-subtype_clear__c(PyObject *self) __attribute__((section(".discard.text")));
-static void subtype_clear__asm(void) __attribute__((section(".discard.asm")));
-
 
 static int
-subtype_clear__c(PyObject *self)
+subtype_clear(PyObject *self)
 {
         PyTypeObject *type, *base;
         inquiry baseclear;
@@ -4204,20 +4172,9 @@ subtype_clear__c(PyObject *self)
                 return baseclear(self);
         return 0;
 }
-static void subtype_clear__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/typeobject", subtype_clear);
-}
 
 static void
-subtype_dealloc(PyObject *self);
-static void
-subtype_dealloc__c(PyObject *self) __attribute__((section(".discard.text")));
-static void *subtype_dealloc__ref __attribute__((section(".discard.data"), used)) = (void *)subtype_dealloc__c;
-
-
-static void
-subtype_dealloc__c(PyObject *self)
+subtype_dealloc(PyObject *self)
 {
         PyTypeObject *type, *base;
         destructor basedealloc;
@@ -4336,9 +4293,6 @@ subtype_dealloc__c(PyObject *self)
         --_PyTrash_delete_nesting; if (_PyTrash_delete_later && _PyTrash_delete_nesting <= 0) _PyTrash_destroy_chain(); } else _PyTrash_deposit_object((PyObject*)self);;
         --_PyTrash_delete_nesting;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/typeobject", subtype_dealloc);
-
-
 
 static PyTypeObject *solid_base(PyTypeObject *type);
 
@@ -5011,16 +4965,10 @@ _unicode_to_string(PyObject *slots, int nslots)
         }
         return tmp;
 }
-static PyObject *
-type_new(PyTypeObject *metatype, PyObject *args, PyObject *kwds);
-static PyObject *
-type_new__c(PyTypeObject *metatype, PyObject *args, PyObject *kwds) __attribute__((section(".discard.text")));
-static void *type_new__ref __attribute__((section(".discard.data"), used)) = (void *)type_new__c;
-
 
 
 static PyObject *
-type_new__c(PyTypeObject *metatype, PyObject *args, PyObject *kwds)
+type_new(PyTypeObject *metatype, PyObject *args, PyObject *kwds)
 {
         PyObject *name, *bases, *dict;
         static char * kwlist__data[] __attribute__((section(".discard.data"), used)) = {"name", "bases", "dict", 0};
@@ -5353,7 +5301,7 @@ type_new__c(PyTypeObject *metatype, PyObject *args, PyObject *kwds)
         }
 
 
-        mp = ((PyMemberDef *)(((char *)et) + (et)->type.ob_type->tp_basicsize));
+        mp = ((PyMemberDef *)(((char *)et) + _PyExt_GetObjType((PyObject *)((et)))->tp_basicsize));
         slotoffset = base->tp_basicsize;
         if (slots != ((void *)0)) {
                 for (i = 0; i < nslots; i++, mp++) {
@@ -5385,7 +5333,7 @@ type_new__c(PyTypeObject *metatype, PyObject *args, PyObject *kwds)
         }
         type->tp_basicsize = slotoffset;
         type->tp_itemsize = base->tp_itemsize;
-        type->tp_members = ((PyMemberDef *)(((char *)et) + (et)->type.ob_type->tp_basicsize));
+        type->tp_members = ((PyMemberDef *)(((char *)et) + _PyExt_GetObjType((PyObject *)((et)))->tp_basicsize));
 
         if (type->tp_weaklistoffset && type->tp_dictoffset)
                 type->tp_getset = subtype_getsets_full;
@@ -5431,9 +5379,6 @@ type_new__c(PyTypeObject *metatype, PyObject *args, PyObject *kwds)
 
         return (PyObject *)type;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/typeobject", type_new);
-
-
 
 
 
@@ -8936,12 +8881,6 @@ static PyTypeObject PySuper_Type__data __attribute__((section(".discard.data"), 
         PyObject_GC_Del,
 };
 
-void Objects_typeobject__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Objects_typeobject__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4" : : "i"(_unicode_to_string), "i"(best_base), "i"(fixup_slot_dispatchers), "i"(subtype_clear__asm), "i"(subtype_clear__c));
-}
-
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
@@ -9057,9 +8996,12 @@ static void hotpixel_asm_names(void)
             ".globl slotnames\n"
             ".globl slotptr\n"
             ".globl solid_base\n"
+            ".globl subtype_clear\n"
+            ".globl subtype_dealloc\n"
             ".globl subtype_dict\n"
             ".globl subtype_getweakref\n"
             ".globl subtype_setdict\n"
+            ".globl subtype_traverse\n"
             ".globl super_dealloc\n"
             ".globl super_descr_get\n"
             ".globl super_getattro\n"
@@ -9079,6 +9021,7 @@ static void hotpixel_asm_names(void)
             ".globl type_is_gc\n"
             ".globl type_module\n"
             ".globl type_name\n"
+            ".globl type_new\n"
             ".globl type_repr\n"
             ".globl type_set_bases\n"
             ".globl type_set_module\n"
