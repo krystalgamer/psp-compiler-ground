@@ -74,9 +74,6 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFi
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZN6common15GetFileLessPathESs);
 
-/* operator+'s instance stays asm (the object's tail) */
-extern template std::string std::operator+<char, std::char_traits<char>, std::allocator<char> >(const std::string &, const std::string &);
-
 std::string common::ReplaceExtension(std::string s, std::string ext)
 {
     return GetPathLessSuffix(s) + ext;
@@ -91,8 +88,3 @@ void common::FilePathTest(std::string f)
     std::cout << D_0015C89C << GetBasename(f) << D_0015C868;
     std::cout << D_0015C8B4 << GetFileLessPath(f) << D_0015C868;
 }
-
-/* the object's weak tail (linkonce copies), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZStplIcSt11char_traitsIcESaIcEESbIT_T0_T1_ERKS6_S8_);
