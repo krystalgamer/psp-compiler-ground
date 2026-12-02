@@ -124,7 +124,48 @@ void scene::MeshData::calc_vertex_shl_colors(const sh::VectorRGB &light)
     _f6C = light;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData4drawERKNS_17TraversalVarStackE);
+extern "C" {
+void glEnable(unsigned int);
+void glDisable(unsigned int);
+void glEnableClientState(unsigned int);
+void glColorPointer(int, unsigned int, int, const void *);
+void glNormalPointer(unsigned int, int, const void *);
+void glTexCoordPointer(int, unsigned int, int, const void *);
+void glVertexPointer(int, unsigned int, int, const void *);
+void glDrawElements(unsigned int, int, unsigned int, const void *);
+}
+extern const char MDd_text[] __asm__("D_00169274");
+extern const char MDd_msg[] __asm__("D_0016925C");
+extern const char MDd_name[] __asm__("_ZZN5scene8MeshData4drawERKNS_17TraversalVarStackEE19__PRETTY_FUNCTION__");
+void scene::MeshData::draw(const TraversalVarStack &s)
+{
+    SCENE_ASSERT(_fB5, D_0016BDDC_, MDd_text, D_0016BE18_, MDd_name, 409, MDd_msg);
+    if (s._pass == 0) {
+        if (_fB4)
+            copy_texcoord(_tA8);
+        /* STAND-IN: the stack element's first 0x30 bytes are the light's SH coefficients */
+        calc_vertex_shl_colors(*(const sh::VectorRGB *)&s._stack.top());
+    } else if (s._pass == 1) {
+        calc_vertex_refmap_texcoords(s);
+        copy_texcoord(_t9C);
+    }
+    glEnable(0x8074);
+    glEnableClientState(0x8076);
+    glEnableClientState(0x8075);
+    glEnableClientState(0x8074);
+    glEnableClientState(0x8078);
+    glColorPointer(3, 0x1406, 16, &getColors()[0]);
+    glNormalPointer(0x1406, 16, &getNormals()[0]);
+    glTexCoordPointer(2, 0x1406, 8, &getTexCoords()[0]);
+    glVertexPointer(3, 0x1406, 16, &getPositions()[0]);
+    glDrawElements(4, _prims.tri().size(), 0x1405, &_prims.tri()[0]);
+    for (int i = 0, k = 0; i != _prims.n; i++) {
+        int n = _prims.strips()[k++];
+        glDrawElements(5, n, 0x1405, &_prims.strips()[k]);
+        k += n;
+    }
+    glDisable(0x8074);
+}
 
 extern const char MD_err[] __asm__("D_00168EB4");
 extern const char MD_sp[] __asm__("D_00168F0C");
