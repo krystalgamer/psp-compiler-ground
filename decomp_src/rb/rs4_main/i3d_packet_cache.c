@@ -189,7 +189,39 @@ unsigned int *I3dPkSendAmbientLight(unsigned int *p, char *ls)
 	return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendViewStatus);
+extern unsigned char g_I3dGuEmuWork[];
+unsigned int *I3dPkSendViewStatus(unsigned int *p, char *rs)
+{
+	char *vs = *(char **)(rs + 0x834);
+	if (vs != NULL) {
+		unsigned int x, y, x1, y1;
+		p = (unsigned int *)I3dGuSetMatrix_PSP(p, 1, vs + 0x410);
+		p = (unsigned int *)I3dGuSetMatrix_PSP(p, 0, vs + 0x450);
+		p[0] = 0x42000000 | (*(unsigned int *)(vs + 0x2C0) >> 8);
+		p[1] = 0x43000000 | (*(unsigned int *)(vs + 0x2D4) >> 8);
+		p[2] = 0x44000000 | (*(unsigned int *)(vs + 0x2E8) >> 8);
+		p[3] = 0x45000000 | (*(unsigned int *)(vs + 0x2F0) >> 8);
+		p[4] = 0x46000000 | (*(unsigned int *)(vs + 0x2F4) >> 8);
+		p[5] = 0x47000000 | (*(unsigned int *)(vs + 0x2F8) >> 8);
+		p += 6;
+		p[0] = I3D_INS(0xD6000000, (unsigned int)*(float *)(vs + 0x49C), 0, 16);
+		p[1] = I3D_INS(0xD7000000, (unsigned int)*(float *)(vs + 0x498), 0, 16);
+		p += 2;
+		y = *(unsigned short *)(vs + 0x492);
+		y1 = y + *(unsigned short *)(vs + 0x496) - 1;
+		x = *(unsigned short *)(vs + 0x490);
+		x1 = x + *(unsigned short *)(vs + 0x494) - 1;
+		g_I3dGuEmuWork[0] = 1;
+		*(unsigned int *)(g_I3dGuEmuWork + 4) = x;
+		*(unsigned int *)(g_I3dGuEmuWork + 8) = y;
+		*(unsigned int *)(g_I3dGuEmuWork + 0xC) = x1;
+		*(unsigned int *)(g_I3dGuEmuWork + 0x10) = y1;
+		p[0] = 0xD4000000 | (y << 10) | x;
+		p[1] = 0xD5000000 | (y1 << 10) | x1;
+		p += 2;
+	}
+	return p;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSetPixelBlend);
 
