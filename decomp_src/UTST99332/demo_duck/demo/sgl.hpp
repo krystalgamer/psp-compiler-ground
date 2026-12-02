@@ -351,6 +351,9 @@ public:
         unsigned int _size;
         unsigned int _cur;
     };
+    VarlenListsList();
+    unsigned int getSize(unsigned int) const;
+    int getElement(unsigned int, int) const;
     void reset();
     void setSize(unsigned int n)
     {
@@ -514,6 +517,8 @@ public:
     void removeUsusedVertices();
     void sync_positions_with_vertices();
     void calc_initial_edges();
+    void calcEdges(unsigned int);
+    void removeUnusedEdges();
     static void calcStencilShadowData(StencilShadowData &, const CoreMesh &);
     void draw(unsigned int) const;
     void draw_triangles(float) const;

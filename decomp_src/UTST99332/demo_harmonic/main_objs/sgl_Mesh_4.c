@@ -480,7 +480,130 @@ void sgl::Mesh::calc_initial_edges()
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh9calcEdgesEj);
+extern const char D_0016C3B8[];     /* "_Index >=0 && _lists[_List]._size" */
+extern const char D_0016C5F4[];
+extern const char D_0016C640[];
+extern const char D_0016C678[];     /* "count_ev0 == 1" */
+extern const char D_0016C69C[];     /* "count_ev1 == 1" */
+extern const char D_0016C6AC[];     /* "ei != -1" */
+extern const char D_0016C878[];
+extern const char D_0016C8A4[];
+extern const char D_0016C8D0[];     /* "ej_id != -1" */
+extern const char D_0016C8DC[];     /* "ei_id != -1" */
+extern const char D_0016C8E8[];
+extern const char D_0016C91C[];
+extern const char D_0016C94C[];
+extern const char D_0016C9D0[];     /* "p0 != p1 && p1 != p2 && p2 != p0" */
+extern const char D_0016C9F4[];     /* "count_ev0 == 0" */
+extern const char D_0016CA04[];     /* "count_ev1 == 0" */
+extern const char pf_calcEdges[] __asm__("_ZZN3sgl4Mesh9calcEdgesEjE19__PRETTY_FUNCTION__");
+extern const char VLL_getSize_name[] __asm__("_ZZNK3sgl15VarlenListsList7getSizeEjE19__PRETTY_FUNCTION___16C2F8");
+extern const char VLL_getElement_name[] __asm__("_ZZNK3sgl15VarlenListsList10getElementEjiE19__PRETTY_FUNCTION___16C334");
+inline sgl::VarlenListsList::VarlenListsList()
+{
+    setSize(0);
+}
+inline unsigned int sgl::VarlenListsList::getSize(unsigned int _List) const
+{
+    VLL_ASSERT(_List < _n, D_0016C414, VLL_getSize_name, 162);
+    return _lists[_List]._size;
+}
+inline int sgl::VarlenListsList::getElement(unsigned int _List, int _Index) const
+{
+    VLL_ASSERT(_List < _n, D_0016C414, VLL_getElement_name, 169);
+    VLL_ASSERT(_Index >= 0 && _lists[_List]._size, D_0016C3B8, VLL_getElement_name, 170);
+    return _data[_lists[_List]._head + _Index];
+}
+void sgl::Mesh::calcEdges(unsigned int mask)
+{
+    FINISH_ASSERT(_finish, D_0016C23C, pf_calcEdges, 1035);
+    calc_initial_edges();
+    if (_positions.empty())
+        mask &= ~1;
+    if (_normals.empty())
+        mask &= ~2;
+    if (_colors.empty())
+        mask &= ~4;
+    if (_texcoords.empty())
+        mask &= ~8;
+    VarlenListsList l;
+    makePositionsAdjacentTrianglesLists(l);
+    for (unsigned int p = 0; p != _positions.size(); p++) {
+        for (unsigned int i = 0; i < l.getSize(p); i++) {
+            int ati = l.getElement(p, i);
+            FINISH_ASSERT(ati >= 0 && ati <= (int)_triangles.size(), D_0016C878, pf_calcEdges, 1056);
+            for (unsigned int j = i + 1; j < l.getSize(p); j++) {
+                int atj = l.getElement(p, j);
+                FINISH_ASSERT(atj >= 0 && atj <= (int)_triangles.size(), D_0016C8A4, pf_calcEdges, 1062);
+                int a, b;
+                if (searchCommonPosPair(ati, atj, a, b)) {
+                    int ei_id = findTriangleEdge(ati, a, b);
+                    int ej_id = findTriangleEdge(atj, a, b);
+                    FINISH_ASSERT(ei_id != -1, D_0016C8DC, pf_calcEdges, 1077);
+                    FINISH_ASSERT(ej_id != -1, D_0016C8D0, pf_calcEdges, 1078);
+                    Edge &ei = _edges[ei_id];
+                    Edge &ej = _edges[ej_id];
+                    if (cmpEdges(ei_id, ej_id, mask)) {
+                        int n = ei.numAdjacentTriangles();
+                        if (n == 1 && ej.numAdjacentTriangles() == n) {
+                            Triangle &t = _triangles[atj];
+                            for (int k = 0; k != 3; k++)
+                                if (t.e[k] == ej_id)
+                                    t.e[k] = ei_id;
+                            ei.t[1] = atj;
+                            ei.t[0] = ati;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    removeUnusedEdges();
+    for (std::vector<Edge>::iterator e = _edges.begin(); e != _edges.end(); ++e) {
+        FINISH_ASSERT(e->t[0] != e->t[1], D_0016C8E8, pf_calcEdges, 1117);
+        FINISH_ASSERT(e->v[0] != e->v[1], D_0016C91C, pf_calcEdges, 1121);
+    }
+    int ti = 0;
+    for (std::vector<Triangle>::iterator t = _triangles.begin(); t != _triangles.end(); ++t, ++ti) {
+        FINISH_ASSERT(t->e[0] != t->e[1] && t->e[1] != t->e[2] && t->e[2] != t->e[0], D_0016C94C, pf_calcEdges, 1138);
+        int p0, p1, p2;
+        getTriangleVertexAttributeIndex(ti, POS, p0, p1, p2);
+        FINISH_ASSERT(p0 != p1 && p1 != p2 && p2 != p0, D_0016C9D0, pf_calcEdges, 1144);
+    }
+    int tk = 0;
+    for (std::vector<Triangle>::const_iterator t = getTriangles().begin(); t != getTriangles().end(); ++t, ++tk) {
+        int v[3];
+        getTriangleVertexIndex(tk, v[0], v[1], v[2]);
+        for (int k = 0; k != 3; k++) {
+            int ei = getTriangleEdgeIndex(tk, k);
+            FINISH_ASSERT(ei != -1, D_0016C6AC, pf_calcEdges, 1164);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) == tk || getEdgeTriangleIndex(ei, 1) == tk, D_0016C5F4, pf_calcEdges, 1168);
+            FINISH_ASSERT(getEdgeTriangleIndex(ei, 0) != getEdgeTriangleIndex(ei, 1), D_0016C640, pf_calcEdges, 1172);
+            int ev0, ev1;
+            getEdgeVertexIndex(ei, ev0, ev1);
+            int count_ev0 = 0;
+            if (ev0 == v[0])
+                count_ev0++;
+            if (ev0 == v[1])
+                count_ev0++;
+            if (ev0 == v[2])
+                count_ev0++;
+            if (count_ev0 != 1)
+                FINISH_ASSERT(count_ev0 == 0, D_0016C9F4, pf_calcEdges, 1187);
+            FINISH_ASSERT(count_ev0 == 1, D_0016C678, pf_calcEdges, 1195);
+            int count_ev1 = 0;
+            if (ev1 == v[0])
+                count_ev1++;
+            if (ev1 == v[1])
+                count_ev1++;
+            if (ev1 == v[2])
+                count_ev1++;
+            if (count_ev1 != 1)
+                FINISH_ASSERT(count_ev1 == 0, D_0016CA04, pf_calcEdges, 1207);
+            FINISH_ASSERT(count_ev1 == 1, D_0016C69C, pf_calcEdges, 1215);
+        }
+    }
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh17removeUnusedEdgesEv);
 
