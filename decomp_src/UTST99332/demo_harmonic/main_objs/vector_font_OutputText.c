@@ -12,12 +12,9 @@ __asm__(".globl _GLOBAL__I__ZN11vector_font10OutputText8_currentE");
 namespace vector_font {
 class OutputText {
 public:
-    struct Pos {
-        Pos() : x(0), y(0), z(0) {}
-        float x, y, z;
-    };
     struct Point {
         Point() : x(0), y(0), z(0) {}
+        Point(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
         float x, y, z;
     };
     static void Put(std::string);
@@ -31,13 +28,13 @@ public:
     static void End();
     static void PrevLine();
     static void NextLine();
-    static Pos _current;
+    static Point _current;
     static float _margin_x;
     static float _margin_y;
 };
 }
 
-vector_font::OutputText::Pos vector_font::OutputText::_current;
+vector_font::OutputText::Point vector_font::OutputText::_current;
 float vector_font::OutputText::_margin_x;
 float vector_font::OutputText::_margin_y;
 
@@ -65,7 +62,7 @@ void vector_font::OutputText::Begin(float x, float y, float z, float sx, float s
     glPushMatrix();
     glLoadMatrixf(m);
     glScalef(sx, sy, 1);
-    _current = Pos();
+    _current = Point();
 }
 
 void vector_font::OutputText::End()
@@ -102,7 +99,50 @@ void vector_font::OutputText::Put(std::string s)
     put(s, true, a, b);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/vector_font_OutputText", _ZN11vector_font10OutputText3putESsbRNS0_5PointES2_);
+namespace vector_font {
+extern int wirefont_seq[128][128];
+extern float wirefont_va[][3];
+}
+void vector_font::OutputText::put(std::string s, bool draw, Point &a, Point &b)
+{
+    Point saved = _current;
+    bool started = false;
+    const std::string &t = s;
+    for (std::string::const_iterator c = t.begin(); c != t.end(); ++c) {
+        if (*c == '\n') {
+            NextLine();
+            continue;
+        }
+        if (draw) {
+            glPushMatrix();
+            glTranslatef(_current.x, _current.y, _current.z);
+            int ch = *c;
+            const int *p = &wirefont_seq[ch & 0x7F][1];
+            glBegin(3);
+            for (int k = 0; k < wirefont_seq[ch & 0x7F][0]; k++)
+                glVertex3fv(wirefont_va[*p++]);
+            glEnd();
+            glPopMatrix();
+        }
+        {
+            Point lo(_current.x - 0.5f, _current.y - 0.5f, _current.z);
+            Point hi(_current.x + 0.5f, _current.y + 0.5f, _current.z);
+            if (!started) {
+                started = true;
+                b = _current;
+                a = b;
+            }
+            if (lo.x < a.x) a.x = lo.x;
+            if (lo.y < a.y) a.y = lo.y;
+            if (lo.z < a.z) a.z = lo.z;
+            if (hi.x > b.x) b.x = hi.x;
+            if (hi.y > b.y) b.y = hi.y;
+            if (hi.z > b.z) b.z = hi.z;
+        }
+        NextChar();
+    }
+    _current = saved;
+}
 
 void vector_font::OutputText::Margin(float x, float y)
 {
