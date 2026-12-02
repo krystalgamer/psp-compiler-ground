@@ -146,8 +146,7 @@ INCLUDE_RODATA("tmp/asm/browser/tales/nonmatchings/utility", D_00019F6C);
 
 INCLUDE_RODATA("tmp/asm/browser/tales/nonmatchings/utility", D_00019F88);
 
-#ifdef NON_MATCHING
-/* near-miss: the stores of temp_config.home_url/char_size are scheduled after download/upload */
+/* field stores in the order of the DWARF line table (lines 50-69) */
 int utility_htmlviewer(void)
 {
 	int ret;
@@ -159,25 +158,25 @@ int utility_htmlviewer(void)
 	}
 	memset(&htmlviewer_param, 0, sizeof(htmlviewer_param));
 	htmlviewer_param.base.size = sizeof(htmlviewer_param);
+	htmlviewer_param.base.message_lang = 0;
+	htmlviewer_param.base.ctrl_assign = 0;
 	htmlviewer_param.base.sound_thread_priority = 0x10;
 	htmlviewer_param.base.main_thread_priority = 0x11;
 	htmlviewer_param.base.font_thread_priority = 0x12;
 	htmlviewer_param.base.sub_thread_priority = 0x13;
 	htmlviewer_param.heap_size = HEAP_SIZE;
+	htmlviewer_param.initial_url = _info.url;
 	htmlviewer_param.num_tab = 2;
+	htmlviewer_param.ui_level = 1;
 	htmlviewer_param.flag = 0x380;
+	htmlviewer_param.temp_config.cookie_mode = 1;
 	htmlviewer_param.temp_config.home_url = _info.url;
 	htmlviewer_param.temp_config.char_size = 1;
+	htmlviewer_param.auto_disconnect = 0;
 	htmlviewer_param.download.dirname = DIR_DOWNLOAD;
 	htmlviewer_param.download.filename = FILE_DOWNLOAD;
 	htmlviewer_param.upload.dirname = DIR_UPLOAD;
 	htmlviewer_param.upload.filename = FILE_UPLOAD;
-	htmlviewer_param.base.message_lang = 0;
-	htmlviewer_param.base.ctrl_assign = 0;
-	htmlviewer_param.initial_url = _info.url;
-	htmlviewer_param.ui_level = 1;
-	htmlviewer_param.temp_config.cookie_mode = 1;
-	htmlviewer_param.auto_disconnect = 0;
 	ret = sceKernelAllocateVpl(vplid, HEAP_SIZE, &htmlviewer_param.heap_addr, NULL);
 	if (ret < 0) {
 		printf("sceKernelAllocateVpl() failed. ret = 0x%x\n", ret);
@@ -195,9 +194,6 @@ int utility_htmlviewer(void)
 	}
 	return ret;
 }
-#else
-INCLUDE_ASM("tmp/asm/browser/tales/nonmatchings/utility", utility_htmlviewer);
-#endif
 
 int utility_update_htmlviewer(int *done_flag, int *error_code)
 {
