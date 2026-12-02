@@ -4,7 +4,24 @@
 
 struct ScePspFMatrix4;
 struct InstDat;
-struct tagGpTEXDESC { int _[14]; };
+struct tagGpTEXDESC {
+	unsigned short w, h, tw, th;
+	int _8[12];
+};
+
+union FVEC {
+	struct {
+		float x, y, z, w;
+	};
+	float v[4];
+	void Set(float a, float b, float c, float d)
+	{
+		x = a;
+		y = b;
+		z = c;
+		w = d;
+	}
+};
 
 extern "C" int GpSetGIM(tagGpTEXDESC *tex, void *gim, int size);
 extern "C" int consPrintf(const char *fmt, ...);
@@ -15,14 +32,15 @@ void GpPrim_SetWH(int w, int h);
 void GpPrim_SetCol(int col);
 void GpPrim_SetNext();
 
-extern const char D_0010900C[], D_00109028[], D_0010903C[], D_00109058[];
+extern const char D_0010900C[], D_00109028[], D_0010903C[], D_00109058[], D_00109060[];
+extern "C" int sceKernelGetGPI(void);
 
 namespace B2A {
 struct TM2Parts {
-	float x, y;			/* 0x00 */
-	int _08[2];
-	float w, h;			/* 0x10 */
-	int _18[8];
+	FVEC pos;			/* 0x00 */
+	FVEC size;			/* 0x10 */
+	FVEC uv;			/* 0x20 */
+	int _30[2];
 	tagGpTEXDESC tex;		/* 0x38 */
 	void *gim;			/* 0x70 */
 	int gimSize;			/* 0x74 */
@@ -36,15 +54,30 @@ struct TM2Parts {
 
 TM2Parts::TM2Parts()
 {
-	w = 0;
-	h = 0;
+	size.x = 0;
+	size.y = 0;
 }
 
 TM2Parts::~TM2Parts()
 {
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/tm2parts", _ZN3B2A8TM2Parts6AssignEP7InstDatiiPKci);
+void TM2Parts::Assign(InstDat *inst, int x, int y, const char *name, int sz)
+{
+	if (!GpSetGIM(&tex, inst, sz)) {
+		consPrintf(D_0010900C);
+		consPrintf(D_0010903C, D_00109028, 39, __FUNCTION__, D_00109058);
+	}
+	float u = 1.0f / tex.tw;
+	float v = 1.0f / tex.th;
+	int w = tex.w;
+	int h = tex.h;
+	pos.Set(x, y, 0, 0);
+	size.Set(w, h, 1.0f, 0);
+	uv.Set(u, v, 1.0f, 0);
+	if (sceKernelGetGPI() & 1)
+		consPrintf(D_00109060, w, h);
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/bx/tm2parts", D_0010900C);
 
@@ -68,11 +101,10 @@ void TM2Parts::Draw(ScePspFMatrix4 *m, int col)
 {
 	GpPrim_SetTex(&tex);
 	GpPrim_SetMatrix(m);
-	GpPrim_SetCenter(-x, -y);
-	GpPrim_SetWH((int)w, (int)h);
+	GpPrim_SetCenter(-pos.x, -pos.y);
+	GpPrim_SetWH((int)size.x, (int)size.y);
 	GpPrim_SetCol(col);
 	GpPrim_SetNext();
 }
 }
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/bx/tm2parts", D_00109088);
