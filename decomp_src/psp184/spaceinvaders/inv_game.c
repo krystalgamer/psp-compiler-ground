@@ -2443,7 +2443,41 @@ INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_dead_anime
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_disp);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_disp_once);
+void ufo_disp_once(UFO_N *u)
+{
+	int i, g;
+	GMO_T *m;
+
+	if (gmain.ucnt >= 2)
+		return;
+	if (u->dead == 1)
+		return;
+	if (u->fc == 0)
+		return;
+	u->active = 1;
+	if (gmain.uwrap == 0) {
+		if (u->x < gmain.uclip[0] || gmain.uclip[1] < u->x)
+			u->active = 0;
+	} else {
+		if (gmain.uclip[1] <= u->x && u->x <= gmain.uclip[0])
+			u->active = 0;
+	}
+	if (u->active == 0)
+		return;
+	g = (*&gmain.ufo_gmo[gmain.ucnt]);	/* STAND-IN: *& gives the direct gmain+0xEB9C8 address (as orig) */
+	if (g >= 0) {
+		m = &((GMO_T *)gmo)[g];
+		*(L2V3 *)((int *)m + 8) = u->pos;
+		((int *)m)[3] = gmain.ff64[u->tex + 27];
+		m->f4 = 1;
+		*(L2V3 *)((int *)m + 11) = u->rot;
+	}
+	if (u->f80 > 0)
+		for (i = 0; i < 2; i++)
+			sprite_set_3d(gmain.ff64[3], 0, 255, 0, 0, 255, 0, 2, u->f8c[i].x, u->f8c[i].y, u->f8c[i].z,
+			texpos_inv_effect[64].w, texpos_inv_effect[64].h, texpos_inv_effect[64].u, texpos_inv_effect[64].v, 7.0f, 7.0f, 0, u->f80);
+	gmain.ucnt++;
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_damage);
 
