@@ -8,6 +8,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_length);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", D_003064B4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", D_003064C4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", D_003064D0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", D_003064D8);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_item);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_slice);
@@ -27,3 +35,5 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_richcompare);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", structseq_reduce);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/structseq", D_00306610);

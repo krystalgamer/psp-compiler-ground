@@ -12,6 +12,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", PyInterpreter
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", PyThreadState_Delete);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", D_002F8A20);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", D_002F8A44);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", D_002F8A68);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", D_002F8A90);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", PyThreadState_Get);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/pystate", PyThreadState_Swap);

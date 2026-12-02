@@ -4,6 +4,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", PyWeak
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", PyWeakref_NewProxy);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", D_002F2028);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", D_002F2030);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", D_002F203C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", D_002F2050);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", D_002F207C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", PyObject_ClearWeakRefs);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", _PyWeakref_GetWeakrefCount);
@@ -35,6 +45,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", proxy_
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", proxy_str_B9280);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", proxy_call);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", D_002F2144);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/weakrefobject", proxy_repr);
 

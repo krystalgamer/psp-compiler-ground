@@ -33,3 +33,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", _d2
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", _ratio);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", _mprec_log10);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036CF78);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", __mprec_tens);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", __mprec_bigtens);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036D070);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036D074);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", __mprec_tinytens);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036D0A0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036D0A4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036D0A8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mprec", D_0036D0AC);

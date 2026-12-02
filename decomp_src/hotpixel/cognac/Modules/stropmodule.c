@@ -1,6 +1,50 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE1E0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE1E8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE1F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE1F8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE204);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE20C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE218);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE220);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE228);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE234);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE23C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE244);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE250);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE258);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE260);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE268);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE270);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE27C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE284);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE290);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE29C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", initstrop);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", D_002FE2D0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/stropmodule", strop_splitfields);
 

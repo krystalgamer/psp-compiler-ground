@@ -2,13 +2,27 @@
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_SetItem);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC5B8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC5C4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC5EC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC60C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_DelItem);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_AsCharBuffer);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC67C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_AsReadBuffer);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_AsWriteBuffer);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC6EC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC710);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceMultiply);
 
@@ -36,6 +50,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyMapping_S
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_CallFunction);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC970);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC988);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC9B4);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_CallMethod);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_CallMethodObjArgs);
@@ -44,7 +64,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_Ca
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", abstract_issubclass);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002EC9F0);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", recursive_isinstance);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECA08);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECA28);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", recursive_issubclass);
 
@@ -59,6 +85,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_Ty
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_Size);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_Length);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECAFC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECB08);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECB24);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_GetItem);
 
@@ -78,9 +110,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_Ls
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_Rshift);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECB60);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_Subtract);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_Divide);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECB68);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_Divmod);
 
@@ -106,6 +142,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_In
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceRshift);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECBA0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECBA4);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceSubtract);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceDivide);
@@ -114,11 +154,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_In
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceTrueDivide);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECBAC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECBB0);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceAdd);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlaceRemainder);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_InPlacePower);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECBBC);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyNumber_Negative);
 
@@ -177,6 +223,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_Is
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", PyObject_IsSubclass);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", binary_op1);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECC3C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", D_002ECC5C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/abstract", ternary_op);
 

@@ -40,7 +40,41 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", comple
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", complex_div);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A00);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A04);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A08);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A0C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A10);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A1C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A2C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A34);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A58);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A60);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A88);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A90);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A98);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304A9C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304AA4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304AB0);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", complex_classic_div);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", D_00304AE0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/complexobject", complex_remainder);
 

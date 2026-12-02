@@ -18,6 +18,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/fpu", sceFpuNeg);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/fpu", sceFpuRound);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/fpu", __psp_libinfo___3679DC);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/fpu", sceFpuRsqrt);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/fpu", sceFpuSqrt);

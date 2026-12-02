@@ -8,6 +8,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/gcc/unwind-dw2", rea
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/gcc/unwind-dw2", read_sleb128_28FDBC);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/gcc/unwind-dw2", __thenan_df);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/gcc/unwind-dw2", read_encoded_value_with_base_28FE14);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/gcc/unwind-dw2", _Unwind_GetCFA);

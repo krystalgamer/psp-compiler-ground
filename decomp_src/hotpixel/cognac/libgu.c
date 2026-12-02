@@ -1,6 +1,22 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", __psp_libinfo___367560);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", initList);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", g_ListOptImmediate_3678C8);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/libgu", sceGuInit);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", D_003678F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", D_00367930);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", D_00367944);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", D_00367958);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/libgu", D_003679B0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/libgu", sceGuStart);
 

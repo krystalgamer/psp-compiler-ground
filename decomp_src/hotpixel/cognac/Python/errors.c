@@ -12,6 +12,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_NewExcep
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_WriteUnraisable);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", D_002F67AC);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_Warn);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_WarnExplicit);
@@ -43,6 +45,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_SetFromE
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_SetFromErrnoWithFilename);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", PyErr_SetFromErrno);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", D_002F6860);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", D_002F6868);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", D_002F6870);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/errors", _PyErr_BadInternalCall);
 

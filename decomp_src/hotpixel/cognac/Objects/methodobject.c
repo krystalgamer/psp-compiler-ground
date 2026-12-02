@@ -4,6 +4,22 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", PyCFunc
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", PyCFunction_Call);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_0030617C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_00306194);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_003061C4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_003061E8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_003061F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_003061FC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_00306208);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", D_00306214);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", Py_FindMethodInChain);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/methodobject", PyFunctionExt_PrintFreeLists);

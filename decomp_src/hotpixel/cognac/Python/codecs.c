@@ -12,6 +12,38 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", PyCodec_XMLCha
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", PyCodec_BackslashReplaceErrors);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F655C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6564);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F656C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6578);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6584);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F65B8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F65C0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F65D0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F65D8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F65E8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F65F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6600);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6614);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6630);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F6644);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F665C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", _PyCodecRegistry_Init);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", PyCodec_Register);
@@ -31,6 +63,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", PyCodec_Lookup
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", PyCodec_StrictErrors);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", PyCodec_IgnoreErrors);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", D_002F670C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/codecs", normalizestring);
 

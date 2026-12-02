@@ -2,9 +2,53 @@
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", PyList_New);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE01C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE038);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", list_ass_slice);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", list_subscript);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE06C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE078);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE084);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE088);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE08C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE094);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0A0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0B0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0B8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0C0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0C8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0CC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0D4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0DC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0E4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE0EC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE104);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE124);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE12C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE13C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", PyListExt_PrintFreeLists);
 
@@ -39,6 +83,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", app1);
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", list_dealloc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", list_print);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE240);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE264);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE270);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE290);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE298);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", list_repr);
 
@@ -77,6 +131,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", sortwrapp
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", cmpwrapper_dealloc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", cmpwrapper_call);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE338);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", D_002EE358);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/listobject", listsort);
 

@@ -6,4 +6,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/vfprintf/__s
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/vfprintf/__sprint_2", vfiprintf);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/vfprintf/__sprint_2", D_0036D0B0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/vfprintf/__sprint_2", D_0036D0C0);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/vfprintf/__sprint_2", _vfiprintf_r);

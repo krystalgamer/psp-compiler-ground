@@ -1,5 +1,7 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodectype", _PyUnicode_TypeRecords);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodectype", _PyUnicodeUCS2_ToNumeric);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodectype", _PyUnicodeUCS2_IsLinebreak);

@@ -10,4 +10,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/parsetok", PyParser_Par
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/parsetok", PyParser_ParseFileFlags);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Parser/parsetok", D_00303F98);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Parser/parsetok", parsetok);

@@ -4,6 +4,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/kernel_bridge", func_0029407C)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/kernel_bridge", _exit);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/kernel_bridge", sce_newlib_stop_func);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/kernel_bridge", _sbrk);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/kernel_bridge", func_002943FC);

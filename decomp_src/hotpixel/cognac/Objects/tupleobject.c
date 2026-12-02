@@ -6,11 +6,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", PyTuple_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", _PyTuple_Resize);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F0150);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F016C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F0184);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F0194);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F019C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", PyTuplesExt_PrintFreeLists);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", PyTuple_Size);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", PyTuple_GetItem);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F02A4);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", PyTuple_SetItem);
 
@@ -21,6 +33,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", PyTuple_
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", tupledealloc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", tupleprint);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F02E4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", D_002F02F0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/tupleobject", tuplerepr);
 

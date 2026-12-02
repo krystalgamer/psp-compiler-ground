@@ -12,9 +12,55 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", PyDict_De
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", PyDict_Clear);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE830);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE848);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", PyDict_MergeFromSeq2);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", PyDict_Merge);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE8D4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE8DC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE8EC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE8F8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE900);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE904);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE910);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE914);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE91C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE924);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE92C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE934);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE940);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE948);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE950);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE95C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE968);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE974);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE97C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE994);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EE9B0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", PyDictExt_PrintFreeLists);
 
@@ -47,6 +93,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dictresiz
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dict_dealloc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dict_print);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EEAE4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EEAEC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EEAF0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dict_repr);
 
@@ -115,3 +167,5 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dictiter_
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", characterize);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", dict_equal);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/dictobject", D_002EEB58);

@@ -1,10 +1,48 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4C58);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4C64);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4C70);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4C80);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4C8C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4C94);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CA0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CAC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CB8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CC4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CD0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CDC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CE4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4CF4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4D00);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4D08);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4D48);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", PyCode_New);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_free);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_gen_iter);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4D98);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4DC0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_factor);
 
@@ -14,7 +52,35 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_test);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_list);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4EF8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4F18);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_assign);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4FF4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F4FFC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5010);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5020);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5068);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F507C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5094);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F50B8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F50F8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F510C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5124);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F513C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", get_rawdocstring);
 
@@ -24,9 +90,41 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_node);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", icompile);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5340);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5368);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5384);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F53C4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F53E0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F53F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5400);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5424);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5448);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5470);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5490);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F54B0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F54D0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F54F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5610);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", jcompile);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", get_ref_type);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5680);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_build);
 
@@ -44,7 +142,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_exit
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_enter_scope);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5698);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_add_def_o);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5704);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_node);
 
@@ -55,6 +157,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_defa
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_params);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_params_fplist);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5824);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5828);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_global);
 
@@ -68,7 +174,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_gen_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_gen_iter);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F58BC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F58C4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F58D0);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_import);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5958);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_assign);
 
@@ -86,6 +200,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", code_new);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", code_dealloc);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F59E4);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", code_repr);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", code_compare);
@@ -101,6 +217,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_init);
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_backpatch);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_add);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5C38);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_addopname);
 
@@ -150,11 +268,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_funcdef);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_classdef);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E54);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", compile_node);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_resolve_free);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_cellvar_offsets);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E68);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E74);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5E80);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5EA4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F5EBC);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", symtable_check_unoptimized);
 
@@ -169,6 +299,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", markblocks);
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", com_list_iter);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", parsestrplus);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", D_002F6190);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Python/compile", parsestr);
 

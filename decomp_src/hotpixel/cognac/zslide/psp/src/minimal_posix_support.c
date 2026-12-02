@@ -9,3 +9,5 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/zslide/psp/src/minimal_posix_s
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/zslide/psp/src/minimal_posix_support", mkdir);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/zslide/psp/src/minimal_posix_support", sleep);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/zslide/psp/src/minimal_posix_support", D_00303388);

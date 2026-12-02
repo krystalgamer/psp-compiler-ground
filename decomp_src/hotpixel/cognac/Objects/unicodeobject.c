@@ -4,11 +4,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnic
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_FromEncodedObject);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F21F0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2208);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2210);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2218);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_Decode);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_AsEncodedString);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_GetDefaultEncoding);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2290);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicode_DecodeUTF7);
 
@@ -16,17 +26,29 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnic
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_DecodeUTF8);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F237C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F23C0);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_DecodeUTF8Stateful);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_EncodeUTF8);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_AsUTF8String);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2418);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F242C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F244C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_DecodeUTF16Stateful);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_EncodeUTF16);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_DecodeUnicodeEscape);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2798);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_DecodeRawUnicodeEscape);
 
@@ -40,15 +62,39 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnic
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_AsASCIIString);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F27EC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2828);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_DecodeCharmap);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_EncodeCharmap);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_TranslateCharmap);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2870);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F28A8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F28B0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F28D0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2910);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2918);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2920);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2928);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2930);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_EncodeDecimal);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", findchar);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F296C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_Join);
 
@@ -64,6 +110,86 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", _PyUni
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_Replace);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A24);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A30);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A3C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A48);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A50);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A58);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A60);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A68);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A74);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A7C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A84);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A8C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2A98);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AA0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AA8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AB0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AB8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AC0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AC8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AD0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AD8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AE0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AE8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AF4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2AFC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B08);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B14);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B1C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B28);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B34);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B3C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B44);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B4C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B54);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B60);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B68);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B74);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B7C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B84);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2B8C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_Format);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_subtype_new);
@@ -73,6 +199,40 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", _PyUni
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_GetMax);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_Resize);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2BD4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2BD8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2BE4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2C18);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2C3C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2C74);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2C9C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2CB0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2CBC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2CD4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2CF0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2D34);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2E84);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2E8C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2E98);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2EA0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2EB0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_FromOrdinal);
 
@@ -120,6 +280,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnic
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", PyUnicodeUCS2_RSplit);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2EF4);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", _PyUnicodeUCS2_Init);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_resize);
@@ -133,6 +295,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicod
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicodeescape_string);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_encode_call_errorhandler);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F2F44);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_encode_ucs1);
 
@@ -184,6 +348,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicod
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_hash);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F308C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_index);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_islower);
@@ -207,6 +373,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicod
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_join);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_length);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F30B8);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_ljust);
 
@@ -260,6 +428,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicod
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_buffer_getreadbuf);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F31AC);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_buffer_getwritebuf);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicode_buffer_getsegcount);
@@ -269,6 +439,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", unicod
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", usprintf);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", formatint_CA960);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F3254);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", formatchar);
 
@@ -293,3 +465,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", conver
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", do_strip_CB448);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", do_argstrip_CB568);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F3390);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F3394);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F3398);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/unicodeobject", D_002F339C);

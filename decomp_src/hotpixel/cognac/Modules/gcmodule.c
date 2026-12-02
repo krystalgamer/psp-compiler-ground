@@ -1,5 +1,27 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9BE4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9BEC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9BF4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C00);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C0C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C18);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C28);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C38);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C40);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C4C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9C5C);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", initgc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", PyGC_Collect);
@@ -25,6 +47,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", _PyObject_G
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", PyObject_GC_Del);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", _PyObject_GC_Del);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", D_002F9CE8);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/gcmodule", collect);
 

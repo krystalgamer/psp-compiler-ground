@@ -2,6 +2,48 @@
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", _grouper_create);
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE24);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE38);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE4C);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE68);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE74);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE84);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDE94);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDEA8);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDEBC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDED0);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDEE4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDEF4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF04);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF18);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF30);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF40);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF50);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF64);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF68);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF74);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", D_002FDF78);
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", inititertools);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/itertoolsmodule", groupby_new);
