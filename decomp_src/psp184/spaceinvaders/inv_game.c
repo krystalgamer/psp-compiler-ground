@@ -3038,7 +3038,72 @@ void enemy_gp_dead(void)
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_init);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", shield_control);
+static inline void shield_pos_set(SHU_T *u, float len)
+{
+	L2V3 v;
+
+	v.x = 0;
+	v.y = 0;
+	v.z = 0;
+	root_pos_get((L2V3 *)u->pos, &v, u->f14, len);
+}
+void shield_update(float y);
+void shield_control(void)
+{
+	SHW_T *sh;
+	L2V3 o;
+	float h, x;
+	int i;
+
+	if (gmain.f1084 == 0 || gmain.f1080 == 0)
+		return;
+	sh = &gmain.shield;
+	h = gmain.f10bc * 0.5f;
+	x = gmain.f10b8;
+	if (sh->y + h <= x)
+		x -= gmain.f10bc;
+	if (x <= sh->y - h)
+		x += gmain.f10bc;
+	if (sh->y + sh->f10 <= x)
+		shield_update(sh->y + sh->f10);
+	else if (x <= sh->y - sh->f10)
+		shield_update(sh->y - sh->f10);
+	for (i = 0; i < 16; i++) {
+		SHU_T *u = &sh->u[i];
+		if (u->alive == 0)
+			continue;
+		if (u->f4 == 1)
+			continue;
+		o = D_0007DEB8;
+		root_rot_get((L2V3 *)&u->f24, &o, u->f14);
+		if (u->fc != 0) {
+			if (++u->f10 >= 3) {
+				u->f10 = 0;
+				if (++u->fc >= 8)
+					u->f4 = 1;
+			}
+		}
+		if (u->alive == 1) {
+			if (u->f8 < 90) {
+				u->f8 += 8;
+				if (u->f8 > 90)
+					u->f8 = 90;
+				shield_pos_set(u, sinf(u->f8 / 180.0f * 3.1415927f) * 100.0f + 500.0f);
+			}
+		} else if (u->alive == 2) {
+			if (u->f8 < 180) {
+				u->f8 += 16;
+				if (u->f8 > 180)
+					u->f8 = 180;
+				shield_pos_set(u, sinf(u->f8 / 180.0f * 3.1415927f) * 100.0f + 500.0f);
+			}
+			if (u->f8 >= 180) {
+				u->alive = 0;
+				sh->f4++;
+			}
+		}
+	}
+}
 
 extern int D_005FB88C;
 void shield_update(float y)
