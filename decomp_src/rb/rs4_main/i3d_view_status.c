@@ -50,21 +50,24 @@ void Extrapolation(float *o0, float *o1, float x, float x0, float x1, float y, f
 	*o1 = (qb * b + qa * a) * r;
 }
 const float D_001094B0 = 1.0f;
+extern const float D_001094B4;
 
 void I3dViewWindow__Modify(float *w)
 {
-	float min = 0.5f;
+	float min = D_001094B4;
 	if (w[3] < w[2] + min) {
-		float c = (w[2] + w[3]) * 0.5f;
-		w[2] = c - min * 0.5f;
-		w[3] = c + min * 0.5f;
+		float c = (w[2] + w[3]) * min;
+		w[2] = c - min * min;
+		w[3] = c + min * min;
 	}
 	if (w[5] < w[4] + min) {
-		float c = (w[4] + w[5]) * 0.5f;
-		w[4] = c - min * 0.5f;
-		w[5] = c + min * 0.5f;
+		float c = (w[4] + w[5]) * min;
+		w[4] = c - min * min;
+		w[5] = c + min * min;
 	}
 }
+/* 0.5f named like the unit's other constants: a literal goes to .rodata.cst4 and the linker merges it with another object's 0.5f */
+const float D_001094B4 = 0.5f;
 
 extern const float D_001094B8;
 extern const float D_001094BC;
