@@ -62,6 +62,25 @@ extern AENecParam _gNecApConfigParam;
 char *strcpy(char *d, const char *s);
 unsigned int strlen(const char *s);
 int AsciiToHex(unsigned char *out, char *s, int n);
+int sceKernelDelayThread(unsigned int us);
+int _NecApScanAP(void);
+int _NecApConnectAP(void);
+int sceNetInetSocket(int domain, int type, int proto);
+int sceNetInetBind(int s, void *addr, int len);
+int sceNetInetSetsockopt(int s, int level, int opt, void *val, int len);
+int sceNetInetRecvfrom(int s, void *buf, int len, int flags, void *from, int *fromlen);
+int sceNetInetClose(int s);
+unsigned int _NecApGetTickCount(void);
+void _MD5Encode(unsigned char *digest, unsigned char *data, unsigned int len);
+int SetSingleElement(unsigned char *p, int type, void *data, int len);
+extern int AutoPhase;
+extern int _bNecApCanceled;
+extern unsigned char aMacEncKey[];
+extern unsigned char aKeySource[];
+extern unsigned char FrameData[];
+extern int cbFrameData;
+extern int cbElementData;
+extern unsigned char btAutoResult;
 int SendFrameViaInterface(int s, void *to, void *info, void *buf, int len)
 {
     int r = sceNetInetSendto(s, buf, len, 0, to, 16);
@@ -443,7 +462,180 @@ int StoreNetParam(void)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/autoex", _AutoConfigThreadEx);
+int _AutoConfigThreadEx(int a)
+{
+    AESockaddr sa;
+    AESockaddr from;
+    int timeout;
+    int one;
+    int fromlen;
+    int etype;
+    int elen;
+    unsigned int tick;
+    int retry;
+    int ret;
+    int s;
+    unsigned int t0;
+    int done;
+    unsigned char *e;
+
+    timeout = 500000;
+    t0 = 0;
+    s = 0;
+    done = 0;
+    ret = -5;
+    AutoPhase = 1;
+    retry = 0;
+    while (!done && !_bNecApCanceled) {
+        sceKernelDelayThread(500000);
+        switch (AutoPhase) {
+        case 1:
+            ret = _NecApScanAP();
+            if (ret != 1) {
+                done = 1;
+                break;
+            }
+            _gNecApState = 2;
+            AutoPhase = 2;
+            break;
+        case 2:
+            ret = _NecApConnectAP();
+            if (ret != 1) {
+                done = 1;
+                break;
+            }
+            AutoPhase = 3;
+            break;
+        case 3:
+            s = sceNetInetSocket(2, 2, 0);
+            if (s < 0) {
+                printf("sceNetInetSocket() failed. ret = 0x%x\n", s);
+                return -2;
+            }
+            memset(&sa, 0, sizeof(sa));
+            sa.len = 16;
+            sa.family = 2;
+            sa.port = AE_NTOHS(0xE601);
+            sa.addr = 0;
+            ret = sceNetInetBind(s, &sa, 16);
+            if (ret < 0) {
+                printf("sceNetInetBind() failed. ret = 0x%x\n", ret);
+                return -2;
+            }
+            ret = sceNetInetSetsockopt(s, 0xFFFF, 0x1006, &timeout, 4);
+            if (ret < 0) {
+                printf("sceNetInetSetsockopt() failed. ret = 0x%x\n", ret);
+                return -2;
+            }
+            one = 1;
+            ret = sceNetInetSetsockopt(s, 0xFFFF, 0x20, &one, 4);
+            if (ret < 0) {
+                printf("sceNetInetSetsockopt failed. ret = 0x%x\n", s);
+                sceNetInetClose(s);
+                return -2;
+            }
+            AutoPhase = 4;
+            break;
+        case 4:
+            if (_NecApGetTickCount() >= _gNecApTimeout) {
+                sceNetInetClose(s);
+                return -3;
+            }
+            /* the original passes a second argument to the one-parameter GetMacEncKey */
+            ((int (*)())GetMacEncKey)(aMacEncKey, &from);
+            fromlen = 16;
+            if (sceNetInetRecvfrom(s, FrameData, 0x800, 0, &from, &fromlen) > 0
+                && IsSearchCommand(FrameData, &bDualCfg) != 0) {
+                _gNecApTimeout = _NecApGetTickCount() + 30000;
+                _gNecApState = 3;
+                AutoPhase = 5;
+            }
+            break;
+        case 5:
+            cbFrameData = SetSearchRes(FrameData);
+            SendFrame(s, (int)&from, FrameData, cbFrameData);
+            t0 = _NecApGetTickCount();
+            AutoPhase = 6;
+            break;
+        case 6:
+            if (_NecApGetTickCount() >= _gNecApTimeout) {
+                sceNetInetClose(s);
+                return -4;
+            }
+            if (sceNetInetRecvfrom(s, FrameData, 0x800, 0, 0, 0) > 0
+                && GetCommandElement(FrameData, 3, ElementData, aMacEncKey) != 0) {
+                e = GetFirstElement((AEFrame *)ElementData, &etype, &elen);
+                if (etype == 0x101) {
+                    tick = _NecApGetTickCount();
+                    memcpy(aKeySource, e, 8);
+                    _MD5Encode(aKeySource + 8, (unsigned char *)&tick, 4);
+                    retry = 0;
+                    _gNecApTimeout = -1;
+                    AutoPhase = 7;
+                } else if (bDebug)
+                    printf("AUTOCFG:Error not EID_ACFG_KEYSRC1 %04X\n", etype);
+            } else if (_NecApGetTickCount() >= t0 + 1000)
+                AutoPhase = 5;
+            break;
+        case 7:
+            cbElementData = SetSingleElement(ElementData, 0x102, aKeySource + 8, 8);
+            cbFrameData = SetFrameData(FrameData, 4, ElementData, cbElementData, aMacEncKey);
+            SendFrame(s, (int)&from, FrameData, cbFrameData);
+            t0 = _NecApGetTickCount();
+            memset(&AutoProfile, 0, 0x78);
+            AutoPhase = 8;
+            break;
+        case 8:
+            if (sceNetInetRecvfrom(s, FrameData, 0x800, 0, 0, 0) > 0
+                && (cbElementData = GetCommandElement(FrameData, 5, ElementData, aKeySource)) != 0) {
+                if (GetWLanSetElement((AEFrame *)ElementData)) {
+                    if (AutoProfile.ssid[0])
+                        btAutoResult = 1;
+                    else
+                        btAutoResult = 0;
+                    retry = 0;
+                    AutoPhase = 9;
+                    break;
+                }
+                if (bDebug)
+                    puts("AUTOCFG:Error no EID_ACFG_ESSID");
+            }
+            if (_NecApGetTickCount() >= t0 + 1000) {
+                if (++retry < 10)
+                    AutoPhase = 7;
+                else {
+                    sceNetInetClose(s);
+                    return -2;
+                }
+            }
+            break;
+        case 9:
+            cbElementData = SetSingleElement(ElementData, 0x301, &btAutoResult, 1);
+            cbFrameData = SetFrameData(FrameData, 6, ElementData, cbElementData, aKeySource);
+            SendFrame(s, (int)&from, FrameData, cbFrameData);
+            t0 = _NecApGetTickCount();
+            AutoPhase = 10;
+            break;
+        case 10:
+            if (_NecApGetTickCount() >= t0 + 1000) {
+                if (++retry < 10)
+                    AutoPhase = 9;
+                else {
+                    puts("Success!");
+                    printf("SSID : %s\n", AutoProfile.ssid);
+                    printf("WEP : %s\n", AutoProfile.wep[0].key);
+                    ret = StoreNetParam();
+                    goto out;
+                }
+            }
+            break;
+        }
+    }
+out:
+    if (_bNecApCanceled)
+        ret = -8;
+    return ret;
+}
 
 int _AutoConfigThread(int a)
 {
