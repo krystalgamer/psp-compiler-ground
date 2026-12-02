@@ -230,7 +230,31 @@ end:
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/audiocodec/nonmatchings/audiocodec", func_00000958);
+int func_00000958(int ver, int layer, int brIdx, int srIdx, unsigned int *out)
+{
+	unsigned int br = func_00000A40(ver, brIdx);
+	unsigned int sr = func_00000A94(ver, srIdx);
+	unsigned int size;
+
+	if (br == 0 || sr == 0) {
+		size = 0x6C1;
+		goto end;
+	}
+	if (ver == 1) {
+		size = 0x6C1;
+		if (layer == 1 || layer == 2)
+			size = br * 144 / sr + 1;
+	} else {
+		size = 0x6C1;
+		if (layer == 1)
+			size = br * 72 / sr + 1;
+	}
+	if (size - 1 >= 0x6C1)
+		size = 0x6C1;
+	*out = size;
+end:
+	return size;
+}
 
 int func_00000A40(int ver, int idx)
 {
