@@ -701,6 +701,8 @@ segments:
       - [0x368564, rodata, asm/rodata_368464]
       - [0x368FB4, .rodata, gcc-3.3.6/libstdc__-v3/src/localename]
       - [0x368FC8, rodata, asm/rodata_368EC8]
+      - [0x36908C, .rodata, gcc-3.3.6/libstdc__-v3/src/stl-inst]
+      - [0x3690A0, rodata, asm/rodata_368FA0]
       - [0x369114, .rodata, gcc-3.3.6/libstdc__-v3/src/string-inst]
       - [0x36925C, rodata, asm/rodata_36915C]
       - [0x369268, .rodata, monetary_members]

@@ -418,3 +418,5 @@ rodata 0x3682DC -
 bss 0x43A828 gcc-3.3.6/gcc/unwind-dw2
 bss 0x43A900 gcc-3.3.6/gcc/unwind-dw2-fde
 bss 0x43A910 -
+rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
+rodata 0x368FA0 -
