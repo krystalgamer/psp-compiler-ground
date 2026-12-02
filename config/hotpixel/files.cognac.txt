@@ -62,7 +62,7 @@ rodata 0x2FF7C8 Modules/imageop
 rodata 0x2FF990 Modules/rgbimgmodule
 rodata 0x2FFB00 Modules/md5module
 rodata 0x2FFB5C Modules/shamodule
-rodata 0x2FFC10 Modules/binascii
+rodata 0x2FFBEC Modules/binascii
 rodata 0x2FFEB4 Modules/parsermodule
 rodata 0x300FA8 Modules/cStringIO
 rodata 0x3011A0 Modules/cPickle

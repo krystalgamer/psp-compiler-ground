@@ -548,7 +548,7 @@ segments:
       - [0x2FFA90, .rodata, Modules/rgbimgmodule]
       - [0x2FFC00, .rodata, Modules/md5module]
       - [0x2FFC5C, .rodata, Modules/shamodule]
-      - [0x2FFD10, .rodata, Modules/binascii]
+      - [0x2FFCEC, .rodata, Modules/binascii]
       - [0x2FFFB4, .rodata, Modules/parsermodule]
       - [0x3010A8, .rodata, Modules/cStringIO]
       - [0x3012A0, .rodata, Modules/cPickle]

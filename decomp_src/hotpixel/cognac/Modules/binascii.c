@@ -1,5 +1,13 @@
 #include "common.h"
 
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", D_002FFBEC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", D_002FFBF4);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", D_002FFBFC);
+
+INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", D_002FFC08);
+
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", D_002FFC10);
 
 INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Modules/binascii", D_002FFC18);
