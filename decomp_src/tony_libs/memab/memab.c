@@ -60,7 +60,48 @@ int func_0000026C(u8 *buf)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/memab/nonmatchings/memab", func_000002F8);
+int func_000002F8(KirkHeader *buf, int keyseed, const u8 *a, u32 alen, const u8 *b, u32 blen, const u8 *c, u32 clen,
+		  const u8 *d, u32 dlen, const u8 *e, u32 elen, const u8 *f, u32 flen)
+{
+	u8 *p;
+	u32 i;
+	u32 size = (alen + blen + clen + dlen + elen + flen + 0x1F) / 16 * 16;
+	int ret;
+
+	if (sceUtilsBufferCopyWithRange(buf, 0x14, 0, 0, 0xE) != 0) {
+		ret = -0x100;
+		goto end;
+	}
+	p = buf->data;
+	for (i = 0; i < 8; i++)
+		p[i] = ((u8 *)buf)[i * 4];
+	p += 8;
+	MEMSET(p, 0, 8);
+	buf->mode = 4;
+	p += 8;
+	buf->unk4 = 0;
+	buf->keyseed = keyseed;
+	buf->unk8 = 0;
+	buf->size = size;
+	MEMCPY(p, a, alen);
+	p += alen;
+	MEMCPY(p, b, blen);
+	p += blen;
+	MEMCPY(p, c, clen);
+	p += clen;
+	MEMCPY(p, d, dlen);
+	p += dlen;
+	MEMCPY(p, e, elen);
+	p += elen;
+	MEMCPY(p, f, flen);
+	if (sceUtilsBufferCopyWithRange(buf, size + 0x14, buf, size + 0x14, 4) != 0) {
+		ret = -0x10A;
+		goto end;
+	}
+	ret = 0;
+end:
+	return ret;
+}
 
 int func_00000558(KirkHeader *buf, int size, int keyseed)
 {
