@@ -44,7 +44,8 @@ void glutils::PositioningInterface::set_transform(math::matrix m)
     math::Frame f;
     const math::vector_xyzw &t = _transform.r[3];
     f.pos.x = t.x; f.pos.y = t.y; f.pos.z = t.z;
-    f.rot = math::quaternion(_transform);
+    math::quaternion q(_transform);
+    f.rot = q;
     _frame = f;
 }
 
@@ -93,7 +94,23 @@ void glutils::PositioningInterface::print(std::ostream &os)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterface4loadESs);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterface3setEN4math5FrameE);
+/* the product as this unit inlines it (Translation(pos) * rotation: rows of b combine the rows of a) */
+namespace math {
+inline matrix operator*(const matrix &a, const matrix &b)
+{
+    matrix r;
+    r.r[0] = a.r[0] * b.r[0].x + a.r[1] * b.r[0].y + a.r[2] * b.r[0].z + a.r[3] * b.r[0].w;
+    r.r[1] = a.r[0] * b.r[1].x + a.r[1] * b.r[1].y + a.r[2] * b.r[1].z + a.r[3] * b.r[1].w;
+    r.r[2] = a.r[0] * b.r[2].x + a.r[1] * b.r[2].y + a.r[2] * b.r[2].z + a.r[3] * b.r[2].w;
+    r.r[3] = a.r[0] * b.r[3].x + a.r[1] * b.r[3].y + a.r[2] * b.r[3].z + a.r[3] * b.r[3].w;
+    return r;
+}
+}
+void glutils::PositioningInterface::set(math::Frame f)
+{
+    set_transform(math::matrix::Translation(f.pos) * math::matrix(f.rot));
+    set_callback();
+}
 
 math::Frame glutils::PositioningInterface::get() const
 {
@@ -126,4 +143,3 @@ DEMO_LINKONCE_ORDER(
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterfaceD1Ev);
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterfaceD0Ev);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterface3setEN4math5FrameE);
