@@ -385,7 +385,41 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh", _ZN3s
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh", _ZN3sgl14PrimitiveIndexIiE7flattenEv);
+template<class T> void sgl::PrimitiveIndex<T>::flatten()
+{
+    if (n == 0)
+        return;
+    int ntri = countTriangles();
+    std::vector<T> old(_tri);
+    _tri.resize(3 * ntri);
+    typename std::vector<T>::iterator d = _tri.begin();
+    for (unsigned int i = 0; i != old.size(); i++)
+        *d++ = old[i];
+    T w[3];
+    for (int s = 0, j = 0; s != n; s++) {
+        int len = _strips[j++];
+        for (unsigned int l = 0; l != (unsigned int)len; l++) {
+            w[0] = w[1];
+            w[1] = w[2];
+            w[2] = _strips[j + l];
+            if (l >= 2) {
+                if (l & 1) {
+                    *d++ = w[0];
+                    *d++ = w[2];
+                    *d++ = w[1];
+                } else {
+                    *d++ = w[0];
+                    *d++ = w[1];
+                    *d++ = w[2];
+                }
+            }
+        }
+        j += len;
+    }
+    _strips.clear();
+    n = 0;
+    check();
+}
 
 /* the original's .gnu.linkonce.t order */
 DEMO_LINKONCE_ORDER(DEMO_LINKONCE(_ZN3sgl4Mesh5setAtISt6vectorINS_6NormalESaIS3_EES3_EEvjRT_T0_)
