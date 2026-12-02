@@ -2515,7 +2515,47 @@ void ufo_disp_once(UFO_N *u)
 	gmain.ucnt++;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ufo_damage);
+void efc_ufohit_start(int dmg, float a, float x, float y, float z);
+typedef struct { u8 pad[0x6C]; L2V3 pos; } ZIKI_PU;
+void ufo_damage(void *uu, L2V3 p, int dmg, int net, int flag)
+{
+	UFO_T *u = uu;
+	int i;
+	float s;
+
+	if (u->dead == 1)
+		return;
+	if (net == 0)
+		inv_score_add(100);
+	u->life += dmg;
+	if (u->life >= u->maxlife) {
+		status_font_set(1, 32, 300, 0, 100);
+		u->mode = 1;
+		u->f38 = 0;
+		u->f30 = 0;
+		if (net == 0)
+			inv_score_add(1000);
+	}
+	u->f40++;
+	u->f48 = 0;
+	u->hit = 16;
+	u->f2c = 60;
+	if (u->active == 1 && flag == 1) {
+		se_play_3d(23, u->pos, u->f48);
+		efc_ufohit_start(dmg, u->x, p.x, p.y, p.z);
+	}
+	if (IST.fc >= 2 && u->active == 1 && flag == 1) {
+		ZIKI_PU *z = (ZIKI_PU *)&gmain.ziki;
+
+		for (i = 0; i < dmg; i++) {
+			s = 0.5f;
+			s = IST.fc * s;
+			if (s > 3.0f)
+				s = 3.0f;
+			boss_laser_start((L2V3 *)u->pos, &z->pos, s);
+		}
+	}
+}
 
 int ufo_all_dead_check(void)
 {
