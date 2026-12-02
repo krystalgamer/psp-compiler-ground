@@ -1069,7 +1069,13 @@ B2A::Object::Object()
 	Refresh();
 	enable = 0;
 }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A6Object5ClearEv); }
+void B2A::Object::Clear()
+{
+	cur.pos.Set(0.0f, 0.0f, 0.0f, 0.0f);
+	cur.rot = 0.0f;
+	cur.scale.Set(D_00108F30, D_00108F30, 0.0f, 0.0f);
+	cur.col = 0x80808080;
+}
 
 void B2A::Object::Refresh()
 {
