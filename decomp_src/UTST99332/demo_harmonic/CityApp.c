@@ -1275,7 +1275,7 @@ template<class T> const std::vector<interp::KeyFrame<T> > &interp::KeyFrameSeque
     return _keys;
 }
 
-template<class T> interp::KeyFrame<T> &interp::KeyFrameSequenceBase<T>::operator[](unsigned int _Index)
+template<class T> const interp::KeyFrame<T> &interp::KeyFrameSequenceBase<T>::operator[](unsigned int _Index)
 {
     INTERP_ASSERT(_Index < _keys.size(), D_0015ABA0, kfs_data<T>::index(), 655);
     return _keys[_Index];
@@ -1299,7 +1299,7 @@ template<class T> void interp::KeyFrameSequenceBase<T>::makeAbsolute()
     _relative = false;
 }
 
-template<class T> T interp::KeyFrameSequenceBase<T>::get_key_abs_rel_value(int _Index)
+template<class T> const T interp::KeyFrameSequenceBase<T>::get_key_abs_rel_value(int _Index)
 {
     INTERP_ASSERT(_Index >= 0 && _Index < (int)_keys.size(), D_0015A2E8, kfs_data<T>::get_key_abs_rel_value(), 1184);
     T base = _relative ? _default : op_identity();
@@ -1512,7 +1512,7 @@ template<class T> bool interp::KeyFrameSequenceBase<T>::calc_tangent_setup(int i
     return true;
 }
 
-template<class T> int interp::KeyFrameSequenceBase<T>::insert(float t, T v)
+template<class T> size_t interp::KeyFrameSequenceBase<T>::insert(float t, T v)
 {
     int idx = -1;
     for (unsigned int i = 0; i < _keys.size(); i++) {
@@ -1570,7 +1570,7 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
 }
 
 /* still asm */
-template<> int interp::KeyFrameSequenceBase<math::quaternion>::insert(float, math::quaternion);
+template<> size_t interp::KeyFrameSequenceBase<math::quaternion>::insert(float, math::quaternion);
 template<> interp::KeyFrame<math::quaternion>::KeyFrame();
 template<> interp::KeyFrame<math::quaternion>::KeyFrame(float, math::quaternion, bool);
 /* the disassembler put KeyFrame<quaternion>()'s start into this instance's .s: both stay asm */
