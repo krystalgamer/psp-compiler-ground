@@ -4,6 +4,10 @@
 /* pnggccrd.c of libpng 1.0.12 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/png/pnggccrd.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first).
    File-scope .data stays in the asm data blob (extern; .discard.data copies for the strings they point to). */
+/* newlib configuration of psp-gcc 1.9.2 (stderr is __getreent()->_stderr) */
+#define __DYNAMIC_REENT__
+/* RenderWare's rtpng configuration: user memory functions (png_create_struct_2 etc.; png_struct has mem_ptr/malloc_fn/free_fn) */
+#define PNG_USER_MEM_SUPPORTED
 #include <iostream>
 /* No public symbol: cc1plus names the static constructor/destructor after the input file (the srcname line) plus six
    letters from the -frandom-seed hash (tree.c append_random_chars); the seed above gives the original's letters

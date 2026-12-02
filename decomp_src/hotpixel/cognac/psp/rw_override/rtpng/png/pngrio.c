@@ -3,6 +3,10 @@
 /* pngrio.c of libpng 1.0.12 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/png/pngrio.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first).
    File-scope .data stays in the asm data blob (extern; .discard.data copies for the strings they point to). */
+/* newlib configuration of psp-gcc 1.9.2 (stderr is __getreent()->_stderr) */
+#define __DYNAMIC_REENT__
+/* RenderWare's rtpng configuration: user memory functions (png_create_struct_2 etc.; png_struct has mem_ptr/malloc_fn/free_fn) */
+#define PNG_USER_MEM_SUPPORTED
 #include <iostream>
 
 /* pngrio.c - functions for data input
