@@ -1,0 +1,19 @@
+# Objects without DWARF: start address (vram), unit, compiler, source.
+# the browser/tales program's sources.
+0x8804484 main          1.7.1  main.c
+0x8804850 net           1.7.1  net.c
+0x8804BDC pad           1.7.1  pad.c
+0x8804D70 utility       1.7.1  utility.c
+0x8805030 load_modules  1.7.1  load_modules.c
+# Sony's psp-newlib exit.o, modreent.o and memmove.o were built with -falign-loops=64:
+# *_align is the linker's alignment gap before the object, *_pad the rest of the
+# object's .text (the old assembler pads it to a multiple of 64 bytes).
+0x88096D4 exit_align      1.7.1  newlib/libc/sys/psp/exit_align.c
+0x88097E4 exit_pad        1.7.1  newlib/libc/sys/psp/exit_pad.c
+0x880A0F8 modreent_align  1.7.1  newlib/libc/sys/psp/modreent_align.c
+0x880A574 modreent_pad    1.7.1  newlib/libc/sys/psp/modreent_pad.c
+0x880F870 memmove_align   1.7.1  newlib/libc/sys/psp/memmove_align.c
+0x880FB68 memmove_pad     1.7.1  newlib/libc/sys/psp/memmove_pad.c
+# gcc 3.3.3 crtstuff.c (CRT_BEGIN / CRT_END): the psp-gcc 1.7.1 toolchain's crtbegin.o and crtend.o .text.
+0x8804040 crtbegin        1.7.1  crtbegin.c
+0x88133DC crtend          1.7.1  crtend.c

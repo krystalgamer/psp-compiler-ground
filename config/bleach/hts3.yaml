@@ -1,0 +1,182 @@
+name: hts3 (bleach)
+sha1: 6d9250bece9ee8a0fec4b564e81c3d56d3473c9c
+options:
+  basename: hts3
+  target_path: tmp/baserom/bleach/hts3.prx
+  elf_path: tmp/build/bleach/hts3.elf
+  base_path: ../..
+  platform: psp
+  compiler: GCC
+
+  asm_path: tmp/asm/bleach/hts3
+  src_path: decomp_src/bleach/hts3
+  build_path: tmp/build/bleach
+  ld_script_path: tmp/build/bleach/hts3.ld
+  cache_path: tmp/build/bleach/.splat_cache.hts3
+  symbol_addrs_path:
+    - config/bleach/symbol_addrs.hts3.txt
+    - tmp/build/bleach/prx_syms.hts3.txt
+  reloc_addrs_path: [tmp/build/bleach/reloc_addrs.hts3.txt]
+  asset_path: tmp/assets/bleach/hts3
+  extensions_path: tools/splat_ext
+  undefined_funcs_auto_path: tmp/build/bleach/undefined_funcs_auto.hts3.txt
+  undefined_syms_auto_path: tmp/build/bleach/undefined_syms_auto.hts3.txt
+
+  find_file_boundaries: false
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  migrate_rodata_to_functions: true
+  use_legacy_include_asm: false
+  generate_asm_macros_files: false
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  asm_end_label: endlabel
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  gp_value: 0x881DEE0
+  add_set_gp_64: false
+  named_regs_for_c_funcs: false
+  ld_bss_is_noload: true
+  emit_subalign: false
+  ld_align_segment_vram_end: false
+  ld_align_section_vram_end: false
+  disasm_unknown: true
+  global_vram_start: 0x0
+  global_vram_end: 0x882ED54
+
+segments:
+  - [0x0, bin, elf_header]
+  - name: hts3
+    type: code
+    start: 0x1018
+    vram: 0x8804018
+    subsegments:
+      - { start: 0x1018, type: asm, name: init, linker_section: .init }
+      - { start: 0x103C, type: prxpad, order: .text }
+      - [0x1040, c, crtbegin]
+      - [0x1128, c, crt0]
+      - [0x1484, c, main]
+      - [0x1958, c, net]
+      - [0x1CE4, c, pad]
+      - [0x1E78, c, utility]
+      - [0x2158, c, load_modules]
+      - [0x231C, c, control]
+      - [0x2548, c, libgu]
+      - [0x5EFC, c, font]
+      - [0x62DC, c, userinterrupt]
+      - [0x6344, c, kernel_bridge]
+      - [0x69BC, c, newlib/libc/sys/psp/atexit]
+      - [0x6A90, c, newlib/libc/sys/psp/exit_align]
+      - [0x6AC0, c, newlib/libc/sys/psp/exit]
+      - [0x6BA4, c, newlib/libc/sys/psp/exit_pad]
+      - [0x6BC0, c, newlib/libc/sys/psp/getreent]
+      - [0x6BE8, c, newlib/libc/stdlib/mallocr/malloc_extend_top]
+      - [0x7388, c, newlib/libc/machine/mips/memset]
+      - [0x7440, c, newlib/libc/sys/psp/mlock]
+      - [0x74B8, c, newlib/libc/sys/psp/modreent_align]
+      - [0x74C0, c, newlib/libc/sys/psp/modreent]
+      - [0x7934, c, newlib/libc/sys/psp/modreent_pad]
+      - [0x7940, c, newlib/libc/stdio/printf]
+      - [0x79D0, c, newlib/libc/stdio/putchar]
+      - [0x7AA8, c, newlib/libc/stdio/puts]
+      - [0x7B5C, c, newlib/libc/reent/reent]
+      - [0x7E68, c, newlib/libc/reent/sbrkr]
+      - [0x7EC4, c, newlib/libc/machine/mips/strlen]
+      - [0x7EDC, c, newlib/libc/stdio/vfprintf]
+      - [0x9CCC, c, newlib/libc/stdio/wbuf]
+      - [0x9DE0, c, newlib/libc/stdlib/wcrtomb]
+      - [0x9E9C, c, newlib/libc/stdlib/wcsrtombs]
+      - [0xA054, c, newlib/libc/stdlib/wctomb_r]
+      - [0xA4B4, c, newlib/libc/stdio/wsetup]
+      - [0xA5D4, c, newlib/libc/stdlib/dtoa]
+      - [0xBBA4, c, newlib/libc/stdio/fflush]
+      - [0xBCA0, c, newlib/libc/stdio/findfp]
+      - [0xBF18, c, newlib/libc/stdlib/mallocr/_free_r]
+      - [0xC2E0, c, newlib/libc/stdio/fvwrite]
+      - [0xC6C0, c, newlib/libc/stdio/fwalk]
+      - [0xC7C8, c, newlib/libc/locale/locale]
+      - [0xC8D8, c, newlib/libc/stdio/makebuf]
+      - [0xCA40, c, newlib/libc/stdlib/malloc]
+      - [0xCAA0, c, newlib/libc/string/memchr]
+      - [0xCB88, c, newlib/libc/machine/mips/memcpy]
+      - [0xCC94, c, newlib/libc/sys/psp/memmove_align]
+      - [0xCCC0, c, newlib/libc/sys/psp/memmove]
+      - [0xCFA8, c, newlib/libc/sys/psp/memmove_pad]
+      - [0xCFC0, c, newlib/libc/stdlib/mprec]
+      - [0xDED0, c, newlib/libc/stdlib/mallocr/_realloc_r]
+      - [0xE440, c, newlib/libm/math/s_isinf]
+      - [0xE47C, c, newlib/libm/math/s_isnan]
+      - [0xE4A8, c, newlib/libc/stdio/stdio]
+      - [0xE654, c, newlib/libc/machine/mips/strcmp]
+      - [0xE6C8, c, newlib/libc/reent/writer]
+      - [0xE730, c, newlib/libc/stdlib/mallocr/_calloc_r]
+      - [0xE7F0, c, newlib/libc/reent/closer]
+      - [0xE84C, c, newlib/libc/reent/fstatr]
+      - [0xE8B0, c, newlib/libc/reent/lseekr]
+      - [0xE918, c, newlib/libc/reent/readr]
+      - [0xE980, c, libgcc/libgcc2/__udivdi3]
+      - [0xEEF4, c, libgcc/libgcc2/__umoddi3]
+      - [0xF4A0, c, libgcc/dp-bit/_fpadd_parts]
+      - [0xF8C4, c, libgcc/dp-bit/__muldf3]
+      - [0xFC3C, c, libgcc/dp-bit/__divdf3]
+      - [0xFE60, c, libgcc/dp-bit/__eqdf2]
+      - [0xFEE8, c, libgcc/dp-bit/__nedf2]
+      - [0xFF70, c, libgcc/dp-bit/__gtdf2]
+      - [0xFFF8, c, libgcc/dp-bit/__gedf2]
+      - [0x10080, c, libgcc/dp-bit/__ltdf2]
+      - [0x10108, c, libgcc/dp-bit/__floatsidf]
+      - [0x101E4, c, libgcc/dp-bit/__fixdfsi]
+      - [0x102B8, c, libgcc/dp-bit/__negdf2]
+      - [0x102FC, c, libgcc/dp-bit/__pack_d]
+      - [0x1059C, c, libgcc/dp-bit/__unpack_d]
+      - [0x106B8, c, libgcc/dp-bit/__fpcmp_parts_d]
+      - [0x1081C, c, crtend]
+      - { start: 0x10874, type: asm, name: fini, linker_section: .fini }
+      - { start: 0x10890, type: asm, name: sceStub, linker_section: .sceStub.text }
+      - { start: 0x10B48, type: rodata, name: lib_ent_top, linker_section: .lib.ent.top }
+      - { start: 0x10B4C, type: rodata, name: lib_ent, linker_section: .lib.ent }
+      - { start: 0x10B5C, type: rodata, name: lib_ent_btm, linker_section: .lib.ent.btm }
+      - { start: 0x10B60, type: rodata, name: lib_stub_top, linker_section: .lib.stub.top }
+      - { start: 0x10B64, type: rodata, name: lib_stub, linker_section: .lib.stub }
+      - { start: 0x10CE0, type: rodata, name: lib_stub_btm, linker_section: .lib.stub.btm }
+      - { start: 0x10CE4, type: rodata, name: module_info, linker_section: .rodata.sceModuleInfo }
+      - { start: 0x10D18, type: rodata, name: resident, linker_section: .rodata.sceResident }
+      - { start: 0x10E9C, type: rodata, name: nid, linker_section: .rodata.sceNid }
+      - { start: 0x10FF8, type: prxpad, order: .rodata }
+      - [0x11000, .rodata, crt0]
+      - [0x11048, .rodata, main]
+      - [0x11160, .rodata, net]
+      - [0x11404, .rodata, utility]
+      - [0x1158C, .rodata, load_modules]
+      - [0x11930, .rodata, control]
+      - [0x11948, rodata, asm/rodata_8814948]
+      - [0x11950, .rodata, libgu]
+      - [0x11DE8, .rodata, font]
+      - [0x120E8, .rodata, kernel_bridge]
+      - [0x1212C, .rodata, newlib/libc/stdlib/mallocr/malloc_extend_top]
+      - [0x12130, .rodata, newlib/libc/sys/psp/modreent]
+      - [0x12188, .rodata, newlib/libc/stdio/puts]
+      - [0x1218C, .rodata, newlib/libc/stdio/vfprintf]
+      - [0x1236C, .rodata, newlib/libc/stdlib/wctomb_r]
+      - [0x12390, .rodata, newlib/libc/stdlib/dtoa]
+      - [0x12410, .rodata, newlib/libc/locale/locale]
+      - [0x12458, .rodata, newlib/libc/stdlib/mprec]
+      - [0x12590, .rodata, libgcc/dp-bit/__floatsidf]
+      - [0x12598, .rodata, libgcc/dp-bit/__pack_d]
+      - { start: 0x126B0, type: prxpad, order: .rodata }
+  - name: hts3_data
+    type: code
+    start: 0x126C0
+    vram: 0x88156C0
+    bss_size: 0x18E60
+    subsegments:
+      - [0x126C0, data, data]
+      - [0x12E7C, data, eh_frame]
+      - [0x12ED0, data, ctors]
+      - [0x12ED8, data, dtors]
+      - [0x12EE0, data, jcr]
+      - { start: 0x12EE4, type: bss, vram: 0x8815F00 }
+  - [0x12EE4, bin, elf_trailer]
+  - [0x8E188]
