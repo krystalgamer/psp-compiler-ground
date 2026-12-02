@@ -297,7 +297,58 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dPrim__Dra
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dPrim__DrawLineStrip);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPkDrawSphere);
+void I3dMatUnit(float *);
+void I3dMatTranslate(float *, float *, const float *);
+extern unsigned char g_aSphereVertex[];
+extern unsigned char g_aSphereIndex[];
+static inline unsigned int *iI3dGuColor_(unsigned int *p, unsigned int color)
+{
+	unsigned int a = 0x55000000;
+	unsigned int b;
+	a = I3D_INS(a, color, 0, 24);
+	b = a + 0x01000000;
+	p[1] = 0x58000000 | (color >> 24);
+	p[2] = b;
+	b += 0x01000000;
+	p[3] = b;
+	p[0] = a;
+	return p + 4;
+}
+/* STAND-IN: always_inline -- a plain static inline is not inlined here because the I3D_INS statement
+   expressions inflate gcc 3.3's inline size estimate (matches with -finline-limit=5000); Sony's ins helper
+   must have been cheaper for the inliner (e.g. an inline function) */
+static inline __attribute__((always_inline)) unsigned int *iI3dPkDrawBezier_(unsigned int *p, int vtype, int ucount, int vcount, const void *indices, const void *vertices)
+{
+	unsigned int v;
+	p[0] = 0x12000000 | vtype;
+	p[1] = 0x10000000 | __builtin_allegrex_ext((unsigned int)vertices, 8, 20);
+	p += 2;
+	if (indices) {
+		v = I3D_INS(0x02000000, (unsigned int)indices, 0, 24);
+		*p++ = v;
+	}
+	v = I3D_INS(0x01000000, (unsigned int)vertices, 0, 24);
+	p[0] = v;
+	v = I3D_INS(0x05000000 | ucount, vcount, 8, 8);
+	p[1] = v;
+	return p + 2;
+}
+unsigned int *I3dPkDrawSphere(unsigned int *p, const float *pos, void *col, float r)
+{
+	float m[16];
+	I3dMatUnit(m);
+	m[0] = r;
+	m[5] = r;
+	m[10] = r;
+	I3dMatTranslate(m, m, pos);
+	p = (unsigned int *)I3dGuSetMatrix_PSP(p, 2, m);
+	p = iI3dGuColor_(p, I3dColPackA8B8G8R8(col));
+	p[0] = 0x1E000001;
+	p[1] = 0x17000001;
+	p += 2;
+	p = iI3dPkDrawBezier_(p, 0x980, 4, 7, g_aSphereIndex, g_aSphereVertex);
+	return p;
+}
 
 extern int LastW;
 M2C_UNK I3dPk3dSprite__SetTransformMatrix(int p, int m)
