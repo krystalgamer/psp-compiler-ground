@@ -461,7 +461,202 @@ int confirmFepInfo(int a, int b, int c, int d, int e) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_form", actFormInput);
+typedef struct { int x0; int fep; int x8; int code; int x10[3]; void *data; } FEVENT;
+typedef struct FOPT { struct FOPT *next; int x4[4]; int selected; } FOPT;
+typedef struct { int x0; int x4; int state; int xC; int x10[4]; int x20; } FSUB;
+typedef struct { int x0[2]; int text; int xC; int x; int y; int x18[2]; FSUB *sub; int x24; void *node; int x2C[3]; s16 type; } FIBOX;
+typedef struct { u16 type; u16 x2; int x4; int x; int y; } FPOS;
+typedef struct { int x[12]; } JSEVENT;
+LFMSG layoutWaitMail(int cmd);
+int actSubmitForm(void *box, void *sub, int x, int y);
+void actResetForm(int form, M2C_UNK x);
+void setCheckboxState(void *box, int on);
+int getCheckboxState(void *box);
+void *make_msg_LP17(void *ev, int a);
+void msgSendToOtherTask(void *m, int q);
+extern int D_00584D14;
+void setTextStrings(int id, char *s);
+int getTextStrings(void *box, char *buf, int n);
+void getBodyAbsolutePos(void *body, int *x, int *y);
+void getViewPort(void *body, int *x, int *y);
+int getRadiobuttonState(void *box);
+void setRadiobuttonState(void *box, int on);
+int getPulldownState(void *box);
+int getListSelect(void *box, int i);
+void initJSEvent(JSEVENT *e, int type, void *node, int a, int b);
+void sendJSEvent(int obj, JSEVENT *e);
+void *memcpy(void *d, const void *s, unsigned int n);
+int actFormInput(FEVENT *ev, void *form, FIBOX *box, int type) {
+    LFMSG r;
+    JSEVENT jse;
+    int len1;
+    int len2;
+    int bx, by;
+    int vx, vy;
+    FPOS *data;
+    int x, y;
+    int off;
+    char *buf;
+    char *str;
+    void *m;
+    void *body;
+    RadioEnt *rl;
+    RadioItem *it;
+    FOPT *o;
+    int i;
+    int sel;
+    int changed;
+    int n;
+    int a, b;
+    int mode;
+    void *node;
+
+    y = 0;
+    x = 0;
+    switch (type) {
+    case 2:
+        data = ev->data;
+        if (ev->code == 0x80B || ev->code == 0x804
+            || (ev->code == 0x306 && data->type == 8)
+            || (ev->code == 0x306 && data->type == 7)) {
+            setCheckboxState(box, box->sub->state == 0);
+        }
+        box->sub->state = getCheckboxState(box);
+        break;
+    case 3:
+        if (box->type != 0x10) {
+            break;
+        }
+        m = make_msg_LP17(ev, 2);
+        msgSendToOtherTask((char *)m + 0x24, D_00584D14);
+        MEM_free(0, m);
+        r = layoutWaitMail(0x30F);
+        if (r.unkC == 0x302) {
+            MEM_free(0, (void *)r.unk1C);
+            break;
+        }
+        if (r.unk10 != 0) {
+            MEM_free(0, (void *)r.unk1C);
+            break;
+        }
+            memcpy(&len1, (char *)r.unk1C + 4, 4);
+        off = len1;
+        if (off & 3) {
+            off = (off & 0xFFFC) + 4;
+        }
+        memcpy(&len2, (char *)r.unk1C + off + 8, 4);
+        str = MEM_malloc(0, len1 + len2 + 1);
+        if (str == NULL) {
+            return -1;
+        }
+        memcpy(str, (char *)r.unk1C + 8, len1);
+        memcpy(str + len1, (char *)r.unk1C + off + 0xC, len2);
+        *(str + len1 + len2) = 0;
+        setTextStrings(box->text, str);
+        MEM_free(0, str);
+            MEM_free(0, (void *)r.unk1C);
+        break;
+    case 5:
+        if (ev->code == 0x306) {
+            data = ev->data;
+            if (data->type == 8) {
+                x = 0;
+                y = 0;
+            } else {
+                body = getBodyBox(box);
+                getBodyAbsolutePos(body, &bx, &by);
+                getViewPort(body, &vx, &vy);
+                x = data->x - bx + vx - box->x;
+                y = data->y - by + vy - box->y;
+                        }
+        }
+    case 10:
+        actSubmitForm(form, box, x, y);
+        break;
+    case 7:
+        box->sub->state = 1;
+        if (getRadiobuttonState(box) == 0) {
+            setRadiobuttonState(box, 1);
+        }
+        rl = getRadioListByName(getBodyBox(box), box);
+        if (rl == NULL) {
+            break;
+        }
+        for (it = rl->box; it != NULL; it = it->next) {
+            if (it->box != box) {
+                ((FIBOX *)it->box)->sub->state = 0;
+                if (getRadiobuttonState(it->box) != 0) {
+                    setRadiobuttonState(it->box, 0);
+                }
+            }
+        }
+        break;
+    case 8:
+        actResetForm((int)form, (M2C_UNK)box);
+        break;
+    case 9:
+        changed = 0;
+        if (box->sub->x0 == 0 && box->sub->x4 == 1) {
+            sel = getPulldownState(box);
+            for (i = 0, o = (FOPT *)box->sub->state; o != NULL; o = o->next, i++) {
+                if (i == sel) {
+                    if (o->selected == 0) {
+                        o->selected = 1;
+                        changed = 1;
+                    }
+                } else if (o->selected != 0) {
+                    o->selected = 0;
+                    changed = 1;
+                }
+            }
+        } else {
+            for (i = 0, o = (FOPT *)box->sub->state; o != NULL; o = o->next, i++) {
+                sel = getListSelect(box, i);
+                if (sel != o->selected) {
+                    changed = 1;
+                    o->selected = sel;
+                }
+            }
+        }
+        if (changed == 0) {
+            break;
+        }
+        node = box->node;
+        initJSEvent(&jse, 3, node, 0, 0);
+        sendJSEvent(Node_getJSObj(node), &jse);
+        break;
+    case 6:
+    case 11:
+    case 12:
+        buf = NULL;
+        a = box->sub->x20;
+        b = box->sub->xC;
+        n = getTextStrings(box, NULL, 0);
+        if (n > 0) {
+            buf = MEM_malloc(0, n + 1);
+            if (buf != NULL) {
+                getTextStrings(box, buf, n);
+            }
+        }
+        switch (type) {
+        case 6:
+            confirmFepInfo(ev->fep, 1, a, b, (int)buf);
+            break;
+        case 12:
+            confirmFepInfo(ev->fep, 2, a, b, (int)buf);
+            break;
+        case 11:
+        default:
+            confirmFepInfo(ev->fep, 0, a, b, (int)buf);
+            break;
+        }
+        if (buf != NULL) {
+            MEM_free(0, buf);
+        }
+        break;
+    }
+    return 0;
+}
 
 int actSubmitForm(void *box, void *sub, int x, int y)
 {
