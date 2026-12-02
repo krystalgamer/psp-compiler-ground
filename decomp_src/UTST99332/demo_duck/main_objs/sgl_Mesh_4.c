@@ -453,7 +453,38 @@ void sgl::Mesh::quantizeVertices(bool remove)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh20removeUsusedVerticesEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl4Mesh19removeFlatTrianglesEf);
+extern const float D_0016F004;      /* 1.0f */
+extern const char pf_removeFlatTriangles[] __asm__("_ZZN3sgl4Mesh19removeFlatTrianglesEfE19__PRETTY_FUNCTION__");
+static inline math::vector_xyzw rf_normalize(const math::vector_xyzw &v)
+{
+    float l = math::length(v);
+    float s = l == 0 ? 0 : D_0016F004 / l;
+    return v * s;
+}
+size_t sgl::Mesh::removeFlatTriangles(float eps)
+{
+    FINISH_ASSERT(_finish, D_0016F164, pf_removeFlatTriangles, 689);
+    unsigned int n = 0;
+    unsigned int i;
+    for (i = 0; i != _triangles.size(); i++) {
+        int a, b, c;
+        getTriangleVertexAttributeIndex(i, POS, a, b, c);
+        Position p0 = getTriangleVertexPosition(i, 0);
+        Position p1 = getTriangleVertexPosition(i, 1);
+        Position p2 = getTriangleVertexPosition(i, 2);
+        float area = math::length(math::cross(rf_normalize(p1 - p0), rf_normalize(p2 - p0)));
+        bool flat = area < eps || a == b || a == c || b == c;
+        if (!flat) {
+            _triangles[n] = _triangles[i];
+            n++;
+        }
+    }
+    if (i != n) {
+        _triangles.resize(n);
+        return i - n;
+    }
+    return 0;
+}
 
 extern const char VLL_incrSize_name[] __asm__("_ZZN3sgl15VarlenListsList8incrSizeEjjE19__PRETTY_FUNCTION___16F3FC");
 inline void sgl::VarlenListsList::incrSize(unsigned int _List, unsigned int n)

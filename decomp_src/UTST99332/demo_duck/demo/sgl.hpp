@@ -105,6 +105,16 @@ struct TexCoord : math::vector_xyzw {
     }
 };
 struct Triangle {
+    /* removeFlatTriangles' resize(n) fills with -1 */
+    Triangle()
+    {
+        v[0] = -1;
+        v[1] = -1;
+        v[2] = -1;
+        e[0] = -1;
+        e[1] = -1;
+        e[2] = -1;
+    }
     int operator[](int i) const { return v[i & 3]; }
     int &operator[](int i) { return v[i & 3]; }
     int edge(int i) const { return e[i & 3]; }
