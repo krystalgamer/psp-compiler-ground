@@ -1,5 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/rewind", _rewind_r);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/rewind", rewind);
+/* upstream: newlib-1.12.0/newlib/libc/stdio/rewind.c (Sony's psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin */
+#define __DYNAMIC_REENT__
+#include "libc/stdio/rewind.c"

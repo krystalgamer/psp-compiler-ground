@@ -1,7 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/e_hypot", __ieee754_hypot);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/e_hypot", D_00369E70);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/e_hypot", D_00369E74);
+/* upstream: newlib-1.12.0/newlib/libm/math/e_hypot.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libm/math/e_hypot.c"

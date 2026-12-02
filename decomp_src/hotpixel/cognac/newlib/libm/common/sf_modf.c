@@ -1,5 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/common/sf_modf", modff);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/common/sf_modf", one_369A9C);
+/* upstream: newlib-1.12.0/newlib/libm/common/sf_modf.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libm/common/sf_modf.c"

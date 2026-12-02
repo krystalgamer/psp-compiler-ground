@@ -805,6 +805,7 @@ segments:
       - [0x36BB44, .rodata, newlib/libc/stdio/puts]
       - [0x36BB48, .rodata, newlib/libc/string/strerror]
       - [0x36C50C, .rodata, newlib/libc/time/strftime]
+      - [0x36C814, rodata, asm/rodata_36C714]
       - [0x36C818, .rodata, newlib/libc/stdlib/strtod]
       - [0x36C910, .rodata, newlib/libc/time/tzset_r]
       - [0x36C958, .rodata, newlib/libc/stdio/vfprintf/__sprint]

@@ -1,3 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/fileno", fileno);
+/* upstream: newlib-1.12.0/newlib/libc/stdio/fileno.c (Sony's psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin */
+#define __DYNAMIC_REENT__
+#include "libc/stdio/fileno.c"

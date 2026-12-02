@@ -1,9 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/time/mktime", validate_structure);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/time/mktime", mktime);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/time/mktime", DAYS_IN_MONTH);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/time/mktime", _DAYS_BEFORE_MONTH);
+/* upstream: newlib-1.12.0/newlib/libc/time/mktime.c (Sony's psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin */
+#define __DYNAMIC_REENT__
+#include "libc/time/mktime.c"

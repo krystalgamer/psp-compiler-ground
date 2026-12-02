@@ -1,3 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/strtoll", strtoll);
+/* upstream: newlib-1.12.0/newlib/libc/stdlib/strtoll.c (Sony's psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin */
+#define __DYNAMIC_REENT__
+#include "libc/stdlib/strtoll.c"

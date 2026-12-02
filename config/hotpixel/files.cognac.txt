@@ -197,6 +197,7 @@ rodata 0x36BA20 newlib/libc/stdlib/mstats
 rodata 0x36BA44 newlib/libc/stdio/puts
 rodata 0x36BA48 newlib/libc/string/strerror
 rodata 0x36C40C newlib/libc/time/strftime
+rodata 0x36C714 -   # alignment padding before strtod's doubles
 rodata 0x36C718 newlib/libc/stdlib/strtod
 rodata 0x36C810 newlib/libc/time/tzset_r
 rodata 0x36C858 newlib/libc/stdio/vfprintf/__sprint

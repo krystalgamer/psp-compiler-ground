@@ -1,7 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_log", logf);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_log", D_00369C38);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_log", D_00369C3C);
+/* upstream: newlib-1.12.0/newlib/libm/math/wf_log.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libm/math/wf_log.c"
