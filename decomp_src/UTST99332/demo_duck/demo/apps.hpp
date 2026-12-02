@@ -7,6 +7,40 @@ extern "C" void menuInit(void);
 void run_city();
 void run_ahiru();
 
+#ifdef CITYAPP_COMDAT_BEGIN
+/* CityApp.o (harmonic): these classes have no key function; as in the original (no #pragma interface) their vtables
+   and inline members are COMDAT, emitted when a function cc1plus expands refers to the vtable (the constructor, the
+   destructor).  CITYAPP_COMDAT_BEGIN/END: a region outside main.hpp's #pragma interface (linemarkers). */
+CITYAPP_COMDAT_BEGIN
+namespace interp {
+class SHLAnimation : public HasPathInterface<VectorRGBAnim, sh::VectorRGB> {
+public:
+    virtual ~SHLAnimation() {}
+    virtual void set(sh::VectorRGB v)
+    {
+        _value = v;
+    }
+    virtual sh::VectorRGB get() const
+    {
+        return _value;
+    }
+    VectorRGBAnim _anim;                /* 0x1BC */
+    sh::VectorRGB _value;               /* 0x374 */
+};
+}
+namespace glutils {
+/* a trackball whose transform can be recorded/played back as a path */
+class AnimableTrackball : public interp::HasPathInterface<interp::Path, math::Frame>, public math::Trackball {
+public:
+    AnimableTrackball(const math::matrix &);
+    virtual ~AnimableTrackball() {}
+    /* defined in CityApp.c (after the unit's matrix product) */
+    virtual inline void set(math::Frame);
+    virtual inline math::Frame get() const;
+};
+}
+CITYAPP_COMDAT_END
+#else
 /* demo_harmonic's animations (CityApp.o holds the instances / linkonce copies: DEMO_LINKONCE_CityApp) */
 namespace interp {
 class SHLAnimation : public HasPathInterface<VectorRGBAnim, sh::VectorRGB> {
@@ -52,12 +86,15 @@ SGL_LINKONCE_END
 #endif
 }
 
+#endif
+
 /* demo_harmonic's application */
 class CityApp : public app3d::Callbacks {
 public:
     enum ControledObject { };
     class Car;
     CityApp();
+    virtual ~CityApp();
     void init_lights();
     void camera_idle();
     void envChange();
@@ -84,12 +121,18 @@ private:
     char _pad[0xF08 - 0xEE9];   /* after app3d::Callbacks::y_up (its tail padding) */
     std::vector<common::handle<Car> > _cars;    /* 0xF08 */
     scene::Graph _graph;                /* 0xF14 */
-    char _pad100c[0x101C - 0xF14 - sizeof(scene::Graph)];
+    common::handle<scene::Object> _f100C;       /* 0x100C */
+    common::handle<scene::Transform> _f1014;    /* 0x1014 */
     glutils::AnimableTrackball _light_trackball;    /* 0x101C (its math::Trackball at 0x10C4) */
     math::Trackball _light_trackball2;  /* 0x1158 */
     char _pad11ec[0x11EC - 0x1158 - sizeof(math::Trackball)];
     ControledObject _control;   /* 0x11EC */
-    char _pad11f0[0x1230 - 0x11F0];
+    char _pad11f0[0x11F4 - 0x11F0];
+    std::string _s11F4;         /* 0x11F4 */
+    char _pad11f8[0x1214 - 0x11F8];
+    std::string _s1214;         /* 0x1214 */
+    char _pad1218[0x122C - 0x1218];
+    std::string _s122C;         /* 0x122C */
     float _f1230;               /* 0x1230 */
     char _p1234;
     bool _sh_proj;              /* 0x1235 (envChange: the sh projection envmap) */
@@ -99,25 +142,38 @@ private:
     float _anim_time;           /* 0x1258 */
     char _pad125c[0x1260 - 0x125C];
     bool _auto_camera;          /* 0x1260 (auto_idle: camera path) */
-    char _pad1261[0x126C - 0x1261];
+    std::string _s1264;         /* 0x1264 */
+    char _pad1268[0x126C - 0x1268];
     bool _auto_light;           /* 0x126C (light trackball path) */
-    char _pad126d[0x1278 - 0x126D];
+    std::string _s1270;         /* 0x1270 */
+    char _pad1274[0x1278 - 0x1274];
     bool _auto_shl;             /* 0x1278 (SH lighting animation) */
-    char _pad1279[0x1284 - 0x1279];
+    std::string _s127C;         /* 0x127C */
+    char _pad1280[0x1284 - 0x1280];
     interp::SHLAnimation _shl_anim;     /* 0x1284 */
     textures::Texture _tex1628; /* 0x1628 (draw: faded sprite) */
     textures::Texture _tex167C; /* 0x167C (draw: logo sprite) */
 };
 
-/* its destructor (implicit or inline: D1/D0 call handle<Transform>'s D1 and inline ~shared_object_base) stays asm */
+/* CityApp.o: COMDAT (vtable-driven) D1/D0, expanded after handle<Transform>'s D1 (which they call) */
+#ifdef CITYAPP_COMDAT_BEGIN
+CITYAPP_COMDAT_BEGIN
+#endif
 class CityApp::Car : public common::shared_object_base {
 public:
+#ifdef CITYAPP_COMDAT_BEGIN
+    virtual ~Car() {}
+#else
     virtual ~Car();
+#endif
     common::handle<scene::Transform> _transform;    /* 0x8 */
     float _angle;                                   /* 0x10 */
     int _f14;
     int _kind;                                      /* 0x18 */
 };
+#ifdef CITYAPP_COMDAT_BEGIN
+CITYAPP_COMDAT_END
+#endif
 
 class VertexColorEnv {
 public:

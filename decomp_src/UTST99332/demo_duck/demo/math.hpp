@@ -264,7 +264,6 @@ template<class T> class KeyFrame {
 public:
     KeyFrame() INTERP_NOINLINE;
     KeyFrame(float, T, bool) INTERP_NOINLINE;
-    ~KeyFrame() {}
     bool isClosingKey() const INTERP_NOINLINE;
     T value() const INTERP_NOINLINE;
     void setValue(T) INTERP_NOINLINE;

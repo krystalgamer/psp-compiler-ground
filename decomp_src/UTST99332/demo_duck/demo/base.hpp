@@ -174,6 +174,24 @@ _Pragma("interface")
 #endif
 }
 
+}
+#ifdef CITYAPP_COMDAT_BEGIN
+/* CityApp.o (harmonic): as in the original, no key function: COMDAT vtable and D1/D0 (expanded once the vtable is
+   needed, after the unit's callers; its body: DEMO_SHARED_OBJECT_BASE_DTOR in a CITYAPP_COMDAT region) */
+CITYAPP_COMDAT_BEGIN
+namespace common {
+class shared_object_base : public handle_internal::data_owner {
+public:
+    shared_object_base() { d = new handle_internal::data(this); }
+    inline virtual ~shared_object_base();
+    /* the data block is the object's identity: assignment keeps it (Frustum's operator= copies from 0x8) */
+    shared_object_base &operator=(const shared_object_base &) { return *this; }
+};
+}
+CITYAPP_COMDAT_END
+namespace common {
+#else
+namespace common {
 class shared_object_base : public handle_internal::data_owner {
 public:
     shared_object_base() { d = new handle_internal::data(this); }
@@ -181,6 +199,7 @@ public:
     /* the data block is the object's identity: assignment keeps it (Frustum's operator= copies from 0x8) */
     shared_object_base &operator=(const shared_object_base &) { return *this; }
 };
+#endif
 /* linkonce copies: app3d_Callbacks.o (duck) / CityApp.o (harmonic) define DEMO_LINKONCE_shared_object_base and
    DEMO_SHARED_OBJECT_BASE_DTOR in an SGL_LINKONCE region at their tail (defined here in an implementation region,
    the emitted D2 is expanded first and no longer inlined into the unit's callers) */

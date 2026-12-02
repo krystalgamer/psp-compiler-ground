@@ -8,6 +8,11 @@ extern const float D_0015B668;
 /* Frame()'s 1.0f (AnimableTrackball::get) stays in the module's .rodata (asm) */
 extern const float D_0015B6B0;
 #define MATH_QUAT_ONE D_0015B6B0
+/* STAND-IN for the original's headers (no #pragma interface there): a region cc1plus sees as another file */
+#define CITYAPP_HASH #
+#define CITYAPP_COMDAT_BEGIN CITYAPP_HASH 1 "../lib/CityApp_classes.h"
+#define CITYAPP_COMDAT_END CITYAPP_HASH 1 "CityApp.cpp" _Pragma("interface")
+
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define INTERP_LINKONCE_VKFS
@@ -344,13 +349,30 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityAppC
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityAppC1EN2sh4Args6CommonE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityAppD2Ev);
+/* STAND-IN: the asm constructor's reference to AnimableTrackball's vtable (cc1plus emits a COMDAT vtable, and
+   then its inline virtual members, once a function it expanded refers to it) */
+extern "C" void CityApp_ctor_refs(void) __attribute__((section(".discard.asm")));
+extern "C" void CityApp_ctor_refs(void)
+{
+    extern const void *const cityapp_at_vtbl[] __asm__("_ZTVN7glutils17AnimableTrackballE");
+    static const void *const *const ref_at_vtbl __attribute__((section(".discard.vrefs"))) = cityapp_at_vtbl;
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityAppD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityAppD0Ev);
+CityApp::~CityApp()
+{
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp7add_carEv);
+
+/* STAND-IN: the asm add_car's reference to Car's vtable (see CityApp_ctor_refs) */
+extern "C" void CityApp_add_car_refs(void) __attribute__((section(".discard.asm")));
+extern "C" void CityApp_add_car_refs(void)
+{
+    extern const void *const cityapp_car_vtbl[] __asm__("_ZTVN7CityApp3CarE");
+    extern const void *const cityapp_sob_vtbl[] __asm__("_ZTVN6common18shared_object_baseE");
+    static const void *const *const ref_car_vtbl __attribute__((section(".discard.vrefs"))) = cityapp_car_vtbl;
+    static const void *const *const ref_sob_vtbl __attribute__((section(".discard.vrefs"))) = cityapp_sob_vtbl;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp4initEv);
 
@@ -993,9 +1015,9 @@ template<class T> interp::KeyFrame<T>::KeyFrame() : _time(0), _value(0)
     _tangent[1] = 0;
 }
 
-/* not inline (the original calls its D2 from the inline destructors of KeyFrameSequence<quaternion> and
-   HasPathInterface<>) */
-template<class T> interp::KeyFrameSequenceBase<T>::~KeyFrameSequenceBase()
+/* inline: ~CityApp inlines it into the first two sequences of its light trackball's path; the third (and
+   KeyFrameSequence<quaternion>'s, and every later caller after its own expansion) calls its D2 (-O3 limits) */
+template<class T> inline interp::KeyFrameSequenceBase<T>::~KeyFrameSequenceBase()
 {
 }
 
@@ -1766,14 +1788,11 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vector
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6common7CmdLine6OptionESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
 
-SGL_LINKONCE_BEGIN
+CITYAPP_COMDAT_BEGIN
 inline void glutils::AnimableTrackball::set(math::Frame f)
 {
     math::Trackball::operator=(math::Trackball(math::matrix::Translation(f.pos) * math::matrix(f.rot)));
 }
-SGL_LINKONCE_END
-
-SGL_LINKONCE_BEGIN
 inline math::Frame glutils::AnimableTrackball::get() const
 {
     const math::matrix &m = getTransform();
@@ -1785,7 +1804,7 @@ inline math::Frame glutils::AnimableTrackball::get() const
     f.rot = math::quaternion(m);
     return f;
 }
-SGL_LINKONCE_END
+CITYAPP_COMDAT_END
 
 SGL_LINKONCE_BEGIN
 inline void common::CmdLine::Token(std::vector<std::string> &v, std::string s)
@@ -1814,18 +1833,10 @@ inline void common::CmdLine::Token(std::vector<std::string> &v, std::string s)
 }
 SGL_LINKONCE_END
 
-/* STAND-IN: the original expanded handle<Transform>'s linkonce dtor (emitted earlier in this object) before Car's,
-   which therefore calls it; an explicit instantiation expands it here */
-template common::handle<scene::Transform>::~handle();
-
-/* Car's inline dtor, then shared_object_base's (its D1/D0 copies: vtable users; defined after its callers) */
-SGL_LINKONCE_BEGIN
-inline CityApp::Car::~Car()
-{
-}
-
+/* shared_object_base's inline dtor (its D1/D0: vtable users, expanded after Car's, which inlines its D2) */
+CITYAPP_COMDAT_BEGIN
 DEMO_SHARED_OBJECT_BASE_DTOR
-SGL_LINKONCE_END
+CITYAPP_COMDAT_END
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
 CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_0000CD14, _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
