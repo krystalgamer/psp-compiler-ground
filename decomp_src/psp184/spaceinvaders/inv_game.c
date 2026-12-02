@@ -556,7 +556,92 @@ void game_cnt_stagestart(void)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", game_cnt_game);
+extern int game_pause;
+int ziki_break_check(void);
+int ziki_break_success_check(void);
+int ziki_beat_check2(void);
+int ufo_all_dead_check(void);
+void bgm_control(void);
+void bgm_rankdown(void);
+void beat_help_set(int);
+int pad_sw(void);
+void game_cnt_game(void)
+{
+	int r;
+	ZIKI *z = &gmain.ziki;
+
+	gmain.f1058 = 1;
+	game_pause = 0;
+	gmain.f1068 = 1;
+	bgm_control();
+	if (gmain.timer.f[9] == 3 && gmain.timer.f[8] == 3) {
+		if (gmain.f109c == 0) {
+			gmain.f109c = -1;
+			bgm_rankdown();
+		}
+	} else if (gmain.timer.f[9] == 0 && gmain.timer.f[8] == 0) {
+		gmain.f109c = 0;
+	}
+	if (z->f50 >= save_data.fe4 * 9 / 10)
+		status_font_set(1, 21, 60, 1, 0);
+	r = ziki_break_check();
+	if (gmain.f1090 != r) {
+		if (r == 1) {
+			status_font_set(0, 0x22, 0x78, 1, 0x32);
+			if (gmain.ff28 >= 2 && IST.f18 == 0) {
+				IST.f18 = r;
+				beat_help_set(1);
+			}
+		}
+	}
+	gmain.f1090 = r;
+	if (z->f1c == 1) {
+		r = ziki_break_success_check();
+		if (gmain.f1094 != r) {
+			if (r == 1)
+				status_font_set(0, 0x23, 0x1E, 0, 0x32);
+		}
+		gmain.f1094 = r;
+	}
+	r = ziki_beat_check2();
+	if (gmain.f1098 != r) {
+		if (r == 1) {
+			status_font_set(1, 0x19, 0x78, 1, 0x28);
+			if (IST.f14 == 0) {
+				IST.f14 = r;
+				beat_help_set(0);
+			}
+		}
+	}
+	gmain.f1098 = r;
+	if (z->f50 >= save_data.fe4) {
+		if (gmain.f1c == 1) {
+			gmain.f0 = 11;
+			gmain.f4 = 0;
+			gmain.f8 = 0;
+		} else {
+			gmain.f0 = 10;
+			gmain.f4 = 0;
+			gmain.f8 = 0;
+		}
+	} else {
+		if (ufo_all_dead_check()) {
+			gmain.f0 = 7;
+			gmain.f4 = 0;
+			gmain.f8 = 0;
+			gmain.f1058 = 0;
+		} else {
+			if (!(pad_sw() & 8))
+				return;
+			if (gmain.f1c != 0)
+				return;
+			gmain.f0 = 6;
+			gmain.f4 = 0;
+			gmain.f8 = 0;
+		}
+	}
+	sound_stop1();
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", game_cnt_pause);
 
