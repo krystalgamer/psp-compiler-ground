@@ -1,3 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdio/fputc", fputc);
+/* upstream: newlib-1.12.0/newlib/libc/stdio/fputc.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libc/stdio/fputc.c"

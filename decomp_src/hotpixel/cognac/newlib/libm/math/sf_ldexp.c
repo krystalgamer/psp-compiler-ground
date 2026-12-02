@@ -1,3 +1,3 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/sf_ldexp", ldexpf);
+/* upstream: newlib-1.12.0/newlib/libm/math/sf_ldexp.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#include "libm/math/sf_ldexp.c"
