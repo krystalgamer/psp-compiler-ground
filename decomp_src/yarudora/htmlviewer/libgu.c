@@ -1,3 +1,4 @@
+/* data-align: 16 */
 #include "common.h"
 
 INCLUDE_RODATA("tmp/asm/yarudora/htmlviewer/nonmatchings/libgu", __psp_libinfo___F2950);
