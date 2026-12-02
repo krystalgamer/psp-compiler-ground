@@ -542,7 +542,48 @@ void select_set(int arg0) {
     D_00349234 = arg0;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_title_menu", select_control);
+int inv_font_ascii_check_w(char *s, int size);
+void inv_font_etc_posf(int c, int x, int y, int sx, int sy, int r, int g, int b, int a, int pos);
+void select_control(void)
+{
+	/* select work is title_main+0x5C: cse derives TMS from it (related value) */
+	SEL_T *s = (SEL_T *)((char *)&title_main + 0x5C);
+	int i, r, g, b, half, c[2], t;
+
+	if (s->f0) {
+		for (i = 0; i < 6; i++) {
+			if (i == s->f4)
+				s->f20[i] = sinf_nb(TMS.f18 % 45 * 4 / 180.0f * 3.1415927f) * 127.0f + 128.0f;
+			else
+				s->f20[i] = 255;
+			if (TMS.f24 != 255)
+				s->f20[i] = TMS.f24;
+			if (i < 4) {
+				r = 0;
+				g = s->f20[i];
+				b = s->f20[i];
+			} else {
+				r = s->f20[i];
+				g = s->f20[i];
+				b = s->f20[i];
+			}
+			inv_font_ascii_posf(select_text[i + 2], select_pos[i + 2].x, select_pos[i + 2].y, 100, 100, r, g, b, s->f8[i], 4);
+			if (i == s->f4) {
+				t = TMS.f18 % 120;
+				if (t < 30) {
+					c[0] = 0x87;
+					c[1] = 0x8B;
+				} else {
+					c[0] = 0x8B;
+					c[1] = 0x87;
+				}
+				half = inv_font_ascii_check_w(select_text[i + 2], 100) / 2;
+				inv_font_etc_posf(c[0], select_pos[i + 2].x - half, select_pos[i + 2].y, 100, 100, 255, 255, 255, s->f20[i], 5);
+				inv_font_etc_posf(c[1], select_pos[i + 2].x + half, select_pos[i + 2].y, 100, 100, 255, 255, 255, s->f20[i], 3);
+			}
+		}
+	}
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_title_menu", game_cnt_option_555B8);
 
