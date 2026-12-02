@@ -3,8 +3,8 @@
 #include "m2c_macros.h"
 M2C_UNK sgxFree(int);                               /* extern */
 extern unsigned char gWork_11FC38;
-M2C_UNK sgxDI();                                    /* extern */
-M2C_UNK sgxEI();                                    /* extern */
+void sgxDI();
+void sgxEI();
 extern int D_0011FC40;
 int sgxListEnumID(M2C_UNK *, M2C_UNK);              /* extern */
 extern unsigned char D_0011FC54;
@@ -151,7 +151,102 @@ void sgxResTerm(void) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxres", sgxResOpen);
+typedef struct ResNode_ { struct ResNode_ *prev, *next; } ResNode_;
+static inline void ResNodeMove_(ResNode_ *l, ResNode_ *n) {
+    ResNode_ *p = n->prev;
+    ResNode_ *t;
+    if (p != n) {
+        p->next = n->next;
+        n->next->prev = p;
+    }
+    t = l->prev;
+    n->next = l;
+    t->next = n;
+    n->prev = t;
+    n->next->prev = n;
+}
+static inline char *ResListFirstL(char *l) {
+    char *p = *(char **)(l + 4);
+    return (*(int *)(p + 8) < 0) ? NULL : p;
+}
+void sgxSndUpdateSlotVolumeAll(int);
+
+void ResTuningOpen(char *);
+void *sgxdGetBodyPtr(char *);
+int sgxResAttachBody(int id, int body);
+int sgxResOpen(int *res)
+{
+	char *p;
+	int o, i;
+	int *c;
+	if (ResGetFileHeader(res) == NULL) {
+		SGX_ERR(0x116, "invalid resource data (%X)\n", res);
+		return -1;
+	}
+	sgxDI();
+	p = ResListFirstL((char *)&D_0011FC54);
+	if (p != NULL) {
+		ResNode_ *n = (ResNode_ *)p;
+		ResNode_ *q = n->prev;
+		if (q != n) {
+			q->next = n->next;
+			n->next->prev = q;
+		}
+	}
+	sgxEI();
+	if (p == NULL) {
+		if (gSgxDebugFlags & 2) sgxPrintfPref(gSgxPrefWarn, D_0010A158, 0x127, "empty resource slot\n");
+		return -1;
+	}
+	*(int *)(p + 0xC) = 1;
+	p[0x10] = 0;
+	*(int **)(p + 0x14) = res;
+	o = res[1];
+	*(char **)(p + 0x18) = o ? (char *)res + o : NULL;
+	c = ResFindChunk((char *)res, 0x444E4752);
+	*(int **)(p + 0x1C) = c;
+	*(int *)(p + 0x20) = c ? c[1] : 0;
+	*(void **)(p + 0x24) = ResFindChunk((char *)res, 0x45564157);
+	*(void **)(p + 0x2C) = ResFindChunk((char *)res, 0x52555357);
+	*(void **)(p + 0x28) = ResFindChunk((char *)res, 0x4B524D57);
+	*(int *)(p + 0x30) = *(int **)(p + 0x24) ? (*(int **)(p + 0x24))[1] : 0;
+	c = ResFindChunk((char *)res, 0x44514553);
+	*(int **)(p + 0x34) = c;
+	*(int *)(p + 0x38) = c ? c[1] : 0;
+	c = ResFindChunk((char *)res, 0x454D414E);
+	*(int **)(p + 0x3C) = c;
+	*(int *)(p + 0x40) = c ? c[1] : 0;
+	c = ResFindChunk((char *)res, 0x52534441);
+	*(int **)(p + 0x44) = c;
+	*(int *)(p + 0x48) = c ? c[1] : 0;
+	c = ResFindChunk((char *)res, 0x454E5554);
+	*(int **)(p + 0x4C) = c;
+	*(int *)(p + 0x50) = c ? c[1] : 0;
+	*(int *)(p + 0x54) = 0;
+	*(int *)(p + 0x58) = 0;
+	*(int *)(p + 0x5C) = 0;
+	*(int *)(p + 0x60) = 0;
+	*(int *)(p + 0x64) = 0;
+	memset(p + 0x68, 0, 0x10C);
+	*(int *)(p + 0x174) = 0;
+	{
+		unsigned short id = *(unsigned short *)(p + 8);
+		for (i = 0; i < 4; i++)
+			((short *)(p + 0x178))[i] = id;
+	}
+	*(short *)(p + 0x12) = 0;
+	*(int *)(p + 0x180) = 0;
+	sgxDI();
+	ResNodeMove_((ResNode_ *)&D_0011FC44, (ResNode_ *)p);
+	ResTuningOpen(p);
+	sgxEI();
+	{
+		void *b = sgxdGetBodyPtr((char *)res);
+		if (b != NULL) sgxResAttachBody(*(int *)(p + 8), (int)b);
+	}
+	if (*(int *)(p + 0x4C) != 0) sgxSndUpdateSlotVolumeAll(1);
+	return *(int *)(p + 8);
+}
 
 int sgxResAttachBody(int id, int body) {
     char *p = ResGetSlot(id, SLOT_NAME("AttachBody"));
@@ -173,20 +268,6 @@ int sgxResAttachBodyFile(int id, const char *name, int size) {
     return 1;
 }
 
-typedef struct ResNode_ { struct ResNode_ *prev, *next; } ResNode_;
-static inline void ResNodeMove_(ResNode_ *l, ResNode_ *n) {
-    ResNode_ *p = n->prev;
-    ResNode_ *t;
-    if (p != n) {
-        p->next = n->next;
-        n->next->prev = p;
-    }
-    t = l->prev;
-    n->next = l;
-    t->next = n;
-    n->prev = t;
-    n->next->prev = n;
-}
 void sgxSndStopRes(int, int);
 void ResTuningClose(void *);
 void sgxSndUpdateSlotVolumeAll(int);
@@ -206,10 +287,6 @@ void sgxResClose(int id) {
     if (t != NULL) sgxSndUpdateSlotVolumeAll(1);
 }
 
-static inline char *ResListFirstL(char *l) {
-    char *p = *(char **)(l + 4);
-    return (*(int *)(p + 8) < 0) ? NULL : p;
-}
 void sgxResCloseAll(void)
 {
     char *p;
