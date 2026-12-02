@@ -21,9 +21,13 @@ def entry(target, module, unit):
     comp = table(ROOT / "config" / "compilers.txt")
     ver = units[unit][0] if unit in units else "1.6.1"
     # per-module additions for one version: `@TARGET/MODULE VERSION OPT...`
-    # (a game's own build, e.g. its link order)
-    extra = comp.get(f"@{target}/{module}", [])
-    return comp[ver] + (extra[1:] if extra[:1] == [ver] else [])
+    # (a game's own build, e.g. its link order); one line per version
+    extra = []
+    for line in (ROOT / "config" / "compilers.txt").read_text().splitlines():
+        p = line.split()
+        if p[:2] == [f"@{target}/{module}", ver]:
+            extra = p[2:]
+    return comp[ver] + extra
 
 
 def is_cxx(target, module, unit):

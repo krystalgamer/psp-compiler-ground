@@ -49,3 +49,7 @@
 @flowars/flowars 1.6.1 objorder
 # UCJS90007's SDK objects (gim_animate) link rodata in first-use order too.
 @psp184/UCJS90007 1.8.4.internal objorder
+# gss BOOT is UCJS90007 rebuilt: its game objects (view) and SDK objects
+# (gim_animate) both link rodata in first-use order.
+@gss/BOOT 1.9.2.internal objorder
+@gss/BOOT 1.8.4.internal objorder

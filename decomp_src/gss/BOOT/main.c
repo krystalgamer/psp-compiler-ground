@@ -1,7 +1,4 @@
-/* cflags: -O2 -fno-merge-constants */
-/* STAND-IN: the flag only puts the float constants before the strings; the original links
-   .rodata.cst4 in first-use order (needs `@gss/BOOT 1.9.2.internal objorder` in
-   config/compilers.txt, as UCJS90007 has for 1.8.4.internal) */
+/* cflags: -O2 */
 #include "common.h"
 
 /* declarations recovered from DWARF */
