@@ -987,7 +987,39 @@ int ChkContentType(char *p, int len) {
     return 4;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/UDomiString", ps_searchRequestFlagHistoryNode);
+void *ps_searchRequestFlagHistoryNode(void *n, int flag) {
+    void *root = n;
+    void *p;
+    void *q;
+
+    /* STAND-IN: p reused for the first flag load so p (B0 head) becomes its own global pseudo in v0 (keeps the a0 = v0 copy) */
+    if ((int)(p = (void *)M2C_FIELD(n, int *, 0x3C)) == flag)
+        return n;
+    p = M2C_FIELD(root, void **, 0xB0);
+    /* STAND-IN: original predicts the empty-B0 branch taken (beql to the AC walk) */
+    if (__builtin_expect(p != NULL, 0)) {
+        n = p;
+l1:
+        if (n != NULL) {
+            if (M2C_FIELD(n, int *, 0x3C) == flag)
+                return n;
+            n = M2C_FIELD(n, void **, 0xB0);
+            goto l1;
+        }
+    }
+    q = M2C_FIELD(root, void **, 0xAC);
+    if (q != NULL) {
+        n = q;
+l2:
+        if (n != NULL) {
+            if (M2C_FIELD(n, int *, 0x3C) == flag)
+                return n;
+            n = M2C_FIELD(n, void **, 0xB0);
+            goto l2;
+        }
+    }
+    return NULL;
+}
 
 void *ps_ExternalSearchSessionParentHistoryNode(void *a, int b) {
     void *head = HST_getHeadHistoryNode();
