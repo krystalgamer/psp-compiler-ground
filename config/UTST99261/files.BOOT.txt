@@ -238,6 +238,11 @@
 0xFF2C8 __fpcmp_parts_d 1.5.1.internal  libgcc/dp-bit/__fpcmp_parts_d.c
 0xFF418 __pack_f        1.5.1.internal  libgcc/fp-bit/__pack_f.c
 0xFF57C kernel_bridge  1.5.1.internal          kernel_bridge.c
+# Sony's psp-newlib memmove.o was built with -falign-loops=64: the linker aligns it to 64
+# bytes (memmove_align: nothing of its own, the gap after memchr.o) and the old assembler pads
+# its .text to a multiple of 64 bytes (memmove_pad: the rest of memmove.o's .text), as flowars'.
+0x100A1C memmove_align  1.5.1           newlib/libc/sys/psp/memmove_align.c
+0x100E20 memmove_pad    1.5.1           newlib/libc/sys/psp/memmove_pad.c
 rodata 0x1327B8 wszlib   # length_tab: do_fixed addresses it as length_tab-257, outside the table
 rodata 0x145788 libgcc/libgcc2/__fixunsdfsi
 rodata 0x145798 libgcc/dp-bit/__floatsidf

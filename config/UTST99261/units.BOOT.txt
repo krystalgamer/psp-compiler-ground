@@ -345,7 +345,9 @@ newlib/libc/stdlib/malloc                    1.5.1           ../../../../../newl
 newlib/libc/stdlib/mallocr/malloc_extend_top 1.5.1           ../../../../../newlib-1.12.0/newlib/libc/stdlib/mallocr.c
 newlib/libc/string/memcmp                    1.5.1           ../../../../../newlib-1.12.0/newlib/libc/string/memcmp.c
 newlib/libc/machine/mips/memcpy              1.5.1           ../../../../../../newlib-1.12.0/newlib/libc/machine/mips/memcpy.c
+newlib/libc/sys/psp/memmove_align            1.5.1           newlib/libc/sys/psp/memmove_align.c
 newlib/libc/sys/psp/memmove                  1.5.1           ../../../../../../newlib-1.12.0/newlib/libc/sys/psp/memmove.c
+newlib/libc/sys/psp/memmove_pad              1.5.1           newlib/libc/sys/psp/memmove_pad.c
 newlib/libc/machine/mips/memset              1.5.1           ../../../../../../newlib-1.12.0/newlib/libc/machine/mips/memset.c
 newlib/libc/sys/psp/mlock                    1.5.1           ../../../../../../newlib-1.12.0/newlib/libc/sys/psp/mlock.c
 newlib/libc/stdio/printf                     1.5.1           ../../../../../newlib-1.12.0/newlib/libc/stdio/printf.c
