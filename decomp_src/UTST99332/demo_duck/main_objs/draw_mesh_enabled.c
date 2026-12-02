@@ -104,7 +104,26 @@ void scene::MeshDataInterleaved::convert(const MeshData &m)
                "(unsigned int)( _vertex_data->_va.getBasePointer() ) % 16 == 0", D_0016C4E0, __PRETTY_FUNCTION__, 216, D_0016C4B4);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/draw_mesh_enabled", _ZN5scene19MeshDataInterleaved4drawERKNS_17TraversalVarStackE);
+extern bool draw_mesh_enabled;
+
+bool scene::MeshDataInterleaved::draw(const TraversalVarStack &t)
+{
+    bool r = false;
+    SGL_ASSERT(_shared.valid(), D_0016C4B8, "_shared_data.valid()", D_0016C4E0, __PRETTY_FUNCTION__, 224, D_0016C4B4);
+    SGL_ASSERT(_vertex.valid(), D_0016C4B8, "_vertex_data.valid()", D_0016C4E0, __PRETTY_FUNCTION__, 225, D_0016C4B4);
+    _vertex->_va.use((Pass)t._pass);
+    if (t._pass == 0)
+        /* STAND-IN: the stack element's first 0x30 bytes are its sh::VectorRGB light */
+        r = _vertex->_va.calcShlColors(reinterpret_cast<const sh::VectorRGB &>(t._stack.top()),
+                                       static_cast<const sgl::TransferVectorVector &>(_shared->_shl._c)) != 0;
+    const sgl::PrimitiveIndex<short> &idx = _shared->_index;
+    vertex_formats::T2F_C4UB_N3F_V3F *v = &(*_vertex->_va._v_ptr)[0];
+    if (draw_mesh_enabled) {
+        SGL_ASSERT(_shared->_p6C, D_0016C4B8, "_shared_data->_draw_func", D_0016C4E0, __PRETTY_FUNCTION__, 256, D_0016C4B4);
+        _shared->_p6C->draw(v, idx);
+    }
+    return r;
+}
 
 void scene::DrawFuncIndex::draw(vertex_formats::T2F_C4UB_N3F_V3F *v, const sgl::PrimitiveIndex<short> &p)
 {
