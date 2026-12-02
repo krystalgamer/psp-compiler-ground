@@ -203,7 +203,33 @@ check:
     list->count = 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/layoutMain", searchUrlList);
+int searchUrlList(LIST *list, char *url) {
+    LISTNODE *n;
+    int ret;
+    int i;
+
+    n = list->head;
+    if (n == NULL) {
+        ret = 0;
+    } else {
+        goto check;
+        for (;;) {
+            n = n->next;
+            if (n == NULL) {
+                ret = 0;
+                break;
+            }
+check:
+            if (n->data != NULL) {
+                i = strcmp(n->data, url);
+                ret = 1;
+                if (i == 0)
+                    break;
+            }
+        }
+    }
+    return ret;
+}
 
 int addUrlList(LIST *list, char *url) {
     LISTNODE *n;
