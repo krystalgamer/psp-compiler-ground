@@ -153,4 +153,33 @@ void I3dFogStatusParam__ClearA(int *f)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_bitmap", D_001090AC);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_bitmap", I3dRender__CreateFogStatusA);
+void *I3dRender__ReserveTrashQwc(void *, int);
+static inline unsigned int I3dColPack_(const float *c)
+{
+	unsigned int r;
+	__asm__ volatile(
+		"lv.q C000.q,0(%1)\n"
+		"vsat0.q C000.q,C000.q\n"
+		"vscl.q C000.q,C000.q,S701.s\n"
+		"vf2iz.q C000.q,C000.q,23\n"
+		"vi2uc.q S000.s,C000.q\n"
+		"mfv %0,S000.s\n"
+		: "=r"(r) : "r"(c));
+	return r;
+}
+typedef struct { float n, f; } I3dFogRange;
+typedef struct { float col[4]; I3dFogRange r[2]; } I3dFogPrm;
+unsigned int *I3dRender__CreateFogStatusA(void *r, I3dFogPrm *prm)
+{
+	float *f = I3dRender__ReserveTrashQwc(r, 2);
+	float k;
+	*(unsigned long long *)(f + 4) = __builtin_allegrex_ext(I3dColPack_(prm->col), 0, 24);
+	{
+		I3dFogRange *a = &prm->r[0], *b = &prm->r[1];
+		float d = b->f - a->f;
+		k = (b->n - a->n) / d;
+		f[0] = a->n + (0.0f - a->f) * k;
+		f[1] = b->n + (1.0f - b->f) * k;
+	}
+	return (unsigned int *)f;
+}
