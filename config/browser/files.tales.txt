@@ -1,0 +1,24 @@
+# Objects without DWARF: start address (vram), unit, compiler, source.
+# SDK libgim_picture (no DWARF; rb/rs4_main has the same objects, built there by 1.9.2)
+0x1880 gim_callback    1.9.2  gim_callback.c
+0x1DCC gim_picture     1.9.2  gim_picture.c
+0x2E64 gim_animate     1.9.2  gim_animate.c
+0x33FC gim_activate    1.9.2  gim_activate.c
+0x41E4 gu_inter        1.9.2  gu_inter.c
+0x42D4 load_bmp        1.9.2  load_bmp.c
+0x4E80 load_tga        1.9.2  load_tga.c
+0x543C load_tm2        1.9.2  load_tm2.c
+0x5924 gim_format      1.9.2  gim_format.c
+0x5AA0 gim_realloc     1.9.2  gim_realloc.c
+# Sony's psp-newlib exit.o, modreent.o and memmove.o were built with -falign-loops=64:
+# *_align is the linker's alignment gap before the object, *_pad the rest of the
+# object's .text (the old assembler pads it to a multiple of 64 bytes).
+0xF9D8  exit_align      1.9.2  newlib/libc/sys/psp/exit_align.c
+0xFAE4  exit_pad        1.9.2  newlib/libc/sys/psp/exit_pad.c
+0x106FC modreent_align  1.9.2  newlib/libc/sys/psp/modreent_align.c
+0x10B74 modreent_pad    1.9.2  newlib/libc/sys/psp/modreent_pad.c
+0x15EA4 memmove_align   1.9.2  newlib/libc/sys/psp/memmove_align.c
+0x161A8 memmove_pad     1.9.2  newlib/libc/sys/psp/memmove_pad.c
+# gcc 3.3.6 crtstuff.c (CRT_BEGIN / CRT_END): crtbegin.o and crtend.o .text.
+0x40    crtbegin        1.9.2  crtbegin.c
+0x19630 crtend          1.9.2  crtend.c

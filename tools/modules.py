@@ -92,6 +92,12 @@ NAMED = {
         "bloodplus": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Blood+ - Final Piece - Saigo no "
                       "Kakera (Japan)/USRDIR/data/htmlviewer.prx"),
     },
+    # Tales of the World Radiant Mythology (JP): a web browser launcher,
+    # psp-1.9.2 (SDK objects 1.10.2.internal), symbols and DWARF
+    "browser": {
+        "tales": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Tales of the World - Radiant Mythology "
+                  "(Japan) (PSP System Bundle)/USRDIR/browser.prx"),
+    },
 }
 
 
