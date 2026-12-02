@@ -838,7 +838,35 @@ void B2A::Manager::getValue(float &out, KeyArray<LOOP> &ka, float t)
 	out = start + (t - acc);
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager8getValueERiRNS_8KeyArrayINS_3PTNEEEf); }
+void B2A::Manager::getValue(int &out, KeyArray<PTN> &ka, float t)
+{
+	int last = ka.n - 1;
+	out = ka.keys[0].val;
+	if (last <= 0)
+		return;
+	if (t <= (float)ka.keys[1].frame) {
+		out = ka.keys[1].val;
+		return;
+	}
+	PTN *k = &ka.keys[last];
+	if ((float)k->frame <= t) {
+		out = k->val;
+		return;
+	}
+	int lo = 1, hi = last;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		PTN *m = &ka.keys[mid];
+		if ((float)m->frame < t)
+			lo = mid + 1;
+		else
+			hi = mid;
+	}
+	if (lo >= 2 && t < (float)ka[lo].frame)
+		lo--;
+	PTN *r = &ka.keys[lo];
+	out = r->val;
+}
 
 void B2A::Manager::getValue(float &out, KeyArray<FLT> &ka, float t)
 {
