@@ -369,6 +369,7 @@ bss 0x42C284 psp/rw_override/rtpng/png/pngset
 0x2768B0 gcc-3.3.6/libstdc__-v3/src/stl-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/stl-inst.cc
 0x276FBC gcc-3.3.6/libstdc__-v3/src/streambuf-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/streambuf-inst.cc
 0x277DC8 gcc-3.3.6/libstdc__-v3/src/string-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/string-inst.cc
+0x27FCF0 gcc-3.3.6/libstdc__-v3/src/ext-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/ext-inst.cc
 rodata 0x367F50 gcc-3.3.6/libstdc__-v3/src/io-inst
 rodata 0x367F7C -
 rodata 0x36830C gcc-3.3.6/libstdc__-v3/src/locale-inst
@@ -400,7 +401,8 @@ rodata 0x369708 -
 bss 0x43A100 gcc-3.3.6/libstdc__-v3/libsupc__/new_handler
 bss 0x43A104 gcc-3.3.6/libstdc__-v3/src/codecvt
 bss 0x43A108 gcc-3.3.6/libstdc__-v3/src/ctype
-bss 0x43A10C -
+bss 0x43A10C gcc-3.3.6/libstdc__-v3/src/ext-inst
+bss 0x43A110 -
 rodata 0x367FE8 gcc-3.3.6/libstdc__-v3/src/ios
 rodata 0x3680C0 -
 rodata 0x3694BC gcc-3.3.6/libstdc__-v3/libsupc__/pure

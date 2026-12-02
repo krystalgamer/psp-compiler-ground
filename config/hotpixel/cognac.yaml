@@ -256,7 +256,7 @@ segments:
       - [0x27E60C, c, gcc-3.3.6/libstdc__-v3/libsupc__/tinfo]
       - [0x27F59C, c, gcc-3.3.6/libstdc__-v3/src/codecvt]
       - [0x27F754, c, gcc-3.3.6/libstdc__-v3/src/ctype]
-      - [0x27FDF0, asm, asm/text_27FCF0]
+      - [0x27FDF0, c, gcc-3.3.6/libstdc__-v3/src/ext-inst]
       - [0x28072C, c, gcc-3.3.6/libstdc__-v3/src/fstream]
       - [0x2809CC, c, newlib/libm/math/s_atan]
       - [0x280FB0, c, newlib/libm/math/s_ceil]
@@ -885,7 +885,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x43A100, name: gcc-3.3.6/libstdc__-v3/libsupc__/new_handler }
       - { start: 0x3FEB70, type: .bss, vram: 0x43A104, name: gcc-3.3.6/libstdc__-v3/src/codecvt }
       - { start: 0x3FEB70, type: .bss, vram: 0x43A108, name: gcc-3.3.6/libstdc__-v3/src/ctype }
-      - { start: 0x3FEB70, type: bss, vram: 0x43A10C, name: bss_43A10C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A10C, name: gcc-3.3.6/libstdc__-v3/src/ext-inst }
+      - { start: 0x3FEB70, type: bss, vram: 0x43A110, name: bss_43A110 }
       - { start: 0x3FEB70, type: .bss, vram: 0x43A828, name: gcc-3.3.6/gcc/unwind-dw2 }
       - { start: 0x3FEB70, type: .bss, vram: 0x43A900, name: gcc-3.3.6/gcc/unwind-dw2-fde }
       - { start: 0x3FEB70, type: bss, vram: 0x43A910, name: bss_43A910 }

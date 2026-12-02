@@ -178,6 +178,7 @@ gcc-3.3.6/libstdc__-v3/libsupc__/pure        1.9.2           ../../../../gcc-3.3
 gcc-3.3.6/libstdc__-v3/libsupc__/tinfo       1.9.2           ../../../../gcc-3.3.6/libstdc++-v3/libsupc++/tinfo.cc
 gcc-3.3.6/libstdc__-v3/src/codecvt           1.9.2           ../../../../gcc-3.3.6/libstdc++-v3/src/codecvt.cc
 gcc-3.3.6/libstdc__-v3/src/ctype             1.9.2           ../../../../gcc-3.3.6/libstdc++-v3/src/ctype.cc
+gcc-3.3.6/libstdc__-v3/src/ext-inst          1.9.2           ../../../../gcc-3.3.6/libstdc++-v3/src/ext-inst.cc
 gcc-3.3.6/libstdc__-v3/src/fstream           1.9.2           ../../../../gcc-3.3.6/libstdc++-v3/src/fstream.cc
 newlib/libm/math/s_atan                      1.9.2           ../../../../../newlib-1.12.0/newlib/libm/math/s_atan.c
 newlib/libm/math/s_ceil                      1.9.2           ../../../../../newlib-1.12.0/newlib/libm/math/s_ceil.c
