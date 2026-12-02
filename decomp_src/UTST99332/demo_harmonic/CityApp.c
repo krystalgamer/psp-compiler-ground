@@ -356,7 +356,20 @@ void CityApp::init_lights()
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp9envChangeEv);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp11camera_idleEv);
+void CityApp::camera_idle()
+{
+    common::handle<glutils::TurnTable> tt = getCamera();
+    if (tt.valid()) {
+        bool a = psp::pad().down(4);
+        bool b = psp::pad().down(6);
+        bool right = psp::pad().down(3);
+        bool left = psp::pad().down(2);
+        bool down = psp::pad().down(1);
+        bool up = psp::pad().down(0);
+        tt->track(a, b, !a && !b, right - left, up - down);
+    } else
+        getCamera()->track();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp9auto_idleEv);
 
