@@ -1365,8 +1365,16 @@ bisected to single upstream patches (`tmp/g33x/`).
   differ on nothing; 1.6.1 vs 1.8.4 on 252 (mostly the VFPU registers).
   The per-function list is `tmp/g33x/discriminators.tsv`.
 - Fixed vs unfixed VFPU registers shows only in rs4_main's libwave (2),
-  `FreqMain`, `I3dPkDrawSphereMarkerA`, wipeout `recv_allpacket` and the
-  libwave VAG fetcher (9 modules).
+  `FreqMain`, `I3dPkDrawSphereMarkerA`, wipeout `recv_allpacket`, the
+  libwave VAG fetcher (9 modules) and UCJS90007/gss game code
+  (`get_binlist`, `get_mpeglist`, `draw_distribute`).
+- **Near-miss sweep over the whole compiler zoo** (534 unmatched functions,
+  every compiler and config, `tmp/zoo/`): no draft matches only with a
+  version other than its unit's, except one source quirk (`sgxStackMemOpen`
+  keeps a branch where if-conversion would apply; a tree that refuses it
+  breaks 345 matched functions).  No near-miss gets meaningfully closer
+  with another compiler, and none separates 3.3.3/3.3.4/3.3.5 bases from
+  1.9.2.  The remaining near-misses are source shapes.
 - The 1.9.2 tree's `andsi3` with `-mno-ext` is not 1.8.4's: 1.6.1's libgu
   `sceGuClutLoad`/`sceGuTexImage` compile differently.
 - **1.13.0.internal** (God of War demo modules, DWARF): wipeout's SDK C
