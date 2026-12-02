@@ -498,7 +498,31 @@ unsigned int mes_eval_to_index(EvCtx *ctx, int v)
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_get_var);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_get_base);
+int mes_eval_get_base(struct EvCtx *ctx, EvSc *s, unsigned int id) {
+    int obj;
+
+    for (; s != NULL; s = s->next) {
+        obj = s->obj;
+        switch (s->type) {
+        case 1:
+            if (s->flag == 0 && M2C_FIELD(*(void **)obj, int *, 4) == 3) {
+                if (mes_eval_object_get(ctx, (int)s, id) != 0x20)
+                    return 0;
+            }
+            break;
+        case 2:
+            if (mes_eval_object_get(ctx, obj, id) != 0x20)
+                return obj;
+            break;
+        case 3:
+            /* STAND-IN: the original block frequencies (case-3 hit predicted) give ctx/id the right s-reg priorities */
+            if (__builtin_expect(obj == id, 1))
+                return 0;
+            break;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_set_var);
 
@@ -515,7 +539,35 @@ void mes_eval_def_var(EvCtx *ctx, EvSc *s, unsigned int id)
     mes_eval_object_set((int)ctx, *(int *)((char *)ctx + 0xC), id, 0, 2);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_delete_var);
+int mes_eval_delete_var(struct EvCtx *ctx, EvSc *s, unsigned int id) {
+    int obj;
+    EvProp *p;
+
+    for (; s != NULL; s = s->next) {
+        obj = s->obj;
+        switch (s->type) {
+        case 1:
+            if (s->flag == 0 && M2C_FIELD(*(void **)obj, int *, 4) == 3) {
+                if (mes_object_search((void *)obj, id) != NULL)
+                    return 8;
+                p = mes_object_search(s, id);
+                if (p != NULL) {
+                    if (p->flags & 4)
+                        return 8;
+                    mes_object_delete((void *)obj, id);
+                    return 12;
+                }
+            }
+            break;
+        case 2:
+            /* STAND-IN: the original block frequencies give ctx/id the right s-reg priorities */
+            if (__builtin_expect(mes_eval_object_get(ctx, obj, id) != 0x20, 1))
+                return mes_eval_object_delete(ctx, (void *)obj, id);
+            break;
+        }
+    }
+    return mes_eval_object_delete(ctx, M2C_FIELD(ctx, void **, 0xC), id);
+}
 
 int mes_eval_object_get(EvCtx *ctx, int obj, unsigned int id)
 {
