@@ -1475,6 +1475,10 @@ void classic_inv_demo_moji(void)
 	spr_trans(((int *)ptexsrc_28F380)[7], (int)ptexdis1[screen_sw]->buf, 62, 176, 32, 8, 16, 8);
 }
 
+/* classic_inv_demo2_moji2: code matches (fntest MATCH), but its strings (D_0007C57C..D_0007C7E4) live only in
+   this function's rodata: as C literals cc1 must emit them in the original order (the <10 string sits after
+   the <55 one). Enable once the literal order is reproduced. */
+#ifdef NON_MATCHING
 extern char D_0007C3D0[], D_0007C57C[], D_0007C580[], D_0007C584[], D_0007C58C[], D_0007C594[], D_0007C59C[], D_0007C5A8[], D_0007C5B4[], D_0007C5C0[], D_0007C5D0[], D_0007C5D4[], D_0007C5E0[], D_0007C5EC[], D_0007C5F8[], D_0007C604[], D_0007C614[], D_0007C618[], D_0007C61C[], D_0007C624[], D_0007C62C[], D_0007C634[], D_0007C640[], D_0007C64C[], D_0007C658[], D_0007C668[], D_0007C678[], D_0007C688[], D_0007C698[], D_0007C6AC[], D_0007C6B0[], D_0007C6B4[], D_0007C6BC[], D_0007C6C4[], D_0007C6CC[], D_0007C6D4[], D_0007C6E0[], D_0007C6EC[], D_0007C6FC[], D_0007C70C[], D_0007C71C[], D_0007C730[], D_0007C744[], D_0007C748[], D_0007C750[], D_0007C758[], D_0007C760[], D_0007C768[], D_0007C774[], D_0007C780[], D_0007C78C[], D_0007C79C[], D_0007C7AC[], D_0007C7BC[], D_0007C7D0[], D_0007C7E4[];
 void classic_inv_demo2_moji2(int type)
 {
@@ -1730,6 +1734,9 @@ void classic_inv_demo2_moji2(int type)
 	}
 	demoa++;
 }
+#else
+INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_demo2_moji2);
+#endif
 
 void classic_inv_demo2_moji(void)
 {
