@@ -30,7 +30,186 @@ extern INV_T invt[] __asm__("inv");
 extern int enemove_c_1p_max;
 extern int enemove_c_2p_max;
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_s_match", inv_matchup_main);
+typedef struct { u8 c[0x100]; } PAL256;
+typedef struct { int used, f4, f8, type, f10, f14; PAL256 *p18; void *p1c; int f20, f24; } TEXF_T;
+extern TEXF_T tex_file[];
+extern TEXF_T *kabesrc, *ptexsrc_28FBF0;
+extern TEXF_T *screensrc_ __asm__("screensrc");
+extern int classic_tex_28FBE4, font_tex_28FBEC, matchup_menu_choice, screenmap, kabenum[8], RT_END, WinLose, game_cpu_disp;
+extern void *ufo_[8] __asm__("ufo");
+extern void *m_inv_[6] __asm__("m_inv");
+extern void *kabe[64];
+extern INV_W ziki[];
+void *memset(void *, int, unsigned int);
+void SprInit_Psp(void);
+void SprInit_PspFree(void);
+int bmp_file_load_normal(char *name);
+int bmp_file_load(char *name);
+void bmp_file_unload(int no);
+void ASC_Init(TEXF_T *t, int tex);
+void ASC_Disp(int a, int b);
+void ASC_Reset(void);
+int tex_make(int a, int b, int w, int h);
+void sound_load(int n);
+void sound_stop(void);
+void sound_relece(void);
+void psp_loopstart(void);
+void psp_loopend(void);
+int pad_sw(void);
+void SprDraw4Psp(void);
+void SprAnm4Psp(void);
+int SprNumGet(void);
+int SprMoveEnemy(void);
+void SprMoveEnemySub(void);
+void SprMoveTama(int a, int b);
+void matchup_inv_ufodispjudge(void);
+void matchup_inv_ufodisp(void);
+void inv_matchup_init(void);
+void inv_matchup_demo(void);
+void inv_matchup_start(void);
+void inv_matchup_startdemo(void);
+void inv_matchup_handycap(void);
+void inv_matchup_startdemo2(void);
+void inv_matchup_continue(void);
+void inv_matchup_winlose(void);
+void inv_matchup_result(void);
+void inv_matchup_menu_start(void);
+void inv_matchup_menu_handy(void);
+void inv_matchup_menu_pause(void);
+void inv_matchup_menu_option(void);
+void inv_matchup_fade(void);
+int sprintf(char *s, const char *fmt, ...);
+void debug_text(int x, int y, char *s);
+int sprite_set(int tex, int x, int y, int w, int h, int u, int v, int sw, int sh, int a9, int a10, int r, int g, int b, int a, int pri, int mode, int a17, int alpha);
+void inv_matchup_main(void)
+{
+	int i, r;
+	unsigned char debug;
+	char buf[64];
+
+	SprInit_Psp();
+	m_inv_[0] = 0;
+	m_inv_[1] = 0;
+	m_inv_[2] = 0;
+	m_inv_[3] = 0;
+	m_inv_[4] = 0;
+	m_inv_[5] = 0;
+	memset(&inv, 0, 0x600);
+	ufo_[0] = 0;
+	ufo_[1] = 0;
+	ufo_[2] = 0;
+	ufo_[3] = 0;
+	ufo_[4] = 0;
+	ufo_[5] = 0;
+	ufo_[6] = 0;
+	ufo_[7] = 0;
+	memset(kabe, 0, 0x100);
+	memset(ziki, 0, 0x40);
+	classic_tex_28FBE4 = bmp_file_load_normal("color16.bmp");
+	font_tex_28FBEC = bmp_file_load("tex_asc.bmp");
+	ptexsrc_28FBF0 = &tex_file[font_tex_28FBEC];
+	kabesrc = &tex_file[classic_tex_28FBE4];
+	ASC_Init(ptexsrc_28FBF0, font_tex_28FBEC);
+	matchup_menu_choice = 0;
+	screenmap = tex_make(1, 2, 0x200, 0x200);
+	screensrc_ = &tex_file[screenmap];
+	memset(screensrc_->p1c, 0, 0x40000);
+	*screensrc_->p18 = *kabesrc->p18;
+	for (i = 0; i < 8; i++)
+		kabenum[i] = tex_make(1, 2, 0x10, 0x18);
+	RT = 0;
+	gcnt_28FC04 = 0;
+	debug = 0;
+	sound_load(0);
+	do {
+		psp_loopstart();
+		switch (RT) {
+		case 0:
+			RT_END = 0;
+			inv_matchup_init();
+			break;
+		case 1:
+			inv_matchup_demo();
+			break;
+		case 2:
+			inv_matchup_start();
+			break;
+		case 3:
+			inv_matchup_startdemo();
+			break;
+		case 4:
+			inv_matchup_handycap();
+			break;
+		case 5:
+			inv_matchup_startdemo2();
+			break;
+		case 6:
+			inv_matchup_continue();
+			r = SprMoveEnemy();
+			if (r != 3) {
+				WinLose = r;
+				RT = 7;
+			}
+			SprMoveTama(1, gcnt_28FC04);
+			matchup_inv_ufodispjudge();
+			matchup_inv_ufodisp();
+			break;
+		case 7:
+			inv_matchup_winlose();
+			SprMoveEnemySub();
+			break;
+		case 8:
+			inv_matchup_result();
+			SprMoveEnemySub();
+			break;
+		case 9:
+			inv_matchup_menu_start();
+			break;
+		case 10:
+			inv_matchup_menu_handy();
+			break;
+		case 11:
+			inv_matchup_menu_pause();
+			break;
+		case 12:
+			inv_matchup_menu_option();
+			break;
+		case 13:
+			inv_matchup_fade();
+			break;
+		}
+		if (pad_sw() & 1)
+			debug ^= 1;
+		if (!debug)
+			game_cpu_disp = 0;
+		else
+			game_cpu_disp = 1;
+		if (debug) {
+			sprintf(buf, "debugshima_matchup Ver %s %s", "Aug 14 2005", "20:12:42");
+			debug_text(10, 10, buf);
+			sprintf(buf, "SprNum %d", SprNumGet());
+			debug_text(10, 20, buf);
+			sprintf(buf, "gcnt=%d\n", gcnt_28FC04);
+			debug_text(10, 30, buf);
+		}
+		SprDraw4Psp();
+		SprAnm4Psp();
+		ASC_Disp(0, 1);
+		ASC_Reset();
+		if (RT >= 6 && RT <= 8)
+			sprite_set(screenmap, 0, 0, 0x200, 0x200, 0, 0, 100, 100, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0, 2, 0, 0xFF);
+		psp_loopend();
+		gcnt_28FC04++;
+	} while (!RT_END);
+	for (i = 0; i < 8; i++)
+		bmp_file_unload(kabenum[i]);
+	bmp_file_unload(screenmap);
+	sound_stop();
+	sound_relece();
+	bmp_file_unload(font_tex_28FBEC);
+	bmp_file_unload(classic_tex_28FBE4);
+	SprInit_PspFree();
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_s_match", inv_matchup_init);
 
