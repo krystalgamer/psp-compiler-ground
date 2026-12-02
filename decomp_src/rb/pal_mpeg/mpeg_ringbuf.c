@@ -41,7 +41,48 @@ int sceMpegRingbufferPut(SceMpegRingbuffer *rb, int num, int avail)
 
 INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/mpeg_ringbuf", func_00003A8C);
 
-INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/mpeg_ringbuf", sceMpegRingbufferAvailableSize);
+int sceMpegRingbufferAvailableSize(SceMpegRingbuffer *rb)
+{
+	MpegSys *sys = rb->mp->sys;
+	int ret;
+	int i;
+	int pos;
+	int x;
+
+	ret = func_00001104(rb->mp);
+	if (ret != 0)
+		return ret;
+	func_00005AE4(sys->sema);
+	if (rb->iDataPackNum == rb->iPackNum) {
+		func_00005B80(sys->sema);
+		return 0;
+	}
+	pos = rb->iRead;
+	for (i = 0; i < 0x70; i++) {
+		StreamEntry *e = &sys->streams[i];
+
+		if (e->stream == (MpegStream *)-1)
+			continue;
+		if (e->unk4 == -1)
+			continue;
+		func_00003F50(rb, &pos, ((int *)e->unk4)[9]);
+		if (pos == -1)
+			break;
+	}
+	if (pos == -1)
+		x = rb->iPackNum - rb->iDataPackNum;
+	else if (rb->iWrite < rb->iRead)
+		x = rb->iRead - pos;
+	else if (rb->iRead >= pos)
+		x = rb->iRead - pos;
+	else
+		x = rb->iPackNum - pos + rb->iRead;
+	ret = rb->iPackNum - rb->iDataPackNum - x;
+	func_00005B80(sys->sema);
+	return ret;
+}
+
+
 
 int sceMpegRingbufferQueryMemSize(int packNum)
 {
