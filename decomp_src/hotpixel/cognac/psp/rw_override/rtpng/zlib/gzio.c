@@ -1,8 +1,11 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-builtin */
+/* cflags: -O3 -fno-builtin-memcpy */
 /* gzio.c of zlib 1.1.3 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/zlib/gzio.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first) with ANSI definitions (tmp/hotpixel/zl/kr2ansi.py; the line count is kept).
    File-scope .data stays in the asm data blob (extern; .discard.data copies for the strings they point to). */
+/* -fno-builtin-memcpy: memcpy is always a call (zlib/libpng memcpy calls), but abs/fabs are inlined builtins
+   (png_handle_cHRM, png_set_gamma): the build had memcpy's builtin off (the flag, or a header declaring memcpy
+   incompatibly). */
 #include <iostream>
 /* gzio.c -- IO on .gz files
  * Copyright (C) 1995-1998 Jean-loup Gailly.

@@ -1,29 +1,13 @@
-#include "common.h"
+/* lang: c++ */
+/* cflags: -O2 -fno-implicit-templates */
+/* gcc1.9.2_src/libstdc++-v3/src/codecvt.cc (gcc-3.3.6 libstdc++ as built for psp-gcc 1.9.2: -O2 -fno-implicit-templates).  Its vtables/VTTs/typeinfo (.gnu.linkonce.r) stay in the module's asm data. */
+#include "../gcc1.9.2_src/libstdc++-v3/src/codecvt.cc"
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNSt7codecvtIcc9mbstate_tEC2Ej);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNSt7codecvtIcc9mbstate_tEC1Ej);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNSt7codecvtIcc9mbstate_tED2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNSt7codecvtIcc9mbstate_tED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNSt7codecvtIcc9mbstate_tED0Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE6do_outERS0_PKcS4_RS4_PcS6_RS6_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE10do_unshiftERS0_PcS3_RS3_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE5do_inERS0_PKcS4_RS4_PcS6_RS6_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE11do_encodingEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE16do_always_noconvEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE9do_lengthERKS0_PKcS5_j);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _ZNKSt7codecvtIcc9mbstate_tE13do_max_lengthEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _Z41__static_initialization_and_destruction_0ii_27F5F0);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/src/codecvt", _GLOBAL__I__ZNSt7codecvtIcc9mbstate_tE2idE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for the static constructor functions */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_27F5F0\n_Z41__static_initialization_and_destruction_0ii_27F5F0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZNSt7codecvtIcc9mbstate_tE2idE\n"
+            ".globl _GLOBAL__I__ZNSt7codecvtIcc9mbstate_tE2idE\n");
+}

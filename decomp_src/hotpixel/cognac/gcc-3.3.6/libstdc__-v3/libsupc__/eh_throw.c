@@ -1,7 +1,11 @@
-#include "common.h"
+/* lang: c++ */
+/* cflags: -O2 -fno-implicit-templates */
+/* gcc1.9.2_src/libstdc++-v3/libsupc++/eh_throw.cc (gcc-3.3.6 libstdc++ as built for psp-gcc 1.9.2: -O2 -fno-implicit-templates).  Its vtables/VTTs/typeinfo (.gnu.linkonce.r) stay in the module's asm data. */
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/eh_throw.cc"
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_throw", _Z23__gxx_exception_cleanup19_Unwind_Reason_CodeP17_Unwind_Exception);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_throw", __cxa_throw);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_throw", __cxa_rethrow);
+/* names the asm (.eh_frame, code) uses for the static functions and objects */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z23__gxx_exception_cleanup19_Unwind_Reason_CodeP17_Unwind_Exception\n");
+}

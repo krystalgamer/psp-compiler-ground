@@ -1,5 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/time_members", _ZNKSt11__timepunctIcE6_M_putEPcjPKcPK2tm);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/time_members", _ZNSt11__timepunctIcE23_M_initialize_timepunctEPi);
+/* lang: c++ */
+/* cflags: -O2 -fno-implicit-templates */
+/* gcc1.9.2_src/libstdc++-v3/config/locale/generic/time_members.cc (gcc-3.3.6 libstdc++ as built for psp-gcc 1.9.2: -O2 -fno-implicit-templates).  Its vtables/VTTs/typeinfo (.gnu.linkonce.r) stay in the module's asm data. */
+#include "../gcc1.9.2_src/libstdc++-v3/config/locale/generic/time_members.cc"

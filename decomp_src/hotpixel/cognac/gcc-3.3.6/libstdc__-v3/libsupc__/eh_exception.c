@@ -1,15 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNSt9exceptionD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNSt9exceptionD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNSt9exceptionD0Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNSt13bad_exceptionD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNSt13bad_exceptionD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNSt13bad_exceptionD0Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_exception", _ZNKSt9exception4whatEv);
+/* lang: c++ */
+/* cflags: -O2 -fno-implicit-templates */
+/* gcc1.9.2_src/libstdc++-v3/libsupc++/eh_exception.cc (gcc-3.3.6 libstdc++ as built for psp-gcc 1.9.2: -O2 -fno-implicit-templates).  Its vtables/VTTs/typeinfo (.gnu.linkonce.r) stay in the module's asm data. */
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/eh_exception.cc"

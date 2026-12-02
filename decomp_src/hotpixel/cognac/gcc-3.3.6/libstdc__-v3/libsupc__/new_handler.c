@@ -1,9 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/new_handler", _ZSt15set_new_handlerPFvvE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/new_handler", _ZNSt9bad_allocD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/new_handler", _ZNSt9bad_allocD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/new_handler", _ZNSt9bad_allocD0Ev);
+/* lang: c++ */
+/* cflags: -O2 -fno-implicit-templates */
+/* gcc1.9.2_src/libstdc++-v3/libsupc++/new_handler.cc (gcc-3.3.6 libstdc++ as built for psp-gcc 1.9.2: -O2 -fno-implicit-templates).  Its vtables/VTTs/typeinfo (.gnu.linkonce.r) stay in the module's asm data. */
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/new_handler.cc"

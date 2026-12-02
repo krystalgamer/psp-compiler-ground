@@ -1,8 +1,11 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-builtin */
+/* cflags: -O3 -fno-builtin-memcpy */
 /* pngpread.c of libpng 1.0.12 as RenderWare's rtpng plugin has it (cognac src/psp/rw_override/rtpng/png/pngpread.c),
    built as C++ (mangled static functions; a static std::ios_base::Init from <iostream>, included first).
    File-scope .data stays in the asm data blob (extern; .discard.data copies for the strings they point to). */
+/* -fno-builtin-memcpy: memcpy is always a call (zlib/libpng memcpy calls), but abs/fabs are inlined builtins
+   (png_handle_cHRM, png_set_gamma): the build had memcpy's builtin off (the flag, or a header declaring memcpy
+   incompatibly). */
 /* newlib configuration of psp-gcc 1.9.2 (stderr is __getreent()->_stderr) */
 #define __DYNAMIC_REENT__
 /* RenderWare's rtpng configuration: user memory functions (png_create_struct_2 etc.; png_struct has mem_ptr/malloc_fn/free_fn) */

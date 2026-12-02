@@ -1,23 +1,5 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", powf);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C58);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C5C);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C60);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C64);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C68);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C6C);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C70);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C74);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C78);
-
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libm/math/wf_pow", D_00369C7C);
+/* data-align: 8 */
+/* upstream: newlib-1.12.0/newlib/libm/math/wf_pow.c (Sony's psp-newlib build: _REENT is __getreent()) */
+/* cflags: -O2 -fno-builtin */
+#define __DYNAMIC_REENT__
+#include "libm/math/wf_pow.c"

@@ -1,13 +1,90 @@
-#include "common.h"
+/* lang: c++ */
+/* cflags: -O2 -fno-implicit-templates */
+/* gcc1.9.2_src/libstdc++-v3/libsupc++/eh_terminate.cc (gcc-3.3.6 libstdc++ as built for psp-gcc 1.9.2: -O2 -fno-implicit-templates).  Its vtables/VTTs/typeinfo (.gnu.linkonce.r) stay in the module's asm data. */
+// -*- C++ -*- std::terminate, std::unexpected and friends.
+// Copyright (C) 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001 
+// Free Software Foundation
+//
+// This file is part of GNU CC.
+//
+// GNU CC is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 2, or (at your option)
+// any later version.
+//
+// GNU CC is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with GNU CC; see the file COPYING.  If not, write to
+// the Free Software Foundation, 59 Temple Place - Suite 330,
+// Boston, MA 02111-1307, USA. 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_terminate", _ZN10__cxxabiv111__terminateEPFvvE);
+// As a special exception, you may use this file as part of a free software
+// library without restriction.  Specifically, if other files instantiate
+// templates or use macros or inline functions from this file, or you compile
+// this file and link it with other files to produce an executable, this
+// file does not by itself cause the resulting executable to be covered by
+// the GNU General Public License.  This exception does not however
+// invalidate any other reasons why the executable file might be covered by
+// the GNU General Public License.
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_terminate", _ZSt9terminatev);
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/typeinfo"
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/exception"
+#include <cstdlib>
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/unwind-cxx.h"
+#include "../gcc1.9.2_src/libstdc++-v3/libsupc++/exception_defines.h"
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_terminate", _ZN10__cxxabiv112__unexpectedEPFvvE);
+using namespace __cxxabiv1;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_terminate", _ZSt10unexpectedv);
+/* The current installed user handlers.  */
+/* .data: std::terminate_handler __cxxabiv1::__terminate_handler = std::abort; (the module's asm data) */
+/* .data: std::unexpected_handler __cxxabiv1::__unexpected_handler = std::terminate; */
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_terminate", _ZSt13set_terminatePFvvE);
+void
+__cxxabiv1::__terminate (std::terminate_handler handler)
+{
+  try {
+    handler ();
+    std::abort ();
+  } catch (...) {
+    std::abort ();
+  }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/gcc-3.3.6/libstdc__-v3/libsupc__/eh_terminate", _ZSt14set_unexpectedPFvvE);
+void
+std::terminate ()
+{
+  __terminate (__terminate_handler);
+}
+
+void
+__cxxabiv1::__unexpected (std::unexpected_handler handler)
+{
+  handler();
+  std::terminate ();
+}
+
+void
+std::unexpected ()
+{
+  __unexpected (__unexpected_handler);
+}
+
+std::terminate_handler
+std::set_terminate (std::terminate_handler func) throw()
+{
+  std::terminate_handler old = __terminate_handler;
+  __terminate_handler = func;
+  return old;
+}
+
+std::unexpected_handler
+std::set_unexpected (std::unexpected_handler func) throw()
+{
+  std::unexpected_handler old = __unexpected_handler;
+  __unexpected_handler = func;
+  return old;
+}

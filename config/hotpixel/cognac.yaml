@@ -60,54 +60,54 @@ segments:
       - [0x5F0, asm, asm/text_4F0]
       - [0x3AE4, c, psp/rw_override/rtpng/zlib/uncompr]
       - [0x3C4C, c, psp/rw_override/rtpng/png/pnggccrd]
-      - [0x3D08, c, game/text_3C08]
+      - [0x3D08, asm, asm/text_3C08]
       - [0x5898, c, psp/rw_override/rtpng/zlib/crc32]
-      - [0x5AF4, c, game/text_59F4]
+      - [0x5AF4, asm, asm/text_59F4]
       - [0xDCF4, c, psp/rw_override/rtpng/png/png]
       - [0xE890, c, psp/rw_override/rtpng/zlib/zutil]
       - [0xE9B4, c, psp/rw_override/rtpng/zlib/compress]
       - [0xEB44, c, psp/rw_override/rtpng/png/pngrio]
-      - [0xED00, c, game/text_EC00]
+      - [0xED00, asm, asm/text_EC00]
       - [0x10494, c, psp/rw_override/rtpng/png/pngwtran]
-      - [0x10F70, c, game/text_10E70]
+      - [0x10F70, asm, asm/text_10E70]
       - [0x17C5C, c, psp/rw_override/rtpng/png/pngget]
       - [0x18A08, c, psp/rw_override/rtpng/png/pngerror]
       - [0x18D68, c, psp/rw_override/rtpng/png/pngrtran]
-      - [0x1FA50, c, game/text_1F950]
+      - [0x1FA50, asm, asm/text_1F950]
       - [0x2095C, c, psp/rw_override/rtpng/zlib/gzio]
-      - [0x21DC4, c, game/text_21CC4]
+      - [0x21DC4, asm, asm/text_21CC4]
       - [0x22948, c, psp/rw_override/rtpng/zlib/infutil]
-      - [0x22B94, c, game/text_22A94]
+      - [0x22B94, asm, asm/text_22A94]
       - [0x23230, c, psp/rw_override/rtpng/zlib/deflate]
-      - [0x25150, c, game/text_25050]
+      - [0x25150, asm, asm/text_25050]
       - [0x27D5C, c, psp/rw_override/rtpng/zlib/adler32]
       - [0x27F9C, c, psp/rw_override/rtpng/zlib/inftrees]
       - [0x288B0, c, psp/rw_override/rtpng/zlib/infcodes]
-      - [0x29168, c, game/text_29068]
+      - [0x29168, asm, asm/text_29068]
       - [0x2C664, c, psp/rw_override/rtpng/zlib/infblock]
-      - [0x2D45C, c, game/text_2D35C]
+      - [0x2D45C, asm, asm/text_2D35C]
       - [0x30DB0, c, psp/rw_override/rtpng/png/pngwio]
-      - [0x30FD8, c, game/text_30ED8]
+      - [0x30FD8, asm, asm/text_30ED8]
       - [0x31C84, c, psp/rw_override/rtpng/png/pngwutil]
-      - [0x35C10, c, game/text_35B10]
+      - [0x35C10, asm, asm/text_35B10]
       - [0x3D820, c, psp/rw_override/rtpng/zlib/inflate]
       - [0x3E330, c, psp/rw_override/rtpng/png/pngtrans]
-      - [0x3EB10, c, game/text_3EA10]
+      - [0x3EB10, asm, asm/text_3EA10]
       - [0x4389C, c, psp/rw_override/rtpng/png/pngpread]
       - [0x45720, c, psp/rw_override/rtpng/png/pngrutil]
-      - [0x49A94, c, game/text_49994]
+      - [0x49A94, asm, asm/text_49994]
       - [0x592E0, c, psp/rw_override/rtpng/png/pngwrite]
-      - [0x5B268, c, game/text_5B168]
+      - [0x5B268, asm, asm/text_5B168]
       - [0x5F8D8, c, psp/rw_override/rtpng/png/pngmem]
-      - [0x5FC68, c, game/text_5FB68]
+      - [0x5FC68, asm, asm/text_5FB68]
       - [0x62C98, c, psp/rw_override/rtpng/zlib/inffast]
-      - [0x6319C, c, game/text_6309C]
+      - [0x6319C, asm, asm/text_6309C]
       - [0x68124, c, psp/rw_override/rtpng/png/pngvcrd]
       - [0x681E0, c, psp/rw_override/rtpng/png/pngread]
-      - [0x6A24C, c, game/text_6A14C]
+      - [0x6A24C, asm, asm/text_6A14C]
       - [0x6AA2C, c, psp/rw_override/rtpng/png/pngset]
       - [0x6C5F4, c, psp/rw_override/rtpng/zlib/trees]
-      - [0x6E7F0, c, game/text_6E6F0]
+      - [0x6E7F0, asm, asm/text_6E6F0]
       - [0x703B8, c, Objects/abstract]
       - [0x767D8, c, Objects/boolobject]
       - [0x76B58, c, Objects/classobject]
@@ -215,16 +215,23 @@ segments:
       - [0x24FD58, c, libgu]
       - [0x2535EC, c, fpu]
       - [0x253954, c, triangle]
-      - [0x253F34, asm, asm/text_253E34]
+      - [0x253F34, c, libwave]
+      - [0x255CA8, c, libsas]
       - [0x2566A4, c, matrix4]
       - [0x2570F0, c, scalar]
-      - [0x2575C8, asm, asm/text_2574C8]
+      - [0x2575C8, c, gcc-3.3.6/libstdc__-v3/src/fstream-inst]
+      - [0x25A890, c, gcc-3.3.6/libstdc__-v3/src/functexcept]
+      - [0x25B538, c, gcc-3.3.6/libstdc__-v3/src/io-inst]
       - [0x25C218, c, gcc-3.3.6/libstdc__-v3/src/ios]
-      - [0x25CD84, asm, asm/text_25CC84]
+      - [0x25CD84, c, gcc-3.3.6/libstdc__-v3/src/istream-inst]
       - [0x260128, c, gcc-3.3.6/libstdc__-v3/src/locale]
-      - [0x262178, asm, asm/text_262078]
+      - [0x262178, c, gcc-3.3.6/libstdc__-v3/src/locale-inst]
       - [0x271E98, c, gcc-3.3.6/libstdc__-v3/src/localename]
-      - [0x273EA8, asm, asm/text_273DA8]
+      - [0x273EA8, c, gcc-3.3.6/libstdc__-v3/src/ostream-inst]
+      - [0x276148, c, gcc-3.3.6/libstdc__-v3/src/stdexcept]
+      - [0x2769B0, c, gcc-3.3.6/libstdc__-v3/src/stl-inst]
+      - [0x2770BC, c, gcc-3.3.6/libstdc__-v3/src/streambuf-inst]
+      - [0x277EC8, c, gcc-3.3.6/libstdc__-v3/src/string-inst]
       - [0x27BD98, c, collate_members]
       - [0x27BDE8, c, messages_members]
       - [0x27BE14, c, monetary_members]
@@ -372,9 +379,9 @@ segments:
       - [0x294A14, c, newlib/libc/stdlib/mallocr/_calloc_r]
       - [0x294AD0, c, newlib/libc/time/ctime]
       - [0x294AF4, c, newlib/libc/errno/errno]
-      - [0x294B10, asm, asm/text_294A10]
+      - [0x294B10, c, newlib/libc/sys/psp/exit_align]
       - [0x294B40, c, newlib/libc/sys/psp/exit]
-      - [0x294C24, asm, asm/text_294B24]
+      - [0x294C24, c, newlib/libc/sys/psp/exit_pad]
       - [0x294C40, c, newlib/libc/stdio/fclose]
       - [0x294D78, c, newlib/libc/stdio/fdopen]
       - [0x294E74, c, newlib/libc/stdio/ferror]
@@ -412,16 +419,16 @@ segments:
       - [0x29761C, c, newlib/libc/string/memchr]
       - [0x297704, c, newlib/libc/string/memcmp]
       - [0x297788, c, newlib/libc/machine/mips/memcpy]
-      - [0x297894, asm, asm/text_297794]
+      - [0x297894, c, newlib/libc/sys/psp/memmove_align]
       - [0x2978C0, c, newlib/libc/sys/psp/memmove]
-      - [0x297BA8, asm, asm/text_297AA8]
+      - [0x297BA8, c, newlib/libc/sys/psp/memmove_pad]
       - [0x297BC0, c, newlib/libc/machine/mips/memset]
       - [0x297C78, c, newlib/libc/time/mktime]
       - [0x29843C, c, newlib/libc/time/mktm_r]
       - [0x298DA0, c, newlib/libc/sys/psp/mlock]
-      - [0x298E18, asm, asm/text_298D18]
+      - [0x298E18, c, newlib/libc/sys/psp/modreent_align]
       - [0x298E40, c, newlib/libc/sys/psp/modreent]
-      - [0x2992B4, asm, asm/text_2991B4]
+      - [0x2992B4, c, newlib/libc/sys/psp/modreent_pad]
       - [0x2992C0, c, newlib/libc/stdlib/mstats]
       - [0x2993C4, c, newlib/libc/reent/openr]
       - [0x29942C, c, newlib/libc/stdio/printf]
@@ -549,7 +556,8 @@ segments:
       - [0x2E12D0, rodata, asm/rodata_2E11D0]
       - [0x2E2F5C, .rodata, psp/rw_override/rtpng/png/pngget]
       - [0x2E2F90, .rodata, psp/rw_override/rtpng/png/pngerror]
-      - [0x2E2FC8, rodata, asm/rodata_2E2EC8]
+      - [0x2E2FC8, .rodata, psp/rw_override/rtpng/png/pngrtran]
+      - [0x2E3204, rodata, asm/rodata_2E3104]
       - [0x2E338C, .rodata, psp/rw_override/rtpng/zlib/gzio]
       - [0x2E33BC, rodata, asm/rodata_2E32BC]
       - [0x2E36F0, .rodata, psp/rw_override/rtpng/zlib/deflate]
@@ -561,14 +569,22 @@ segments:
       - [0x2E4C34, rodata, asm/rodata_2E4B34]
       - [0x2E53B4, .rodata, psp/rw_override/rtpng/png/pngwio]
       - [0x2E544C, rodata, asm/rodata_2E534C]
+      - [0x2E5568, .rodata, psp/rw_override/rtpng/png/pngwutil]
+      - [0x2E5C68, rodata, asm/rodata_2E5B68]
       - [0x2E6A50, .rodata, psp/rw_override/rtpng/zlib/inflate]
       - [0x2E6AFC, rodata, asm/rodata_2E69FC]
       - [0x2E7270, .rodata, psp/rw_override/rtpng/png/pngpread]
-      - [0x2E7394, rodata, asm/rodata_2E7294]
+      - [0x2E7394, .rodata, psp/rw_override/rtpng/png/pngrutil]
+      - [0x2E804C, rodata, asm/rodata_2E7F4C]
+      - [0x2E9444, .rodata, psp/rw_override/rtpng/png/pngwrite]
+      - [0x2E9884, rodata, asm/rodata_2E9784]
       - [0x2EA51C, .rodata, psp/rw_override/rtpng/png/pngmem]
       - [0x2EA53C, rodata, asm/rodata_2EA43C]
       - [0x2EA950, .rodata, psp/rw_override/rtpng/zlib/inffast]
       - [0x2EA984, rodata, asm/rodata_2EA884]
+      - [0x2EB2C8, .rodata, psp/rw_override/rtpng/png/pngread]
+      - [0x2EB67C, rodata, asm/rodata_2EB57C]
+      - [0x2EB8F0, .rodata, psp/rw_override/rtpng/png/pngset]
       - [0x2EBADC, .rodata, psp/rw_override/rtpng/zlib/trees]
       - [0x2EC50C, rodata, asm/rodata_2EC40C]
       - [0x2EC6B8, .rodata, Objects/abstract]
@@ -671,8 +687,34 @@ segments:
       - [0x367660, .rodata, libgu]
       - [0x367ADC, .rodata, fpu]
       - [0x367AFC, .rodata, triangle]
-      - [0x367BCC, rodata, asm/rodata_367ACC]
+      - [0x367BCC, .rodata, libwave]
+      - [0x367BE4, .rodata, libsas]
       - [0x367C10, rodata, asm/rodata_367B10]
+      - [0x368050, .rodata, gcc-3.3.6/libstdc__-v3/src/io-inst]
+      - [0x36807C, rodata, asm/rodata_367F7C]
+      - [0x3680E8, .rodata, gcc-3.3.6/libstdc__-v3/src/ios]
+      - [0x3681C0, rodata, asm/rodata_3680C0]
+      - [0x368254, .rodata, gcc-3.3.6/libstdc__-v3/src/locale]
+      - [0x3683DC, rodata, asm/rodata_3682DC]
+      - [0x36840C, .rodata, gcc-3.3.6/libstdc__-v3/src/locale-inst]
+      - [0x368564, rodata, asm/rodata_368464]
+      - [0x368FB4, .rodata, gcc-3.3.6/libstdc__-v3/src/localename]
+      - [0x368FC8, rodata, asm/rodata_368EC8]
+      - [0x369114, .rodata, gcc-3.3.6/libstdc__-v3/src/string-inst]
+      - [0x36925C, rodata, asm/rodata_36915C]
+      - [0x369268, .rodata, monetary_members]
+      - [0x36926C, .rodata, numeric_members]
+      - [0x369280, .rodata, time_members]
+      - [0x369398, .rodata, basic_file]
+      - [0x369494, .rodata, c__locale]
+      - [0x3694E4, rodata, asm/rodata_3693E4]
+      - [0x369550, .rodata, gcc-3.3.6/libstdc__-v3/libsupc__/eh_personality]
+      - [0x369584, .rodata, gcc-3.3.6/libstdc__-v3/libsupc__/new_handler]
+      - [0x369588, rodata, asm/rodata_369488]
+      - [0x3695BC, .rodata, gcc-3.3.6/libstdc__-v3/libsupc__/pure]
+      - [0x3695D8, rodata, asm/rodata_3694D8]
+      - [0x3697F8, .rodata, gcc-3.3.6/libstdc__-v3/src/ctype]
+      - [0x369808, rodata, asm/rodata_369708]
       - [0x3699B0, .rodata, newlib/libm/math/s_atan]
       - [0x369AE0, .rodata, newlib/libm/math/s_ceil]
       - [0x369AF0, .rodata, newlib/libm/math/s_floor]
@@ -730,6 +772,7 @@ segments:
       - [0x36A860, .rodata, newlib/libm/math/ef_rem_pio2]
       - [0x36AC44, .rodata, newlib/libm/math/ef_sinh]
       - [0x36AC58, .rodata, newlib/libm/math/ef_sqrt]
+      - [0x36AC64, rodata, asm/rodata_36AB64]
       - [0x36AC68, .rodata, newlib/libm/math/k_cos]
       - [0x36ACE8, .rodata, newlib/libm/math/k_rem_pio2]
       - [0x36AD88, .rodata, newlib/libm/math/k_sin]
@@ -738,6 +781,7 @@ segments:
       - [0x36AF40, .rodata, newlib/libm/math/kf_rem_pio2]
       - [0x36AFA0, .rodata, newlib/libm/math/kf_sin]
       - [0x36AFD8, .rodata, newlib/libm/math/kf_tan]
+      - [0x36B05C, rodata, asm/rodata_36AF5C]
       - [0x36B060, .rodata, newlib/libm/common/s_expm1]
       - [0x36B168, rodata, asm/rodata_36B068]
       - [0x36B170, .rodata, newlib/libm/common/s_rint]
@@ -745,7 +789,8 @@ segments:
       - [0x36B21C, .rodata, newlib/libm/common/sf_expm1]
       - [0x36B298, .rodata, libgcc/libgcc2/__fixunsdfsi]
       - [0x36B2A8, .rodata, libgcc/dp-bit/__floatsidf]
-      - [0x36B2B0, .rodata, gcc-3.3.6/gcc/unwind-dw2]
+      - [0x36B2B0, rodata, asm/rodata_36B1B0]
+      - [0x36B2C8, .rodata, gcc-3.3.6/gcc/unwind-dw2]
       - [0x36B660, .rodata, gcc-3.3.6/gcc/unwind-dw2-fde]
       - [0x36B694, rodata, asm/rodata_36B594]
       - [0x36B794, .rodata, kernel_bridge]
@@ -792,7 +837,8 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x3FFDDC, name: bss_3FFDDC }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F04, name: psp/rw_override/rtpng/png/pngget }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F08, name: psp/rw_override/rtpng/png/pngerror }
-      - { start: 0x3FEB70, type: bss, vram: 0x427F0C, name: bss_427F0C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x427F0C, name: psp/rw_override/rtpng/png/pngrtran }
+      - { start: 0x3FEB70, type: bss, vram: 0x427F10, name: bss_427F10 }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F18, name: psp/rw_override/rtpng/zlib/gzio }
       - { start: 0x3FEB70, type: bss, vram: 0x427F1C, name: bss_427F1C }
       - { start: 0x3FEB70, type: .bss, vram: 0x428F58, name: psp/rw_override/rtpng/zlib/infutil }
@@ -807,18 +853,37 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x42A42C, name: bss_42A42C }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A434, name: psp/rw_override/rtpng/png/pngwio }
       - { start: 0x3FEB70, type: bss, vram: 0x42A438, name: bss_42A438 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A444, name: psp/rw_override/rtpng/png/pngwutil }
+      - { start: 0x3FEB70, type: bss, vram: 0x42A448, name: bss_42A448 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42AC70, name: psp/rw_override/rtpng/zlib/inflate }
       - { start: 0x3FEB70, type: .bss, vram: 0x42AC74, name: psp/rw_override/rtpng/png/pngtrans }
       - { start: 0x3FEB70, type: bss, vram: 0x42AC78, name: bss_42AC78 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC88, name: psp/rw_override/rtpng/png/pngpread }
-      - { start: 0x3FEB70, type: bss, vram: 0x42BC8C, name: bss_42BC8C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BC8C, name: psp/rw_override/rtpng/png/pngrutil }
+      - { start: 0x3FEB70, type: bss, vram: 0x42BC90, name: bss_42BC90 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BCE4, name: psp/rw_override/rtpng/png/pngwrite }
+      - { start: 0x3FEB70, type: bss, vram: 0x42BCE8, name: bss_42BCE8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C1D8, name: psp/rw_override/rtpng/png/pngmem }
       - { start: 0x3FEB70, type: bss, vram: 0x42C1DC, name: bss_42C1DC }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C20C, name: psp/rw_override/rtpng/zlib/inffast }
       - { start: 0x3FEB70, type: bss, vram: 0x42C210, name: bss_42C210 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C278, name: psp/rw_override/rtpng/png/pngvcrd }
-      - { start: 0x3FEB70, type: bss, vram: 0x42C27C, name: bss_42C27C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C27C, name: psp/rw_override/rtpng/png/pngread }
+      - { start: 0x3FEB70, type: bss, vram: 0x42C280, name: bss_42C280 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C284, name: psp/rw_override/rtpng/png/pngset }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C288, name: psp/rw_override/rtpng/zlib/trees }
       - { start: 0x3FEB70, type: bss, vram: 0x42C28C, name: bss_42C28C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x4360C0, name: gcc-3.3.6/libstdc__-v3/src/io-inst }
+      - { start: 0x3FEB70, type: .bss, vram: 0x4360C4, name: gcc-3.3.6/libstdc__-v3/src/ios }
+      - { start: 0x3FEB70, type: .bss, vram: 0x4360CC, name: gcc-3.3.6/libstdc__-v3/src/locale }
+      - { start: 0x3FEB70, type: bss, vram: 0x4360E0, name: bss_4360E0 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A0F0, name: gcc-3.3.6/libstdc__-v3/libsupc__/eh_globals }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A100, name: gcc-3.3.6/libstdc__-v3/libsupc__/new_handler }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A104, name: gcc-3.3.6/libstdc__-v3/src/codecvt }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A108, name: gcc-3.3.6/libstdc__-v3/src/ctype }
+      - { start: 0x3FEB70, type: bss, vram: 0x43A10C, name: bss_43A10C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A828, name: gcc-3.3.6/gcc/unwind-dw2 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x43A900, name: gcc-3.3.6/gcc/unwind-dw2-fde }
+      - { start: 0x3FEB70, type: bss, vram: 0x43A910, name: bss_43A910 }
   - [0x3FEB70, bin, elf_trailer]
   - [0xC6439C]

@@ -14229,3 +14229,5 @@ _rxPipelineGlobalsOffset = 0x0043D230; // size:0x4
 _rxExecCtxGlobal = 0x0043D238; // size:0x18
 errno = 0x0043D250; // size:0x4
 end = 0x0043D254;
+D_00434D28 = 0x00434D28; // size:0x260 nosplit (libwave SceWaveVoice[8])
+D_004351E8 = 0x004351E8; // size:0xC nosplit (libwave SceWaveMain)

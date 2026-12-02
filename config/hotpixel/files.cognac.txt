@@ -104,7 +104,8 @@ rodata 0x307EB8 asm/text_19A258
 rodata 0x367560 libgu
 rodata 0x3679DC fpu
 rodata 0x3679FC triangle
-rodata 0x367ACC asm/text_253E34
+rodata 0x367ACC libwave
+rodata 0x367AE4 libsas
 rodata 0x367B10 -
 rodata 0x3698B0 newlib/libm/math/s_atan
 rodata 0x3699E0 newlib/libm/math/s_ceil
@@ -163,6 +164,7 @@ rodata 0x36A660 newlib/libm/math/ef_pow
 rodata 0x36A760 newlib/libm/math/ef_rem_pio2
 rodata 0x36AB44 newlib/libm/math/ef_sinh
 rodata 0x36AB58 newlib/libm/math/ef_sqrt
+rodata 0x36AB64 -   # alignment padding before k_cos's doubles (ef_sqrt has 0xC)
 rodata 0x36AB68 newlib/libm/math/k_cos
 rodata 0x36ABE8 newlib/libm/math/k_rem_pio2
 rodata 0x36AC88 newlib/libm/math/k_sin
@@ -171,6 +173,7 @@ rodata 0x36AE00 newlib/libm/math/kf_cos
 rodata 0x36AE40 newlib/libm/math/kf_rem_pio2
 rodata 0x36AEA0 newlib/libm/math/kf_sin
 rodata 0x36AED8 newlib/libm/math/kf_tan
+rodata 0x36AF5C -   # alignment padding before s_expm1's doubles
 rodata 0x36AF60 newlib/libm/common/s_expm1
 rodata 0x36B068 -   # __fdlib_version (s_lib_ver)
 rodata 0x36B070 newlib/libm/common/s_rint
@@ -178,7 +181,8 @@ rodata 0x36B080 newlib/libm/math/sf_atan
 rodata 0x36B11C newlib/libm/common/sf_expm1
 rodata 0x36B198 libgcc/libgcc2/__fixunsdfsi
 rodata 0x36B1A8 libgcc/dp-bit/__floatsidf
-rodata 0x36B1B0 gcc-3.3.6/gcc/unwind-dw2
+rodata 0x36B1B0 -   # zeros before unwind-dw2's jump tables
+rodata 0x36B1C8 gcc-3.3.6/gcc/unwind-dw2
 rodata 0x36B560 gcc-3.3.6/gcc/unwind-dw2-fde
 rodata 0x36B594 -   # __clz_tab (libgcc2 _clz)
 rodata 0x36B694 kernel_bridge
@@ -208,57 +212,57 @@ cst8 0x2EE7D8-0x2EE7F8 Objects/longobject
 cst4 0x2EE7F8-0x2EE808 Objects/longobject
 
 # zlib 1.1.3 and libpng 1.0.12 objects of RenderWare's rtpng (cognac src/psp/rw_override/rtpng), built as C++
-# (<iostream> included: each has a static ios_base::Init); game code between them: game/text_ADDR stubs (asm)
+# (<iostream> included: each has a static ios_base::Init); game code between them stays asm (`ADDR -` ends the object before it)
 0x039E4 psp/rw_override/rtpng/zlib/uncompr       1.9.2 psp/rw_override/rtpng/zlib/uncompr.c
 0x03B4C psp/rw_override/rtpng/png/pnggccrd       1.9.2 psp/rw_override/rtpng/png/pnggccrd.c
-0x03C08 game/text_3C08                      1.9.2 game/text_3C08.c
+0x03C08 -
 0x05798 psp/rw_override/rtpng/zlib/crc32         1.9.2 psp/rw_override/rtpng/zlib/crc32.c
-0x059F4 game/text_59F4                      1.9.2 game/text_59F4.c
+0x059F4 -
 0x0DBF4 psp/rw_override/rtpng/png/png            1.9.2 psp/rw_override/rtpng/png/png.c
 0x0E790 psp/rw_override/rtpng/zlib/zutil         1.9.2 psp/rw_override/rtpng/zlib/zutil.c
 0x0E8B4 psp/rw_override/rtpng/zlib/compress      1.9.2 psp/rw_override/rtpng/zlib/compress.c
 0x0EA44 psp/rw_override/rtpng/png/pngrio         1.9.2 psp/rw_override/rtpng/png/pngrio.c
-0x0EC00 game/text_EC00                      1.9.2 game/text_EC00.c
+0x0EC00 -
 0x10394 psp/rw_override/rtpng/png/pngwtran       1.9.2 psp/rw_override/rtpng/png/pngwtran.c
-0x10E70 game/text_10E70                     1.9.2 game/text_10E70.c
+0x10E70 -
 0x17B5C psp/rw_override/rtpng/png/pngget         1.9.2 psp/rw_override/rtpng/png/pngget.c
 0x18908 psp/rw_override/rtpng/png/pngerror       1.9.2 psp/rw_override/rtpng/png/pngerror.c
 0x18C68 psp/rw_override/rtpng/png/pngrtran       1.9.2 psp/rw_override/rtpng/png/pngrtran.c
-0x1F950 game/text_1F950                     1.9.2 game/text_1F950.c
+0x1F950 -
 0x2085C psp/rw_override/rtpng/zlib/gzio          1.9.2 psp/rw_override/rtpng/zlib/gzio.c
-0x21CC4 game/text_21CC4                     1.9.2 game/text_21CC4.c
+0x21CC4 -
 0x22848 psp/rw_override/rtpng/zlib/infutil       1.9.2 psp/rw_override/rtpng/zlib/infutil.c
-0x22A94 game/text_22A94                     1.9.2 game/text_22A94.c
+0x22A94 -
 0x23130 psp/rw_override/rtpng/zlib/deflate       1.9.2 psp/rw_override/rtpng/zlib/deflate.c
-0x25050 game/text_25050                     1.9.2 game/text_25050.c
+0x25050 -
 0x27C5C psp/rw_override/rtpng/zlib/adler32       1.9.2 psp/rw_override/rtpng/zlib/adler32.c
 0x27E9C psp/rw_override/rtpng/zlib/inftrees      1.9.2 psp/rw_override/rtpng/zlib/inftrees.c
 0x287B0 psp/rw_override/rtpng/zlib/infcodes      1.9.2 psp/rw_override/rtpng/zlib/infcodes.c
-0x29068 game/text_29068                     1.9.2 game/text_29068.c
+0x29068 -
 0x2C564 psp/rw_override/rtpng/zlib/infblock      1.9.2 psp/rw_override/rtpng/zlib/infblock.c
-0x2D35C game/text_2D35C                     1.9.2 game/text_2D35C.c
+0x2D35C -
 0x30CB0 psp/rw_override/rtpng/png/pngwio         1.9.2 psp/rw_override/rtpng/png/pngwio.c
-0x30ED8 game/text_30ED8                     1.9.2 game/text_30ED8.c
+0x30ED8 -
 0x31B84 psp/rw_override/rtpng/png/pngwutil       1.9.2 psp/rw_override/rtpng/png/pngwutil.c
-0x35B10 game/text_35B10                     1.9.2 game/text_35B10.c
+0x35B10 -
 0x3D720 psp/rw_override/rtpng/zlib/inflate       1.9.2 psp/rw_override/rtpng/zlib/inflate.c
 0x3E230 psp/rw_override/rtpng/png/pngtrans       1.9.2 psp/rw_override/rtpng/png/pngtrans.c
-0x3EA10 game/text_3EA10                     1.9.2 game/text_3EA10.c
+0x3EA10 -
 0x4379C psp/rw_override/rtpng/png/pngpread       1.9.2 psp/rw_override/rtpng/png/pngpread.c
 0x45620 psp/rw_override/rtpng/png/pngrutil       1.9.2 psp/rw_override/rtpng/png/pngrutil.c
-0x49994 game/text_49994                     1.9.2 game/text_49994.c
+0x49994 -
 0x591E0 psp/rw_override/rtpng/png/pngwrite       1.9.2 psp/rw_override/rtpng/png/pngwrite.c
-0x5B168 game/text_5B168                     1.9.2 game/text_5B168.c
+0x5B168 -
 0x5F7D8 psp/rw_override/rtpng/png/pngmem         1.9.2 psp/rw_override/rtpng/png/pngmem.c
-0x5FB68 game/text_5FB68                     1.9.2 game/text_5FB68.c
+0x5FB68 -
 0x62B98 psp/rw_override/rtpng/zlib/inffast       1.9.2 psp/rw_override/rtpng/zlib/inffast.c
-0x6309C game/text_6309C                     1.9.2 game/text_6309C.c
+0x6309C -
 0x68024 psp/rw_override/rtpng/png/pngvcrd        1.9.2 psp/rw_override/rtpng/png/pngvcrd.c
 0x680E0 psp/rw_override/rtpng/png/pngread        1.9.2 psp/rw_override/rtpng/png/pngread.c
-0x6A14C game/text_6A14C                     1.9.2 game/text_6A14C.c
+0x6A14C -
 0x6A92C psp/rw_override/rtpng/png/pngset         1.9.2 psp/rw_override/rtpng/png/pngset.c
 0x6C4F4 psp/rw_override/rtpng/zlib/trees         1.9.2 psp/rw_override/rtpng/zlib/trees.c
-0x6E6F0 game/text_6E6F0                     1.9.2 game/text_6E6F0.c
+0x6E6F0 -
 # their .rodata (located by the compiled objects) and .bss (each object's std::__ioinit)
 rodata 0x2DF140 psp/rw_override/rtpng/zlib/uncompr
 rodata 0x2DF148 asm/text_4F0
@@ -270,7 +274,8 @@ rodata 0x2E1130 psp/rw_override/rtpng/png/pngrio
 rodata 0x2E11D0 asm/text_4F0
 rodata 0x2E2E5C psp/rw_override/rtpng/png/pngget
 rodata 0x2E2E90 psp/rw_override/rtpng/png/pngerror
-rodata 0x2E2EC8 asm/text_4F0
+rodata 0x2E2EC8 psp/rw_override/rtpng/png/pngrtran
+rodata 0x2E3104 asm/text_4F0
 rodata 0x2E3ED0 psp/rw_override/rtpng/zlib/inftrees
 rodata 0x2E41A8 psp/rw_override/rtpng/zlib/infcodes
 rodata 0x2E4204 asm/text_4F0
@@ -295,7 +300,8 @@ bss 0x3FFDD8 psp/rw_override/rtpng/png/pngwtran
 bss 0x3FFDDC -
 bss 0x427F04 psp/rw_override/rtpng/png/pngget
 bss 0x427F08 psp/rw_override/rtpng/png/pngerror
-bss 0x427F0C -
+bss 0x427F0C psp/rw_override/rtpng/png/pngrtran
+bss 0x427F10 -
 bss 0x428F58 psp/rw_override/rtpng/zlib/infutil
 bss 0x428F5C -
 bss 0x429EA8 psp/rw_override/rtpng/zlib/adler32
@@ -310,7 +316,8 @@ bss 0x42AC78 -
 bss 0x42C20C psp/rw_override/rtpng/zlib/inffast
 bss 0x42C210 -
 bss 0x42C278 psp/rw_override/rtpng/png/pngvcrd
-bss 0x42C27C -
+bss 0x42C27C psp/rw_override/rtpng/png/pngread
+bss 0x42C280 -
 bss 0x42C288 psp/rw_override/rtpng/zlib/trees
 bss 0x42C28C -
 rodata 0x2E328C psp/rw_override/rtpng/zlib/gzio
@@ -320,7 +327,8 @@ rodata 0x2E3670 asm/text_4F0
 rodata 0x2E4A4C psp/rw_override/rtpng/zlib/infblock
 rodata 0x2E4B34 asm/text_4F0
 rodata 0x2E7170 psp/rw_override/rtpng/png/pngpread
-rodata 0x2E7294 asm/text_4F0
+rodata 0x2E7294 psp/rw_override/rtpng/png/pngrutil
+rodata 0x2E7F4C asm/text_4F0
 bss 0x427F18 psp/rw_override/rtpng/zlib/gzio
 bss 0x427F1C -
 bss 0x428F60 psp/rw_override/rtpng/zlib/deflate
@@ -328,10 +336,83 @@ bss 0x428F64 -
 bss 0x42A428 psp/rw_override/rtpng/zlib/infblock
 bss 0x42A42C -
 bss 0x42BC88 psp/rw_override/rtpng/png/pngpread
-bss 0x42BC8C -
+bss 0x42BC8C psp/rw_override/rtpng/png/pngrutil
+bss 0x42BC90 -
 rodata 0x2E0D8C psp/rw_override/rtpng/png/png
 rodata 0x2EA41C psp/rw_override/rtpng/png/pngmem
 rodata 0x2EA43C asm/text_4F0
 bss 0x3FFDC0 psp/rw_override/rtpng/png/png
 bss 0x42C1D8 psp/rw_override/rtpng/png/pngmem
 bss 0x42C1DC -
+rodata 0x2E5468 psp/rw_override/rtpng/png/pngwutil
+rodata 0x2E5B68 asm/text_4F0
+rodata 0x2E9344 psp/rw_override/rtpng/png/pngwrite
+rodata 0x2E9784 asm/text_4F0
+rodata 0x2EB1C8 psp/rw_override/rtpng/png/pngread
+rodata 0x2EB57C asm/text_4F0
+rodata 0x2EB7F0 psp/rw_override/rtpng/png/pngset
+bss 0x42A444 psp/rw_override/rtpng/png/pngwutil
+bss 0x42A448 -
+bss 0x42BCE4 psp/rw_override/rtpng/png/pngwrite
+bss 0x42BCE8 -
+bss 0x42C284 psp/rw_override/rtpng/png/pngset
+# libstdc++ (gcc-3.3.6) objects without DWARF (ar order), from the 1.9.2 tree: tmp/hotpixel/lsx/mk.py
+0x2574C8 gcc-3.3.6/libstdc__-v3/src/fstream-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/fstream-inst.cc
+0x25A790 gcc-3.3.6/libstdc__-v3/src/functexcept 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/functexcept.cc
+0x25B438 gcc-3.3.6/libstdc__-v3/src/io-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/io-inst.cc
+0x25CC84 gcc-3.3.6/libstdc__-v3/src/istream-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/istream-inst.cc
+0x262078 gcc-3.3.6/libstdc__-v3/src/locale-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/locale-inst.cc
+0x273DA8 gcc-3.3.6/libstdc__-v3/src/ostream-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/ostream-inst.cc
+0x276048 gcc-3.3.6/libstdc__-v3/src/stdexcept 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/stdexcept.cc
+0x2768B0 gcc-3.3.6/libstdc__-v3/src/stl-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/stl-inst.cc
+0x276FBC gcc-3.3.6/libstdc__-v3/src/streambuf-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/streambuf-inst.cc
+0x277DC8 gcc-3.3.6/libstdc__-v3/src/string-inst 1.9.2 ../../../../gcc-3.3.6/libstdc++-v3/src/string-inst.cc
+rodata 0x367F50 gcc-3.3.6/libstdc__-v3/src/io-inst
+rodata 0x367F7C -
+rodata 0x36830C gcc-3.3.6/libstdc__-v3/src/locale-inst
+rodata 0x368464 -
+rodata 0x369014 gcc-3.3.6/libstdc__-v3/src/string-inst
+rodata 0x36915C -
+bss 0x4360C0 gcc-3.3.6/libstdc__-v3/src/io-inst
+bss 0x4360C4 gcc-3.3.6/libstdc__-v3/src/ios
+bss 0x4360CC gcc-3.3.6/libstdc__-v3/src/locale
+bss 0x4360E0 -
+# Sony's psp-newlib exit.o, memmove.o and modreent.o were built with -falign-loops=64 (C from browser/tales):
+# *_align is the linker's alignment gap before the object, *_pad the rest of the object's .text
+0x294A10 newlib/libc/sys/psp/exit_align    1.9.2 newlib/libc/sys/psp/exit_align.c
+0x294B24 newlib/libc/sys/psp/exit_pad      1.9.2 newlib/libc/sys/psp/exit_pad.c
+0x297794 newlib/libc/sys/psp/memmove_align 1.9.2 newlib/libc/sys/psp/memmove_align.c
+0x297AA8 newlib/libc/sys/psp/memmove_pad   1.9.2 newlib/libc/sys/psp/memmove_pad.c
+0x298D18 newlib/libc/sys/psp/modreent_align 1.9.2 newlib/libc/sys/psp/modreent_align.c
+0x2991B4 newlib/libc/sys/psp/modreent_pad   1.9.2 newlib/libc/sys/psp/modreent_pad.c
+# SDK libwave (C from talkman/shiki_mpegon: the same object) and libsas (a newer version than rs4_main's: asm)
+0x253E34 libwave 1.12.1.internal libwave.c
+0x255BA8 libsas  1.12.1.internal libsas.c
+# the DWARF libstdc++ units' .rodata and .bss (the rest of the libstdc++ range stays asm)
+rodata 0x368EB4 gcc-3.3.6/libstdc__-v3/src/localename
+rodata 0x368EC8 -
+rodata 0x369484 gcc-3.3.6/libstdc__-v3/libsupc__/new_handler
+rodata 0x369488 -
+rodata 0x3696F8 gcc-3.3.6/libstdc__-v3/src/ctype
+rodata 0x369708 -
+bss 0x43A100 gcc-3.3.6/libstdc__-v3/libsupc__/new_handler
+bss 0x43A104 gcc-3.3.6/libstdc__-v3/src/codecvt
+bss 0x43A108 gcc-3.3.6/libstdc__-v3/src/ctype
+bss 0x43A10C -
+rodata 0x367FE8 gcc-3.3.6/libstdc__-v3/src/ios
+rodata 0x3680C0 -
+rodata 0x3694BC gcc-3.3.6/libstdc__-v3/libsupc__/pure
+rodata 0x3694D8 -
+rodata 0x369168 monetary_members
+rodata 0x36916C numeric_members
+rodata 0x369180 time_members
+rodata 0x369298 basic_file
+rodata 0x369394 c__locale
+rodata 0x3693E4 -
+rodata 0x369450 gcc-3.3.6/libstdc__-v3/libsupc__/eh_personality
+bss 0x43A0F0 gcc-3.3.6/libstdc__-v3/libsupc__/eh_globals
+rodata 0x368154 gcc-3.3.6/libstdc__-v3/src/locale
+rodata 0x3682DC -
+bss 0x43A828 gcc-3.3.6/gcc/unwind-dw2
+bss 0x43A900 gcc-3.3.6/gcc/unwind-dw2-fde
+bss 0x43A910 -
