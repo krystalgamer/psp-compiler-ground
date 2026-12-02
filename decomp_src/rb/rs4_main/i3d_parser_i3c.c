@@ -53,9 +53,72 @@ void PackNode_(I3cNodeP *node, unsigned int base)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_parser_i3c", I3cRoot__Unpack);
+static inline void I3cFix_(unsigned int *p, unsigned int base)
+{
+	unsigned int v = *p;
+	if (v == 0xFFFFFFFF) {
+		*p = 0;
+		v = 0;
+	}
+	if (v != 0)
+		*p = v + base;
+}
+typedef struct { unsigned int p0; unsigned short num; short p6; unsigned int grp; } I3cEntP_;
+typedef struct { char pad[0x24]; unsigned int a; unsigned int node; unsigned int b; } I3cGrpP_;
+typedef struct { char pad[0x10]; unsigned char packed; char p11[3]; unsigned short nent; unsigned short ntab; unsigned int ent; unsigned int tab; } I3cRootP_;
+#define I3C_FIX_(lv, base) I3cFix_(&(lv), (unsigned int)(base))
+int I3cRoot__Unpack(I3cRootP_ *r)
+{
+	int i, j, n, m, k;
+	if (r->packed == 0) return 0;
+	n = r->nent;
+	I3C_FIX_(r->ent, r);
+	for (i = 0; i < n; i++) {
+		I3cEntP_ *e = (I3cEntP_ *)r->ent + i;
+		m = e->num;
+		I3C_FIX_(e->p0, r);
+		I3C_FIX_(e->grp, r);
+		for (j = 0; j < m; j++) {
+			I3C_FIX_(((I3cGrpP_ *)e->grp)[j].node, r);
+			I3C_FIX_(((I3cGrpP_ *)e->grp)[j].a, r);
+			I3C_FIX_(((I3cGrpP_ *)e->grp)[j].b, r);
+			UnpackNode_((I3cNodeP *)((I3cGrpP_ *)e->grp)[j].node, (unsigned int)r);
+		}
+	}
+	k = r->ntab;
+	I3C_FIX_(r->tab, r);
+	for (i = 0; i < k; i++)
+		I3C_FIX_(((unsigned int *)r->tab)[i], r);
+	r->packed = 0;
+	return 0;
+}
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_parser_i3c", I3cRoot__Pack);
+int I3cRoot__Pack(I3cRootP_ *r)
+{
+	int i, j, n, m, k;
+	int ofs;
+	if (r->packed == 1) return 0;
+	n = r->ntab;
+	for (i = 0, ofs = -(int)r; i < n; i++)
+		I3cFix_(&((unsigned int *)r->tab)[i], ofs);
+	I3cFix_(&r->tab, ofs);
+	k = r->nent;
+	for (i = 0; i < k; i++) {
+		I3cEntP_ *e = (I3cEntP_ *)(i * 12 + r->ent);
+		m = e->num;
+		for (j = 0; j < m; j++) {
+			PackNode_((I3cNodeP *)((I3cGrpP_ *)e->grp)[j].node, (unsigned int)r);
+			I3cFix_(&((I3cGrpP_ *)e->grp)[j].b, ofs);
+			I3cFix_(&((I3cGrpP_ *)e->grp)[j].a, ofs);
+			I3cFix_(&((I3cGrpP_ *)e->grp)[j].node, ofs);
+		}
+		I3cFix_(&e->grp, ofs);
+		I3cFix_(&e->p0, ofs);
+	}
+	I3cFix_(&r->ent, ofs);
+	r->packed = 1;
+	return 0;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
