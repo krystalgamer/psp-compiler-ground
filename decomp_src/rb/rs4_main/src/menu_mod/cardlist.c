@@ -463,7 +463,7 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistGe
 
 typedef struct { unsigned char jan; char pad; unsigned short id; } DeckEnt;
 typedef struct { char name[0x80]; DeckEnt ent[20]; } EnemyDeck;
-typedef struct { char p0[0x200]; unsigned short id; char p1[0x218 - 0x202]; int janken[3]; char p2[0xA7C - 0x224]; int rarity; char p3[0xB44 - 0xA80]; int fB44; char p4[0xB60 - 0xB48]; } CardEntE;
+typedef struct { char p0[0x200]; unsigned short id; char p1[0x218 - 0x202]; int janken[3]; char p2[0xA7C - 0x224]; int rarity; int point[5][3]; char p3[0xB44 - 0xABC]; int fB44; char p4[0xB60 - 0xB48]; } CardEntE;
 typedef struct { unsigned short id, rarity; } CardPick;
 extern const float D_0010259C, D_001025A0, D_001025A4;
 int *ShuffleRandAlloc(int seed, unsigned int n);
@@ -608,7 +608,81 @@ void cardlistGetEnemyDeck(EnemyDeck *deck, int id, int seed)
 	_memFree(list, &D_00101FCC, 0x38E);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", cardlistGetBonusCard);
+extern const float D_001025A8;
+void randDumpSeed(int);
+DeckEnt *cardlistGetBonusCard(DeckEnt *out_, int seed)
+{
+	/* STAND-IN: out in $23; the natural param gets s6 (global-alloc priority 419 vs the VLA stack save's 416, orig the other way) */
+	register DeckEnt *out asm("$23") = out_;
+	EnemyDeck d;
+	EnemyDeck *pd = &d;
+	int n;
+	int i;
+	int state, loop, total;
+	float f;
+	unsigned int rk;
+
+	n = 0;
+	consPrintf("%s :{ ", "cardlistGetBonusCard");
+	randDumpSeed(seed);
+	consPrintf("}\n");
+	for (i = 0; i < l_nCardNum; i++)
+		if (((CardEntE *)l_atCardList)[i].fB44 >= 3)
+			n++;
+	{
+		struct { int w; int id; } tbl[n];
+		state = 0;
+		loop = 1;
+		total = 0;
+		while (loop) {
+			switch (state) {
+			case 0: {
+				int c, m, mx, a, b, w;
+				c = 0;
+				m = 0;
+				total = 0;
+				mx = 0;
+				for (; c < l_nCardNum && m < n; c++) {
+					if (((CardEntE *)l_atCardList)[c].fB44 >= 3) {
+						w = 0;
+						for (a = 0; a < 5; a++)
+							for (b = 0; b < 3; b++)
+								w += ((CardEntE *)l_atCardList)[c].point[a][b];
+						tbl[m].id = ((CardEntE *)l_atCardList)[c].id;
+						total += w;
+						tbl[m].w = w;
+						mx = amax(mx, w);
+						m++;
+					}
+				}
+				state = 1;
+				break;
+			}
+			case 1: {
+				unsigned int r, sum;
+				int k;
+				r = cardF2I(randU(seed, total));
+				k = 0;
+				sum = 0;
+				do {
+					sum += tbl[k].w;
+					k++;
+				} while (!(r < sum));
+				k--;
+				pd->ent[0].id = tbl[k].id;
+				total -= tbl[k].w;
+				tbl[k].w = 0;
+				loop = 0;
+				break;
+			}
+			}
+		}
+	}
+	rk = (unsigned int)randU(seed, D_001025A8);
+	pd->ent[0].jan = rk;
+	*out = pd->ent[0];
+	return out;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102594);
 
@@ -622,4 +696,4 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_00102
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_001025A8);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/cardlist", D_001025AC);
+/* D_001025AC (2^31) is cardlistGetBonusCard's own .rodata.cst4 constant from the unsigned conversion */
