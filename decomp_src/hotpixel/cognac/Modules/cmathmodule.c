@@ -1,18 +1,9 @@
 /* Modules/cmathmodule.c: Python 2.4.1's Modules/cmathmodule.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-
-__asm__(".include \"include/labels.inc\"\n");
-/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
-   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
-   labels go to a discarded section */
-__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
-#define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
-/* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
 typedef long _off_t;
@@ -234,6 +225,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1022,6 +1020,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1308,7 +1322,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1847,7 +1861,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1911,7 +1925,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,9 +1936,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-double PyLong_AsDouble(PyObject *);
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1969,11 +1983,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1988,10 +2002,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2013,10 +2027,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3555,9 +3569,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 static Py_complex c_one__data __attribute__((section(".discard.data"), used)) = {1., 0.};
 extern Py_complex c_one;
@@ -3572,47 +3586,25 @@ extern Py_complex c_halfi;
 static Py_complex c_log(Py_complex);
 static Py_complex c_prodi(Py_complex);
 static Py_complex c_sqrt(Py_complex);
-static Py_complex
-c_sqrt__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_sqrt__asm(void) __attribute__((section(".discard.asm")));
-
 static PyObject * math_error(void);
-static Py_complex
-c_acos(Py_complex x);
-static Py_complex
-c_acos__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_acos__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static Py_complex
-c_acos__c(Py_complex x)
+c_acos(Py_complex x)
 {
         return _Py_c_neg(c_prodi(c_log(_Py_c_sum(x,_Py_c_prod(c_i,
                     c_sqrt(_Py_c_diff(c_one,_Py_c_prod(x,x))))))));
 }
-static void c_acos__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(c_sqrt__asm));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_acos);
-}
-
 
 static char c_acos_doc__data[] __attribute__((section(".discard.data"), used)) = "acos(x)\n" "\n" "Return the arc cosine of x.";
 extern char c_acos_doc[sizeof c_acos_doc__data / sizeof c_acos_doc__data[0]];
-static Py_complex
-c_acosh(Py_complex x);
-static Py_complex
-c_acosh__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_acosh__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_acosh__c(Py_complex x)
+c_acosh(Py_complex x)
 {
         Py_complex z;
         z = c_sqrt(c_half);
@@ -3620,28 +3612,16 @@ c_acosh__c(Py_complex x)
                                   c_sqrt(_Py_c_diff(x,c_one)))));
         return _Py_c_sum(z, z);
 }
-static void c_acosh__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(c_sqrt__asm));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_acosh);
-}
-
 
 static char c_acosh_doc__data[] __attribute__((section(".discard.data"), used)) = "acosh(x)\n" "\n" "Return the hyperbolic arccosine of x.";
 extern char c_acosh_doc[sizeof c_acosh_doc__data / sizeof c_acosh_doc__data[0]];
-static Py_complex
-c_asin(Py_complex x);
-static Py_complex
-c_asin__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_asin__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_asin__c(Py_complex x)
+c_asin(Py_complex x)
 {
 
         const Py_complex squared = _Py_c_prod(x, x);
@@ -3650,28 +3630,16 @@ c_asin__c(Py_complex x)
                         _Py_c_sum(sqrt_1_minus_x_sq, c_prodi(x))
                     ) ) );
 }
-static void c_asin__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(c_sqrt__asm));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_asin);
-}
-
 
 static char c_asin_doc__data[] __attribute__((section(".discard.data"), used)) = "asin(x)\n" "\n" "Return the arc sine of x.";
 extern char c_asin_doc[sizeof c_asin_doc__data / sizeof c_asin_doc__data[0]];
-static Py_complex
-c_asinh(Py_complex x);
-static Py_complex
-c_asinh__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_asinh__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_asinh__c(Py_complex x)
+c_asinh(Py_complex x)
 {
         Py_complex z;
         z = c_sqrt(c_half);
@@ -3679,60 +3647,32 @@ c_asinh__c(Py_complex x)
                                   c_sqrt(_Py_c_diff(x, c_i)))));
         return _Py_c_sum(z, z);
 }
-static void c_asinh__asm(void)
-{
-    __asm__ volatile ("# %0" : : "i"(c_sqrt__asm));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_asinh);
-}
-
 
 static char c_asinh_doc__data[] __attribute__((section(".discard.data"), used)) = "asinh(x)\n" "\n" "Return the hyperbolic arc sine of x.";
 extern char c_asinh_doc[sizeof c_asinh_doc__data / sizeof c_asinh_doc__data[0]];
-static Py_complex
-c_atan(Py_complex x);
-static Py_complex
-c_atan__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_atan__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_atan__c(Py_complex x)
+c_atan(Py_complex x)
 {
         return _Py_c_prod(c_halfi,c_log(_Py_c_quot(_Py_c_sum(c_i,x),_Py_c_diff(c_i,x))));
 }
-static void c_atan__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_atan);
-}
-
 
 static char c_atan_doc__data[] __attribute__((section(".discard.data"), used)) = "atan(x)\n" "\n" "Return the arc tangent of x.";
 extern char c_atan_doc[sizeof c_atan_doc__data / sizeof c_atan_doc__data[0]];
-static Py_complex
-c_atanh(Py_complex x);
-static Py_complex
-c_atanh__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_atanh__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_atanh__c(Py_complex x)
+c_atanh(Py_complex x)
 {
         return _Py_c_prod(c_half,c_log(_Py_c_quot(_Py_c_sum(c_one,x),_Py_c_diff(c_one,x))));
 }
-static void c_atanh__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_atanh);
-}
-
 
 static char c_atanh_doc__data[] __attribute__((section(".discard.data"), used)) = "atanh(x)\n" "\n" "Return the hyperbolic arc tangent of x.";
 extern char c_atanh_doc[sizeof c_atanh_doc__data / sizeof c_atanh_doc__data[0]];
@@ -3768,31 +3708,20 @@ c_cosh(Py_complex x)
 
 static char c_cosh_doc__data[] __attribute__((section(".discard.data"), used)) = "cosh(x)\n" "n" "Return the hyperbolic cosine of x.";
 extern char c_cosh_doc[sizeof c_cosh_doc__data / sizeof c_cosh_doc__data[0]];
-static Py_complex
-c_exp(Py_complex x);
-static Py_complex
-c_exp__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_exp__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_exp__c(Py_complex x)
+c_exp(Py_complex x)
 {
         Py_complex r;
-        double l = exp(x.real);
+        float l = exp(x.real);
         r.real = l*cos(x.imag);
         r.imag = l*sin(x.imag);
         return r;
 }
-static void c_exp__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_exp);
-}
-
 
 static char c_exp_doc__data[] __attribute__((section(".discard.data"), used)) = "exp(x)\n" "\n" "Return the exponential value e**x.";
 extern char c_exp_doc[sizeof c_exp_doc__data / sizeof c_exp_doc__data[0]];
@@ -3805,33 +3734,22 @@ static Py_complex
 c_log(Py_complex x)
 {
         Py_complex r;
-        double l = hypot(x.real,x.imag);
+        float l = hypot(x.real,x.imag);
         r.imag = atan2(x.imag, x.real);
         r.real = log(l);
         return r;
 }
-static Py_complex
-c_log10(Py_complex x);
-static Py_complex
-c_log10__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_log10__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 static Py_complex
-c_log10__c(Py_complex x)
+c_log10(Py_complex x)
 {
         Py_complex r;
-        double l = hypot(x.real,x.imag);
+        float l = hypot(x.real,x.imag);
         r.imag = atan2(x.imag, x.real)/log(10.);
         r.real = log10(l);
         return r;
 }
-static void c_log10__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_log10);
-}
-
 
 static char c_log10_doc__data[] __attribute__((section(".discard.data"), used)) = "log10(x)\n" "\n" "Return the base-10 logarithm of x.";
 extern char c_log10_doc[sizeof c_log10_doc__data / sizeof c_log10_doc__data[0]];
@@ -3884,10 +3802,10 @@ extern char c_sinh_doc[sizeof c_sinh_doc__data / sizeof c_sinh_doc__data[0]];
 
 
 static Py_complex
-c_sqrt__c(Py_complex x)
+c_sqrt(Py_complex x)
 {
         Py_complex r;
-        double s,d;
+        float s,d;
         if (x.real == 0. && x.imag == 0.)
                 r = x;
         else {
@@ -3908,32 +3826,21 @@ c_sqrt__c(Py_complex x)
         }
         return r;
 }
-static void c_sqrt__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_sqrt);
-}
-
 
 static char c_sqrt_doc__data[] __attribute__((section(".discard.data"), used)) = "sqrt(x)\n" "\n" "Return the square root of x.";
 extern char c_sqrt_doc[sizeof c_sqrt_doc__data / sizeof c_sqrt_doc__data[0]];
-static Py_complex
-c_tan(Py_complex x);
-static Py_complex
-c_tan__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_tan__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_tan__c(Py_complex x)
+c_tan(Py_complex x)
 {
         Py_complex r;
-        double sr,cr,shi,chi;
-        double rs,is,rc,ic;
-        double d;
+        float sr,cr,shi,chi;
+        float rs,is,rc,ic;
+        float d;
         sr = sin(x.real);
         cr = cos(x.real);
         shi = sinh(x.imag);
@@ -3947,32 +3854,21 @@ c_tan__c(Py_complex x)
         r.imag = (is*rc - rs*ic) / d;
         return r;
 }
-static void c_tan__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_tan);
-}
-
 
 static char c_tan_doc__data[] __attribute__((section(".discard.data"), used)) = "tan(x)\n" "\n" "Return the tangent of x.";
 extern char c_tan_doc[sizeof c_tan_doc__data / sizeof c_tan_doc__data[0]];
-static Py_complex
-c_tanh(Py_complex x);
-static Py_complex
-c_tanh__c(Py_complex x) __attribute__((section(".discard.text")));
-static void c_tanh__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 
 static Py_complex
-c_tanh__c(Py_complex x)
+c_tanh(Py_complex x)
 {
         Py_complex r;
-        double si,ci,shr,chr;
-        double rs,is,rc,ic;
-        double d;
+        float si,ci,shr,chr;
+        float rs,is,rc,ic;
+        float d;
         si = sin(x.imag);
         ci = cos(x.imag);
         shr = sinh(x.real);
@@ -3986,26 +3882,15 @@ c_tanh__c(Py_complex x)
         r.imag = (is*rc - rs*ic) / d;
         return r;
 }
-static void c_tanh__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", c_tanh);
-}
-
 
 static char c_tanh_doc__data[] __attribute__((section(".discard.data"), used)) = "tanh(x)\n" "\n" "Return the hyperbolic tangent of x.";
 extern char c_tanh_doc[sizeof c_tanh_doc__data / sizeof c_tanh_doc__data[0]];
-static PyObject *
-cmath_log(PyObject *self, PyObject *args);
-static PyObject *
-cmath_log__c(PyObject *self, PyObject *args) __attribute__((section(".discard.text")));
-static void cmath_log__asm(void) __attribute__((section(".discard.asm")));
-
 
 
 
 
 static PyObject *
-cmath_log__c(PyObject *self, PyObject *args)
+cmath_log(PyObject *self, PyObject *args)
 {
         Py_complex x;
         Py_complex y;
@@ -4024,11 +3909,6 @@ cmath_log__c(PyObject *self, PyObject *args)
         do { if ((x.real) == (__infinity[0].d) || (x.real) == -(__infinity[0].d) || (x.imag) == (__infinity[0].d) || (x.imag) == -(__infinity[0].d)) { if ((*__errno()) == 0) (*__errno()) = 34; } else if ((*__errno()) == 34) (*__errno()) = 0; } while(0);
         return PyComplex_FromCComplex(x);
 }
-static void cmath_log__asm(void)
-{
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", cmath_log);
-}
-
 
 static char cmath_log_doc__data[] __attribute__((section(".discard.data"), used)) = "log(x[, base]) -> the logarithm of x to the given base.\nIf the base not specified, returns the natural logarithm (base e) of x.";
 extern char cmath_log_doc[sizeof cmath_log_doc__data / sizeof cmath_log_doc__data[0]];
@@ -4114,14 +3994,9 @@ static PyMethodDef cmath_methods__data[] __attribute__((section(".discard.data")
         {((void *)0), ((void *)0)}
 };
 extern PyMethodDef cmath_methods[sizeof cmath_methods__data / sizeof cmath_methods__data[0]];
-void
-initcmath(void);
-void
-initcmath__c(void) __attribute__((section(".discard.text")));
-
 
 void
-initcmath__c(void)
+initcmath(void)
 {
         PyObject *m;
 
@@ -4131,31 +4006,27 @@ initcmath__c(void)
                            PyFloat_FromDouble(atan(1.0) * 4.0));
         PyModule_AddObject(m, "e", PyFloat_FromDouble(exp(1.0)));
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Modules/cmathmodule", initcmath);
-
-
-
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
-static void hotpixel_keep_2(void)
-{
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21" : : "i"(c_acos__asm), "i"(c_acos__c), "i"(c_acosh__asm), "i"(c_acosh__c), "i"(c_asin__asm), "i"(c_asin__c), "i"(c_asinh__asm), "i"(c_asinh__c), "i"(c_atan__asm), "i"(c_atan__c), "i"(c_atanh__asm), "i"(c_atanh__c), "i"(c_exp__asm), "i"(c_exp__c), "i"(c_log10__asm), "i"(c_log10__c), "i"(c_sqrt__asm), "i"(c_sqrt__c), "i"(c_tan__asm), "i"(c_tan__c), "i"(c_tanh__asm), "i"(c_tanh__c));
-}
-void Modules_cmathmodule__keep(void) __attribute__((section(".discard.asm"), noinline));
-void Modules_cmathmodule__keep(void)
-{
-    __asm__ volatile ("# %0 %1 %2" : : "i"(cmath_log__asm), "i"(cmath_log__c), "i"(hotpixel_keep_2));
-}
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
    from a discarded function output last, after the string labels (psp-as resolves no forward .set) */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
 static void hotpixel_asm_names(void)
 {
-    __asm__(".globl c_cos\n"
+    __asm__(".globl c_acos\n"
+            ".globl c_acosh\n"
+            ".globl c_asin\n"
+            ".globl c_asinh\n"
+            ".globl c_atan\n"
+            ".globl c_atanh\n"
+            ".globl c_cos\n"
             ".globl c_cosh\n"
+            ".globl c_exp\n"
+            ".globl c_log10\n"
             ".globl c_sin\n"
             ".globl c_sinh\n"
+            ".globl c_sqrt\n"
+            ".globl c_tan\n"
+            ".globl c_tanh\n"
             ".globl cmath_acos\n"
             ".globl cmath_acosh\n"
             ".globl cmath_asin\n"
@@ -4165,6 +4036,7 @@ static void hotpixel_asm_names(void)
             ".globl cmath_cos\n"
             ".globl cmath_cosh\n"
             ".globl cmath_exp\n"
+            ".globl cmath_log\n"
             ".globl cmath_log10\n"
             ".globl cmath_sin\n"
             ".globl cmath_sinh\n"
