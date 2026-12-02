@@ -1103,6 +1103,12 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
     main.c; the original if-converts straight into `$a0`, ours goes
     through a temporary.  No compiler from 1.6.1 to 1.11.0 reproduces it
     from about 12 source forms.  Confidence it is a compiler difference: low.
+- **1.12.1.internal (Hot Pixel's SDK objects) shows no compiler change.**
+  crt0, libgu, fpu, kernel_bridge, matrix4 and scalar compile identically
+  with the 1.9.2 and 1.11.0 trees.  The VFPU units need only a newer
+  Sony assembler syntax (x/y/z/w and M destination prefixes, `vctfm`,
+  `vchtfm`, `vcmmul`, `vuc2ifs`, two-operand `vcmp`), rewritten for our
+  psp-as.  Confidence: medium (no VFPU code generation tested).
 - **TalkMan's later builds confirm the 1.9.2 and 1.11.0 trees.**  The
   unchanged C of psp184's mpegon/mpegstr (1.8.3) rebuilds four later
   builds byte-identically, each with its own compiler: TalkMan-shiki for
