@@ -1498,7 +1498,55 @@ void zako_start_anime(ENEMY *e, int vis)
 	}
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", zako_end_anime);
+extern const double D_0007E620, D_0007E628, D_0007E630;
+void zako_end_anime(ENEMY *e, int vis)
+{
+	ZAKO_ST *z = (ZAKO_ST *)e;
+	L2V3 o, d;
+
+	if ((&gmain.egroup[e->grp])->disp == 0) {
+		e->dead = 1;
+		e->f18 = 5;
+		e->f10 = 0;
+		e->f1c = 0;
+		return;
+	}
+	if (e->f10 == 0.0f) {
+		o = D_0007DEB8;
+		root_rot_get(&e->rot, &o, e->f68);
+		z->f14 = genrand_real2() * D_0007E620 + D_0007E628;
+		root_pos_get(&z->st, &e->ofs, e->f68, 7000.0f);
+		z->amp[0] = (genrand_real3() - D_0007E628) * D_0007E630;
+		z->amp[1] = (genrand_real3() - D_0007E628) * D_0007E630;
+		z->amp[2] = (genrand_real3() - D_0007E628) * D_0007E630;
+	}
+	zako_mov_count(e, vis);
+	e->f10 += z->f14 * gmain.f10;
+	if (90.0f < e->f10)
+		e->f10 = 90.0f;
+	if (vis == 1) {
+		root_offset_get(&o, e->f68, sinf(e->f44 / 180.0f * 3.1415927f) * e->f60, 0.0f,
+			e->f0 * 300.0f + 1000.0f + cosf(e->f44 / 180.0f * 3.1415927f) * e->f60);
+		e->ofs.x = o.x - e->base.x;
+		e->ofs.y = o.y - e->base.y;
+		e->ofs.z = o.z - e->base.z;
+		root_pos_get(&e->pos, &e->ofs, e->f68, e->f0 * 300.0f + 1000.0f);
+		d.x = e->pos.x - z->st.x;
+		d.y = e->pos.y - z->st.y;
+		d.z = e->pos.z - z->st.z;
+		e->pos.x -= d.x - sinf((90.0f - e->f10) / 180.0f * 3.1415927f) * d.x + sinf((90.0f - e->f10 + (90.0f - e->f10)) / 180.0f * 3.1415927f) * z->amp[0];
+		e->pos.y -= d.y - sinf((90.0f - e->f10) / 180.0f * 3.1415927f) * d.y + sinf((90.0f - e->f10 + (90.0f - e->f10)) / 180.0f * 3.1415927f) * z->amp[1];
+		e->pos.z -= d.z - sinf((90.0f - e->f10) / 180.0f * 3.1415927f) * d.z + sinf((90.0f - e->f10 + (90.0f - e->f10)) / 180.0f * 3.1415927f) * z->amp[2];
+		e->fc = sinf(e->f44 / 180.0f * 3.1415927f) * 64.0f + 64.0f;
+		e->f8 = 255;
+	}
+	if (90.0f <= e->f10) {
+		e->dead = 1;
+		e->f18 = 5;
+		e->f10 = 0.0f;
+		e->f1c = 0;
+	}
+}
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", zako_disp);
 
