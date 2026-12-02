@@ -1,16 +1,23 @@
 /* Objects/longobject.c: Python 2.4.1's Objects/longobject.c, preprocessed (tmp/hotpixel/ppy.sh: psp newlib headers, the module's
-   pyconfig.h, -DNDEBUG) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
-   _PyExt_Get/SetInstanceClass for in_class).  File-scope data stays in the asm data blob (extern); the
+   pyconfig.h, -DNDEBUG -D__DYNAMIC_REENT__ -D_CLOCKS_PER_SEC_=1000000) with zslide's _PyExt_GetObjType/_PyExt_SetObjType accessors for ob_type (and
+   _PyExt_Get/SetInstanceClass for in_class)
+   and single precision (every `double` of Python's sources/headers is `float`, DWARF).  File-scope data stays in the asm data blob (extern); the
    initializers are kept in .discard.data copies for the order of the strings they point to. */
 /* cflags: -O3 -fno-strict-aliasing */
-/* STAND-IN: strings an asm function emits first (they are its own rodata include) are referenced by
-   the C functions through the asm label, else cc1 would emit them again */
-extern char D_002EE74C__s[] __asm__("D_002EE74C");
 
 __asm__(".include \"include/labels.inc\"\n");
+/* the asm functions' own rodata (splat moved strings and constants only one function uses into its .s) is
+   emitted by its C copy F__c when gcc would (strings at expansion, constant pools at output): their data
+   labels go to a discarded section */
+__asm__(".purgem dlabel\n.purgem enddlabel\n.purgem nonmatching\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n.macro nonmatching label, size=1\n.endm\n");
 #define INCLUDE_ASM(FOLDER, NAME) __asm__(".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n")
-#define INCLUDE_RODATA(FOLDER, NAME) __asm__(".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n")
+#define INCLUDE_RODATA(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .rodata\n.include \"" FOLDER "/" #NAME ".s\"\n.popsection\n" DLABEL_OFF)
 /* in a deferred wrapper NAME##__asm (section .discard.asm): NAME into .text where gcc outputs the wrapper */
+/* RO_: an asm function with its own rodata (normal data labels; its C copy is dropped) */
+#define DLABEL_ON ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.\\visibility \\label\n.type \\label, @object\n\\label:\n.endm\n.macro enddlabel label\n.size \\label, . - \\label\n.endm\n"
+#define DLABEL_OFF ".purgem dlabel\n.purgem enddlabel\n.macro dlabel label, visibility=global\n.section .discard.rodata\n.endm\n.macro enddlabel label\n.endm\n"
+#define RO_INCLUDE_ASM(FOLDER, NAME) __asm__(DLABEL_ON ".pushsection .text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.popsection\n" DLABEL_OFF)
+#define RO_DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n" DLABEL_ON ".text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n" DLABEL_OFF ".section .discard.asm\n.ent " #NAME "__asm\n")
 #define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef unsigned int size_t;
 typedef __builtin_va_list __gnuc_va_list;
@@ -233,6 +240,13 @@ struct _reent
 extern struct _reent *_impure_ptr ;
 
 void _reclaim_reent (struct _reent *);
+
+
+
+
+
+
+  struct _reent * __getreent (void);
 typedef short int __int16_t;
 typedef unsigned short int __uint16_t;
 
@@ -1021,6 +1035,22 @@ mode_t umask ( mode_t __mask );
 void * PyMem_Malloc(size_t);
 void * PyMem_Realloc(void *, size_t);
 void PyMem_Free(void *);
+typedef struct {
+        int nbFloats;
+        int nbFreeFloats;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} FloatFreeListInfo;
+
+
+typedef struct {
+        int nbInts;
+        int nbFreeInts;
+        int nbBlocks;
+        int nbBlocksTotallyFree;
+        int blockSize;
+} IntFreeListInfo;
 typedef struct _object {
         int ob_refcnt; struct _typeobject *ob_type;
 } PyObject;
@@ -1307,7 +1337,7 @@ int Py_ReprEnter(PyObject *);
 void Py_ReprLeave(PyObject *);
 
 
-long _Py_HashDouble(double);
+long _Py_HashDouble(float);
 long _Py_HashPointer(void*);
 void Py_IncRef(PyObject *);
 void Py_DecRef(PyObject *);
@@ -1846,7 +1876,7 @@ int _PyUnicodeUCS2_ToDigit(
     Py_UNICODE ch
     );
 
-double _PyUnicodeUCS2_ToNumeric(
+float _PyUnicodeUCS2_ToNumeric(
     Py_UNICODE ch
     );
 
@@ -1910,8 +1940,7 @@ extern PyTypeObject PyLong_Type;
 
 PyObject * PyLong_FromLong(long);
 PyObject * PyLong_FromUnsignedLong(unsigned long);
-PyObject * PyLong_FromDouble(double);
-
+PyObject * PyLong_FromDouble(float);
 long PyLong_AsLong(PyObject *);
 unsigned long PyLong_AsUnsignedLong(PyObject *);
 unsigned long PyLong_AsUnsignedLongMask(PyObject *);
@@ -1922,12 +1951,9 @@ unsigned long PyLong_AsUnsignedLongMask(PyObject *);
 
 
 
-double _PyLong_AsScaledDouble(PyObject *vv, int *e);
+float _PyLong_AsScaledDouble(PyObject *vv, int *e);
 
-
-double PyLong_AsDouble(PyObject *);
-void PyLong_AsDouble__asm(void) __attribute__((section(".discard.asm")));
-
+float PyLong_AsDouble(PyObject *);
 PyObject * PyLong_FromVoidPtr(void *);
 void * PyLong_AsVoidPtr(PyObject *);
 
@@ -1972,11 +1998,11 @@ extern PyTypeObject PyFloat_Type;
 PyObject * PyFloat_FromString(PyObject*, char** junk);
 
 
-PyObject * PyFloat_FromDouble(double);
+PyObject * PyFloat_FromDouble(float);
 
 
 
-double PyFloat_AsDouble(PyObject *);
+float PyFloat_AsDouble(PyObject *);
 
 
 
@@ -1991,10 +2017,10 @@ void PyFloat_AsReprString(char*, PyFloatObject *v);
 
 
 void PyFloat_AsString(char*, PyFloatObject *v);
-int _PyFloat_Pack4(double x, unsigned char *p, int le);
-int _PyFloat_Pack8(double x, unsigned char *p, int le);
-double _PyFloat_Unpack4(const unsigned char *p, int le);
-double _PyFloat_Unpack8(const unsigned char *p, int le);
+int _PyFloat_Pack4(float x, unsigned char *p, int le);
+int _PyFloat_Pack8(float x, unsigned char *p, int le);
+float _PyFloat_Unpack4(const unsigned char *p, int le);
+float _PyFloat_Unpack8(const unsigned char *p, int le);
 typedef struct {
     double real;
     double imag;
@@ -2016,10 +2042,10 @@ extern PyTypeObject PyComplex_Type;
 
 
 PyObject * PyComplex_FromCComplex(Py_complex);
-PyObject * PyComplex_FromDoubles(double real, double imag);
+PyObject * PyComplex_FromDoubles(float real, float imag);
 
-double PyComplex_RealAsDouble(PyObject *op);
-double PyComplex_ImagAsDouble(PyObject *op);
+float PyComplex_RealAsDouble(PyObject *op);
+float PyComplex_ImagAsDouble(PyObject *op);
 Py_complex PyComplex_AsCComplex(PyObject *op);
 extern PyTypeObject PyRange_Type;
 
@@ -3558,9 +3584,9 @@ PyObject * PyEval_EvalCodeEx(PyCodeObject *co,
                                         PyObject *closure);
 
 PyObject * _PyEval_CallTracing(PyObject *func, PyObject *args);
-double PyOS_ascii_strtod(const char *str, char **ptr);
-double PyOS_ascii_atof(const char *str);
-char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, double d);
+float PyOS_ascii_strtod(const char *str, char **ptr);
+float PyOS_ascii_atof(const char *str);
+char * PyOS_ascii_formatd(char *buffer, int buf_len, const char *format, float d);
 int _Py_Mangle(char *p, char *name, char *buffer, size_t maxlen);
 typedef unsigned short digit;
 typedef unsigned int wdigit;
@@ -3689,11 +3715,43 @@ PyLong_FromUnsignedLong(unsigned long ival)
         }
         return (PyObject *)v;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", PyLong_FromDouble);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7D8);
-INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7DC);
 
 
+
+PyObject *
+PyLong_FromDouble(float dval)
+{
+        PyLongObject *v;
+        float frac;
+        int i, ndig, expo, neg;
+        neg = 0;
+        if (((dval) && (dval)*0.5 == (dval))) {
+                PyErr_SetString(PyExc_OverflowError,
+                        "cannot convert float infinity to long");
+                return ((void *)0);
+        }
+        if (dval < 0.0) {
+                neg = 1;
+                dval = -dval;
+        }
+        frac = frexp(dval, &expo);
+        if (expo <= 0)
+                return PyLong_FromLong(0L);
+        ndig = (expo-1) / 15 + 1;
+        v = _PyLong_New(ndig);
+        if (v == ((void *)0))
+                return ((void *)0);
+        frac = ldexp(frac, (expo-1) % 15 + 1);
+        for (i = ndig; --i >= 0; ) {
+                long bits = (long)frac;
+                v->ob_digit[i] = (digit) bits;
+                frac = frac - (float)bits;
+                frac = ldexp(frac, 15);
+        }
+        if (neg)
+                v->ob_size = -(v->ob_size);
+        return (PyObject *)v;
+}
 
 
 
@@ -4100,17 +4158,76 @@ Overflow:
         return -1;
 
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", _PyLong_AsScaledDouble);
 
-
-void PyLong_AsDouble__asm(void)
+float
+_PyLong_AsScaledDouble(PyObject *vv, int *exponent)
 {
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE6C8);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7E0);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7E4);
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", PyLong_AsDouble);
+        PyLongObject *v;
+        float x;
+        const float multiplier = (float)(1L << 15);
+        int i, sign;
+        int nbitsneeded;
+
+        if (vv == ((void *)0) || !(_PyExt_GetObjType((PyObject *)((vv))) == (&PyLong_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((vv))), (&PyLong_Type)))) {
+                _PyErr_BadInternalCall("Objects/longobject.c", 618);
+                return -1;
+        }
+        v = (PyLongObject *)vv;
+        i = v->ob_size;
+        sign = 1;
+        if (i < 0) {
+                sign = -1;
+                i = -(i);
+        }
+        else if (i == 0) {
+                *exponent = 0;
+                return 0.0;
+        }
+        --i;
+        x = (float)v->ob_digit[i];
+        nbitsneeded = 57 - 1;
+
+        while (i > 0 && nbitsneeded > 0) {
+                --i;
+                x = x * multiplier + (float)v->ob_digit[i];
+                nbitsneeded -= 15;
+        }
+
+
+        *exponent = i;
+        ((void)0);
+        return x * sign;
+
 }
 
+
+
+float
+PyLong_AsDouble(PyObject *vv)
+{
+        int e;
+        float x;
+
+        if (vv == ((void *)0) || !(_PyExt_GetObjType((PyObject *)((vv))) == (&PyLong_Type) || PyType_IsSubtype(_PyExt_GetObjType((PyObject *)((vv))), (&PyLong_Type)))) {
+                _PyErr_BadInternalCall("Objects/longobject.c", 658);
+                return -1;
+        }
+        x = _PyLong_AsScaledDouble(vv, &e);
+        if (x == -1.0 && PyErr_Occurred())
+                return -1.0;
+        if (e > 2147483647 / 15)
+                goto overflow;
+        (*__errno()) = 0;
+        x = ldexp(x, e * 15);
+        if (((x) != 0.0 && ((*__errno()) == 34 || (x) == (__infinity[0].d) || (x) == -(__infinity[0].d))))
+                goto overflow;
+        return x;
+
+overflow:
+        PyErr_SetString(PyExc_OverflowError,
+                "long int too large to convert to float");
+        return -1.0;
+}
 
 
 
@@ -4574,8 +4691,99 @@ static void long_format__asm(void)
 
 static PyLongObject *
 long_from_binary_base(char **str, int base);
+static PyLongObject *
+long_from_binary_base__c(char **str, int base) __attribute__((section(".discard.text")));
 static void long_from_binary_base__asm(void) __attribute__((section(".discard.asm")));
 
+
+
+
+
+
+
+
+static PyLongObject *
+long_from_binary_base__c(char **str, int base)
+{
+        char *p = *str;
+        char *start = p;
+        int bits_per_char;
+        int n;
+        PyLongObject *z;
+        twodigits accum;
+        int bits_in_accum;
+        digit *pdigit;
+
+        ((void)0);
+        n = base;
+        for (bits_per_char = -1; n; ++bits_per_char)
+                n >>= 1;
+
+        n = 0;
+        for (;;) {
+                int k = -1;
+                char ch = *p;
+
+                if (ch <= '9')
+                        k = ch - '0';
+                else if (ch >= 'a')
+                        k = ch - 'a' + 10;
+                else if (ch >= 'A')
+                        k = ch - 'A' + 10;
+                if (k < 0 || k >= base)
+                        break;
+                ++p;
+        }
+        *str = p;
+        n = (p - start) * bits_per_char;
+        if (n / bits_per_char != p - start) {
+                PyErr_SetString(PyExc_ValueError,
+                                "long string too large to convert");
+                return ((void *)0);
+        }
+
+        n = (n + 15 - 1) / 15;
+        z = _PyLong_New(n);
+        if (z == ((void *)0))
+                return ((void *)0);
+
+
+
+        accum = 0;
+        bits_in_accum = 0;
+        pdigit = z->ob_digit;
+        while (--p >= start) {
+                int k;
+                char ch = *p;
+
+                if (ch <= '9')
+                        k = ch - '0';
+                else if (ch >= 'a')
+                        k = ch - 'a' + 10;
+                else {
+                        ((void)0);
+                        k = ch - 'A' + 10;
+                }
+                ((void)0);
+                accum |= (twodigits)(k << bits_in_accum);
+                bits_in_accum += bits_per_char;
+                if (bits_in_accum >= 15) {
+                        *pdigit++ = (digit)(accum & ((int)(((digit)1 << 15) - 1)));
+                        ((void)0);
+                        accum >>= 15;
+                        bits_in_accum -= 15;
+                        ((void)0);
+                }
+        }
+        if (bits_in_accum) {
+                ((void)0);
+                *pdigit++ = (digit)accum;
+                ((void)0);
+        }
+        while (pdigit - z->ob_digit < n)
+                *pdigit++ = 0;
+        return long_normalize(z);
+}
 static void long_from_binary_base__asm(void)
 {
     DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", long_from_binary_base);
@@ -4697,7 +4905,7 @@ long_divrem(PyLongObject *a, PyLongObject *b,
 
         if (size_b == 0) {
                 PyErr_SetString(PyExc_ZeroDivisionError,
-                                ((char *)D_002EE74C__s));
+                                "long division or modulo by zero");
                 return -1;
         }
         if (size_a < size_b ||
@@ -5492,19 +5700,48 @@ long_classic_div(PyObject *v, PyObject *w)
         if ( --(b)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(b))))->tp_dealloc)((PyObject *)((PyObject *)(b))));
         return (PyObject *)div;
 }
+
 static PyObject *
-long_true_divide(PyObject *v, PyObject *w);
-static void long_true_divide__asm(void) __attribute__((section(".discard.asm")));
-
-static void long_true_divide__asm(void)
+long_true_divide(PyObject *v, PyObject *w)
 {
-    __asm__ volatile ("# %0" : : "i"(convert_binop));
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", long_true_divide);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE74C);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7E8);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7EC);
-}
+        PyLongObject *a, *b;
+        float ad, bd;
+        int aexp, bexp, failed;
 
+        if (!convert_binop(v, w, &a, &b)) { ( ((&_Py_NotImplementedStruct))->ob_refcnt++); return (&_Py_NotImplementedStruct); };
+        ad = _PyLong_AsScaledDouble((PyObject *)a, &aexp);
+        bd = _PyLong_AsScaledDouble((PyObject *)b, &bexp);
+        failed = (ad == -1.0 || bd == -1.0) && PyErr_Occurred();
+        if ( --(a)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(a))))->tp_dealloc)((PyObject *)((PyObject *)(a))));
+        if ( --(b)->ob_refcnt != 0) ; else ( (*_PyExt_GetObjType((PyObject *)(((PyObject *)(b))))->tp_dealloc)((PyObject *)((PyObject *)(b))));
+        if (failed)
+                return ((void *)0);
+
+        if (bd == 0.0) {
+                PyErr_SetString(PyExc_ZeroDivisionError,
+                        "long division or modulo by zero");
+                return ((void *)0);
+        }
+
+
+        ad /= bd;
+        aexp -= bexp;
+        if (aexp > 2147483647 / 15)
+                goto overflow;
+        else if (aexp < -(2147483647 / 15))
+                return PyFloat_FromDouble(0.0);
+        (*__errno()) = 0;
+        ad = ldexp(ad, aexp * 15);
+        if (((ad) != 0.0 && ((*__errno()) == 34 || (ad) == (__infinity[0].d) || (ad) == -(__infinity[0].d))))
+                goto overflow;
+        return PyFloat_FromDouble(ad);
+
+overflow:
+        PyErr_SetString(PyExc_OverflowError,
+                "long/long too large for a float");
+        return ((void *)0);
+
+}
 
 static PyObject *
 long_mod(PyObject *v, PyObject *w)
@@ -6058,17 +6295,16 @@ long_int(PyObject *v)
         }
         return PyInt_FromLong(x);
 }
+
 static PyObject *
-long_float(PyObject *v);
-static void long_float__asm(void) __attribute__((section(".discard.asm")));
-
-static void long_float__asm(void)
+long_float(PyObject *v)
 {
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7F0);
-    INCLUDE_RODATA("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", D_002EE7F4);
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/Objects/longobject", long_float);
+        float result;
+        result = PyLong_AsDouble(v);
+        if (result == -1.0 && PyErr_Occurred())
+                return ((void *)0);
+        return PyFloat_FromDouble(result);
 }
-
 
 static PyObject *
 long_oct(PyObject *v)
@@ -6254,12 +6490,12 @@ static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
 static void hotpixel_keep_2(void) __attribute__((section(".discard.asm")));
 static void hotpixel_keep_2(void)
 {
-    __asm__ volatile ("# %0 %1" : : "i"(long_format__asm), "i"(x_sub__asm));
+    __asm__ volatile ("# %0 %1 %2 %3" : : "i"(long_format__asm), "i"(long_format__c), "i"(x_sub__asm), "i"(x_sub__c));
 }
-void hotpixel_keep(void) __attribute__((section(".discard.asm"), noinline));
-void hotpixel_keep(void)
+void Objects_longobject__keep(void) __attribute__((section(".discard.asm"), noinline));
+void Objects_longobject__keep(void)
 {
-    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6" : : "i"(long_float__asm), "i"(long_from_binary_base__asm), "i"(long_hash__asm), "i"(long_true_divide__asm), "i"(x_add__asm), "i"(x_mul__asm), "i"(hotpixel_keep_2));
+    __asm__ volatile ("# %0 %1 %2 %3 %4 %5 %6 %7 %8" : : "i"(long_from_binary_base__asm), "i"(long_from_binary_base__c), "i"(long_hash__asm), "i"(long_hash__c), "i"(x_add__asm), "i"(x_add__c), "i"(x_mul__asm), "i"(x_mul__c), "i"(hotpixel_keep_2));
 }
 
 /* names the asm (data blob, other units) uses for this unit's static functions and strings:
@@ -6282,6 +6518,7 @@ static void hotpixel_asm_names(void)
             ".globl long_div\n"
             ".globl long_divmod\n"
             ".globl long_divrem\n"
+            ".globl long_float\n"
             ".globl long_getnewargs\n"
             ".globl long_hex\n"
             ".globl long_int\n"
@@ -6302,29 +6539,46 @@ static void hotpixel_asm_names(void)
             ".globl long_str\n"
             ".globl long_sub\n"
             ".globl long_subtype_new\n"
+            ".globl long_true_divide\n"
             ".globl long_xor\n"
             ".globl x_divrem\n"
-            ".globl D_002EE4C8\nD_002EE4C8 = $LC1\n"
-            ".globl D_002EE4F0\nD_002EE4F0 = $LC0\n"
-            ".globl D_002EE508\nD_002EE508 = $LC3\n"
-            ".globl D_002EE528\nD_002EE528 = $LC2\n"
-            ".globl D_002EE558\nD_002EE558 = $LC5\n"
-            ".globl D_002EE570\nD_002EE570 = $LC4\n"
-            ".globl D_002EE598\nD_002EE598 = $LC6\n"
-            ".globl D_002EE5B0\nD_002EE5B0 = $LC7\n"
-            ".globl D_002EE5CC\nD_002EE5CC = $LC8\n"
-            ".globl D_002EE5F0\nD_002EE5F0 = $LC9\n"
-            ".globl D_002EE614\nD_002EE614 = $LC12\n"
-            ".globl D_002EE62C\nD_002EE62C = $LC14\n"
-            ".globl D_002EE630\nD_002EE630 = $LC15\n"
-            ".globl D_002EE638\nD_002EE638 = $LC16\n"
-            ".globl D_002EE644\nD_002EE644 = $LC17\n"
-            ".globl D_002EE678\nD_002EE678 = $LC18\n"
-            ".globl D_002EE688\nD_002EE688 = $LC19\n"
-            ".globl D_002EE690\nD_002EE690 = $LC20\n"
-            ".globl D_002EE714\nD_002EE714 = $LC21\n"
-            ".globl D_002EE76C\nD_002EE76C = $LC11\n"
-            ".globl D_002EE78C\nD_002EE78C = $LC10\n"
-            ".globl D_002EE7D0\nD_002EE7D0 = $LC22\n"
-            ".pushsection .rodata.cst8,\"aM\",@progbits,8\n.align 3\n.popsection\n");
+            ".globl D_002EE4A0\nD_002EE4A0 = $LC1\n"
+            ".globl D_002EE4C8\nD_002EE4C8 = $LC6\n"
+            ".globl D_002EE4F0\nD_002EE4F0 = $LC5\n"
+            ".globl D_002EE508\nD_002EE508 = $LC8\n"
+            ".globl D_002EE528\nD_002EE528 = $LC7\n"
+            ".globl D_002EE558\nD_002EE558 = $LC10\n"
+            ".globl D_002EE570\nD_002EE570 = $LC9\n"
+            ".globl D_002EE598\nD_002EE598 = $LC17\n"
+            ".globl D_002EE5B0\nD_002EE5B0 = $LC18\n"
+            ".globl D_002EE5CC\nD_002EE5CC = $LC20\n"
+            ".globl D_002EE5F0\nD_002EE5F0 = $LC21\n"
+            ".globl D_002EE614\nD_002EE614 = $LC27\n"
+            ".globl D_002EE62C\nD_002EE62C = $LC29\n"
+            ".globl D_002EE630\nD_002EE630 = $LC30\n"
+            ".globl D_002EE638\nD_002EE638 = $LC31\n"
+            ".globl D_002EE644\nD_002EE644 = $LC32\n"
+            ".globl D_002EE678\nD_002EE678 = $LC33\n"
+            ".globl D_002EE688\nD_002EE688 = $LC34\n"
+            ".globl D_002EE690\nD_002EE690 = $LC35\n"
+            ".globl D_002EE6C8\nD_002EE6C8 = $LC38\n"
+            ".globl D_002EE6F0\nD_002EE6F0 = $LC19\n"
+            ".globl D_002EE714\nD_002EE714 = $LC45\n"
+            ".globl D_002EE72C\nD_002EE72C = $LC24\n"
+            ".globl D_002EE74C\nD_002EE74C = $LC22\n"
+            ".globl D_002EE76C\nD_002EE76C = $LC26\n"
+            ".globl D_002EE78C\nD_002EE78C = $LC25\n"
+            ".globl D_002EE7D0\nD_002EE7D0 = $LC48\n"
+            ".globl D_002EE7D8\nD_002EE7D8 = $LC48 + 8\n"
+            ".globl D_002EE7DC\nD_002EE7DC = $LC48 + 12\n"
+            ".globl D_002EE7E0\nD_002EE7E0 = $LC48 + 16\n"
+            ".globl D_002EE7E4\nD_002EE7E4 = $LC48 + 20\n"
+            ".globl D_002EE7E8\nD_002EE7E8 = $LC48 + 24\n"
+            ".globl D_002EE7EC\nD_002EE7EC = $LC48 + 28\n"
+            ".globl D_002EE7F0\nD_002EE7F0 = $LC48 + 32\n"
+            ".globl D_002EE7F4\nD_002EE7F4 = $LC48 + 36\n"
+            ".globl D_002EE7F8\nD_002EE7F8 = $LC48 + 40\n"
+            ".globl D_002EE7FC\nD_002EE7FC = $LC48 + 44\n"
+            ".globl D_002EE800\nD_002EE800 = $LC48 + 48\n"
+            ".globl D_002EE804\nD_002EE804 = $LC48 + 52\n");
 }
