@@ -460,7 +460,41 @@ static int func_00020740(unsigned int args, void *argp)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/libwave", func_0002085C);
+static int func_0002085C(char *buf)
+{
+	int ch;
+	int n = 0;
+
+	wclr_i(buf, 0x70);
+	for (ch = 0; ch < 8; ch++) {
+		if (D_0008D0AC[ch].stat == 0)
+			continue;
+		n++;
+		if (!(D_0008D0AC[ch].flags & 0x400)) {
+			if (!(D_0008D0AC[ch].flags & 0x100)) {
+				if (D_0008D0AC[ch].data != NULL)
+					func_00020B88(ch, D_0008D57C);
+			} else {
+				if (D_0008D0AC[ch].data != NULL)
+					func_00020E34(ch, D_0008D57C);
+			}
+		} else {
+			if (D_0008D0AC[ch].unk44 != 0) {
+				wclr_i(D_0008D57C, 0x70);
+				if (!(D_0008D0AC[ch].flags & 0x100)) {
+					if (((SceWaveCallback)D_0008D0AC[ch].unk44)(ch, D_0008D578, 0x10, D_0008D0AC[ch].unk48))
+						D_0008D0AC[ch].stat = 0;
+					func_00020A44(D_0008D57C, D_0008D578, &D_0008D0AC[ch].unk30, &D_0008D0AC[ch].unk34);
+				} else {
+					if (((SceWaveCallback)D_0008D0AC[ch].unk44)(ch, D_0008D57C, 0x70, D_0008D0AC[ch].unk48))
+						D_0008D0AC[ch].stat = 0;
+				}
+			}
+		}
+		func_000213A4(ch, (short *)buf, D_0008D57C);
+	}
+	return n;
+}
 
 extern const signed char D_00030554[2][5];
 static int func_00020A44(short *dst, unsigned char *vag, int *hist1, int *hist2)

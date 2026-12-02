@@ -1238,13 +1238,25 @@ the exact matches and lists the module code that nothing covers
     other 1.9.2 and 1.9.2.internal unit of rs4_main (C and C++) compiles
     the same either way, so nothing needs them fixed.  `gcc1.9.2_src` now
     clears the same 32 `FIXED_REGISTERS` entries, and 1.11.0's tree
-    differs from it only in the version strings.  1.8.3 and 1.8.4 have no
-    evidence either way (their loops are too small) and keep them fixed.
+    differs from it only in the version strings.  1.8.3 and 1.8.4 too
+    (below).
     The sgx library is a second, independent case: sgxpsp.c (64
     functions, `-O2 -fno-strict-aliasing`) matches completely with the
     unfixed tree, while the old fixed one gives `FreqMain` 0x1fc instead
     of 0x208 bytes and `sgxVoFree` one instruction off.
     Confidence: high (two libraries; the opposite has no evidence).
+    1.8.4.internal and 1.8.3.internal have it too: the SDK libwave's VAG
+    block fetcher (UCJS90007 func_00020658, gss func_0002085C, the same
+    function in htmlviewer, bloodplus, talkman's eu_mpegon/eu_mpegstr
+    (1.8.4.internal), mpegon, mpegstr and yarudora's htmlviewer
+    (1.8.3.internal)) hoists the voice's `unk30`/`unk34` addresses into
+    s-registers only with the vector registers unfixed; the fixed trees give
+    0x1d8 instead of 0x1e0 bytes.  One source matches all eight modules.
+    Every other 1.8.3, 1.8.3.internal and 1.8.4.internal C unit (513 units
+    in those 9 modules) compiles to the same assembly either way, so
+    nothing needs them fixed.  `gcc1.8.4_src` and `gcc1.8.3_src` (whose
+    trees differ only in version strings) now clear the same 32 entries;
+    the old binaries are kept as `cc1-1.8.4fx` and `cc1-1.8.3fx`.
   - Confidence: high that the threshold is 32 or 33 registers higher (23
     functions, three libraries, every one of them fixed by the same knob
     value with no losses).  Medium-high that it is the vector registers
