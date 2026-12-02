@@ -380,7 +380,53 @@ int partFree2DCntx(void *p)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/particle", _partPartCommonAnimate);
+float powf(float, float);
+float copRandS(float);
+float copRand(float);
+void copNomQuat(float *src, float *dst);
+void copSclVec(void *src, float s, void *dst);
+void copAddVec(void *a, void *b, void *dst);
+int _partPartCommonAnimate(void *pv, float *dt, float *sx, float *sy)
+{
+	char *p = pv;
+	char *env = *(char **)(p + 0x2C);
+	char *cus;
+	float damp = 1.0f - *(float *)(env + 0x2C);
+	float t;
+	float d[4];
+	float v[4];
+	float q[4];
+
+	if (*(float *)(p + 0x24) + *dt > *(float *)(p + 0x20))
+		return 1;
+	if (damp < 1.0f)
+		damp = powf(damp, *dt);
+	*(float *)(p + 0x24) += *dt;
+	if (*(float *)(env + 0x24) > 0.0f) {
+		q[0] = copRandS(1.0f);
+		q[1] = copRandS(1.0f);
+		q[2] = copRandS(1.0f);
+		q[3] = copRandS(1.0f);
+		copNomQuat(q, q);
+		v[0] = 1.0f - (q[1] * q[1] + q[2] * q[2]) * 2;
+		v[1] = (q[0] * q[1] + q[2] * q[3]) * 2;
+		v[2] = (q[0] * q[2] - q[1] * q[3]) * 2;
+		v[3] = 0.0f;
+		copSclVec(v, copRand(*(float *)(env + 0x24) - *(float *)(env + 0x28)) + *(float *)(env + 0x28), v);
+		copAddVec(env, v, v);
+		copSclVec(v, *dt, v);
+	} else
+		copSclVec(env, *dt, v);
+	copAddVec(p + 0x10, v, p + 0x10);
+	copSclVec(p + 0x10, damp, p + 0x10);
+	copSclVec(p + 0x10, *dt, d);
+	copAddVec(p, d, p);
+	t = *(float *)(p + 0x24) / *(float *)(p + 0x20);
+	cus = *(char **)(*(char **)(p + 0x30) + 0x7C);
+	_partEzEnvelope(sx, *(float *)(cus + 0x1C), *(float *)(cus + 0x20), *(float *)(cus + 0x24), *(float *)(cus + 0x28), t);
+	_partEzEnvelope(sy, *(float *)(cus + 0x2C), *(float *)(cus + 0x30), *(float *)(cus + 0x34), *(float *)(cus + 0x38), t);
+	return 0;
+}
 
 int _partPartCommonAnimate(void *p, float *dt, float *a, float *b);
 int partPart2DAnimate(char *p)

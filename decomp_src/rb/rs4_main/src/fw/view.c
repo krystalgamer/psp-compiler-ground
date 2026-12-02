@@ -117,7 +117,7 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/view", D_000FC254);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/fw/view", D_000FC258);
 
-void copSclVec(void *, void *, float);
+void copSclVec(void *src, float s, void *dst);
 void sceGumPerspective(float, float, float, float);
 void persSetup(char *p) {
     float v[4];
@@ -126,7 +126,7 @@ void persSetup(char *p) {
     char *mat;
 
     copLetVec(p + 0x20, p + 0x90);
-    copSclVec(p + 0x20, v, -1.0f);
+    copSclVec(p + 0x20, -1.0f, v);
     mat = p + 0xA0;
     copRevMat3(p + 0x60, mat);
     copRotVec(mat, v, p + 0xD0);

@@ -288,7 +288,7 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD848);
 void *_memAllocZero(int, const void *, int);
 void copRotVec(void *, void *, void *);
 void copAddVec(void *, void *, void *);
-void copSclVec(void *, void *, float);
+void copSclVec(void *src, float s, void *dst);
 void I3dLightStatusParam__ClearA(void *);
 void I3dColCopy(void *, void *);
 void *i3dGetRender(void);
@@ -437,7 +437,7 @@ void *i3dTask_Light(void *arg0, unsigned int msg, void *arg2, int arg3)
 		cassertT(n < 4, 0x3DA, "Light < PSP_LightNum");
 		d = &p->pDir[n];
 		*d = *(LtDir *)arg2;
-		copSclVec(d, d, -1.0f);
+		copSclVec(d, -1.0f, d);
 		p->nDir = n + 1;
 		}
 		return NULL;
