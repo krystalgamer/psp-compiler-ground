@@ -660,7 +660,8 @@ segments:
       - [0x17C200, data, data]
       - { start: 0x18CFCC, type: bss, vram: 0x18CF80, name: bss_18CF80 }
       - { start: 0x18CFCC, type: .bss, vram: 0x18CF9C, name: WaterPatch }
-      - { start: 0x18CFCC, type: bss, vram: 0x18D0F8, name: bss_18D0F8 }
+      - { start: 0x18CFCC, type: .bss, vram: 0x18D0F8, name: main }
+      - { start: 0x18CFCC, type: bss, vram: 0x18D274, name: bss_18D274 }
       - { start: 0x18CFCC, type: .bss, vram: 0x18D278, name: main_objs/glut_ReshapeFunc }
       - { start: 0x18CFCC, type: .bss, vram: 0x18D2C8, name: main_objs/app3d_Callbacks }
       - { start: 0x18CFCC, type: bss, vram: 0x18D38C, name: bss_18D38C }

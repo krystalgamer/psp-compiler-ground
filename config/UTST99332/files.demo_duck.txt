@@ -117,7 +117,9 @@ rodata 0x17C040 newlib/libc/stdlib/mprec
 rodata 0x17C178 -
 # WaterPatch.cpp's C++ .bss: the header statics (math::HERMITE_BASIS..), mipmap_offset[5], set_disk's seed
 bss 0x18CF9C WaterPatch
-bss 0x18D0F8 -
+# main.cpp's C++ .bss (header statics, change_envmap, the path strings, asm functions' local statics)
+bss 0x18D0F8 main
+bss 0x18D274 -
 # math_* objects whose static initializer (the header statics) is C++: their .rodata and .bss
 rodata 0x168518 main_objs/math_SphericalCoord
 rodata 0x168548 main_objs/math_ZYZ

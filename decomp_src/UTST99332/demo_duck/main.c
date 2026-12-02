@@ -2,6 +2,10 @@
 /* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define DEMO_STATICS_MATH
+#define DEMO_STATICS_IOSTREAM
+#define DEMO_STATICS_SGL
+#define DEMO_STATICS_INTERP
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define DEMO_LINKONCE_data_owner 1
@@ -162,7 +166,36 @@ extern const char D_0015DD0C[];     /* " *** error " */
 extern const char D_0015DF18[];     /* "_obj_switch->children().size() == 2" */
 extern const char TestApp_switch_object_fn[] __asm__("_ZZN7TestApp13switch_objectEvE19__PRETTY_FUNCTION__");
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _Z41__static_initialization_and_destruction_0ii_2D3C);
+bool change_envmap;
+/* STAND-IN labels: the object's .rodata head (0x15DBD8-) is asm */
+extern const char main_sink_path[] __asm__("D_0015DBD8");           /* "ramdisk_ahiru/Kitchen.sg" */
+extern const char main_submarine_path[] __asm__("D_0015DBF4");      /* "ramdisk_ahiru/SubmarineA01.sg" */
+extern const char main_ahiruchan_path[] __asm__("D_0015DC14");      /* "ramdisk_ahiru/Ahiruchan.sg" */
+extern const char main_light_src_data_folder[] __asm__("D_0015DC30"); /* "ramdisk_ahiru" */
+extern const char main_ahiru_camera_path[] __asm__("D_0015DC40");   /* "ramdisk_ahiru/duck_cam.path" */
+extern const char main_q_games_texture_path[] __asm__("D_0015DC5C"); /* "ramdisk_ahiru/q_games.tga" */
+extern const char main_sony_texture_path[] __asm__("D_0015DC78");   /* "ramdisk_ahiru/scei3.tga" */
+std::string sink_path(main_sink_path);
+std::string submarine_path(main_submarine_path);
+std::string ahiruchan_path(main_ahiruchan_path);
+std::string light_src_data_folder(main_light_src_data_folder);
+std::string ahiru_camera_path(main_ahiru_camera_path);
+std::string q_games_texture_path(main_q_games_texture_path);
+std::string sony_texture_path(main_sony_texture_path);
+/* STAND-IN: the function-local statics of the (still asm) control_object, dealWithMenu and draw follow in the object's .bss */
+__asm__("\t.section .bss\n"
+        "\t.align 2\n"
+        "_ZZN7TestApp14control_objectEvE15pertubation_tmp: .space 4\n"
+        "_ZZN7TestApp12dealWithMenuEvE8flagmode: .space 4\n"
+        "_ZZN7TestApp4drawEvE8t_global: .space 4\n"
+        "_ZZN7TestApp4drawEvE1t: .space 4\n"
+        "_ZZN7TestApp4drawEvE8abs_time: .space 4\n"
+        "_ZZN7TestApp4drawEvE5timer: .space 4\n"
+        "\t.previous\n");
+/* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the first public
+   definition: the original's PSP_MODULE_INFO (__psp_moduleinfo, asm data here). STAND-IN aliases */
+__asm__(".globl _GLOBAL__I___psp_moduleinfo\n_GLOBAL__I___psp_moduleinfo = _GLOBAL__I_change_envmap");
+__asm__(".globl _GLOBAL__D___psp_moduleinfo\n_GLOBAL__D___psp_moduleinfo = _GLOBAL__D_change_envmap");
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestApp4initEv);
 
@@ -235,21 +268,6 @@ extern "C" int main(void)
     return 0;
 }
 
-extern "C" {
-void static_init_2D3C(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_2D3C");
-void _GLOBAL__I___psp_moduleinfo(void);
-void _GLOBAL__D___psp_moduleinfo(void);
-}
-
-void _GLOBAL__I___psp_moduleinfo(void)
-{
-    static_init_2D3C(1, 0xFFFF);
-}
-
-void _GLOBAL__D___psp_moduleinfo(void)
-{
-    static_init_2D3C(0, 0xFFFF);
-}
 
 SGL_LINKONCE_BEGIN
 inline common::CmdLine::const_iterator common::CmdLine::find_arg(const char *opts) const
