@@ -322,7 +322,55 @@ void initFrameSize(BOX *box, char *cols, char *rows) {
     }
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_frame", reinitFrameSize);
+void reinitFrameSize(BOX *box, int docols, int dorows) {
+    char cols[256];
+    char rows[256];
+    char buf[16];
+    int w = FSETD(box)->x94;
+    int h = FSETD(box)->x98;
+    int bs = FSETD(box)->borderSize;
+    int *arr;
+    int i;
+    int n;
+
+    memset(cols, 0, 256);
+    memset(rows, 0, 256);
+    /* STAND-IN: reproduces the original branch prediction (block frequencies -> register priorities) */
+    if (__builtin_expect(docols, 1)) {
+        arr = FSETD(box)->cols;
+        for (i = 0; arr[i] != -1; i++) {
+            sprintf(buf, D_001391E0, arr[i]);
+            strcat(cols, buf);
+        }
+        if (i != 0)
+            cols[strlen(cols) - 1] = 0;
+        n = FSETD(box)->ncols;
+        if (n >= 2) {
+            w -= bs * (n - 1);
+            if (w < 0)
+                w = 0;
+        }
+        n = DetFrameSize(cols, w, arr, 16);
+        FSETD(box)->ncols = n;
+    }
+    if (dorows) {
+        arr = FSETD(box)->rows;
+        for (i = 0; arr[i] != -1; i++) {
+            sprintf(buf, D_001391E0, arr[i]);
+            strcat(rows, buf);
+        }
+        if (i != 0)
+            rows[strlen(rows) - 1] = 0;
+        n = FSETD(box)->nrows;
+        if (n >= 2) {
+            h -= bs * (n - 1);
+            if (h < 0)
+                h = 0;
+        }
+        n = DetFrameSize(rows, h, arr, 16);
+        FSETD(box)->nrows = n;
+    }
+}
 
 void getFrameSizeFromFramesetBox(int *w, int *h, int *x, int *y, BOX *fs, int idx) {
     int ncols = FSETD(fs)->ncols;
