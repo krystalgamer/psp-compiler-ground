@@ -123,4 +123,20 @@ float I3mRoot__GetKeyTime(char *r, unsigned short node, unsigned short key)
 	return (*(float **)(r + 0x24))[(*(unsigned short **)(na + 8))[*(unsigned short *)(r + 0x12) * key]];
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_parser_i3m", I3mRoot__GetKeyTimeTable);
+unsigned short I3mRoot__GetKeyTimeTable(char *r, float *out, unsigned short node)
+{
+	char *na;
+	unsigned short *k;
+	int i, n, stride;
+	if (I3mRoot__CheckIdString(r) != 0) return 0xFFFF;
+	if (node >= *(unsigned short *)(r + 0x14)) return 0xFFFF;
+	na = (char *)(node * 12 + *(int *)(r + 0x1C));
+	k = *(unsigned short **)(na + 8);
+	n = *(unsigned short *)(na + 6);
+	stride = *(unsigned short *)(r + 0x12);
+	for (i = 0; i < n; i++) {
+		out[i] = (*(float **)(r + 0x24))[*k];
+		k += stride;
+	}
+	return node;
+}
