@@ -490,7 +490,19 @@ int sgxGetSyncMode(void) {
     return D_0011FBE8;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgx", sgxSetOutputMode);
+void sgxSndUpdateSlotVolumeAll(int);
+int sgxSetOutputMode(unsigned int mode)
+{
+	int old = gWork_11FBE0[4];
+	if (mode >= 3) {
+		if (gSgxDebugFlags & 1) sgxPrintfPref(gSgxPrefErr, D_00109CA8, 0x39C, "unknown output mode (%d)\n", mode);
+		return -1;
+	}
+	if (old == mode) return old;
+	gWork_11FBE0[4] = mode;
+	sgxSndUpdateSlotVolumeAll(0);
+	return old;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)

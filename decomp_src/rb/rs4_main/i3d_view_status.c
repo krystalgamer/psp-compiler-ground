@@ -222,4 +222,10 @@ void ColorFromRGBA5551(float *c, unsigned short v, float a)
 }
 const float D_00109604 = 0.03225806355f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", ColorFromRGB565);
+void ColorFromRGB565(float *c, unsigned short v, float a)
+{
+	c[0] = (float)(v & 0x1F) * (1.0f / 31.0f);
+	c[1] = (float)((v >> 5) & 0x3F) * (1.0f / 63.0f);
+	c[2] = (float)(v >> 11) * (1.0f / 31.0f);
+	c[3] = a;
+}
