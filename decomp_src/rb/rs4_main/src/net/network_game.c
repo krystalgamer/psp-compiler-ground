@@ -25,14 +25,22 @@ struct NetCompletionData {
 	int status;
 	void *user;
 };
+/* SCE-RT parameter enums (real names unknown): enum fields get their own alias sets under strict
+   aliasing, which decides the sched2 dependent-count tie-break, i.e. the param LOAD order in
+   Startup_Server/Connect_Server/Join_Game (int everywhere gives statement order). */
+enum NetEnumA { NET_ENUM_A_0 };
+enum NetEnumB { NET_ENUM_B_0 };
+enum NetEnumC { NET_ENUM_C_0 };
+enum NetEnumD { NET_ENUM_D_0 };
+enum NetEnumE { NET_ENUM_E_0 };
 struct NetHostPeerToPeerInParams {
 	int _0;
-	int f4;
+	NetEnumA f4;
 	int f8;
 	int _c[2];
-	int f14;
+	NetEnumB f14;
 	int f18;
-	int f1C;
+	NetEnumB f1C;
 	int f20;
 	int _24[2];
 	int f2C;
@@ -62,15 +70,15 @@ struct NetConnectInParams {
 	int f8;
 	NetAddress address;
 	char _24[0x80];
-	int fA4;
+	NetEnumA fA4;
 	int fA8;
-	int fAC;
+	NetEnumA fAC;
 	int fB0;
-	int fB4;
+	NetEnumB fB4;
 	int fB8;
-	int fBC;
+	NetEnumB fBC;
 	int fC0;
-	int fC4;
+	NetEnumC fC4;
 	int fC8;
 	char _cc[0x98];
 };
@@ -90,12 +98,12 @@ struct NetJoinParams {
 	char name[0xC];
 	int f14;
 	int _18;
-	int f1C;
+	NetEnumD f1C;
 	void (*callback)(NetCompletionData *d);
 	void *user;
-	int f28;
+	NetEnumD f28;
 	int f2C;
-	int f30;
+	NetEnumE f30;
 	int f34;
 	char _38[0x10];
 };
@@ -139,25 +147,25 @@ public:
 	int f0;
 	int f4;
 	int f8;
-	int fC;
+	NetEnumA fC;
 	int f10;
-	int f14;
+	NetEnumA f14;
 	int f18;
-	int f1C;
+	NetEnumB f1C;
 	int f20;
-	int f24;
+	NetEnumB f24;
 	int f28;
 	signed char f2C;
 	char _2d[3];
 	int f30;
-	int f34;
+	NetEnumD f34;
 	void (*callback)(NetCompletionData *d);
 	void *callback_arg;
-	int f40;
+	NetEnumD f40;
 	int f44;
-	int f48;
+	NetEnumC f48;
 	int f4C;
-	int f50;
+	NetEnumE f50;
 	int f54;
 	char name[0xC];
 	bool server;
@@ -275,7 +283,30 @@ namespace Net {
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_game", _ZN3Net4Game14Startup_ServerERNS_7NetworkERNS_5Param11GameStartupE); }
+namespace Net {
+int Game::Startup_Server(Network &net, Param::GameStartup &p)
+{
+	NetHostPeerToPeerInParams in;
+	NetHostPeerToPeerOutParams out;
+	memset(&in, 0, sizeof(in));
+	memset(&out, 0, sizeof(out));
+	if ((net.error = NetSetDefaultHostPeerToPeerParams(&in)) != 0)
+		return 0;
+	in.f2C = p.f8;
+	in.f4 = p.fC;
+	in.f8 = p.f10;
+	in.f14 = p.f1C;
+	in.f18 = p.f20;
+	in.f1C = p.f24;
+	in.f20 = p.f28;
+	in.fA4 = p.f2C != 0;
+	if ((net.error = NetHostPeerToPeer(&in, &out)) != 0)
+		return 0;
+	f8 = out.f8;
+	consPrintf("network : startup server.\n");
+	return 1;
+}
+}
 
 namespace Net {
 
@@ -293,7 +324,91 @@ void Game::gCallback_FindServer(const NetLANFindCallbackDataArgs *a)
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_game", _ZN3Net4Game14Connect_ServerERNS_7NetworkERNS_5Param11GameStartupE); }
+namespace Net {
+int Game::Connect_Server(Network &net, Param::GameStartup &p)
+{
+	NetLANFindParams fp;
+	NetConnectInParams cp;
+	NetConnectOutParams out;
+	int t0, t1, t2, st, t3;
+	_server_find_status = 0;
+	NetSetDefaultLANFindParams(&fp);
+	fp.callback = gCallback_FindServer;
+	fp.user = this;
+	NetLANFind(&fp);
+	NetGetLocalTime(&t0);
+	int start = t0;
+	while (!_server_find_status) {
+		NetGetLocalTime(&t1);
+		if (t1 - t0 >= 200) {
+			NetLANFind(&fp);
+			t0 = t1;
+		}
+		if (t1 - start >= 5000) {
+			net.error = 0xE;
+			consPrintf("network : find server timeout.\n");
+			return 0;
+		}
+		if (net.fail) {
+			consPrintf("network : find server error.\n");
+			return 0;
+		}
+		sceDisplayWaitVblankStartCB();
+		net.Update();
+	}
+	consPrintf("network : try connect - %s\n", &_connect_server_address.ether);
+	memset(&cp, 0, sizeof(cp));
+	memset(&out, 0, sizeof(out));
+	NetSetDefaultConnectParams(&cp);
+	cp.f4 = p.f8;
+	cp.f8 = 2;
+	cp.address = _connect_server_address;
+	cp.fA4 = p.fC;
+	cp.fA8 = p.f10;
+	cp.fAC = p.f14;
+	cp.fB0 = p.f18;
+	cp.fB4 = p.f1C;
+	cp.fB8 = p.f20;
+	cp.fBC = p.f24;
+	cp.fC0 = p.f28;
+	cp.fC4 = p.f48;
+	cp.fC8 = p.f4C;
+	if ((net.error = NetConnect(&cp, &out)) != 0) {
+		consPrintf("network : connect failed - %d\n", net.error);
+		return 0;
+	}
+	int h = out.f8;
+	f8 = h;
+	consPrintf("network : start server connect. %p\n", h);
+	NetGetLocalTime(&t2);
+	for (;;) {
+		sceDisplayWaitVblankStartCB();
+		net.Update();
+		if ((net.error = NetGetConnectStatus(&st, h)) != 0) {
+			consPrintf("network : connect failed - %d\n", net.error);
+			return 0;
+		}
+		if (st == 1)
+			break;
+		if (st != 2) {
+			consPrintf("network : connect failed. (status : %d)\n", st);
+			return 0;
+		}
+		NetGetLocalTime(&t3);
+		if (t3 - t2 >= 10000) {
+			net.error = 0xE;
+			consPrintf("network : connect server timeout.\n");
+			return 0;
+		}
+		if (net.fail) {
+			consPrintf("network : connect server error.\n");
+			return 0;
+		}
+	}
+	consPrintf("network : server connected.\n");
+	return 1;
+}
+}
 
 namespace Net {
 
@@ -310,7 +425,59 @@ void Game::gCallback_LocalJoin(NetCompletionData *d)
 
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/network_game", _ZN3Net4Game9Join_GameERNS_7NetworkERNS_5Param11GameStartupE); }
+namespace Net {
+int Game::Join_Game(Network &net, Param::GameStartup &p)
+{
+	NetJoinParams jp;
+	NetJoinOutParams out;
+	int t0, t1, idx;
+	joined = 0;
+	memset(&jp, 0, sizeof(jp));
+	out.f0 = 0;
+	out.f4 = 0;
+	NetSetDefaultJoinParams(&jp);
+	int h = f8;
+	jp.f4 = h;
+	strncpy(jp.name, p.name, 0xB);
+	jp.name[0xB] = 0;
+	jp.f14 = p.f30;
+	jp.f1C = p.f34;
+	jp.callback = gCallback_LocalJoin;
+	jp.user = this;
+	jp.f28 = p.f40;
+	jp.f2C = p.f44;
+	jp.f30 = p.f50;
+	jp.f34 = p.f54;
+	bool e = (net.error = NetJoin(&jp, &out)) != 0;
+	if (e) {
+		consPrintf("network : game join error : %d\n", e);
+		return 0;
+	}
+	NetGetLocalTime(&t0);
+	while (!joined) {
+		net.Update();
+		NetGetLocalTime(&t1);
+		if (t1 - t0 >= 5000) {
+			net.error = 0xE;
+			consPrintf("network : game join timeout.\n");
+			return 0;
+		}
+		if (net.fail) {
+			consPrintf("network : game join error.\n");
+			return 0;
+		}
+		sceDisplayWaitVblankStartCB();
+	}
+	consPrintf("network : game join.\n");
+	if ((net.error = NetGetMyClientIndex(&idx, h)) != 0)
+		return 0;
+	fC = idx;
+	consPrintf("network : client index - %d\n", idx);
+	if ((net.error = NetSetSendAggregationInterval(h, p.f4, p.f0)) != 0)
+		return 0;
+	return 1;
+}
+}
 
 namespace Net {
 
