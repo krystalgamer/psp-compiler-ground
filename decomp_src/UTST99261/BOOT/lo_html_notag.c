@@ -224,4 +224,25 @@ BOX *getSpecialBehaviorParent(BOX *box) {
     return NULL;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_html_notag", html_NOTAG);
+int Node_getNodeType(void *node);
+BOX *getBoxByHTML(BOX *box, int html);
+BOX *normal_text(void *node, BOX *parent, BOX *prev);
+BOX *pre_text(void *node, BOX *parent, BOX *prev);
+
+BOX *html_NOTAG(void *node, BOX *parent, BOX *prev) {
+    BOX *box = NULL;
+
+    if (Node_getNodeType(node) != 3)
+        return NULL;
+    if (getBoxByHTML(parent, 0x2C) != NULL)
+        return NULL;
+    if (getBoxByHTML(parent, 0x41) != NULL)
+        return NULL;
+    if (getSpecialBehaviorParent(parent) != NULL)
+        return box;
+    if (M2C_FIELD(parent->style, s8 *, 0x74) == 1)
+        box = pre_text(node, parent, prev);
+    else
+        box = normal_text(node, parent, prev);
+    return box;
+}
