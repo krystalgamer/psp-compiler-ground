@@ -158,7 +158,35 @@ int databaseChkRankingBattle(void *p)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/database", databaseCalcRanking);
+extern float D_001027E0;
+extern float D_001027E4;
+extern float D_001027E8;
+extern int D_00119E04;
+typedef struct { char _0[0x202]; unsigned short lv; unsigned short exp; } RankProf;
+/* STAND-IN: int-to-float with the conversion in place (as profile.c profI2F); a cast picks a second FPR */
+static __inline__ float i2f(int i) { float f; __asm__ volatile ("mtc1 %1, %0\ncvt.s.w %0, %0" : "=f"(f) : "r"(i)); return f; }
+static __inline__ int cvtw(float f) { float r; __asm__ volatile ("cvt.w.s %0, %1" : "=f"(r) : "f"(f)); return *(int *)&r; }
+int databaseCalcRanking(RankProf *my, RankProf *teki, int myhp, int tekihp)
+{
+	int max = D_00119E04;
+	float chosei, c1, c2, f;
+	float zougen;
+	float lim;
+	int exp;
+	c1 = i2f(teki->lv - my->lv) * D_001027E0 + D_001027E4;
+	c2 = i2f(my->lv - teki->lv) * D_001027E0 + D_001027E4;
+	chosei = myhp > tekihp ? c1 : c2;
+	f = chosei < D_001027E8 ? chosei : D_001027E8;
+	chosei = f > 0.0f ? f : 0.0f;
+	zougen = (float)(myhp - tekihp) * chosei;
+	exp = my->exp;
+	consPrintf("%s : MyHP=%d TekiHP=%d Chosei=%f Zougen=%f\n", "databaseCalcRanking", myhp, tekihp, chosei, zougen);
+	my->exp = amax(exp + cvtw(zougen), 0);
+	my->exp = amin(my->exp, max);
+	my->lv = amax(my->lv, 0);
+	my->lv = amin(my->lv, 24);
+	return 1;
+}
 
 /* hit is pointer-typed: the != NULL branch prediction picks the delay-slot fill */
 int databaseChkAssort(int *ids, int n, int *name)
