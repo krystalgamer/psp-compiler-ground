@@ -115,7 +115,60 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMaterialOperat
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_RigidBind_SortOff_ClipOn);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_RigidBind_SortOn_ClipOn);
+char *I3rMaterialOperationGroup__GetBeginCluster_PSP(void *);
+char *I3rMaterialOperationGroup__GetEndCluster_PSP(void *);
+unsigned int *I3dSorter__OpenPacketAndChangeStateUca_ByUint32(void *, unsigned int, int, int);
+int I3dSorter__ClosePacketAndChangeStateUca(void *, unsigned int *);
+static inline unsigned int *I3dPkCall_(unsigned int *p, unsigned int a)
+{
+	p[0] = 0x10000000 | __builtin_allegrex_ext(a, 8, 20);
+	p[1] = I3D_INS(0x0A000000, a, 0, 24);
+	return p + 2;
+}
+static inline unsigned int *iI3dPkDrawLayers_ScissorOff_(unsigned int *p, signed char *chan, unsigned int *addr, unsigned int n, char *cl)
+{
+	unsigned int i;
+	unsigned int *tbl = **(unsigned int ***)cl;
+	for (i = 0; i < n; i++) {
+		int c = chan[i];
+		if (c != -1) {
+			p = I3dPkCall_(p, addr[i]);
+			p = I3dPkCall_(p, tbl[c]);
+		}
+	}
+	return p;
+}
+unsigned int *iI3dPkDrawLayers_ScissorOn(unsigned int *p, signed char *chan, unsigned int *addr, unsigned int n, void *cl, int sc);
+float I3dViewStatus__CreateSortKeyA(int vs, float *v);
+void I3dVecTransformA(float *, char *, float *);
+void I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_RigidBind_SortOn_ClipOn(void *mog, void *sorter, int st, unsigned int pre, unsigned int *addr, signed char *chan, unsigned int n, I3dRSt *rs, char *inst)
+{
+	float m[16];
+	char *b = I3rMaterialOperationGroup__GetBeginCluster_PSP(mog);
+	char *e = I3rMaterialOperationGroup__GetEndCluster_PSP(mog);
+	int view = rs->view;
+	do {
+		int clip;
+		float z;
+		unsigned int k;
+		unsigned int *p;
+		I3dMatMulA(m, inst + 0x80, *(int *)(*(char **)(b + 8) + 0x10));
+		clip = I3dViewStatus__ObbClipTestA(view, m);
+		if (clip == 0) { b += 0x10; continue; }
+		z = I3dViewStatus__CreateSortKeyA(view, &m[12]);
+		k = *(unsigned int *)&z;
+		k ^= ((int)k >> 31) | 0x80000000;
+		p = I3dSorter__OpenPacketAndChangeStateUca_ByUint32(sorter, k, 0, st);
+		p = I3dPkCall_(p, pre);
+		if (clip == 2)
+			p = iI3dPkDrawLayers_ScissorOn(p, chan, addr, n, b, (int)(inst + 0x40));
+		else
+			p = iI3dPkDrawLayers_ScissorOff_(p, chan, addr, n, b);
+		b += 0x10;
+		I3dSorter__ClosePacketAndChangeStateUca(sorter, p);
+		continue;
+	} while (b != e);
+}
 
 typedef struct { char *prim; int pad[3]; } I3rPrimRef;
 unsigned int I3rCluster__GetChannelSize_PSP(void *);
