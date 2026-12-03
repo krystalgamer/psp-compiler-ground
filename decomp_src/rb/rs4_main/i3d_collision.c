@@ -34,6 +34,107 @@ int IntersectSub_LineTri(void *, void *, void *, void *, void *, unsigned char, 
 int I3cIntersectSub_RadiusPrim(void *, void *, void *, void *, void *, unsigned char, void *, int);
 int I3cIntersect_Main(void *, void *, void *, void *, void *, unsigned char);
 
+/* The middleware's VFPU vector ops, inlined volatile asm taking pointers. */
+static inline void iI3dVecAbsA_(float *d, const float *a)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"vabs.q C000.q,C010.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a) : "memory");
+}
+static inline void iI3dVecSubA_(float *d, const float *a, const float *b)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vsub.q C000.q,C010.q,C020.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+static inline void iI3dVecAddA_(float *d, const float *a, const float *b)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vadd.q C000.q,C010.q,C020.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+static inline void iI3dVecMulA_(float *d, const float *a, const float *b)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vmul.q C000.q,C010.q,C020.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+static inline void iI3dVecCrsA_(float *d, const float *a, const float *b)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vcrsp.t C710.t,C010.t,C020.t\n"
+		"sv.q C710.q,0(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+static inline float iI3dVecDotA_(const float *a, const float *b)
+{
+	float r;
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vdot.t S003.s,C010.t,C020.t\n"
+		"mfv $6,S003.s\n"
+		"mtc1 $6,%0\n"
+		: "=f"(r) : "r"(a), "r"(b) : "$6", "memory");
+	return r;
+}
+static inline void iI3dVecNrmA_(float *a)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%0)\n"
+		"vdot.t S020.s,C010.t,C010.t\n"
+		"vrsq.s S021.s,S020.s\n"
+		"vscl.t C710.t,C010.t,S021.s\n"
+		"sv.q C710.q,0(%0)\n"
+		: : "r"(a) : "memory");
+}
+static inline void iI3dVecSclA_(float *d, const float *a, float f)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"mfc1 $6,%2\n"
+		"mtv $6,S020.s\n"
+		"vscl.q C000.q,C010.q,S020.s\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a), "f"(f) : "$6", "memory");
+}
+static inline void iI3dVecMovA_(float *d, const float *a)
+{
+	__asm__ volatile(
+		"lv.q C000.q,0(%1)\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(a) : "memory");
+}
+
+void I3dVecMulA(float *, const float *, const float *);
+void I3dVecCopyA(float *, const float *);
+void I3dVecScaleA(float *, const float *, float);
+float I3dVecDotA(const float *, const float *);
+int I3dcs_GetIntersectSegCapA(const float *, const float *, const float *, const float *, float *, float *);
+int I3dcs_GetIntersectRayCapA(const float *, const float *, const float *, const float *, float *, float *);
+float I3dcs_GetSqrDistSegSegA(const float *, const float *, const float *, const float *, float *, float *);
+float I3dcs_GetSqrDistRaySegA(const float *, const float *, const float *, const float *, float *, float *);
+float I3dcs_GetSqrDistPointPointA(const float *, const float *);
+extern const float D_00109B1C;
+extern const float D_00109B20;
+typedef struct I3cTriCb {
+	char pad[16];
+	int (*fn)(struct I3cTriCb *, int, const void *, const void *, const float *, const float *);
+} I3cTriCb;
+
 float I3dcs_GetSqrDistPointLineA(const float *, const float *, const float *, float *);
 float I3dcs_GetSqrDistPointRayA(const float *, const float *, const float *, float *);
 float I3dcs_GetSqrDistPointSegA(const float *, const float *, const float *, float *);
@@ -173,102 +274,6 @@ int I3cIntersect_CapsuleA(void *a, void *b, void *c) {
     return I3cIntersect_Main(a, b, c, (void *)I3dcs_IsIntersectCapBoxA, (void *)I3cCapsule_IntersectTriA, 1);
 }
 
-/* The middleware's VFPU vector ops, inlined volatile asm taking pointers. */
-static inline void iI3dVecAbsA_(float *d, const float *a)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"vabs.q C000.q,C010.q\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(d), "r"(a) : "memory");
-}
-static inline void iI3dVecSubA_(float *d, const float *a, const float *b)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"lv.q C020.q,0(%2)\n"
-		"vsub.q C000.q,C010.q,C020.q\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(d), "r"(a), "r"(b) : "memory");
-}
-static inline void iI3dVecAddA_(float *d, const float *a, const float *b)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"lv.q C020.q,0(%2)\n"
-		"vadd.q C000.q,C010.q,C020.q\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(d), "r"(a), "r"(b) : "memory");
-}
-static inline void iI3dVecMulA_(float *d, const float *a, const float *b)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"lv.q C020.q,0(%2)\n"
-		"vmul.q C000.q,C010.q,C020.q\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(d), "r"(a), "r"(b) : "memory");
-}
-static inline void iI3dVecCrsA_(float *d, const float *a, const float *b)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"lv.q C020.q,0(%2)\n"
-		"vcrsp.t C710.t,C010.t,C020.t\n"
-		"sv.q C710.q,0(%0)\n"
-		: : "r"(d), "r"(a), "r"(b) : "memory");
-}
-static inline float iI3dVecDotA_(const float *a, const float *b)
-{
-	float r;
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"lv.q C020.q,0(%2)\n"
-		"vdot.t S003.s,C010.t,C020.t\n"
-		"mfv $6,S003.s\n"
-		"mtc1 $6,%0\n"
-		: "=f"(r) : "r"(a), "r"(b) : "$6", "memory");
-	return r;
-}
-static inline void iI3dVecNrmA_(float *a)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%0)\n"
-		"vdot.t S020.s,C010.t,C010.t\n"
-		"vrsq.s S021.s,S020.s\n"
-		"vscl.t C710.t,C010.t,S021.s\n"
-		"sv.q C710.q,0(%0)\n"
-		: : "r"(a) : "memory");
-}
-static inline void iI3dVecSclA_(float *d, const float *a, float f)
-{
-	__asm__ volatile(
-		"lv.q C010.q,0(%1)\n"
-		"mfc1 $6,%2\n"
-		"mtv $6,S020.s\n"
-		"vscl.q C000.q,C010.q,S020.s\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(d), "r"(a), "f"(f) : "$6", "memory");
-}
-static inline void iI3dVecMovA_(float *d, const float *a)
-{
-	__asm__ volatile(
-		"lv.q C000.q,0(%1)\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(d), "r"(a) : "memory");
-}
-
-void I3dVecMulA(float *, const float *, const float *);
-void I3dVecCopyA(float *, const float *);
-void I3dVecScaleA(float *, const float *, float);
-float I3dVecDotA(const float *, const float *);
-int I3dcs_GetIntersectSegCapA(const float *, const float *, const float *, const float *, float *, float *);
-float I3dcs_GetSqrDistSegSegA(const float *, const float *, const float *, const float *, float *, float *);
-extern const float D_00109B1C;
-typedef struct I3cTriCb {
-	char pad[16];
-	int (*fn)(struct I3cTriCb *, int, const void *, const void *, const float *, const float *);
-} I3cTriCb;
 int I3cSSS_IntersectTriA(const float *s, const unsigned short *tri, const float *verts, I3cTriCb *cb, int ev, unsigned char f, const float *scale)
 {
 	float nrm[4] __attribute__((aligned(16)));
@@ -541,7 +546,7 @@ const float D_00109B24 = 1.0f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3cCbService_GetIntersectPointParam);
 
-void I3dcs_GetSqrDistPointPointA()
+float I3dcs_GetSqrDistPointPointA(const float *a, const float *b)
 {
 	__asm__ volatile(
 		"lv.q C000.q,0($4)\n"
