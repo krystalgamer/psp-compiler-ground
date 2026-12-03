@@ -90,9 +90,15 @@ void Buffer::release()
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _ZNK6Buffer7getDataEv);
+void *Buffer::getData() const
+{
+    return data;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _ZNK6Buffer7getSizeEv);
+unsigned Buffer::getSize() const
+{
+    return size;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _GLOBAL__I__ZN6BufferC2Ev);
 

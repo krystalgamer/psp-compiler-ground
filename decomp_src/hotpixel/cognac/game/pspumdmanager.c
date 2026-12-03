@@ -39,7 +39,12 @@ void PspUmdManager::setIoMode(IoMode m)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZNK6cognac13PspUmdManager13getDataSourceEv);
+namespace cognac {
+int PspUmdManager::getDataSource() const
+{
+    return dataSource;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZN6cognac13PspUmdManager4initEv);
 
@@ -49,7 +54,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZNK6cognac13PspUmdManager17waitForDriveStateENS0_10DriveStateE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZNK6cognac13PspUmdManager13isInitializedEv);
+namespace cognac {
+bool PspUmdManager::isInitialized() const
+{
+    return initialized;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZN6cognac13PspUmdManager13deactivateUmdEv);
 
