@@ -52,7 +52,86 @@ int mes_image_constructor(int arg0) {
     return var_v0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_obj_image", mes_image_get);
+extern DOMString _DOMborder;
+extern DOMString _DOMheight;
+extern DOMString _DOMhspace;
+extern DOMString _DOMlowsrc;
+extern DOMString _DOMsrc;
+extern DOMString _DOMvspace;
+extern DOMString _DOMwidth;
+int JSI_getImageComplete(void *elem);
+MesValue mes_string_new(MesContext *ctx, const void *str, int len);
+MesValue mes_image_get(MesContext *ctx, MesObject *o, MesImagePriv *p, int id)
+{
+    DOMString v;
+    int s; /* STAND-IN: not a pointer local, so the s == 0 test gets no PRED_POINTER (the original's beql needs the 50% no-prediction fill from the default block) */
+    DOMString *name;
+    void *elem;
+    MesValue ret;
+
+    ret = 0x20;
+    if (p != NULL) {
+        elem = (void *)p->f4;
+        if (elem != NULL) {
+            switch (id) {
+            case 0:
+                ret = 0x20;
+                break;
+            default:
+                return 0x20;
+            case 1:
+                v = Element_getAttribute(elem, &_DOMborder);
+                goto str;
+            case 3:
+                v = Element_getAttribute(elem, &_DOMheight);
+                goto str;
+            case 4:
+                v = Element_getAttribute(elem, &_DOMhspace);
+                goto str;
+            case 5:
+                v = Element_getAttribute(elem, &_DOMlowsrc);
+                goto str;
+            case 6:
+                v = Element_getAttribute(elem, &_DOMname);
+                goto str;
+            case 7:
+                v = Element_getAttribute(elem, &_DOMsrc);
+                goto str;
+            case 8:
+                v = Element_getAttribute(elem, &_DOMvspace);
+                goto str;
+            case 9:
+                v = Element_getAttribute(elem, &_DOMwidth);
+            str:
+                ret = mes_string_new(ctx, v.str, v.len);
+                break;
+            case 2:
+                { MesValue t = JSI_getImageComplete(elem) == 1 ? 12 : 8; ret = t; }
+                break;
+            }
+        } else {
+            switch (id) {
+            case 2:
+                ret = 8;
+                break;
+            case 5:
+                s = (int)p->f8;
+                goto str2;
+            case 7:
+                s = (int)p->fC;
+            str2:
+                if (s != 0) {
+                    ret = mes_string_new(ctx, ((DOMString *)s)->str, ((DOMString *)s)->len);
+                    break;
+                }
+            default:
+                ret = 0x20;
+                break;
+            }
+        }
+    }
+    return ret;
+}
 
 int mes_image_put(MesContext *ctx, MesObject *o, MesImagePriv *p, int id, MesValue v)
 {
