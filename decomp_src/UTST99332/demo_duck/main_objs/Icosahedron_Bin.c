@@ -13,7 +13,6 @@ __asm__(".globl _GLOBAL__I__ZN11Icosahedron3BinC2EN4math11vector_xyzwES2_S2_h\n_
 __asm__(".globl _GLOBAL__D__ZN11Icosahedron3BinC2EN4math11vector_xyzwES2_S2_h\n_GLOBAL__D__ZN11Icosahedron3BinC2EN4math11vector_xyzwES2_S2_h = _GLOBAL__D__ZN11Icosahedron3BinC2EN4math11vector_xyzwES2_S2_h__asm");
 
 #include "UTST99332/demo_duck/gl.hpp"
-extern const float D_00172794;      /* 1.0f */
 extern const char D_0017282C[];     /* " *** error " */
 extern const char D_0017285C[];     /* "../lib/sh/Icosahedron.cpp" */
 extern const char D_00172878[];     /* " " */
@@ -87,7 +86,7 @@ void Icosahedron::draw()
 
 void Icosahedron::draw(unsigned char d)
 {
-    glColor3f(D_00172794, 0, D_00172794);
+    glColor3f(1.0f, 0, 1.0f);
     for (std::vector<Bin *>::iterator it = _bins.begin(); it != _bins.end(); ++it)
         draw_bin(**it, d);
 }

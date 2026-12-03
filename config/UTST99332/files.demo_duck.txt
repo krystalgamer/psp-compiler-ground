@@ -526,8 +526,9 @@ rodata 0x167010 -
 bss 0x18E7E8 main_objs/gl_ext_pglBlendEquationExt
 bss 0x18E868 -
 # C++ static initializers (header statics): their float pools and .bss (the units' other data stays asm)
+# Icosahedron_Bin: its .rodata float pools up to draw(uchar)'s 1.0f (the asm Bin ctors' and tri_subdiv's migrate)
 rodata 0x172760 main_objs/Icosahedron_Bin
-rodata 0x17277C -
+rodata 0x172798 -
 bss 0x191228 main_objs/Icosahedron_Bin
 rodata 0x169160 main_objs/scene_Graph
 rodata 0x169188 -
