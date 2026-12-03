@@ -1,4 +1,98 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+struct PyIntObject { _object o; long ival; };
+extern "C" {
+long long PyLong_AsLongLong(_object *);
+_object *PyLong_FromLongLong(long long);
+}
+namespace cognac {
+struct GameProfile {
+    char pad00[16];
+    float musicMasterVolume;
+    char pad14[4];
+    float soundMasterVolume;
+    char pad1c[4];
+    int dollars;
+    char pad24[4];
+    int dollarsPC;
+    char pad2c[4];
+    char hasBeenConnectedToPCTool;
+    char pad31[7];
+    int minCountPlayed;
+    char pad3c[4];
+    int maxCountPlayed;
+    char pad44[4];
+    char autoSave;
+    char pad49[23];
+    float totalPlayedTime;
+    char pad64[4];
+    float totalPlayedTimePC;
+    char pad6c[4];
+    int totalGamePlayed;
+    char pad74[4];
+    int totalGamePlayedPC;
+    char pad7c[4];
+    int silverStarCount;
+    char pad84[4];
+    int goldStarCount;
+    char pad8c[4];
+    int silverStarCountOnMS;
+    char pad94[4];
+    int goldStarCountOnMS;
+    char pad9c[12];
+    long long creationDate;
+    char padb0[8];
+    int Chapter_size;
+    char padbc[12];
+    int UnlockedItems_size;
+    char padcc[12];
+    int Game_size;
+    char paddc[12];
+    int UnlockedChapters_size;
+};
+struct GameProfileBinding { _object o; GameProfile *p; };
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _Z41__static_initialization_and_destruction_0ii_1C080C);
 
@@ -6,37 +100,131 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac19gameProfile_deallocEPNS_18GameProfileBindingE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_musicMasterVolumeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_musicMasterVolume(GameProfileBinding *b)
+{
+    return PyFloat_FromDouble(b->p->musicMasterVolume);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_musicMasterVolumeEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_musicMasterVolume(GameProfileBinding *b, _object *v)
+{
+    float x = PyFloat_AsDouble(v);
+    b->p->musicMasterVolume = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_soundMasterVolumeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_soundMasterVolume(GameProfileBinding *b)
+{
+    return PyFloat_FromDouble(b->p->soundMasterVolume);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_soundMasterVolumeEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_soundMasterVolume(GameProfileBinding *b, _object *v)
+{
+    float x = PyFloat_AsDouble(v);
+    b->p->soundMasterVolume = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_get_dollarsEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_dollars(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->dollars);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_set_dollarsEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_dollars(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->dollars = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_get_dollarsPCEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_dollarsPC(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->dollarsPC);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_set_dollarsPCEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_dollarsPC(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->dollarsPC = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac40gameprofile_get_hasBeenConnectedToPCToolEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_hasBeenConnectedToPCTool(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->hasBeenConnectedToPCTool);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac40gameprofile_set_hasBeenConnectedToPCToolEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_hasBeenConnectedToPCTool(GameProfileBinding *b, _object *v)
+{
+    b->p->hasBeenConnectedToPCTool = ((PyIntObject *)v)->ival != 0;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_get_minCountPlayedEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_minCountPlayed(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->minCountPlayed);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_set_minCountPlayedEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_minCountPlayed(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->minCountPlayed = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_get_maxCountPlayedEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_maxCountPlayed(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->maxCountPlayed);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_set_maxCountPlayedEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_maxCountPlayed(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->maxCountPlayed = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_autoSaveEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_autoSave(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->autoSave);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_autoSaveEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_autoSave(GameProfileBinding *b, _object *v)
+{
+    b->p->autoSave = ((PyIntObject *)v)->ival != 0;
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_saveSlotEPNS_18GameProfileBindingE);
 
@@ -46,41 +234,149 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_languageEPNS_18GameProfileBindingEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_get_totalPlayedTimeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_totalPlayedTime(GameProfileBinding *b)
+{
+    return PyFloat_FromDouble(b->p->totalPlayedTime);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_set_totalPlayedTimeEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_totalPlayedTime(GameProfileBinding *b, _object *v)
+{
+    float x = PyFloat_AsDouble(v);
+    b->p->totalPlayedTime = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_totalPlayedTimePCEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_totalPlayedTimePC(GameProfileBinding *b)
+{
+    return PyFloat_FromDouble(b->p->totalPlayedTimePC);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_totalPlayedTimePCEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_totalPlayedTimePC(GameProfileBinding *b, _object *v)
+{
+    float x = PyFloat_AsDouble(v);
+    b->p->totalPlayedTimePC = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_get_totalGamePlayedEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_totalGamePlayed(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->totalGamePlayed);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_set_totalGamePlayedEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_totalGamePlayed(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->totalGamePlayed = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_totalGamePlayedPCEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_totalGamePlayedPC(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->totalGamePlayedPC);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_totalGamePlayedPCEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_totalGamePlayedPC(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->totalGamePlayedPC = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_get_silverStarCountEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_silverStarCount(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->silverStarCount);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_set_silverStarCountEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_silverStarCount(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->silverStarCount = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_get_goldStarCountEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_goldStarCount(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->goldStarCount);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_set_goldStarCountEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_goldStarCount(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->goldStarCount = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac35gameprofile_get_silverStarCountOnMSEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_silverStarCountOnMS(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->silverStarCountOnMS);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac35gameprofile_set_silverStarCountOnMSEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_silverStarCountOnMS(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->silverStarCountOnMS = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_goldStarCountOnMSEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_goldStarCountOnMS(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->goldStarCountOnMS);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_goldStarCountOnMSEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_goldStarCountOnMS(GameProfileBinding *b, _object *v)
+{
+    int x = PyInt_AsLong(v);
+    b->p->goldStarCountOnMS = x;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_creationDateEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_creationDate(GameProfileBinding *b)
+{
+    return PyLong_FromLongLong(b->p->creationDate);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_set_creationDateEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_creationDate(GameProfileBinding *b, _object *v)
+{
+    long long x = PyLong_AsLongLong(v);
+    b->p->creationDate = x;
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_get_ChapterEPNS_18GameProfileBindingEP7_object);
 
@@ -88,7 +384,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_keys_ChapterEPNS_18GameProfileBindingE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_Chapter_sizeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_Chapter_size(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->Chapter_size);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_get_UnlockedItemsEPNS_18GameProfileBindingEP7_object);
 
@@ -96,7 +397,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac34gameprofile_get_keys_UnlockedItemsEPNS_18GameProfileBindingE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac34gameprofile_get_UnlockedItems_sizeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_UnlockedItems_size(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->UnlockedItems_size);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac20gameprofile_get_GameEPNS_18GameProfileBindingEP7_object);
 
@@ -104,7 +410,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_get_keys_GameEPNS_18GameProfileBindingE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_get_Game_sizeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_Game_size(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->Game_size);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_UnlockedChaptersEPNS_18GameProfileBindingEP7_object);
 
@@ -112,7 +423,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_keys_UnlockedChaptersEPNS_18GameProfileBindingE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_UnlockedChapters_sizeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_UnlockedChapters_size(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->UnlockedChapters_size);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_CognitiveProfileEPNS_18GameProfileBindingEP7_object);
 
