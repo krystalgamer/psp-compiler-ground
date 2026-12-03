@@ -89,6 +89,15 @@ void getMusicMasterVolume(float &);
 class Particles { public: _object *clone(); };
 }
 struct LeakLogger { static void enable(bool); };
+extern "C" {
+extern const char D_0030DC48[];
+extern const float D_0030E884;
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+extern char *kw_setLivesInfinite[] __asm__("_ZZ23cognac_setLivesInfiniteP7_objectS0_S0_E6kwlist");
+extern char *kw_unlockEverything[] __asm__("_ZZ23cognac_unlockEverythingP7_objectS0_S0_E6kwlist");
+extern char *kw_setVideoVolume[] __asm__("_ZZ21cognac_setVideoVolumeP7_objectS0_S0_E6kwlist");
+}
+namespace cognac { void setVideoVolume(float); }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -271,7 +280,15 @@ _object *cognac_memoryEndDiff(_object *p0, _object *p1)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playVideoP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_setVideoVolumeP7_objectS0_S0_);
+_object *cognac_setVideoVolume(_object *p0, _object *p1, _object *p2)
+{
+    float v = D_0030E884;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D418, kw_setVideoVolume, &v))
+        return 0;
+    setVideoVolume(v);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_getVideoVolume(_object* p0)
 {
@@ -625,7 +642,15 @@ _object *cognac_isEverythingUnlocked(_object *p0)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_unlockEverythingP7_objectS0_S0_);
+_object *cognac_unlockEverything(_object *p0, _object *p1, _object *p2)
+{
+    bool v = 1;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030DC48, kw_unlockEverything, &v))
+        return 0;
+    isEverythingUnlocked = v;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_isLivesInfinite(_object *p0)
 {
@@ -637,7 +662,15 @@ _object *cognac_isLivesInfinite(_object *p0)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_setLivesInfiniteP7_objectS0_S0_);
+_object *cognac_setLivesInfinite(_object *p0, _object *p1, _object *p2)
+{
+    bool v = 1;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030DC48, kw_setLivesInfinite, &v))
+        return 0;
+    isLivesInfinite = v;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_listDownloadedMusicsP7_object);
 
