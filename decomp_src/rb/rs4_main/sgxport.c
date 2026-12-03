@@ -360,7 +360,91 @@ void UnitFreeAtAfter(void *port, char *u) {
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", UnitPlayWave);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxport", CmdPlayNote);
+void *sgxResFindRgn(int id, int idx, int *out);
+int sgxCent128ToPitch(int);
+void *UnitPlayWave(void *, int, int, int, int, int, int, int);
+typedef struct {
+	int flags; int p4; int step;
+	signed char pan, grp, xE, xF;
+	int p10, p14;
+	signed char lo, hi; char p1A[2];
+	unsigned char base; signed char fine; short pitch;
+	short vol, x22; unsigned short x24, x26;
+	int ctl0, ctl1;
+	unsigned char b[4];
+	int wave;
+} SgxRgn_;
+typedef struct {
+	char p0[4]; char *next; int id; char pC[0x18];
+	SgxRgn_ *rgn; char p28[0xE];
+	signed char nv; char p37; short v[4];
+	short vol, x42, x44, x46, x48, x4A, pitch; char p4E[2];
+	unsigned char b[4];
+} SgxUnit_;
+void CmdPlayNote(void *port, int *cmd)
+{
+	int id = cmd[1];
+	int res = cmd[2];
+	int prog = cmd[3];
+	int note = cmd[4];
+	int vel = cmd[5];
+	SgxRgn_ *r;
+	SgxUnit_ *u, *first, *c;
+	int n, i, k, grp, wave, noise;
+	unsigned int flags;
+
+	UnitFreeByID_8589C(port, id, 0);
+	if (!sgxResLock(res)) return;
+	first = NULL;
+	r = sgxResFindRgn(res, prog, &n);
+	if (r != NULL) {
+		for (i = 0; i < n; i++, r = (SgxRgn_ *)((char *)r + r->step)) {
+			if (note < r->lo || note > r->hi) continue;
+			{
+				flags = r->flags;
+				grp = 0;
+				if (r->grp > 0) grp = (res << 16) | r->grp | 0x1000000;
+				noise = flags & 4;
+				if (noise) wave = r->base - 1000;
+				else wave = r->wave;
+				u = UnitPlayWave(port, id, res, wave, r->pan, grp, r->xE, r->xF);
+				if (u == NULL) goto fail;
+				if (first == NULL) first = u;
+				for (k = 0; k < u->nv; k++) sgxVoCtrl(u->v[k], 6, r->ctl0, r->ctl1);
+				if (flags & 1) {
+					u->vol = (vel * r->vol) >> 12;
+					u->x42 = r->x22;
+				} else {
+					u->vol = vel;
+					u->x48 = (u->x48 * r->vol) >> 12;
+					u->x4A = (u->x4A * r->x22) >> 12;
+				}
+				u->x44 = r->x24;
+				u->x46 = r->x26;
+				if (!noise) {
+					int p = u->pitch;
+					p = (p * r->pitch) >> 12;
+					if (!(flags & 2)) p = (p * sgxCent128ToPitch((note << 7) - (r->base << 7) + r->fine)) >> 12;
+					u->pitch = p;
+				}
+				u->b[0] = r->b[0];
+				u->b[1] = r->b[1];
+				u->b[2] = r->b[2];
+				u->b[3] = r->b[3];
+				u->rgn = r;
+			}
+		}
+		for (c = first; c != NULL; c = (SgxUnit_ *)PortListNext((char *)c)) {
+			for (i = 0; i < c->nv; i++)
+				if (c->v[i] < 0) goto fail;
+		}
+	}
+	goto end;
+fail:
+	if (first != NULL) UnitFreeAtAfter(port, (char *)first);
+end:
+	sgxResUnlock(res);
+}
 
 void *UnitPlayWave(void *, int, int, int, int, int, int, int); /* extern */
 void CmdPlayWave(void *arg0, void *arg1) {
