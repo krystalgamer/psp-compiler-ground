@@ -24,69 +24,642 @@ float NoticeGetVariable(void *, int, int);
 float ActorGetVariable(void *, int, int);
 int NoticeSetVariable(void *, int, int, float);
 int ActorSetVariable(void *, int, int, float);
-extern char D_0010144C[], D_00101468[], D_001014A4[];
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010144C);
+typedef struct {
+	char pad0[0x48];
+	int nSchedule;
+	char pad4C[0x54 - 0x4C];
+	int nEvent;
+	char pad58[0x60 - 0x58];
+	int nRole;
+	char pad64[0x7C - 0x64];
+	int nPhase;
+	char pad80[0x88 - 0x80];
+	int nSound;
+	int nEffect;
+	int nMotion;
+	int nProgram;
+	char pad98[0x154 - 0x98];
+	int nNode;
+} ScrInfo;
+typedef struct { char pad[0xC]; void *wait; int f10; } SeqWait;
+#define FALSE 0
+#define cassert(e, l) if (!(e)) consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", l, "SequenceExec", #e)
+int SequenceGetVariableInt(Seq *s, int self, SeqCmd *c, int n);
+float SequenceGetVariableFlt(Seq *s, int self, SeqCmd *c, int n);
+int SequenceSetVariable(Seq *s, int self, SeqCmd *c, int n, float v);
+int SequenceOperation(Seq *s, int self, SeqCmd *c);
+int SequenceCompare(Seq *s, int self, SeqCmd *c);
+int sceKernelGetGPI(void);
+int *ctrlStateV(int);
+void *ActorGetTask(void *, int);
+int ActorGetNum(void *);
+void *ScheduleGetTask(void *, int);
+int ScheduleGetNum(void *);
+void *EventGetTask(void *, int);
+int EventGetNum(void *);
+void *SoundGetTask(void *, int);
+int SoundGetNum(void *);
+int i3dCollisionGetInfo(void *, void *);
+int i3dCollisionCheck(void *, void *);
+int taskProc(void *, int, void *, int);
+void *taskMake(void *, int (*)(), void *, int);
+int taskKill(void *, int, int);
+int ActorTask();
+int EventTask();
+int ScheduleTask();
+int SoundTask();
+int EffectTask();
+int ProgramTask();
+int gameGetGameMode(void);
+int gameGetCapacity(void);
+int gameGetEntry(void);
+int gameGetAdvantage(void);
+int gameGetHandicap(void);
+int gameGetDifficult(void);
+void gameSetWinner(int);
+void gameSetResult(float);
+void gameSetOsioki(int);
+void gameSetOsiokiWinnerHP(int);
+void gameSetOsiokiWinnerBanana(int);
+void gameSetOsiokiWinnerExt(int);
+void gameSetOsiokiLoserHP(int);
+void gameSetOsiokiLoserBanana(int);
+void gameSetOsiokiLoserExt(int);
+void gameSetFinish(int);
+void drawPrintf(const char *, ...);
+SeqCmd *SequenceExec(Seq *s, SeqCmd *c, int self)
+{
+	ScrInfo *pScript;
+	int ret;
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101468);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", SequenceExec);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001014A4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001014AC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001014DC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001014F8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010151C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101540);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101564);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101594);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001015C0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001015F0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101620);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101648);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101680);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001016A4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001016DC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101710);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101748);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010176C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010179C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001017C0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001017E4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101814);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010183C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_00101848);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010184C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001018AC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_001018FC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/sequence", D_0010194C);
+	if (s && c) {
+		pScript = s->actor;
+		ret = 1;
+		cassert(pScript, 0x4B);
+		do {
+			switch (c->f0) {
+			default:
+				consPrintf("pCode : %p\n", c);
+				cassert(FALSE, 0x53);
+				break;
+			case 0:
+				SequenceOperation(s, self, c);
+				c++;
+				break;
+			case 1:
+				SequenceCompare(s, self, c);
+				c++;
+				break;
+			case 2:
+				{
+					int a;
+					int b;
+					int *st;
+					st = ctrlStateV(self);
+					a = 0;
+					switch (c->cmp) {
+					default: cassert(FALSE, 0x66); break;
+					case 0: a = st[0]; break;
+					case 3: a = st[2]; break;
+					case 2: a = ~st[0]; break;
+					case 1: a = st[1]; break;
+					}
+					b = SequenceGetVariableInt(s, self, c, 2);
+					SequenceSetVariable(s, self, c, 0, (a & b) == b ? 1.0f : 0.0f);
+				}
+				c++;
+				break;
+			case 3:
+				{
+					int a;
+					int b;
+					void *t;
+					void *t2;
+					int info0[4], info1[4];
+					a = SequenceGetVariableInt(s, self, c, 1);
+					b = SequenceGetVariableInt(s, self, c, 2);
+					if (a == -1)
+						a = self;
+					t = ActorGetTask(pScript, a);
+					t2 = ActorGetTask(pScript, b);
+					if (t && t2) {
+						i3dCollisionGetInfo(t, info0);
+						i3dCollisionGetInfo(t2, info1);
+						SequenceSetVariable(s, self, c, 0, i3dCollisionCheck(info0, info1));
+					}
+				}
+				c++;
+				break;
+			case 4:
+				{
+					int a;
+					int b;
+					a = SequenceGetVariableInt(s, self, c, 1);
+					b = SequenceGetVariableInt(s, self, c, 2);
+					if (ActorGetTask(pScript, a)) {
+						if (sceKernelGetGPI() & 8)
+							consPrintf("Warning !! : The actor has already appeared.\n");
+					} else if (b >= 0 && b < pScript->nRole) {
+						taskMake(s, ActorTask, 0, a | (b << 16));
+					} else {
+						if (sceKernelGetGPI() & 8)
+							consPrintf("Warning !! : Invalid Role\n");
+					}
+				}
+				c++;
+				break;
+			case 5:
+				switch (c->op[2].v.kind) {
+				default:
+					cassert(FALSE, 0xAD);
+					break;
+				case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+					{
+						int a;
+						int n, m;
+						int i;
+						void *t;
+						a = SequenceGetVariableInt(s, self, c, 2);
+						a = a == -1 ? self : a;
+						t = ActorGetTask(pScript, a);
+						if (t) {
+							taskProc(t, 0x62, 0, a);
+							n = ScheduleGetNum(pScript);
+							for (i = 0; i < n; i++) {
+								t = ScheduleGetTask(pScript, i);
+								if (t)
+									taskProc(t, 0x62, 0, a);
+							}
+							m = EventGetNum(pScript);
+							for (i = 0; i < m; i++) {
+								t = EventGetTask(pScript, i);
+								if (t)
+									taskProc(t, 0x62, 0, a);
+							}
+						} else {
+							if (sceKernelGetGPI() & 8)
+								consPrintf("Warning !! : The actor has already left it.\n");
+						}
+					}
+					break;
+				case 5:
+					{
+						int b;
+						int n;
+						int i;
+						void *t;
+						b = SequenceGetVariableInt(s, self, c, 2);
+						if (b >= 0 && b < pScript->nRole) {
+							n = ActorGetNum(pScript);
+							for (i = 0; i < n; i++) {
+								t = ActorGetTask(pScript, i);
+								if (t)
+									taskProc(t, 0x63, 0, b);
+							}
+						} else {
+							consPrintf("Error !! : Leave : Invalid Role\n");
+						}
+					}
+					break;
+				case 14:
+					{
+						int n;
+						int i;
+						void *t;
+						n = ActorGetNum(pScript);
+						for (i = 0; i < n; i++) {
+							t = ActorGetTask(pScript, i);
+							if (t)
+								taskKill(t, 0, 0);
+						}
+					}
+					break;
+				}
+				c++;
+				break;
+			case 6:
+				{
+					int a;
+					int x;
+					void *t;
+					x = SequenceGetVariableInt(s, self, c, 1);
+					if (x >= 0 && x < pScript->nPhase) {
+						switch (c->op[2].v.kind) {
+						default:
+							cassert(FALSE, 0xF7);
+							break;
+						case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+							a = SequenceGetVariableInt(s, self, c, 2);
+							if (a == -1)
+								a = self;
+							t = ActorGetTask(pScript, a);
+							if (t) {
+								taskProc(t, 0x60, 0, x | 0xFFFF0000);
+							} else {
+								if (sceKernelGetGPI() & 8)
+									consPrintf("Warning !! : The actor has already left it.\n");
+							}
+							break;
+						case 5:
+							{
+								int b;
+								int n;
+								int i;
+								b = SequenceGetVariableInt(s, self, c, 2);
+								if (b >= 0 && b < pScript->nRole) {
+									n = ActorGetNum(pScript);
+									for (i = 0; i < n; i++) {
+										t = ActorGetTask(pScript, i);
+										if (t)
+											taskProc(t, 0x60, 0, x | (b << 16));
+									}
+								} else {
+									consPrintf("Error !! : Phase : Invalid Role\n");
+								}
+							}
+							break;
+						case 14:
+							{
+								int n;
+								int i;
+								void *t;
+								n = ActorGetNum(pScript);
+								for (i = 0; i < n; i++) {
+									t = ActorGetTask(pScript, i);
+									if (t)
+										taskProc(t, 0x60, 0, x | 0xFFFF0000);
+								}
+							}
+							break;
+						}
+					} else {
+						consPrintf("Error !! : Phase : Invalid Phase\n");
+					}
+				}
+				c++;
+				break;
+			case 7:
+				{
+					int a;
+					int b;
+					int n;
+					int x;
+					void *t;
+					void *t2;
+					x = c->cmp;
+					a = SequenceGetVariableInt(s, self, c, 0);
+					n = SequenceGetVariableInt(s, self, c, 2);
+					b = SequenceGetVariableInt(s, self, c, 1);
+					if (a == -1)
+						a = self;
+					t = ActorGetTask(pScript, a);
+					t2 = ActorGetTask(pScript, b);
+					if (t == NULL) {
+						if (sceKernelGetGPI() & 8)
+							consPrintf("Warning !! : Attach : Parent Task Undefined\n");
+					} else if (n >= 0 && n < pScript->nNode) {
+						if (t2 == NULL) {
+							if (sceKernelGetGPI() & 8)
+								consPrintf("Warning !! : Attach : Attach Task Undefined\n");
+						} else {
+							taskProc(t2, 0x66, t, n | (x << 16));
+						}
+					} else {
+						consPrintf("Error !! : Attach : Parent Invalid Node\n");
+					}
+				}
+				c++;
+				break;
+			case 8:
+				{
+					int a;
+					void *t;
+					a = SequenceGetVariableInt(s, self, c, 2);
+					t = ActorGetTask(pScript, a);
+					if (t == NULL) {
+						if (sceKernelGetGPI() & 8)
+							consPrintf("Warning !! : Remove : Remove Task Undefined\n");
+					} else {
+						taskProc(t, 0x67, 0, 0);
+					}
+				}
+				c++;
+				break;
+			case 9:
+				{
+					int n;
+					void *t;
+					n = SequenceGetVariableInt(s, self, c, 2);
+					if (n >= 0 && n < pScript->nSchedule) {
+						t = ScheduleGetTask(pScript, n);
+						if (t == NULL) {
+							if (sceKernelGetGPI() & 8)
+								consPrintf("Warning !! : The schedule has already been deleted.\n");
+						} else {
+							taskKill(t, 0, 0);
+						}
+					} else {
+						consPrintf("Error !! : Schedule : Invalid Schedule\n");
+					}
+				}
+				c++;
+				break;
+			case 10:
+				{
+					int n;
+					void *t;
+					n = SequenceGetVariableInt(s, self, c, 2);
+					if (n >= 0 && n < pScript->nEvent) {
+						switch (c->cmp) {
+						default:
+							cassert(FALSE, 0x167);
+							break;
+						case 0:
+							if (EventGetTask(pScript, n)) {
+								if (sceKernelGetGPI() & 8)
+									consPrintf("Warning !! : The event has already been registered.\n");
+							} else {
+								taskMake(s, EventTask, 0, n | (self << 16));
+							}
+							break;
+						case 1:
+							t = EventGetTask(pScript, n);
+							if (t == NULL) {
+								if (sceKernelGetGPI() & 8)
+									consPrintf("Warning !! : The event has already been deleted.\n");
+							} else {
+								taskKill(t, 0, 0);
+							}
+							break;
+						}
+					} else {
+						consPrintf("Error !! : Event : Invalid Event\n");
+					}
+				}
+				c++;
+				break;
+			case 11:
+				switch (c->cmp) {
+				default:
+					cassert(FALSE, 0x187);
+					break;
+				case 0:
+				case 1:
+					break;
+				}
+				c++;
+				break;
+			case 12:
+				switch (c->cmp) {
+				case 0: SequenceSetVariable(s, self, c, 0, gameGetGameMode()); break;
+				case 1: SequenceSetVariable(s, self, c, 0, gameGetCapacity()); break;
+				case 2: SequenceSetVariable(s, self, c, 0, gameGetEntry()); break;
+				case 3: SequenceSetVariable(s, self, c, 0, gameGetAdvantage()); break;
+				case 4: SequenceSetVariable(s, self, c, 0, gameGetHandicap()); break;
+				case 5: SequenceSetVariable(s, self, c, 0, gameGetDifficult()); break;
+				case 6: SequenceSetVariable(s, self, c, 0, ((float *)s->tm)[6]); break;
+				case 7: gameSetWinner(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 8: gameSetResult(SequenceGetVariableFlt(s, self, c, 0)); break;
+				case 9: gameSetOsioki(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 10: gameSetOsiokiWinnerHP(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 11: gameSetOsiokiWinnerBanana(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 12: gameSetOsiokiWinnerExt(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 13: gameSetOsiokiLoserHP(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 14: gameSetOsiokiLoserBanana(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 15: gameSetOsiokiLoserExt(SequenceGetVariableInt(s, self, c, 0)); break;
+				case 16: gameSetFinish(SequenceGetVariableInt(s, self, c, 0)); break;
+				}
+				c++;
+				break;
+			case 13:
+				c = NULL;
+				goto end;
+			case 14:
+				c++;
+				break;
+			case 15:
+				{
+					int n;
+					int x;
+					void *t;
+					x = c->cmp == 1;
+					n = SequenceGetVariableInt(s, self, c, 2);
+					if (n >= 0 && n < pScript->nSchedule) {
+						if (ScheduleGetTask(pScript, n)) {
+							if (sceKernelGetGPI() & 8)
+								consPrintf("Warning !! : The schedule has already been registered.\n");
+						} else {
+							t = taskMake(s, ScheduleTask, 0, n | (self << 16));
+							if (x && t) {
+								((SeqWait *)s->tm)->wait = t;
+								ret = 0;
+							}
+						}
+					} else {
+						consPrintf("Error !! : Schedule : Invalid Schedule\n");
+					}
+				}
+				c++;
+				break;
+			case 16:
+				{
+					int a;
+					int n;
+					int i;
+					int x;
+					int hi;
+					void *t;
+					x = c->cmp;
+					hi = (unsigned int)x >> 1;
+					switch (x) {
+					case 0:
+						a = SequenceGetVariableInt(s, self, c, 1);
+						n = SequenceGetVariableInt(s, self, c, 2);
+						if (n >= 0 && n < pScript->nSound) {
+							t = taskMake(s, SoundTask, ActorGetTask(pScript, a), n);
+							if (hi == 1 && t) {
+								((SeqWait *)s->tm)->wait = t;
+								ret = 0;
+							}
+						} else {
+							consPrintf("Error !! : Sound : Invalid Sound\n");
+						}
+						break;
+					case 1:
+						switch (c->op[2].v.kind) {
+						default:
+							cassert(FALSE, 0x237);
+							break;
+						case 9:
+							{
+								int n = SequenceGetVariableInt(s, self, c, 2);
+								if (n >= 0 && n < pScript->nSound) {
+									void *t = SoundGetTask(pScript, n);
+									if (t) {
+										taskKill(t, 0, 0);
+									} else {
+										if (sceKernelGetGPI() & 8)
+											consPrintf("Warning !! : The sound has already been muted.\n");
+									}
+								} else {
+									consPrintf("Error !! : Sound : Invalid Sound\n");
+								}
+							}
+							break;
+						case 14:
+							{
+								int n, i;
+								void *t;
+								n = SoundGetNum(pScript);
+								for (i = 0; i < n; i++) {
+									t = SoundGetTask(pScript, i);
+									if (t)
+										taskKill(t, 0, 0);
+								}
+							}
+							break;
+						}
+						break;
+					}
+				}
+				c++;
+				break;
+			case 17:
+				{
+					int a;
+					int n;
+					int x;
+					void *t;
+					x = c->cmp == 1;
+					a = SequenceGetVariableInt(s, self, c, 1);
+					n = SequenceGetVariableInt(s, self, c, 2);
+					if (n >= 0 && n < pScript->nEffect) {
+						t = taskMake(s, EffectTask, ActorGetTask(pScript, a), n);
+						if (x && t) {
+							((SeqWait *)s->tm)->wait = t;
+							ret = 0;
+						}
+					} else {
+						consPrintf("Error !! : Effect : Invalid Effect\n");
+					}
+				}
+				c++;
+				break;
+			case 18:
+				{
+					int a;
+					int n;
+					int x;
+					int hi;
+					int lo;
+					void *t;
+					x = c->cmp;
+					hi = x / 2;
+					lo = x % 2;
+					a = SequenceGetVariableInt(s, self, c, 1);
+					n = SequenceGetVariableInt(s, self, c, 2);
+					if (n >= 0 && n < pScript->nMotion) {
+						a = a == -1 ? self : a;
+						t = ActorGetTask(pScript, a);
+						if (t) {
+							taskProc(t, 0x61, s, n | (lo << 16));
+							if (hi == 1) {
+								((SeqWait *)s->tm)->wait = t;
+								((SeqWait *)s->tm)->f10 = 100;
+								ret = 0;
+							}
+						} else {
+							if (sceKernelGetGPI() & 8)
+								consPrintf("Warning !! : The actor has already left it.\n");
+						}
+					} else {
+						consPrintf("Error !! : Motion : Invalid Motion\n");
+					}
+				}
+				c++;
+				break;
+			case 19:
+				{
+					int n;
+					int x;
+					void *t;
+					x = c->cmp == 1;
+					n = SequenceGetVariableInt(s, self, c, 1);
+					if (n >= 0 && n < pScript->nProgram) {
+						t = taskMake(s, ProgramTask, (void *)SequenceGetVariableInt(s, self, c, 2), n);
+						if (x && t) {
+							((SeqWait *)s->tm)->wait = t;
+							ret = 0;
+						}
+					} else {
+						consPrintf("Error !! : Program : Invalid Program\n");
+					}
+				}
+				c++;
+				break;
+			case 20:
+				switch (c->cmp) {
+				default:
+					cassert(FALSE, 0x2A0);
+					break;
+				case 0:
+					if (SequenceGetVariableInt(s, self, c, 1))
+						c += SequenceGetVariableInt(s, self, c, 2);
+					else
+						c++;
+					break;
+				case 1:
+					if (SequenceGetVariableInt(s, self, c, 1) == 0)
+						c += SequenceGetVariableInt(s, self, c, 2);
+					else
+						c++;
+					break;
+				case 3:
+					c += SequenceGetVariableInt(s, self, c, 2);
+					break;
+				}
+				break;
+			case 21:
+				break;
+			case 22:
+				{
+					float f;
+					unsigned char *name;
+					f = SequenceGetVariableFlt(s, self, c, 2);
+					name = (unsigned char *)&c->op[0];
+					if (*name) {
+						if (sceKernelGetGPI() & 0x10)
+							drawPrintf("%3s : %f\n", (char *)name, f);
+					} else {
+						if (sceKernelGetGPI() & 0x10)
+							drawPrintf("%f\n", f);
+					}
+				}
+				c++;
+				break;
+			case 23:
+				{
+					float f;
+					unsigned char *name;
+					f = SequenceGetVariableFlt(s, self, c, 2);
+					name = (unsigned char *)&c->op[0];
+					if (*name) {
+						if (sceKernelGetGPI() & 8)
+							consPrintf("%3s : %f\n", (char *)name, f);
+					} else {
+						if (sceKernelGetGPI() & 8)
+							consPrintf("%f\n", f);
+					}
+				}
+				c++;
+				break;
+			}
+		} while (ret);
+	}
+end:
+	return c;
+}
 
 int SequenceGetVariableInt(Seq *s, int self, SeqCmd *c, int n)
 {
@@ -94,7 +667,7 @@ int SequenceGetVariableInt(Seq *s, int self, SeqCmd *c, int n)
 	int ret = 0;
 	switch (n) {
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x2F1, "SequenceGetVariableInt", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x2F1, "SequenceGetVariableInt", "FALSE");
 		goto err;
 	case 0:
 		if (c->flt0 == 1) return c->op[0].f;
@@ -112,7 +685,7 @@ int SequenceGetVariableInt(Seq *s, int self, SeqCmd *c, int n)
 	switch (kind) {
 	default:
 	err:
-		consPrintf(D_0010144C, D_00101468, 0x316, "SequenceGetVariableInt", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x316, "SequenceGetVariableInt", "FALSE");
 		break;
 	case 0:
 		ret = s->tm->time;
@@ -146,7 +719,7 @@ float SequenceGetVariableFlt(Seq *s, int self, SeqCmd *c, int n)
 	float ret = 0.0f;
 	switch (n) {
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x35A, "SequenceGetVariableFlt", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x35A, "SequenceGetVariableFlt", "FALSE");
 		goto err;
 	case 0:
 		if (c->flt0 == 1) return c->op[0].f;
@@ -164,7 +737,7 @@ float SequenceGetVariableFlt(Seq *s, int self, SeqCmd *c, int n)
 	switch (kind) {
 	default:
 	err:
-		consPrintf(D_0010144C, D_00101468, 0x37F, "SequenceGetVariableFlt", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x37F, "SequenceGetVariableFlt", "FALSE");
 		break;
 	case 0:
 		ret = s->tm->time;
@@ -197,25 +770,25 @@ int SequenceSetVariable(Seq *s, int self, SeqCmd *c, int n, float v)
 	int kind, val, idx;
 	switch (n) {
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x3C3, "SequenceSetVariable", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x3C3, "SequenceSetVariable", "FALSE");
 		goto err;
 	case 0:
 		if (c->flt0 == 1) {
-			consPrintf(D_0010144C, D_00101468, 0x3C8, "SequenceSetVariable", D_001014A4);
+			consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x3C8, "SequenceSetVariable", "FALSE");
 			goto err;
 		}
 		kind = c->op[0].v.kind; val = c->op[0].v.val; idx = c->op[0].v.idx;
 		break;
 	case 1:
 		if (c->flt1 == 1) {
-			consPrintf(D_0010144C, D_00101468, 0x3D2, "SequenceSetVariable", D_001014A4);
+			consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x3D2, "SequenceSetVariable", "FALSE");
 			goto err;
 		}
 		kind = c->op[1].v.kind; val = c->op[1].v.val; idx = c->op[1].v.idx;
 		break;
 	case 2:
 		if (c->flt2 == 1) {
-			consPrintf(D_0010144C, D_00101468, 0x3DC, "SequenceSetVariable", D_001014A4);
+			consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x3DC, "SequenceSetVariable", "FALSE");
 			goto err;
 		}
 		kind = c->op[2].v.kind; val = c->op[2].v.val; idx = c->op[2].v.idx;
@@ -224,7 +797,7 @@ int SequenceSetVariable(Seq *s, int self, SeqCmd *c, int n, float v)
 	switch (kind) {
 	default:
 	err:
-		consPrintf(D_0010144C, D_00101468, 0x3E8, "SequenceSetVariable", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x3E8, "SequenceSetVariable", "FALSE");
 		break;
 	case 0:
 		s->tm->time = v;
@@ -268,13 +841,13 @@ int SequenceOperation(Seq *s, int self, SeqCmd *c)
 	case 0: case 1: case 16: case 17: case 18: case 19:
 		break;
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x417, "SequenceOperation", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x417, "SequenceOperation", "FALSE");
 		return 1;
 	}
 	ret = 0.0f;
 	switch (c->cmp) {
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x425, "SequenceOperation", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x425, "SequenceOperation", "FALSE");
 		break;
 	case 0:
 		ret = SequenceGetVariableFlt(s, self, c, 2);
@@ -445,13 +1018,13 @@ int SequenceCompare(Seq *s, int self, SeqCmd *c)
 	case 0: case 1: case 16: case 17: case 18: case 19:
 		break;
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x4D6, "SequenceCompare", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x4D6, "SequenceCompare", "FALSE");
 		return 1;
 	}
 	ret = 0.0f;
 	switch (c->cmp) {
 	default:
-		consPrintf(D_0010144C, D_00101468, 0x4E4, "SequenceCompare", D_001014A4);
+		consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x4E4, "SequenceCompare", "FALSE");
 		break;
 	case 0: case 1: case 2: case 3: case 4: case 5:
 		{
@@ -459,7 +1032,7 @@ int SequenceCompare(Seq *s, int self, SeqCmd *c)
 		int b = SequenceGetVariableInt(s, self, c, 2);
 		switch (c->cmp) {
 		default:
-			consPrintf(D_0010144C, D_00101468, 0x4F3, "SequenceCompare", D_001014A4);
+			consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x4F3, "SequenceCompare", "FALSE");
 			break;
 		case 0: if (a == b) ret = 1.0f; break;
 		case 1: if (a != b) ret = 1.0f; break;
@@ -476,7 +1049,7 @@ int SequenceCompare(Seq *s, int self, SeqCmd *c)
 		float b = SequenceGetVariableFlt(s, self, c, 2);
 		switch (c->cmp) {
 		default:
-			consPrintf(D_0010144C, D_00101468, 0x509, "SequenceCompare", D_001014A4);
+			consPrintf("cassert : %s %d : %s : %s\n", "src/script/sequence.c", 0x509, "SequenceCompare", "FALSE");
 			break;
 		case 6: if (a == b) ret = 1.0f; break;
 		case 7: if (a != b) ret = 1.0f; break;
