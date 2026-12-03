@@ -44,6 +44,7 @@ struct Particles;
 extern "C" {
 extern _object *D_003FA344;
 extern const char D_0030F9AC[];
+extern const float D_0030F9B8;
 }
 namespace cognac { struct ParticlesStrategyCentralForce { _object o; }; }
 using namespace cognac;
@@ -74,7 +75,13 @@ void finish_cognac_particles_strategy_central_force_type()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac18force_inv_distanceEf_1BA574);
+namespace cognac {
+float force_inv_distance(float d) __asm__("_ZN6cognac18force_inv_distanceEf_1BA574");
+float force_inv_distance(float d)
+{
+    return D_0030F9B8 / d;
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));

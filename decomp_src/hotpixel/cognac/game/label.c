@@ -111,6 +111,20 @@ struct Renderware {
 extern int labelInstancesCount;
 }
 struct Rt2dFont;
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+void Rt2dFontDestroy(void *);
+extern const char D_0030F3A4[], D_0030F3A8[], D_0030F3F0[], D_0030F410[];
+extern const char fn_unloadRwFont[] __asm__("_ZZN6cognac12unloadRwFontEPKcE8__func__");
+}
 extern template class std::_Rb_tree<std::string, std::pair<const std::string, Rt2dFont *>, std::_Select1st<std::pair<const std::string, Rt2dFont *> >, std::less<std::string>, std::allocator<std::pair<const std::string, Rt2dFont *> > >;
 int cognac::labelInstancesCount;
 std::map<std::string, Rt2dFont *> rwFontMap;

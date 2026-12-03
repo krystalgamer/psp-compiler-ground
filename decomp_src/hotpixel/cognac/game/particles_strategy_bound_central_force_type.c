@@ -44,6 +44,7 @@ struct Particles;
 extern "C" {
 extern _object *D_003FD5B4;
 extern const char D_00316308[];
+extern const float D_00316314;
 }
 namespace cognac { struct ParticlesStrategyBoundCentralForce { _object o; }; }
 using namespace cognac;
@@ -55,7 +56,12 @@ void particles_strategy_bound_central_force_dealloc(ParticlesStrategyBoundCentra
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_bound_central_force_type", _ZN6cognac18force_inv_distanceEf);
+namespace cognac {
+float force_inv_distance(float d)
+{
+    return D_00316314 / d;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_bound_central_force_type", _ZN6cognac43particles_strategy_bound_central_force_initEPNS_34ParticlesStrategyBoundCentralForceEP7_objectS3_);
 
