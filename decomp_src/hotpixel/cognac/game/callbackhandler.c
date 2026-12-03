@@ -5,42 +5,70 @@
 #include "common.h"
 
 #include <list>
+#include <string>
+extern "C" const char D_002E2388[];
+namespace zs {
+namespace util {
+template <class T>
+struct DefaultCreationPolicy {};
+template <class T, class P = DefaultCreationPolicy<T> >
+class Singleton {
+public:
+    virtual ~Singleton() {}
+};
+}
+}
 namespace cognac {
 class PspPowerObserver;
 class PspEventFlag {
 public:
+    PspEventFlag(const std::string &);
+    virtual ~PspEventFlag();
+    void create();
+    void release();
+    void signalEvent(int);
     int waitEvent(int);
+    std::string name;
+    int evid;
 };
-class CallbackHandler {
+class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
 public:
+    CallbackHandler();
+    virtual ~CallbackHandler();
     static unsigned char isMemoryStickInserted();
     static void resetMemoryStickInserted();
     bool needsReboot() const;
     void waitPowerResume();
     void removePowerObserver(PspPowerObserver *);
     void addPowerObserver(PspPowerObserver *);
-    static bool _memoryStickInserted;
+    static volatile bool _memoryStickInserted;
 private:
-    char pad0[4];
     bool reboot;
     char pad8[0x10];
     std::list<PspPowerObserver *> powerObservers;
     PspEventFlag powerEvent;
+    int f28;
 };
 }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _Z41__static_initialization_and_destruction_0ii_14780);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandlerC2Ev);
+namespace cognac {
+CallbackHandler::CallbackHandler() : reboot(false), powerEvent(std::string(D_002E2388)), f28(0x20)
+{
+    _memoryStickInserted = false;
+    powerEvent.create();
+    powerEvent.signalEvent(1);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandlerC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandlerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandlerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandlerD0Ev);
+namespace cognac {
+CallbackHandler::~CallbackHandler()
+{
+    powerEvent.release();
+}
+}
 
 namespace cognac {
 void CallbackHandler::resetMemoryStickInserted()
@@ -49,7 +77,12 @@ void CallbackHandler::resetMemoryStickInserted()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler21isMemoryStickInsertedEv);
+namespace cognac {
+unsigned char CallbackHandler::isMemoryStickInserted()
+{
+    return _memoryStickInserted;
+}
+}
 
 namespace cognac {
 bool CallbackHandler::needsReboot() const
