@@ -249,7 +249,30 @@ int I3rRoot__UpdateMarkedMaterial(int *root)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_gim_control", I3rRoot__ReplaceStqMapEntity);
+int I3rRoot__ReplaceStqMapEntity(int *root, char *ent)
+{
+    int i, j, k, n1, n2, n3;
+    int *r = root + 4;
+    unsigned char id = ent[0x41];
+    n1 = ((I3rList2T *)r[2])->num << 8 >> 8;
+    for (i = 0; i < n1; i++) {
+        r = root + 4; /* STAND-IN: re-derived per iteration so the list pointer is reloaded (cse otherwise merges it with the n1 load) */
+        I3rEnt2T *e1 = &((I3rList2T *)r[2])->ent[i];
+        n2 = e1->list->num << 8 >> 8;
+        for (j = 0; j < n2; j++) {
+            I3rEnt2T *e2 = &e1->list->ent[j];
+            n3 = *(unsigned int *)((char *)e2->list + 0x34) << 8 >> 8;
+            for (k = 0; k < n3; k++) {
+                HEnt_ *e3 = &(*(HEnt_ **)((char *)e2->list + 0x38))[k];
+                if (((unsigned char *)e3->node)[0x41] == id) {
+                    e3->node = (short *)ent;
+                    ((char *)e1->obj)[0xC] = 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 int I3rLayer__GetOffset(void *l)
 {

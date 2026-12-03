@@ -107,7 +107,7 @@ void I3dViewFrustum__Modify(float *f) {
 const float D_001094B8 = 0.0001f;
 const float D_001094BC = 0.5f;
 
-void I3dViewRectangular__Modify(void) {
+void I3dViewRectangular__Modify(float *r) {
 }
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", SetAxisAlignScaleTransMatrices);
