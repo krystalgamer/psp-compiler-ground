@@ -1177,7 +1177,82 @@ void _SwapIntWorkSet(int *arg0, int *arg1) {
     *arg1 = temp_v1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _SortCardListSet);
+#define SCL_IDX(w) ((unsigned int *)((w) + 0x67E8))
+#define SCL_KEY(w) ((unsigned int *)((w) + 0x73EC))
+void _SortCardListSet(char *w, CardWork4 *c, int n, int mode)
+{
+	int i, j, d, d2;
+
+	switch (mode) {
+	case 0:
+		for (j = 0; j < *(int *)(w + 0x7FF4); ) {
+			for (i = j; i < n; i++) {
+				if (_ShopDeckCheck(w, (ShopCard *)&c[i]) != -1) {
+					_SwapCardWorkSet(&c[i], &c[j]);
+					_SwapIntWorkSet(&SCL_IDX(w)[i], &SCL_IDX(w)[j]);
+					_SwapIntWorkSet(&SCL_KEY(w)[i], &SCL_KEY(w)[j]);
+					j++;
+					break;
+				}
+			}
+		}
+		if (*(int *)(w + 0x7FF4) < n) {
+			for (i = *(int *)(w + 0x7FF4); i < n - 1; i++) {
+				for (j = i + 1; j < n; j++) {
+					if (SCL_IDX(w)[i] > SCL_IDX(w)[j]) {
+						_SwapCardWorkSet(&c[i], &c[j]);
+						_SwapIntWorkSet(&SCL_IDX(w)[i], &SCL_IDX(w)[j]);
+						_SwapIntWorkSet(&SCL_KEY(w)[i], &SCL_KEY(w)[j]);
+					}
+				}
+			}
+		}
+		break;
+	case 1:
+		for (i = 0; i < n - 1; i++) {
+			for (j = i + 1; j < n; j++) {
+				if (SCL_IDX(w)[i] > SCL_IDX(w)[j]) {
+					_SwapCardWorkSet(&c[i], &c[j]);
+					_SwapIntWorkSet(&SCL_IDX(w)[i], &SCL_IDX(w)[j]);
+					_SwapIntWorkSet(&SCL_KEY(w)[i], &SCL_KEY(w)[j]);
+				}
+			}
+		}
+		break;
+	case 2:
+		for (i = 0; i < n - 1; i++) {
+			d = _ShopDeckCheck(w, (ShopCard *)&c[i]);
+			for (j = i + 1; j < n; j++) {
+				d2 = _ShopDeckCheck(w, (ShopCard *)&c[j]);
+				if (c[i].b[0] > c[j].b[0]
+				    || (c[i].b[0] == c[j].b[0] && d == -1 && d2 != -1)
+				    || (c[i].b[0] == c[j].b[0] && d == d2 && SCL_IDX(w)[i] > SCL_IDX(w)[j])) {
+					_SwapCardWorkSet(&c[i], &c[j]);
+					d = d2;
+					_SwapIntWorkSet(&SCL_IDX(w)[i], &SCL_IDX(w)[j]);
+					_SwapIntWorkSet(&SCL_KEY(w)[i], &SCL_KEY(w)[j]);
+				}
+			}
+		}
+		break;
+	case 3:
+		for (i = 0; i < n - 1; i++) {
+			d = _ShopDeckCheck(w, (ShopCard *)&c[i]);
+			for (j = i + 1; j < n; j++) {
+				d2 = _ShopDeckCheck(w, (ShopCard *)&c[j]);
+				if (SCL_KEY(w)[i] > SCL_KEY(w)[j]
+				    || (SCL_KEY(w)[i] == SCL_KEY(w)[j] && d == -1 && d2 != -1)
+				    || (SCL_KEY(w)[i] == SCL_KEY(w)[j] && d == d2 && SCL_IDX(w)[i] > SCL_IDX(w)[j])) {
+					_SwapCardWorkSet(&c[i], &c[j]);
+					d = d2;
+					_SwapIntWorkSet(&SCL_IDX(w)[i], &SCL_IDX(w)[j]);
+					_SwapIntWorkSet(&SCL_KEY(w)[i], &SCL_KEY(w)[j]);
+				}
+			}
+		}
+		break;
+	}
+}
 
 typedef struct { char pad[0xA78]; int xA78; char pad2[0xB58 - 0xA7C]; int key; int pad3[1]; } SCard;
 SCard *cardlistGetPtrBySaveID(int);
