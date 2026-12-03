@@ -29,11 +29,14 @@ psp/rw_override/rtpng/png/pngtrans           1.9.2           psp/rw_override/rtp
 psp/rw_override/rtpng/png/pngpread           1.9.2           psp/rw_override/rtpng/png/pngpread.c
 psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtpng/png/pngrutil.c
 psp/rw_override/rtpng/png/pngwrite           1.9.2           psp/rw_override/rtpng/png/pngwrite.c
+game/strfile                                 1.9.2           game/strfile.c
+game/rwgfxtask                               1.9.2           game/rwgfxtask.c
 game/pspsemaphore                            1.9.2           game/pspsemaphore.c
 psp/rw_override/rtpng/png/pngmem             1.9.2           psp/rw_override/rtpng/png/pngmem.c
 psp/rw_override/rtpng/zlib/inffast           1.9.2           psp/rw_override/rtpng/zlib/inffast.c
 psp/rw_override/rtpng/png/pngvcrd            1.9.2           psp/rw_override/rtpng/png/pngvcrd.c
 psp/rw_override/rtpng/png/pngread            1.9.2           psp/rw_override/rtpng/png/pngread.c
+game/pspeventflag                            1.9.2           game/pspeventflag.c
 psp/rw_override/rtpng/png/pngset             1.9.2           psp/rw_override/rtpng/png/pngset.c
 psp/rw_override/rtpng/zlib/trees             1.9.2           psp/rw_override/rtpng/zlib/trees.c
 Objects/abstract                             1.9.2           Objects/abstract.c

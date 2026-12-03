@@ -264,13 +264,17 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x6309C -
 0x68024 psp/rw_override/rtpng/png/pngvcrd        1.9.2 psp/rw_override/rtpng/png/pngvcrd.c
 0x680E0 psp/rw_override/rtpng/png/pngread        1.9.2 psp/rw_override/rtpng/png/pngread.c
-0x6A14C -
+0x6A14C game/pspeventflag 1.9.2 game/pspeventflag.c
 0x6A92C psp/rw_override/rtpng/png/pngset         1.9.2 psp/rw_override/rtpng/png/pngset.c
 0x6C4F4 psp/rw_override/rtpng/zlib/trees         1.9.2 psp/rw_override/rtpng/zlib/trees.c
 0x6E6F0 -
 # cognac::Particles (python bound particle system)
 0x1CFF60 game/particles 1.9.2 game/particles.c
 0x1D5654 -
+# strFile (pspvideo file layer) and the RenderWare PSP gfx task manager
+0x5C7B0 game/strfile 1.9.2 game/strfile.c
+0x5CF64 game/rwgfxtask 1.9.2 game/rwgfxtask.c
+0x5D51C -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
