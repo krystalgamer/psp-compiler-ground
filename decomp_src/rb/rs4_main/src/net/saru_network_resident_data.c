@@ -1,6 +1,5 @@
 /* lang: c++ */
 /* cflags: -Os -fno-strength-reduce -fno-merge-constants -fno-exceptions */
-#pragma interface "rodata"
 #include "common.h"
 
 extern "C" void *memset(void *, int, unsigned int);
@@ -44,10 +43,16 @@ public:
 	signed char is_server;
 	char _f;
 	WaiWaiData waiwai;
+	GayaData gaya;
 	static ResidentData _instance;
 	static ResidentData *Get_Instance_p();
 	void Reset();
 };
+
+ResidentData ResidentData::_instance;
+/* STAND-IN: the module's .ctors table stays asm (data/ctors.rodata.s) and names this TU's local
+   static-ctor symbol; .globl only exports it (no byte change) */
+__asm__(".globl _GLOBAL__I__ZN7SaruNet12ResidentData9_instanceE");
 
 void WaiWaiData::Reset()
 {
@@ -86,8 +91,3 @@ extern "C" int SaruNet_ResidentData_WaiWai__Is_ErrorPetitGame(void)
 	return SaruNet::ResidentData::Get_Instance_p()->waiwai.error_petit_game;
 }
 
-extern "C" {
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_resident_data", _Z41__static_initialization_and_destruction_0ii_54B18);
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_resident_data", _GLOBAL__I__ZN7SaruNet12ResidentData9_instanceE);
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_resident_data", _ZN7SaruNet12ResidentDataC1Ev);
-}

@@ -811,6 +811,8 @@ segments:
     subsegments:
       - [0x110FC0, data, data]
       - { start: 0x116618, type: bss, vram: 0x116580, name: bss_116580 }
+      - { start: 0x116618, type: .bss, vram: 0x11B758, name: src/net/saru_network_resident_data }
+      - { start: 0x116618, type: bss, vram: 0x11BA7C, name: bss_11BA7C }
       - { start: 0x116618, type: .bss, vram: 0x139E50, name: gcc-3.3.6/gcc/unwind-dw2 }
       - { start: 0x116618, type: .bss, vram: 0x139F28, name: gcc-3.3.6/gcc/unwind-dw2-fde }
       - { start: 0x116618, type: bss, vram: 0x139F38, name: bss_139F38 }
