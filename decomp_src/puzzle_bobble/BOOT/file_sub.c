@@ -283,6 +283,7 @@ int MsSave2(void)
 }
 
 #ifdef NON_MATCHING
+/* Near-miss (tmp/pb8): the compare trees now match: the original lists the SDK error codes that fall into the default (0x303 here; 0x385 here, any one of 303-305 / 385-38A reproduces the tree shape).  Left: one saved register fewer in the original (type stays in v1, s0 reused for a copy of the MsAccessFlag %hi). */
 /* Two instructions short: logic and case layout complete (case order 2, 0, 1, 3, 4 and
  * type order 2, 0, 1 reproduce the original block order); the status dispatch and the
  * type register (v1 in the original, s1 here) differ. */
@@ -356,6 +357,7 @@ int utility_update_savedata(void)
 				printf("STAGE = %d\n", D_0101C3B8);
 				MsAccessFlag = 0;
 				break;
+			case 0x80110305:
 			case 0x8011030B:
 			default:
 				set_ms_dialog(0x8F);
@@ -396,6 +398,7 @@ int utility_update_savedata(void)
 			case 0:
 				MsAccessFlag = 0;
 				break;
+			case 0x80110385:
 			case 0x8011038B:
 			default:
 				if (OldError == savedata_param.base.result)
