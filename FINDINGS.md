@@ -1337,14 +1337,15 @@ the exact matches and lists the module code that nothing covers
     newer 0x700000A1 relocation format and no sections.  They were not
     analysed.
 
-- **Open (1.9.2, rs4_main game code): CSE folding of pointer offsets.**
-  Where `p == base + c`, our cse rewrites `p + c2` as `base + (c + c2)`;
-  in `i3dReleaseImg`, `partCusConvExt` and `i3dAsmImg` the original keeps
-  `p + c2`.  Hiding the base from cse reproduces it (a dead reassignment of
-  the base, or an empty `asm("" : "+r"(p))` STAND-IN), but no natural form
-  has been found.  Could be a source shape (the pointer from a call or a
-  different expression) or a cse difference.  Confidence it is the
-  compiler: low.
+- **rs4_main game code: CSE folding of pointer offsets is source shape.**
+  cse rewrites `p + c2` as `base + (c1 + c2)` only while it keeps a valid
+  equivalence `p == base + c1`.  When the pointer is advanced in place
+  (`x += c`) and `x` is the longest-lived holder of the value, no such
+  record survives and the offset stays relative to `p`.  So
+  `b = ALIGN(...); b += 16; p = (char *)b;` (`i3dReleaseImg`) and
+  `p = q; p += 0x50;` (`partCusConvExt`) match naturally.  `i3dAsmImg`
+  gets the right instructions this way but swaps two registers (live
+  lengths differ by one), so its empty-asm STAND-IN stays.
 
 ## Upstream base: 1.8.x is gcc 3.3.3, 1.9.2/1.11.0 are 3.3.6
 
