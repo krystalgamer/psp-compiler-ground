@@ -55,20 +55,48 @@ extern "C" char *image_setPosition_kwlist[] __asm__("_ZZ17image_setPositionPN6co
 struct RwImage;
 struct RwTexture;
 namespace cognac {
+struct RwRGBA {
+    unsigned char r, g, b, a;
+};
+struct ColorObj {
+    _object o;
+    RwRGBA c;
+};
+struct RwV2d {
+    float x, y;
+};
 struct Image {
     _object o;
-    char pad08[0x14];
+    char pad08[8];
+    void *brush;
+    char pad14[8];
     const char *url;
     float w20, w24, w28, w2c;
     char pad30[4];
     int isVisible;
     float x, y, z, angle, scaleX, scaleY;
-    unsigned char r, g, b, a;
-    char pad54[2];
+    RwRGBA color;
+    unsigned char flag54, flag55;
     unsigned char flipX, flipY;
-    char pad58[0x79 - 0x58];
+    char pad58[8];
+    void *brush2;
+    char pad64[0x70 - 0x64];
+    void *brush3;
+    char pad74[0x79 - 0x74];
     unsigned char dirty;
 };
+}
+using cognac::RwV2d;
+extern "C" {
+void Rt2dBrushSetUV(void *, const RwV2d *, const RwV2d *, const RwV2d *, const RwV2d *);
+void Rt2dBrushSetRGBA(void *, const void *, const void *, const void *, const void *);
+_object *Py_BuildValue(const char *, ...);
+extern const char D_0030A0D8[], D_0030A390[];
+extern const float D_0030A458;
+extern const RwV2d uv_notFlipped[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE14g_uvNotFlipped");
+extern const RwV2d uv_flippedXY[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE13g_uvFlippedXY");
+extern const RwV2d uv_flippedX[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE12g_uvFlippedX");
+extern const RwV2d uv_flippedY[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE12g_uvFlippedY");
 }
 using namespace cognac;
 void refreshBrushUV(Image *);
@@ -107,7 +135,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z11image_scalePN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z17image_setPositionPN6cognac5ImageEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_getColorPN6cognac5ImageEP7_object);
+_object *image_getColor(Image *im, _object *)
+{
+    return Py_BuildValue(D_0030A0D8, im->color.r, im->color.g, im->color.b, im->color.a);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z12image_renderPN6cognac5ImageE);
 
@@ -310,7 +341,18 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac21image
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z13recomputePathPN6cognac5ImageE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14refreshBrushUVPN6cognac5ImageE);
+void refreshBrushUV(Image *im)
+{
+    const RwV2d *uv = uv_notFlipped;
+    if (im->flipX) {
+        if (im->flipY)
+            uv = uv_flippedXY;
+        else
+            uv = uv_flippedX;
+    } else if (im->flipY)
+        uv = uv_flippedY;
+    Rt2dBrushSetUV(im->brush, &uv[0], &uv[1], &uv[2], &uv[3]);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _GLOBAL__I__ZN6cognac19imageInstancesCountE);
 
