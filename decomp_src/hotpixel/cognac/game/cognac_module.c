@@ -5,6 +5,7 @@
 #include "common.h"
 
 struct _object;
+struct RwV3d;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
@@ -48,7 +49,7 @@ void PyExt_PrintArenaStats();
 }
 void printCognacHelp();
 namespace cognac {
-struct Renderware { int w00, w04, w08, w0c; static Renderware *getInstance(); void init(); void shutdown(); };
+struct Renderware { int w00, w04, w08, w0c; static Renderware *getInstance(); void init(); void shutdown(); RwV3d *getCameraPos(); RwV3d *getCameraDefaultPos(); void setCameraPos(const RwV3d *); };
 float cognac_getSoundMasterCoef_impl();
 float frame_getFakeFrameDuration();
 float frame_getFrameMultiplier();
@@ -121,6 +122,8 @@ public:
     bool isMemoryStickInserted();
     bool isMemoryStickNew();
     void setMemoryStickNew(bool);
+    int createDir(char *);
+    int erase(char *);
     int pad[2];
 };
 class SaveDataManager : public zs::util::Singleton<SaveDataManager> {
@@ -128,6 +131,11 @@ public:
     SaveDataManager();
     virtual ~SaveDataManager();
     int update();
+    bool hasReturnedError();
+    bool hasReturnedValue();
+    void deleteLoadBuffer();
+    int getErrorCode();
+    void getLoadBuffer(char **, int &, int &, int &);
     char pad[0x56E0 - 4];
 };
 class MessageDialogManager : public zs::util::Singleton<MessageDialogManager> {
@@ -248,6 +256,20 @@ void getMusicVolume(float &, float &);
 void stopMusic();
 void playVideo(const char *, bool);
 }
+struct RwV3dX { float x, y, z; };
+extern "C" {
+extern const char D_0030D360[], D_0030D368[], D_0030D39C[], D_0030D3D4[], D_0030D3F0[], D_0030DAFC[], D_0030DB2C[], D_0030DBBC[], D_0030DBC0[];
+extern char *kw_debugPrint[] __asm__("_ZZ17cognac_debugPrintP7_objectS0_S0_E6kwlist");
+extern char *kw_endLeakLoggerSection[] __asm__("_ZZ27cognac_endLeakLoggerSectionP7_objectS0_S0_E6kwlist");
+extern const char func_debugPrintInstances[] __asm__("_ZZ26cognac_debugPrintInstancesP7_objectS0_E8__func__");
+int PyRun_SimpleString(const char *);
+void PyExt_DisableLeakLoggerAndPrint();
+}
+extern bool g_bHandleFocus;
+namespace cognac {
+extern int imageInstancesCount, particlesInstancesCount, labelInstancesCount;
+void debugPrintf(const char *, ...);
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -319,7 +341,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac11cognac_flipEP7_objectS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z29cognac_screenWidthHeightDepthP7_objectS0_);
+_object *cognac_screenWidthHeightDepth(_object *, _object *)
+{
+    Renderware *rw = Renderware::getInstance();
+    return Py_BuildValue(D_0030D360, rw->w04, rw->w08, rw->w0c);
+}
 
 _object *cognac_screenWidth(_object* p0, _object* p1)
 {
@@ -434,20 +460,60 @@ _object *cognac_sleep(_object *, _object *v)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_setIsSavingSequenceP7_objectS0_);
+_object *cognac_setIsSavingSequence(_object *, _object *v)
+{
+    if (_PyExt_GetObjType(v) != &PyInt_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyInt_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D368);
+        return 0;
+    }
+    isSavingSequence = PyInt_AsLong(v);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_enableFocusHandlingP7_objectS0_);
+_object *cognac_enableFocusHandling(_object *, _object *v)
+{
+    if (_PyExt_GetObjType(v) != &PyInt_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyInt_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D39C);
+        return 0;
+    }
+    g_bHandleFocus = PyInt_AsLong(v) > 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_getIsSavingSequence(_object* p0, _object* p1)
 {
     return PyInt_FromLong(isSavingSequence);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_getCameraPosP7_objectS0_);
+_object *cognac_getCameraPos(_object *, _object *)
+{
+    RwV3dX *p = (RwV3dX *)Renderware::getInstance()->getCameraPos();
+    if (p)
+        return Py_BuildValue(D_0030D3F0, p->x, p->y, p->z);
+    PyErr_SetString(PyExc_TypeError, D_0030D3D4);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_getCameraDefaultPosP7_objectS0_);
+_object *cognac_getCameraDefaultPos(_object *, _object *)
+{
+    RwV3dX *p = (RwV3dX *)Renderware::getInstance()->getCameraDefaultPos();
+    if (p)
+        return Py_BuildValue(D_0030D3F0, p->x, p->y, p->z);
+    PyErr_SetString(PyExc_TypeError, D_0030D3D4);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_setCameraPosP7_objectS0_);
+_object *cognac_setCameraPos(_object *, _object *args)
+{
+    RwV3dX v;
+    if (!PyArg_ParseTuple(args, D_0030D3F0, &v.x, &v.y, &v.z))
+        return 0;
+    Renderware::getInstance()->setCameraPos((const RwV3d *)&v);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_dispatchMessages(_object *, _object *)
 {
@@ -834,9 +900,22 @@ _object *cognac_dumpLibcMemoryLeaks(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_debugPrintInstancesP7_objectS0_);
+_object *cognac_debugPrintInstances(_object *, _object *)
+{
+    zs::PspZslideLog::getInstance()->log(D_0030DAFC, zs::PspZslideLog::LOG_OUT_1, (zs::LogLevel)1, D_0030D228, 0x78C, func_debugPrintInstances, D_0030D0B0, imageInstancesCount, particlesInstancesCount, labelInstancesCount);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_debugPrintP7_objectS0_S0_);
+_object *cognac_debugPrint(_object *, _object *a, _object *k)
+{
+    char *msg;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D3F8, kw_debugPrint, &msg))
+        return 0;
+    debugPrintf(D_0030DB2C, msg);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_debugSetSoundLogLevel(_object *p0, _object *p1, _object *p2)
 {
@@ -942,7 +1021,18 @@ _object *cognac_beginLeakLoggerSection(_object *p0)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_endLeakLoggerSectionP7_objectS0_S0_);
+_object *cognac_endLeakLoggerSection(_object *, _object *a, _object *k)
+{
+    int x = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030DBBC, kw_endLeakLoggerSection, &x))
+        return 0;
+    PyRun_SimpleString(D_0030DBC0);
+    LeakLogger::enable(false);
+    PyExt_DisableLeakLoggerAndPrint();
+    PyExt_PrintArenaStats();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_printPythonArenaStats(_object* p0)
 {
