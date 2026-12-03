@@ -273,17 +273,106 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD750);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", i3dTask_View);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD7E0);
+typedef struct { void *buf; int width; int fmt; void *zbuf; int zbw; } AiDrawBuf;
+typedef struct { int cur; AiDrawBuf b[2]; } AiDrawEnv;
+typedef struct { float x, y, z, w; } AiV4;
+typedef struct { AiV4 a, b; } AiRect;
+AiDrawEnv *drawGetEnv(void);
+char *sceGeEdramGetAddr(void);
+void *i3dGetStage(void);
+void *I3dRenderStage__OpenPacket(void *s, float z);
+void I3dRenderStage__ClosePacket(void *s, void *p);
+int gameGetEntry(void);
+void *I3dPk2dPrim_DrawSpriteFTU(void *, AiV4 *, AiV4 *, AiV4 *, AiV4 *, AiV4 *);
+#define cassertA(e, l, s) if (!(e)) consPrintf(&D_000FD5C4, &D_000FD5E0, l, "i3dTask_AiAi", s)
+void *i3dTask_AiAi(void *Tp, unsigned int msg, void *Vp, int prio)
+{
+	switch (msg) {
+	case 0:
+		cassertA(Tp, 0x2CA, &D_000FD608);
+		*(int *)((char *)Tp + 0x28) = -1;
+		*((char *)Tp + 0x24) = prio;
+		*(int *)((char *)Tp + 0x2C) = 0;
+		return Tp;
+	case 4:
+		return Tp;
+	case 3: {
+		void *stage;
+		unsigned int *pk;
+		AiDrawBuf *b;
+		unsigned int tex;
+		AiDrawEnv *env;
+		AiRect r0, r1;
+		AiV4 col;
+		static const AiRect s_uv = { { 0.0f, 0.0f, 0.0f, 0.0f }, { 272.0f, 153.0f, 0.0f, 0.0f } };
+		static const AiV4 s_col = { 1.0f, 1.0f, 1.0f, 1.0f };
+		static const AiRect s_pos = { { 327.0f, 272.0f, 0.0f, 0.0f }, { 480.0f, 0.0f, 0.0f, 0.0f } };
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD800);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD810);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", i3dTask_AiAi);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD840);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD848);
+		i3dMakeStage(3, 0, 0.0f);
+		stage = i3dGetStage();
+		pk = I3dRenderStage__OpenPacket(stage, 0.0f);
+		env = drawGetEnv();
+		b = &env->b[env->cur];
+		tex = (unsigned int)(sceGeEdramGetAddr() + 0xCC000);
+		*pk++ = 0xCB000000;
+		*pk++ = 0xCC000000;
+		*pk++ = (tex & 0xFFFFFF) | 0xA0000000;
+		*pk++ = ((tex >> 24) << 16) | b->width | 0xA8000000;
+		*pk++ = 0xB8000809;
+		*pk++ = 0xC2000000;
+		*pk++ = 0xC3000001;
+		*pk++ = 0xC6000000;
+		*pk++ = 0xC7000101;
+		*pk++ = 0xC9000100;
+		*pk++ = 0xC8000000;
+		*pk++ = 0xCA000000;
+		*pk++ = 0xD0000000;
+		*pk++ = 0x1E000001;
+		*pk++ = 0xDB000001;
+		*pk++ = 0xDC000001;
+		*pk++ = 0xDE000001;
+		*pk++ = 0xD8000001;
+		*pk++ = 0xDF0000AA;
+		*pk++ = 0xE0FFFFFF;
+		*pk++ = 0xE1000000;
+		*pk++ = ((unsigned int)b->buf & 0xFFFFFF) | 0x9C000000;
+		*pk++ = (((unsigned int)b->buf >> 24) << 16) | b->width | 0x9D000000;
+		*pk++ = b->fmt | 0xD2000000;
+		*pk++ = ((unsigned int)b->zbuf & 0xFFFFFF) | 0x9E000000;
+		*pk++ = (((unsigned int)b->zbuf >> 24) << 16) | b->zbw | 0x9F000000;
+		*pk++ = 0xD4000000;
+		*pk++ = 0xD5043DDF;
+		*pk++ = 0x15000000;
+		*pk++ = 0x16043DDF;
+		switch (gameGetEntry()) {
+		default:
+			cassertA(0, 0x315, "FALSE");
+			break;
+		case 0:
+			memset(&r0, 0, sizeof(r0));
+			r0.a.x = 153.0f;
+			r0.b.y = 272.0f;
+			r1 = s_uv;
+			col = s_col;
+			pk = I3dPk2dPrim_DrawSpriteFTU(pk, &r0.a, &r0.b, &r1.a, &r1.b, &col);
+			break;
+		case 1:
+			r1 = s_pos;
+			r0 = s_uv;
+			col = s_col;
+			pk = I3dPk2dPrim_DrawSpriteFTU(pk, &r1.a, &r1.b, &r0.a, &r0.b, &col);
+			break;
+		}
+		I3dRenderStage__ClosePacket(stage, pk);
+		return 0;
+	}
+	case 1:
+	case 2:
+		return 0;
+	default:
+		return (void *)taskDefaultMsg((int)Tp, msg, (int)Vp, prio);
+	}
+}
 
 void *_memAllocZero(int, const void *, int);
 void copRotVec(void *, void *, void *);
@@ -549,7 +638,7 @@ int i3dCameraTerm(void) {
     return 1;
 }
 
-extern unsigned char D_000FD840;
+
 extern char *pCameraNodeTbl[];
 int I3rRoot__GetNodeIndexByName(void *, char *);
 void copSubVec(void *, void *, void *);
@@ -578,7 +667,7 @@ int i3dCameraProc(char *Tp, CamArg *Ap)
 		n = Ap->node + idx * 64;
 		switch (i) {
 		default:
-			consPrintf(&D_000FD5C4, &D_000FD5E0, 0x497, "i3dCameraProc", &D_000FD840);
+			consPrintf(&D_000FD5C4, &D_000FD5E0, 0x497, "i3dCameraProc", "FALSE");
 			break;
 		case 0:
 			copLetMat(n, mat);
@@ -806,7 +895,7 @@ int i3dLightProc(char *Tp, char *Lp)
 		n = *(char **)(Lp + 4) + idx * 64;
 		switch ((int)i) {
 		default:
-			consPrintf(&D_000FD5C4, &D_000FD5E0, 0x5C9, "i3dLightProc", &D_000FD840);
+			consPrintf(&D_000FD5C4, &D_000FD5E0, 0x5C9, "i3dLightProc", "FALSE");
 			break;
 		case 0:
 			col[0] = *(float *)(n + 0x30);
