@@ -80,11 +80,14 @@ struct ColorObj {
 struct RwV2d {
     float x, y;
 };
+extern int imageInstancesCount;
 struct Image {
     _object o;
-    char pad08[8];
+    void *tex08;
+    int w0c;
     void *brush;
-    char pad14[8];
+    void *shape14;
+    int w18;
     const char *url;
     float w20, w24, w28, w2c;
     char pad30[4];
@@ -93,16 +96,23 @@ struct Image {
     RwRGBA color;
     unsigned char flag54, flag55;
     unsigned char flipX, flipY;
-    char pad58[8];
+    void *tex58;
+    int w5c;
     void *brush2;
-    char pad64[0x70 - 0x64];
+    void *shape64;
+    void *tex68;
+    int w6c;
     void *brush3;
-    char pad74[0x79 - 0x74];
+    void *shape74;
+    char pad78;
     unsigned char dirty;
 };
 }
 using cognac::RwV2d;
 extern "C" {
+void RwTextureDestroy(void *);
+void Rt2dShapeDestroy(void *);
+void Rt2dBrushDestroy(void *);
 void Rt2dBrushSetUV(void *, const RwV2d *, const RwV2d *, const RwV2d *, const RwV2d *);
 void Rt2dBrushSetRGBA(void *, const void *, const void *, const void *, const void *);
 _object *Py_BuildValue(const char *, ...);
@@ -143,7 +153,32 @@ _object *loadRwTexture(const char *path)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z13image_deallocPN6cognac5ImageE);
+void image_dealloc(Image *im)
+{
+    if (im->tex08)
+        RwTextureDestroy(im->tex08);
+    if (im->brush)
+        Rt2dBrushDestroy(im->brush);
+    if (im->shape14)
+        Rt2dShapeDestroy(im->shape14);
+    if (im->flag55) {
+        if (im->tex58)
+            RwTextureDestroy(im->tex58);
+        if (im->tex68)
+            RwTextureDestroy(im->tex68);
+        if (im->brush3)
+            Rt2dBrushDestroy(im->brush3);
+        if (im->brush2)
+            Rt2dBrushDestroy(im->brush2);
+        if (im->shape74)
+            Rt2dShapeDestroy(im->shape74);
+        if (im->shape64)
+            Rt2dShapeDestroy(im->shape64);
+    }
+    delete[] im->url;
+    im->o.ob_type->tp_free(im);
+    imageInstancesCount--;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z9image_newP11_typeobjectP7_objectS2_);
 
