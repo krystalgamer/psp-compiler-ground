@@ -875,7 +875,33 @@ void ResTuningOpen(char *r)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxres", ResTuningClose);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxres", ResFindTuningData);
+typedef struct { char *str; int def; int n; int *ofs; unsigned char *data; } TuneTblT;
+int strcmp(const char *, const char *);
+unsigned char *ResFindTuningData(void *tp, const char *name, int *ofs, int *def)
+{
+	TuneTblT *t = tp;
+	char *str = t->str;
+	int lo, hi, mid, r, o;
+	const char *nul;
+	if (str == NULL) return NULL;
+	lo = 0;
+	hi = t->n - 1;
+	while (lo <= hi) {
+		mid = lo + ((hi - lo) >> 1);
+		o = t->ofs[mid];
+		nul = D_0010A21C;
+		r = strcmp(o ? str + o : nul, name);
+		if (r > 0) hi = mid - 1;
+		else if (r < 0) lo = mid + 1;
+		else {
+			*ofs = mid;
+			return t->data;
+		}
+	}
+	if (t->def < 0) return NULL;
+	if (*def < 0) *def = t->def;
+	return NULL;
+}
 
 unsigned char *ResFindTuningData(void *, const char *, int *, int *);
 int sgxResGetTuningVolume(int id, const char *name)
