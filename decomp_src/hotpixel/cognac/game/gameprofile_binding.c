@@ -1,0 +1,137 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _Z41__static_initialization_and_destruction_0ii_1C080C);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac16gameProfile_initEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac19gameProfile_deallocEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_musicMasterVolumeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_musicMasterVolumeEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_soundMasterVolumeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_soundMasterVolumeEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_get_dollarsEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_set_dollarsEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_get_dollarsPCEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_set_dollarsPCEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac40gameprofile_get_hasBeenConnectedToPCToolEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac40gameprofile_set_hasBeenConnectedToPCToolEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_get_minCountPlayedEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_set_minCountPlayedEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_get_maxCountPlayedEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac30gameprofile_set_maxCountPlayedEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_autoSaveEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_autoSaveEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_saveSlotEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_saveSlotEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_languageEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_languageEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_get_totalPlayedTimeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_set_totalPlayedTimeEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_totalPlayedTimePCEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_totalPlayedTimePCEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_get_totalGamePlayedEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_set_totalGamePlayedEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_totalGamePlayedPCEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_totalGamePlayedPCEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_get_silverStarCountEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac31gameprofile_set_silverStarCountEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_get_goldStarCountEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_set_goldStarCountEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac35gameprofile_get_silverStarCountOnMSEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac35gameprofile_set_silverStarCountOnMSEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_get_goldStarCountOnMSEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac33gameprofile_set_goldStarCountOnMSEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_creationDateEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_set_creationDateEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_get_ChapterEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_set_ChapterEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_keys_ChapterEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_Chapter_sizeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_get_UnlockedItemsEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_set_UnlockedItemsEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac34gameprofile_get_keys_UnlockedItemsEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac34gameprofile_get_UnlockedItems_sizeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac20gameprofile_get_GameEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac20gameprofile_set_GameEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_get_keys_GameEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac25gameprofile_get_Game_sizeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_UnlockedChaptersEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_UnlockedChaptersEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_keys_UnlockedChaptersEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_UnlockedChapters_sizeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_CognitiveProfileEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_CognitiveProfileEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_CognitiveProfile_sizeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_CognitiveHistoryEPNS_18GameProfileBindingEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_CognitiveHistoryEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_CognitiveHistory_sizeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_unserializeEPNS_18GameProfileBindingEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac21gameprofile_serializeEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac18addGameProfileTypeEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _GLOBAL__I__ZN6cognac16gameProfile_initEPNS_18GameProfileBindingE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _GLOBAL__D__ZN6cognac16gameProfile_initEPNS_18GameProfileBindingE);

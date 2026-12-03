@@ -142,8 +142,10 @@ Objects/enumobject                           1.9.2           Objects/enumobject.
 Objects/rangeobject                          1.9.2           Objects/rangeobject.c
 Objects/setobject                            1.9.2           Objects/setobject.c
 Python/getcompiler                           1.9.2           Python/getcompiler.c
+game/image                                   1.9.2           game/image.c
 game/particles_strategy_sprite_revert_type   1.9.2           game/particles_strategy_sprite_revert_type.c
 game/camera_type                             1.9.2           game/camera_type.c
+game/label                                   1.9.2           game/label.c
 game/particles_strategy_random_type          1.9.2           game/particles_strategy_random_type.c
 game/point_type                              1.9.2           game/point_type.c
 game/particles_strategy_central_force_type   1.9.2           game/particles_strategy_central_force_type.c
@@ -155,6 +157,7 @@ game/svgcurve_type                           1.9.2           game/svgcurve_type.
 game/vector3d_type                           1.9.2           game/vector3d_type.c
 game/color_type                              1.9.2           game/color_type.c
 game/particles_strategy_friction_type        1.9.2           game/particles_strategy_friction_type.c
+game/gameprofile_binding                     1.9.2           game/gameprofile_binding.c
 game/particles_strategy_simple_scroll_type   1.9.2           game/particles_strategy_simple_scroll_type.c
 game/particles_strategy_central_gravity_type 1.9.2           game/particles_strategy_central_gravity_type.c
 game/particles_strategy_emitter_type         1.9.2           game/particles_strategy_emitter_type.c

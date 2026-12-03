@@ -275,12 +275,16 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x5C7B0 game/strfile 1.9.2 game/strfile.c
 0x5CF64 game/rwgfxtask 1.9.2 game/rwgfxtask.c
 0x5D51C -
+# python bindings of Image
+0x1A40D0 game/image 1.9.2 game/image.c
+0x1A5CB4 -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
 0x1B7128 game/particles_strategy_sprite_revert_type 1.9.2 game/particles_strategy_sprite_revert_type.c
 0x1B757C game/camera_type 1.9.2 game/camera_type.c
-0x1B7C84 -
+0x1B7C84 game/label 1.9.2 game/label.c
+0x1B92C4 -
 0x1B9D70 game/particles_strategy_random_type 1.9.2 game/particles_strategy_random_type.c
 0x1BA074 game/point_type 1.9.2 game/point_type.c
 0x1BA264 game/particles_strategy_central_force_type 1.9.2 game/particles_strategy_central_force_type.c
@@ -295,7 +299,8 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x1BF368 game/vector3d_type 1.9.2 game/vector3d_type.c
 0x1C01E4 game/color_type 1.9.2 game/color_type.c
 0x1C052C game/particles_strategy_friction_type 1.9.2 game/particles_strategy_friction_type.c
-0x1C080C -
+0x1C080C game/gameprofile_binding 1.9.2 game/gameprofile_binding.c
+0x1C5A84 -
 0x1C8D1C game/particles_strategy_simple_scroll_type 1.9.2 game/particles_strategy_simple_scroll_type.c
 0x1C9198 game/particles_strategy_central_gravity_type 1.9.2 game/particles_strategy_central_gravity_type.c
 0x1C92D0 game/particles_strategy_emitter_type 1.9.2 game/particles_strategy_emitter_type.c
