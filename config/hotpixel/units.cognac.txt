@@ -29,6 +29,7 @@ psp/rw_override/rtpng/png/pngtrans           1.9.2           psp/rw_override/rtp
 psp/rw_override/rtpng/png/pngpread           1.9.2           psp/rw_override/rtpng/png/pngpread.c
 psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtpng/png/pngrutil.c
 psp/rw_override/rtpng/png/pngwrite           1.9.2           psp/rw_override/rtpng/png/pngwrite.c
+game/pspsemaphore                            1.9.2           game/pspsemaphore.c
 psp/rw_override/rtpng/png/pngmem             1.9.2           psp/rw_override/rtpng/png/pngmem.c
 psp/rw_override/rtpng/zlib/inffast           1.9.2           psp/rw_override/rtpng/zlib/inffast.c
 psp/rw_override/rtpng/png/pngvcrd            1.9.2           psp/rw_override/rtpng/png/pngvcrd.c

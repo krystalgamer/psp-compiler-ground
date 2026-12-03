@@ -101,6 +101,7 @@ segments:
       - [0x49A94, asm, asm/text_49994]
       - [0x592E0, c, psp/rw_override/rtpng/png/pngwrite]
       - [0x5B268, asm, asm/text_5B168]
+      - [0x5F098, c, game/pspsemaphore]
       - [0x5F8D8, c, psp/rw_override/rtpng/png/pngmem]
       - [0x5FC68, asm, asm/text_5FB68]
       - [0x62C98, c, psp/rw_override/rtpng/zlib/inffast]

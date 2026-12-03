@@ -271,6 +271,8 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 # cognac::Particles (python bound particle system)
 0x1CFF60 game/particles 1.9.2 game/particles.c
 0x1D5654 -
+# cognac::PspSemaphore (sceKernel semaphore wrapper)
+0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
 0x1B7128 game/particles_strategy_sprite_revert_type 1.9.2 game/particles_strategy_sprite_revert_type.c
 0x1B757C game/camera_type 1.9.2 game/camera_type.c
