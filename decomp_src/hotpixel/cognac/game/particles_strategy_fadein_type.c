@@ -25,17 +25,30 @@ struct Particles;
 extern "C" {
 extern _object *D_003FCAC0;
 extern const char D_00315164[], D_0031516C[];
+extern const float D_00315178, D_0031517C;
 }
 namespace cognac {
 struct Particles { char pad[0x34]; float size; };
-struct ParticlesStrategyFadeIn { _object o; float f08, f0c, f10; };
+struct ParticlesStrategyFadeIn { _object o; float f08, f0c, f10; unsigned char b14; };
 }
 extern "C" char *kwlist_particles_strategy_fadein_type [] __asm__("_ZZN6cognac30particles_strategy_fadein_initEPNS_23ParticlesStrategyFadeInEP7_objectS3_E6kwlist");
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _Z41__static_initialization_and_destruction_0ii_1E082C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _ZN6cognac30particles_strategy_fadein_initEPNS_23ParticlesStrategyFadeInEP7_objectS3_);
+namespace cognac {
+int particles_strategy_fadein_init(ParticlesStrategyFadeIn *s, _object *args, _object *kw)
+{
+    s->f08 = D_00315178;
+    s->f10 = D_0031517C;
+    s->f0c = 0;
+    if (PyArg_ParseTupleAndKeywords(args, kw, D_00315164, kwlist_particles_strategy_fadein_type, &s->f08, &s->f0c, &s->f10)) {
+        s->b14 = 1;
+        return 0;
+    }
+    return -1;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _ZN6cognac41particles_strategy_fadein_visit_particlesEPNS_23ParticlesStrategyFadeInEP7_object);
 
