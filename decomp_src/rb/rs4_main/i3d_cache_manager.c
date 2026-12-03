@@ -323,7 +323,48 @@ int I3dCacheManager__Begin(int arg0) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_cache_manager", I3dCacheManager__Request);
+typedef struct { int pad; int size; void *blk; unsigned int stamp; } ResTagR_;
+typedef struct { char pad[0x30]; unsigned int attr; } MBlkR_;
+typedef struct { int pad; unsigned int cap; unsigned int used; unsigned int stamp; char pad10[8]; char list[0x4C]; int x64; } CMR_;
+void *I3dCacheManager__AllocCacheMemBlock();
+int I3dCacheManager__Request(CMR_ *cm, ResTagR_ **tags, unsigned int n)
+{
+	unsigned int i, j, k;
+	unsigned int stamp = cm->stamp;
+	unsigned int need = cm->used;
+	cm->stamp = ++stamp;
+	for (i = 0; i < n; i++) {
+		ResTagR_ *t = tags[i];
+		MBlkR_ *b = t->blk;
+		if (b == NULL || !((b->attr >> 8) & 1)) {
+			if (t->stamp != stamp) {
+				t->stamp = stamp;
+				need += t->size;
+			}
+		}
+	}
+	if (cm->cap < need) return 0xF;
+	I3dCacheManager__ClearAllMarkAttr((char *)cm);
+	for (j = 0; j < n; j++) {
+		ResTagR_ *t = tags[j];
+		MBlkR_ *b = t->blk;
+		cm->x64 += t->size;
+		if (b != NULL && !((b->attr >> 8) & 1)) {
+			I3dCacheManager__KeepMemBlock(cm, b);
+			I3dMemBlock__MoveList((void *)b, 1, (void *)cm->list);
+		}
+	}
+	for (k = 0; k < n; k++) {
+		ResTagR_ *t = tags[k];
+		if (t->blk == NULL) {
+			MBlkR_ *b = I3dCacheManager__AllocCacheMemBlock(cm, t);
+			I3dResourceTag__SetMemBlock(t, (int)b);
+			I3dCacheManager__KeepMemBlock(cm, b);
+			I3dMemBlock__MoveList((void *)b, 1, (void *)cm->list);
+		}
+	}
+	return 0;
+}
 
 typedef struct MBLnkE { struct MBkE *next, *prev; } MBLnkE;
 typedef struct MBkE { MBLnkE l[6]; unsigned int attr; unsigned int addr; unsigned int size; unsigned int old; } MBkE;
