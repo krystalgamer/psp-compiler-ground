@@ -45,7 +45,17 @@ struct Particles;
 extern "C" {
 extern const char D_0030F058[], D_0030F060[], D_0030F07C[], D_0030F0B8[], D_0030F0D4[];
 }
-struct RwCamera;
+struct RwFrame;
+struct RwCamera { int pad; RwFrame *frame; };
+struct RwV3d { float x, y, z; };
+extern "C" {
+RwFrame *RwFrameRotate(RwFrame *, const RwV3d *, float, int);
+RwFrame *RwFrameTranslate(RwFrame *, const RwV3d *, int);
+void *_rwObjectHasFrameSetFrame(void *, RwFrame *);
+extern const RwV3d rotZ __asm__("_ZZN6cognac6Camera23reComputeCameraGeometryEvE9rotationZ");
+extern const RwV3d rotX __asm__("_ZZN6cognac6Camera23reComputeCameraGeometryEvE9rotationX");
+extern const RwV3d rotY __asm__("_ZZN6cognac6Camera23reComputeCameraGeometryEvE9rotationY");
+}
 namespace cognac {
 struct Camera {
     _object o;
@@ -57,6 +67,7 @@ struct Renderware {
     static Renderware *getInstance();
     void createCamera(RwCamera *&);
     void destroyCamera(RwCamera *);
+    void initDefaultCameraGeometry(RwCamera *);
 };
 }
 extern "C" char *kwlist_camera[] __asm__("_ZZN6cognac11camera_initEPNS_6CameraEP7_objectS3_E6kwlist");
@@ -231,7 +242,19 @@ int camera_set_translate_z(Camera *c, _object *v)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/camera_type", _ZN6cognac6Camera23reComputeCameraGeometryEv);
+namespace cognac {
+void Camera::reComputeCameraGeometry()
+{
+    Renderware::getInstance()->initDefaultCameraGeometry(rw);
+    RwFrame *frame = rw->frame;
+    RwFrameRotate(frame, &rotZ, rz, 1);
+    RwFrameRotate(frame, &rotX, rx, 1);
+    RwFrameRotate(frame, &rotY, ry, 1);
+    RwV3d t = {tx, ty, tz};
+    RwFrameTranslate(frame, &t, 2);
+    _rwObjectHasFrameSetFrame(rw, frame);
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
