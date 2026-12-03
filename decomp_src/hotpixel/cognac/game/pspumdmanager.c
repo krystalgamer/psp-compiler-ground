@@ -1,4 +1,24 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+namespace cognac {
+class PspUmdManager {
+public:
+    enum IoMode { IO_DEFAULT = 0 };
+    virtual ~PspUmdManager();
+    void setIoMode(IoMode);
+    int getDataSource() const;
+    bool isInitialized() const;
+private:
+    IoMode ioMode;
+    int dataSource;
+    bool initialized;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _Z41__static_initialization_and_destruction_0ii_5DF80);
 
@@ -12,7 +32,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZN6cognac13PspUmdManagerD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZN6cognac13PspUmdManager9setIoModeENS0_6IoModeE);
+namespace cognac {
+void PspUmdManager::setIoMode(IoMode m)
+{
+    ioMode = m;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _ZNK6cognac13PspUmdManager13getDataSourceEv);
 

@@ -1,4 +1,35 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+#include <string>
+#include <list>
+class Buffer { public: unsigned getSize() const; };
+namespace cognac {
+class CacheObject {
+public:
+    virtual ~CacheObject();
+    bool isLocked();
+    int getLockCount();
+    bool hasBeenLocked();
+    const std::string &getUrl();
+    int getSize(unsigned *);
+    bool isLoaded();
+    bool hasParent();
+    unsigned getSubObjectsCount();
+private:
+    bool loaded;
+    int lockCount;
+    bool everLocked;
+    Buffer *buffer;
+    std::string url;
+    CacheObject *parent;
+    std::list<CacheObject *> subObjects;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _Z41__static_initialization_and_destruction_0ii_1AB38C);
 
@@ -20,25 +51,69 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject6unlockEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject8isLockedEv);
+namespace cognac {
+bool CacheObject::isLocked()
+{
+    return lockCount > 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject12getLockCountEv);
+namespace cognac {
+int CacheObject::getLockCount()
+{
+    return lockCount;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject13hasBeenLockedEv);
+namespace cognac {
+bool CacheObject::hasBeenLocked()
+{
+    return everLocked;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject6getUrlEv);
+namespace cognac {
+const std::string &CacheObject::getUrl()
+{
+    return url;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject7getSizeEPj);
+namespace cognac {
+int CacheObject::getSize(unsigned *size)
+{
+    if (loaded) {
+        *size = buffer->getSize();
+        return 0;
+    }
+    return 0x12E;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject8isLoadedEv);
+namespace cognac {
+bool CacheObject::isLoaded()
+{
+    return loaded;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject11onSetBufferEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject9hasParentEv);
+namespace cognac {
+bool CacheObject::hasParent()
+{
+    return parent != 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject12addSubObjectEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject18getSubObjectsCountEv);
+namespace cognac {
+unsigned CacheObject::getSubObjectsCount()
+{
+    return subObjects.size();
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject3logEv);
 
