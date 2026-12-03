@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <list>
 #include <vector>
@@ -88,8 +89,6 @@ extern const char fn_allocAligned[] __asm__("_ZZN6cognac21PspVolatileMemManager1
 extern const char fn_release[] __asm__("_ZZN6cognac21PspVolatileMemManager7releaseEPvE8__func__");
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _Z41__static_initialization_and_destruction_0ii_25050);
 
 void lockPspVolatileMemory()
 {
@@ -319,6 +318,11 @@ void PspVolatileMemManager::onSuspend()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _GLOBAL__I__Z21lockPspVolatileMemoryv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _GLOBAL__D__Z21lockPspVolatileMemoryv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_25050\n_Z41__static_initialization_and_destruction_0ii_25050 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__Z21lockPspVolatileMemoryv\n"
+            ".globl _GLOBAL__D__Z21lockPspVolatileMemoryv\n");
+}

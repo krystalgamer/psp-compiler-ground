@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -47,8 +48,6 @@ extern const char D_00311F4C[];
 namespace cognac { struct ParticlesStrategyBlackHole { _object o; char pad[0x28]; _object *cb2; _object *cb; }; }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _Z41__static_initialization_and_destruction_0ii_1C9A6C);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3_);
 
 namespace cognac {
@@ -86,6 +85,11 @@ void finish_cognac_particles_strategy_black_hole_type()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1C9A6C\n_Z41__static_initialization_and_destruction_0ii_1C9A6C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE\n_GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE = _GLOBAL__I__ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3___asm\n"
+            ".globl _GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE\n_GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE = _GLOBAL__D__ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3___asm\n");
+}

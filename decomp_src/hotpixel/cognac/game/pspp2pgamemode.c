@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 
 struct _object;
@@ -66,8 +67,6 @@ private:
 }
 extern template class zs::util::Singleton<cognac::PspP2pGameMode>;
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _Z41__static_initialization_and_destruction_0ii_55384);
 
 namespace cognac {
 PspP2pGameMode::PspP2pGameMode()
@@ -149,6 +148,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cogn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode11sendMessageEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _GLOBAL__I__ZN6cognac14PspP2pGameModeC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _GLOBAL__D__ZN6cognac14PspP2pGameModeC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_55384\n_Z41__static_initialization_and_destruction_0ii_55384 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac14PspP2pGameModeC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac14PspP2pGameModeC2Ev\n");
+}

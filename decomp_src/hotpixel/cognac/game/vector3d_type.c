@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -52,8 +53,6 @@ extern PyTypeObject cognac_vector3d_type;
 struct Vector3d { _object o; RwV3d v; };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z41__static_initialization_and_destruction_0ii_1BF368);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z13vector3d_initPN6cognac8Vector3dEP7_objectS3_);
 
@@ -149,6 +148,11 @@ _object *vector3d_is_null(Vector3d *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_strPN6cognac8Vector3dE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _GLOBAL__I__ZN6cognac20cognac_vector3d_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _GLOBAL__D__ZN6cognac20cognac_vector3d_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1BF368\n_Z41__static_initialization_and_destruction_0ii_1BF368 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac20cognac_vector3d_typeE\n_GLOBAL__I__ZN6cognac20cognac_vector3d_typeE = _GLOBAL__I__Z13vector3d_initPN6cognac8Vector3dEP7_objectS3___asm\n"
+            ".globl _GLOBAL__D__ZN6cognac20cognac_vector3d_typeE\n_GLOBAL__D__ZN6cognac20cognac_vector3d_typeE = _GLOBAL__D__Z13vector3d_initPN6cognac8Vector3dEP7_objectS3___asm\n");
+}

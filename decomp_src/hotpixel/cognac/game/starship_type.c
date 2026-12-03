@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -66,8 +67,6 @@ using namespace cognac;
 template <class T> inline const T &mn(const T &a, const T &b) { if (b < a) return b; return a; }
 template <class T> inline const T &mx(const T &a, const T &b) { if (a < b) return b; return a; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/starship_type", _Z41__static_initialization_and_destruction_0ii_1BC2B0);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/starship_type", _Z13starship_initPN6cognac8StarShipEP7_objectS3_);
 
 _object *starship_move(StarShip *s)
@@ -118,6 +117,11 @@ _object *starship_boost(StarShip *s)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/starship_type", _GLOBAL__I__ZN6cognac20cognac_starship_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/starship_type", _GLOBAL__D__ZN6cognac20cognac_starship_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1BC2B0\n_Z41__static_initialization_and_destruction_0ii_1BC2B0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac20cognac_starship_typeE\n_GLOBAL__I__ZN6cognac20cognac_starship_typeE = _GLOBAL__I__Z13starship_initPN6cognac8StarShipEP7_objectS3___asm\n"
+            ".globl _GLOBAL__D__ZN6cognac20cognac_starship_typeE\n_GLOBAL__D__ZN6cognac20cognac_starship_typeE = _GLOBAL__D__Z13starship_initPN6cognac8StarShipEP7_objectS3___asm\n");
+}

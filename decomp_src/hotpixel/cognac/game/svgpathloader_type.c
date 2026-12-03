@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -43,8 +44,6 @@ struct Particles;
 namespace cognac { struct SVGPathLoader { _object o; }; }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _Z41__static_initialization_and_destruction_0ii_1E3280);
-
 void svgpathloader_dealloc(SVGPathLoader *s)
 {
     s->o.ob_type->tp_free(s);
@@ -59,6 +58,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _Z21
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _ZN6cognac23svgpathloader_loadCurveEP7_objectS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _GLOBAL__I__ZN6cognac25cognac_svgpathloader_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _GLOBAL__D__ZN6cognac25cognac_svgpathloader_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1E3280\n_Z41__static_initialization_and_destruction_0ii_1E3280 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac25cognac_svgpathloader_typeE\n_GLOBAL__I__ZN6cognac25cognac_svgpathloader_typeE = _GLOBAL__I__Z21svgpathloader_deallocPN6cognac13SVGPathLoaderE\n"
+            ".globl _GLOBAL__D__ZN6cognac25cognac_svgpathloader_typeE\n_GLOBAL__D__ZN6cognac25cognac_svgpathloader_typeE = _GLOBAL__D__Z21svgpathloader_deallocPN6cognac13SVGPathLoaderE\n");
+}

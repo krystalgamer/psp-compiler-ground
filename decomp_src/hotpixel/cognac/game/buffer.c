@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <stdlib.h>
 extern "C" {
@@ -39,8 +40,6 @@ private:
 };
 extern "C" const char buf_ctor_func[] __asm__("_ZZN6BufferC1EjiE8__func__");
 extern "C" const char buf_create_func[] __asm__("_ZZN6Buffer6createEjiE8__func__");
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _Z41__static_initialization_and_destruction_0ii_1A5CB4);
 
 Buffer::Buffer() : data(0), size(0), owned(false)
 {
@@ -107,6 +106,11 @@ unsigned Buffer::getSize() const
     return size;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _GLOBAL__I__ZN6BufferC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _GLOBAL__D__ZN6BufferC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A5CB4\n_Z41__static_initialization_and_destruction_0ii_1A5CB4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6BufferC2Ev\n"
+            ".globl _GLOBAL__D__ZN6BufferC2Ev\n");
+}

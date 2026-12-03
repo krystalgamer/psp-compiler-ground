@@ -3,6 +3,7 @@
 /* pspvideo display buffer ring (cognac src/psp) */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -53,8 +54,6 @@ int sceDisplaySetFrameBuf(void *, int, int, int);
 int sceDisplayWaitVblankStart();
 }
 using namespace pspvideo;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _Z41__static_initialization_and_destruction_0ii_2BF04);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii);
 
@@ -188,6 +187,11 @@ int dispbuf_display(void *arg)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _GLOBAL__I__ZN8pspvideo10frameCountE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _GLOBAL__D__ZN8pspvideo10frameCountE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_2BF04\n_Z41__static_initialization_and_destruction_0ii_2BF04 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN8pspvideo10frameCountE\n_GLOBAL__I__ZN8pspvideo10frameCountE = _GLOBAL__I__ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii__asm\n"
+            ".globl _GLOBAL__D__ZN8pspvideo10frameCountE\n_GLOBAL__D__ZN8pspvideo10frameCountE = _GLOBAL__D__ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii__asm\n");
+}

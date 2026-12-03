@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -46,8 +47,6 @@ extern const char D_003107F0[];
 namespace cognac { struct Color { _object o; unsigned char r, g, b, a; }; }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/color_type", _Z41__static_initialization_and_destruction_0ii_1C01E4);
-
 int color_init(Color *c, _object *args, _object *kw)
 {
     c->r = 255;
@@ -67,6 +66,11 @@ int color_compare(_object *a, _object *b)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/color_type", _Z17color_interpolatePN6cognac5ColorEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/color_type", _GLOBAL__I__ZN6cognac17cognac_color_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/color_type", _GLOBAL__D__ZN6cognac17cognac_color_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1C01E4\n_Z41__static_initialization_and_destruction_0ii_1C01E4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac17cognac_color_typeE\n_GLOBAL__I__ZN6cognac17cognac_color_typeE = _GLOBAL__I__Z10color_initPN6cognac5ColorEP7_objectS3_\n"
+            ".globl _GLOBAL__D__ZN6cognac17cognac_color_typeE\n_GLOBAL__D__ZN6cognac17cognac_color_typeE = _GLOBAL__D__Z10color_initPN6cognac5ColorEP7_objectS3_\n");
+}

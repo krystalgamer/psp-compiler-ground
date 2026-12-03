@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <string>
 extern "C" {
@@ -47,8 +48,6 @@ extern "C" const char ef_poll_func[] __asm__("_ZZN6cognac12PspEventFlag9pollEven
 extern "C" const char ef_clear_func[] __asm__("_ZZN6cognac12PspEventFlag10clearEventEiE8__func__");
 #define ZLOG(fmt, line, func, ...) zs::PspZslideLog::getInstance()->log(fmt, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EB5E0, line, func, D_002EB62C, __VA_ARGS__)
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _Z41__static_initialization_and_destruction_0ii_6A14C);
 
 namespace cognac {
 PspEventFlag::PspEventFlag(const std::string &n) : name(n), evid(-1)
@@ -114,6 +113,11 @@ void PspEventFlag::clearEvent(int bits)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _GLOBAL__I__ZN6cognac12PspEventFlagC2ERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _GLOBAL__D__ZN6cognac12PspEventFlagC2ERKSs);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_6A14C\n_Z41__static_initialization_and_destruction_0ii_6A14C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac12PspEventFlagC2ERKSs\n"
+            ".globl _GLOBAL__D__ZN6cognac12PspEventFlagC2ERKSs\n");
+}

@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <string>
 #include <list>
@@ -67,8 +68,6 @@ private:
 }
 ZS_SINGLETON_INSTANCE(cognac::Cache);
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _Z41__static_initialization_and_destruction_0ii_1AB38C);
 
 namespace cognac {
 CacheObject *CacheObject::create(const std::string &u)
@@ -213,6 +212,11 @@ unsigned CacheObject::getSubObjectsCount()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject3logEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _GLOBAL__I__ZN6cognac11CacheObject6createERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _GLOBAL__D__ZN6cognac11CacheObject6createERKSs);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AB38C\n_Z41__static_initialization_and_destruction_0ii_1AB38C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac11CacheObject6createERKSs\n"
+            ".globl _GLOBAL__D__ZN6cognac11CacheObject6createERKSs\n");
+}

@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #pragma interface
 #include "zs_singleton.h"
@@ -156,8 +157,6 @@ extern const char D_0030AE20[], D_0030AE28[], D_0030AE74[];
 extern const char fn_doPrintDebugInfo[] __asm__("_ZZN6cognac10Renderware16doPrintDebugInfoE11RwDebugTypePKcE8__func__");
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z41__static_initialization_and_destruction_0ii_1ACBD0);
 
 void *zMalloc(unsigned a, unsigned) { return malloc(a); }
 
@@ -451,6 +450,11 @@ void Renderware::clearTemporaryRefs()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", __tcf_0_1AD86C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _GLOBAL__I__ZN6cognac15g_maxArenaUsageE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _GLOBAL__D__ZN6cognac15g_maxArenaUsageE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1ACBD0\n_Z41__static_initialization_and_destruction_0ii_1ACBD0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac15g_maxArenaUsageE\n_GLOBAL__I__ZN6cognac15g_maxArenaUsageE = _GLOBAL__I__Z7zMallocjj\n"
+            ".globl _GLOBAL__D__ZN6cognac15g_maxArenaUsageE\n_GLOBAL__D__ZN6cognac15g_maxArenaUsageE = _GLOBAL__D__Z7zMallocjj\n");
+}

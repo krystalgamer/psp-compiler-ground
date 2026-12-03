@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <vector>
 
 struct _object;
@@ -158,8 +159,6 @@ extern "C" { extern const char D_00313400[], D_00313420[], D_00313834[]; }
 namespace cognac { float frame_getLastFrameTime(); }
 extern "C" { extern const char D_00313834[]; }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _Z41__static_initialization_and_destruction_0ii_1CFF60);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4_);
 
@@ -617,6 +616,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac28f
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac21getStrategyPropertiesEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _GLOBAL__I__ZN6cognac23particlesInstancesCountE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _GLOBAL__D__ZN6cognac23particlesInstancesCountE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1CFF60\n_Z41__static_initialization_and_destruction_0ii_1CFF60 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac23particlesInstancesCountE\n_GLOBAL__I__ZN6cognac23particlesInstancesCountE = _GLOBAL__I__ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4___asm\n"
+            ".globl _GLOBAL__D__ZN6cognac23particlesInstancesCountE\n_GLOBAL__D__ZN6cognac23particlesInstancesCountE = _GLOBAL__D__ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4___asm\n");
+}

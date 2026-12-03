@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <string.h>
 struct StrFile { int fd; char path[1]; };
@@ -37,8 +38,6 @@ extern const char sf_assign_func[] __asm__("_ZZ13strFileAssignE8__func__");
 extern const char sf_unassign_func[] __asm__("_ZZ15strFileUnassignE8__func__");
 }
 #define ZLOG(fmt, line, func, ...) zs::PspZslideLog::getInstance()->log(fmt, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E97BC, line, func, D_002E9830, __VA_ARGS__)
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", _Z41__static_initialization_and_destruction_0ii_5C7B0);
 
 extern "C" {
 int strFileAssign(const char *path)
@@ -128,6 +127,11 @@ int strFileRetryReadBreak(void)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", _GLOBAL__I_strFileAssign);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", _GLOBAL__D_strFileAssign);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_5C7B0\n_Z41__static_initialization_and_destruction_0ii_5C7B0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_strFileAssign\n"
+            ".globl _GLOBAL__D_strFileAssign\n");
+}

@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -50,8 +51,6 @@ struct GraphicDisturber { _object o; Fx *fx; };
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z41__static_initialization_and_destruction_0ii_1E52FC);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z21graphicdisturber_initPN6cognac16GraphicDisturberEP7_objectS3_);
 
 _object *graphicdisturber_apply(GraphicDisturber *s)
@@ -84,6 +83,11 @@ _object *graphicdisturber_new(_typeobject *type, _object *args, _object *kw)
     return (_object *)s;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _GLOBAL__I__ZN6cognac28cognac_graphicdisturber_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _GLOBAL__D__ZN6cognac28cognac_graphicdisturber_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1E52FC\n_Z41__static_initialization_and_destruction_0ii_1E52FC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac28cognac_graphicdisturber_typeE\n_GLOBAL__I__ZN6cognac28cognac_graphicdisturber_typeE = _GLOBAL__I__Z21graphicdisturber_initPN6cognac16GraphicDisturberEP7_objectS3___asm\n"
+            ".globl _GLOBAL__D__ZN6cognac28cognac_graphicdisturber_typeE\n_GLOBAL__D__ZN6cognac28cognac_graphicdisturber_typeE = _GLOBAL__D__Z21graphicdisturber_initPN6cognac16GraphicDisturberEP7_objectS3___asm\n");
+}

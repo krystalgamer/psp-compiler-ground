@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <string>
 extern "C" {
@@ -43,8 +44,6 @@ extern "C" const char sem_lock_func[] __asm__("_ZZN6cognac12PspSemaphore4lockEvE
 extern "C" const char sem_unlock_func[] __asm__("_ZZN6cognac12PspSemaphore6unlockEvE8__func__");
 #define ZLOG(fmt, line, func, ...) zs::PspZslideLog::getInstance()->log(fmt, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA228, line, func, D_002EA274, __VA_ARGS__)
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _Z41__static_initialization_and_destruction_0ii_5EF98);
 
 namespace cognac {
 PspSemaphore::PspSemaphore(const std::string &n) : name(n), sema(-1)
@@ -108,6 +107,11 @@ void PspSemaphore::unlock()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _GLOBAL__I__ZN6cognac12PspSemaphoreC2ERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _GLOBAL__D__ZN6cognac12PspSemaphoreC2ERKSs);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_5EF98\n_Z41__static_initialization_and_destruction_0ii_5EF98 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac12PspSemaphoreC2ERKSs\n"
+            ".globl _GLOBAL__D__ZN6cognac12PspSemaphoreC2ERKSs\n");
+}

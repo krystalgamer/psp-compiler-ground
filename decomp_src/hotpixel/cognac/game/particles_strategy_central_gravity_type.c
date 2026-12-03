@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct _object;
 extern "C" {
@@ -16,8 +17,6 @@ namespace cognac {
 struct ParticlesStrategyCentralForce { char pad[0x18]; float (*force)(float); };
 int particles_strategy_central_force_init(ParticlesStrategyCentralForce *, _object *, _object *);
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _Z41__static_initialization_and_destruction_0ii_1C9198);
 
 namespace cognac {
 float force_inv_sq_distance(float d)
@@ -42,6 +41,11 @@ void finish_cognac_particles_strategy_central_gravity_type()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _GLOBAL__I__ZN6cognac46cognac_particles_strategy_central_gravity_typeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _GLOBAL__D__ZN6cognac46cognac_particles_strategy_central_gravity_typeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1C9198\n_Z41__static_initialization_and_destruction_0ii_1C9198 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac46cognac_particles_strategy_central_gravity_typeE\n_GLOBAL__I__ZN6cognac46cognac_particles_strategy_central_gravity_typeE = _GLOBAL__I__ZN6cognac21force_inv_sq_distanceEf\n"
+            ".globl _GLOBAL__D__ZN6cognac46cognac_particles_strategy_central_gravity_typeE\n_GLOBAL__D__ZN6cognac46cognac_particles_strategy_central_gravity_typeE = _GLOBAL__D__ZN6cognac21force_inv_sq_distanceEf\n");
+}

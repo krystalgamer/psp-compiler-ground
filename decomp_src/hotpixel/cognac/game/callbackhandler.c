@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <list>
 #include <string>
@@ -114,8 +115,6 @@ private:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _Z41__static_initialization_and_destruction_0ii_14780);
 
 namespace cognac {
 CallbackHandler::CallbackHandler() : reboot(false), powerEvent(std::string(D_002E2388)), f28(0x20)
@@ -276,6 +275,18 @@ void CallbackHandler::waitPowerResume()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler5startEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _GLOBAL__I__ZN6cognac15CallbackHandler20_memoryStickInsertedE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_14780\n_Z41__static_initialization_and_destruction_0ii_14780 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac15CallbackHandler20_memoryStickInsertedE\n_GLOBAL__I__ZN6cognac15CallbackHandler20_memoryStickInsertedE = _GLOBAL__I_timeLineSpeed_stopped\n"
+            ".globl _GLOBAL__D__ZN6cognac15CallbackHandler20_memoryStickInsertedE\n_GLOBAL__D__ZN6cognac15CallbackHandler20_memoryStickInsertedE = _GLOBAL__D_timeLineSpeed_stopped\n");
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _GLOBAL__D__ZN6cognac15CallbackHandler20_memoryStickInsertedE);
+/* the unit's .bss after its __ioinit: three bytes (0x3FFE35..0x3FFE37) */
+extern "C" {
+bool timeLineSpeed_stopped;
+bool timeLineSpeed_faked;
+}
+volatile bool cognac::CallbackHandler::_memoryStickInserted;

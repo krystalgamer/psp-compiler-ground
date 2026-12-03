@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include "zs_singleton.h"
 namespace zs {
@@ -62,8 +63,6 @@ extern const char fn_initUmd[] __asm__("_ZZN6cognac13PspUmdManager7initUmdEvE8__
 extern const char fn_wait[] __asm__("_ZZNK6cognac13PspUmdManager17waitForDriveStateENS0_10DriveStateEE8__func__");
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _Z41__static_initialization_and_destruction_0ii_5DF80);
 
 namespace cognac {
 PspUmdManager::PspUmdManager() : ioMode(IO_DEFAULT), dataSource(0), initialized(false), flagD(false)
@@ -225,6 +224,11 @@ void PspUmdManager::shutdown()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _GLOBAL__I_theCache);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspumdmanager", _GLOBAL__D_theCache);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_5DF80\n_Z41__static_initialization_and_destruction_0ii_5DF80 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_theCache\n_GLOBAL__I_theCache = _GLOBAL__I__ZN6cognac13PspUmdManagerC2Ev\n"
+            ".globl _GLOBAL__D_theCache\n_GLOBAL__D_theCache = _GLOBAL__D__ZN6cognac13PspUmdManagerC2Ev\n");
+}
