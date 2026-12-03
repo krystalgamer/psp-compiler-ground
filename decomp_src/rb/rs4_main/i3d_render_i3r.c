@@ -113,8 +113,6 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMaterialOperat
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_Solid_SortOn_ClipOn);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_render_i3r", I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_RigidBind_SortOff_ClipOn);
-
 char *I3rMaterialOperationGroup__GetBeginCluster_PSP(void *);
 char *I3rMaterialOperationGroup__GetEndCluster_PSP(void *);
 unsigned int *I3dSorter__OpenPacketAndChangeStateUca_ByUint32(void *, unsigned int, int, int);
@@ -141,6 +139,34 @@ static inline unsigned int *iI3dPkDrawLayers_ScissorOff_(unsigned int *p, signed
 unsigned int *iI3dPkDrawLayers_ScissorOn(unsigned int *p, signed char *chan, unsigned int *addr, unsigned int n, void *cl, int sc);
 float I3dViewStatus__CreateSortKeyA(int vs, float *v);
 void I3dVecTransformA(float *, char *, float *);
+void I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_RigidBind_SortOff_ClipOn(void *mog, void *sorter, int st, void *pre, unsigned int *addr, signed char *chan, unsigned int n, I3dRSt *rs, char *inst)
+{
+	float m[16];
+	float sm[16];
+	char *b = I3rMaterialOperationGroup__GetBeginCluster_PSP(mog);
+	char *e = I3rMaterialOperationGroup__GetEndCluster_PSP(mog);
+	unsigned int *p = I3dSorter__OpenPacketAndChangeStateUca_ByUint32(sorter, 0, 0, st);
+	int view = rs->view;
+	do {
+		int clip;
+		I3dMatMulA(m, inst + 0x80, *(int *)(*(char **)(b + 8) + 0x10));
+		clip = I3dViewStatus__ObbClipTestA(view, m);
+		if (clip == 0) goto next;
+		if (pre) {
+			p = I3dPkCall_(p, (unsigned int)pre);
+			pre = 0;
+		}
+		if (clip == 2) {
+			I3dMatMulA(sm, (char *)view + 0x40, (int)(inst + 0x80));
+			p = iI3dPkDrawLayers_ScissorOn(p, chan, addr, n, b, (int)sm);
+		} else
+			p = iI3dPkDrawLayers_ScissorOff_(p, chan, addr, n, b);
+	next:
+		;
+	} while ((b += 0x10) != e);
+	I3dSorter__ClosePacketAndChangeStateUca(sorter, p);
+}
+
 void I3rMaterialOperationGroup__DrawClusters__VertexAnimOff_RigidBind_SortOn_ClipOn(void *mog, void *sorter, int st, unsigned int pre, unsigned int *addr, signed char *chan, unsigned int n, I3dRSt *rs, char *inst)
 {
 	float m[16];
