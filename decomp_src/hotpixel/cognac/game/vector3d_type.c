@@ -135,7 +135,24 @@ _object *vector3d_sub(Vector3d *a, _object *o)
     return (_object *)r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_mulPN6cognac8Vector3dEP7_object);
+_object *vector3d_mul(Vector3d *a, _object *o)
+{
+    PyTypeObject *t = &cognac_vector3d_type;
+    if (PyObject_IsInstance(o, t)) {
+        PyErr_SetString(PyExc_NotImplementedError, D_00310610);
+        return 0;
+    }
+    if (!PyFloat_Check(o)) {
+        PyErr_SetString(PyExc_TypeError, D_00310648);
+        return 0;
+    }
+    float f = PyFloat_AsDouble(o);
+    Vector3d *r = (Vector3d *)_PyObject_New(t);
+    r->v.x = a->v.x * f;
+    r->v.y = a->v.y * f;
+    r->v.z = a->v.z * f;
+    return (_object *)r;
+}
 
 _object *vector3d_neg(Vector3d *a)
 {
