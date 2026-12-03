@@ -1,16 +1,54 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* RenderWare PSP display list (RwPspDL*: GE command packets written through g_pspGfx.list); the C entry points are extern "C" */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct GfxT {
+    int w00, w04, w08;
+    unsigned vramAddr, vramSize, listId, w18, cbId, w20, w24, w28, w2c;
+    unsigned depthBuf, depthBufW, dispBuf, dispBufW;
+    unsigned *listStart, *list;
+    int w48, w4c, w50, w54, w58;
+    int scissorOn, scissorX, scissorY, scissorR, scissorB;
+    int zMin, zMax, zOffset, clearColor, clearStencil, clearDepth, w88, texFuncA, texFuncB, w94, w98;
+    int stackDepth;
+    unsigned *stack[(0x120 - 0xA0) / 4];
+};
+extern "C" {
+extern GfxT g_pspGfx;
+void _Z11__SetStatusii(int, int);
+#define PUT(w) (*g_pspGfx.list++ = (w))
+#define INS(d, v, p, n) __builtin_allegrex_ins(d, v, p, n)
+#define EXT(v, p, n) __builtin_allegrex_ext(v, p, n)
+#define g g_pspGfx
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z41__static_initialization_and_destruction_0ii_29068);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBlendEquation);
+void RwPspDLBlendEquation(int a, int b, int c)
+{
+    PUT(INS(INS(INS(0xDF000000, a, 8, 3), c, 4, 4), b, 0, 4));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBlendConstantA);
+void RwPspDLBlendConstantA(int a)
+{
+    PUT(INS(0xE0000000, a, 0, 24));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBlendConstantB);
+void RwPspDLBlendConstantB(int a)
+{
+    PUT(INS(0xE1000000, a, 0, 24));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLAlphaFunc);
+void RwPspDLAlphaFunc(int func, int ref, int mask)
+{
+    PUT(INS(INS(INS(0xDB000000, mask, 16, 8), ref, 8, 8), func, 0, 3));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthFunc);
+void RwPspDLDepthFunc(int func)
+{
+    PUT(0xDE000000 | func);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLViewport);
 
@@ -18,31 +56,64 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLOffset);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLEnable);
+void RwPspDLEnable(int cap)
+{
+    _Z11__SetStatusii(cap, 1);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDisable);
+void RwPspDLDisable(int cap)
+{
+    _Z11__SetStatusii(cap, 0);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLColorMaterial);
+void RwPspDLColorMaterial(int a)
+{
+    PUT(INS(0x53000000, a, 0, 3));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetMAC);
+void RwPspDLSetMAC(int c)
+{
+    PUT(INS(0x55000000, c, 0, 24));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetMDC);
+void RwPspDLSetMDC(int c)
+{
+    PUT(INS(0x56000000, c, 0, 24));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetMEC);
+void RwPspDLSetMEC(int c)
+{
+    PUT(INS(0x54000000, c, 0, 24));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetMSC);
+void RwPspDLSetMSC(int c)
+{
+    PUT(INS(0x57000000, c, 0, 24));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSpecular);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetMAA);
+void RwPspDLSetMAA(int a)
+{
+    PUT(INS(0x58000000, a & 0xFF, 0, 8));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetTEC);
+void RwPspDLSetTEC(int c)
+{
+    PUT(INS(0xCA000000, c, 0, 24));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLFog);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLGetVramAddr);
+int RwPspDLGetVramAddr(void)
+{
+    return g.vramAddr;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLGetVramSize);
+int RwPspDLGetVramSize(void)
+{
+    return g.vramSize;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBoneMatrix);
 
@@ -52,7 +123,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexFunc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLFrontFace);
+void RwPspDLFrontFace(int f)
+{
+    PUT(INS(0x9B000000, f, 0, 1));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLightColorAmbient);
 
@@ -92,7 +166,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawArrayN);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLCheckList);
+int RwPspDLCheckList(void)
+{
+    return (char *)g.list - (char *)g.listStart;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSync);
 
@@ -106,7 +183,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexLevelMode);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLClutMode);
+void RwPspDLClutMode(int a, int b, int c, int d)
+{
+    PUT(INS(INS(INS(INS(0xC5000000, d, 16, 5), c, 8, 8), b, 2, 5), a, 0, 2));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexSlope);
 
@@ -124,11 +204,20 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthBuffer);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLClearColor);
+void RwPspDLClearColor(int c)
+{
+    g.clearColor = c & 0xFFFFFF;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLClearDepth);
+void RwPspDLClearDepth(int d)
+{
+    g.clearDepth = d;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLClearStencil);
+void RwPspDLClearStencil(int s)
+{
+    g.clearStencil = s & 0xFF;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLStencilFunc);
 
@@ -142,7 +231,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthOffset);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthMask);
+void RwPspDLDepthMask(int m)
+{
+    PUT(m | 0xE7000000);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLPixelMask);
 
@@ -179,3 +271,4 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z19
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _GLOBAL__I_g_pspGfx);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _GLOBAL__D_g_pspGfx);
+}
