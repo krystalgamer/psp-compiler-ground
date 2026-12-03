@@ -1,4 +1,69 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+extern "C" {
+extern float soundMasterCoef;
+extern int isSavingSequence;
+extern unsigned char musicWasStopped;
+}
+namespace cognac {
+struct Renderware { int w00, w04, w08, w0c; static Renderware *getInstance(); };
+float cognac_getSoundMasterCoef_impl();
+float frame_getFakeFrameDuration();
+float frame_getFrameMultiplier();
+float frame_getLastFrameDuration();
+float frame_getLastFrameRealDuration();
+float frame_getLastFrameTime();
+float frame_time();
+float getVideoVolume();
+int frame_getFrame();
+int getHeapFragmentationPercent();
+int getHeapKeepCost();
+int getHeapUsage();
+int getLargestAvailableMemoryBlock();
+int getProcessMemoryUsage();
+int getTotalHeapSize();
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
 
@@ -32,43 +97,77 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z29cognac_screenWidthHeightDepthP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_screenWidthP7_objectS0_);
+_object *cognac_screenWidth(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(Renderware::getInstance()->w04);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_screenHeightP7_objectS0_);
+_object *cognac_screenHeight(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(Renderware::getInstance()->w08);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_screenDepthP7_objectS0_);
+_object *cognac_screenDepth(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(Renderware::getInstance()->w0c);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_saveScreenshotP7_objectS0_);
+_object *cognac_saveScreenshot(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_resetFrameCountP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z15cognac_getFrameP7_objectS0_);
+_object *cognac_getFrame(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(frame_getFrame());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_incrementFrameP7_objectS0_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z38cognac_setMemoryStickInsertionCallbackP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_getLastFrameDurationP7_objectS0_);
+_object *cognac_getLastFrameDuration(_object* p0, _object* p1)
+{
+    return PyFloat_FromDouble(frame_getLastFrameDuration());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z31cognac_getLastFrameRealDurationP7_objectS0_);
+_object *cognac_getLastFrameRealDuration(_object* p0, _object* p1)
+{
+    return PyFloat_FromDouble(frame_getLastFrameRealDuration());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_toggleShowFpsP7_objectS0_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z12cognac_clockP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z11cognac_timeP7_objectS0_);
+_object *cognac_time(_object* p0, _object* p1)
+{
+    return PyFloat_FromDouble(frame_time());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_setFakeFrameDurationP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_getFakeFrameDurationP7_objectS0_);
+_object *cognac_getFakeFrameDuration(_object* p0, _object* p1)
+{
+    return PyFloat_FromDouble(frame_getFakeFrameDuration());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_fakeCurrentFrameP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_getLastFrameTimeP7_objectS0_);
+_object *cognac_getLastFrameTime(_object* p0, _object* p1)
+{
+    return PyFloat_FromDouble(frame_getLastFrameTime());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_setFrameMultiplierP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_getFrameMultiplierP7_objectS0_);
+_object *cognac_getFrameMultiplier(_object* p0, _object* p1)
+{
+    return PyFloat_FromDouble(frame_getFrameMultiplier());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z12cognac_sleepP7_objectS0_);
 
@@ -76,7 +175,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_enableFocusHandlingP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_getIsSavingSequenceP7_objectS0_);
+_object *cognac_getIsSavingSequence(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(isSavingSequence);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_getCameraPosP7_objectS0_);
 
@@ -86,7 +188,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_dispatchMessagesP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_memoryBeginDiffP7_objectS0_);
+_object *cognac_memoryBeginDiff(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_memoryEndDiffP7_objectS0_);
 
@@ -94,7 +200,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_setVideoVolumeP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_getVideoVolumeP7_object);
+_object *cognac_getVideoVolume(_object* p0)
+{
+    return PyFloat_FromDouble(getVideoVolume());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playMusicP7_objectS0_S0_);
 
@@ -112,15 +221,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_setSoundMasterCoefP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_getSoundMasterCoefP7_object);
+_object *cognac_getSoundMasterCoef(_object* p0)
+{
+    return PyFloat_FromDouble(cognac_getSoundMasterCoef_impl());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac30cognac_getSoundMasterCoef_implEv);
+namespace cognac {
+float cognac_getSoundMasterCoef_impl()
+{
+    return soundMasterCoef;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_getSoundMasterVolumeP7_objectS0_S0_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_stopMusicP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_musicWasStoppedP7_objectS0_);
+_object *cognac_musicWasStopped(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(musicWasStopped);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_toggleMusicP7_objectS0_);
 
@@ -186,9 +306,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z28cognac_addNewProfilerSectionP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_beginProfilerSectionP7_objectS0_S0_);
+_object *cognac_beginProfilerSection(_object* p0, _object* p1, _object* p2)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_endProfilerSectionP7_objectS0_S0_);
+_object *cognac_endProfilerSection(_object* p0, _object* p1, _object* p2)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_loadFatFileP7_objectS0_);
 
@@ -208,19 +336,41 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_debugPrintOpenFilesP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_getMemUsageP7_objectS0_);
+_object *cognac_getMemUsage(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(getProcessMemoryUsage());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_getHeapUsageP7_objectS0_);
+_object *cognac_getHeapUsage(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(getHeapUsage());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_getTotalHeapSizeP7_objectS0_);
+_object *cognac_getTotalHeapSize(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(getTotalHeapSize());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_getHeapKeepCostP7_objectS0_);
+_object *cognac_getHeapKeepCost(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(getHeapKeepCost());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z34cognac_getHeapFragmentationPercentP7_objectS0_);
+_object *cognac_getHeapFragmentationPercent(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(getHeapFragmentationPercent());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z37cognac_getLargestAvailableMemoryBlockP7_objectS0_);
+_object *cognac_getLargestAvailableMemoryBlock(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(getLargestAvailableMemoryBlock());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_dumpLibcMemoryLeaksP7_objectS0_);
+_object *cognac_dumpLibcMemoryLeaks(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_debugPrintInstancesP7_objectS0_);
 
@@ -228,19 +378,38 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z28cognac_debugSetSoundLogLevelP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z15cognac_poolPushP7_objectS0_);
+_object *cognac_poolPush(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z14cognac_poolPopP7_objectS0_);
+_object *cognac_poolPop(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_logMemoryUsageP7_objectS0_);
+_object *cognac_logMemoryUsage(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z33cognac_setLeakLoggerBreakAllocNumP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z29cognac_getPythonAllocatedSizeP7_objectS0_);
+_object *cognac_getPythonAllocatedSize(_object* p0, _object* p1)
+{
+    return PyInt_FromLong(-1);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_testAllocP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_breakpointP7_objectS0_);
+_object *cognac_breakpoint(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_getAnalogAxesP7_object);
 
@@ -272,17 +441,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z24cognac_setMemoryStickNewP7_objectS0_);
 
-void _ZN6cognac38cognac_printPythonFreeBlocksStatusImplEv(void) {
+_object *cognac_printPythonFreeBlocksStatus(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z34cognac_printPythonFreeBlocksStatusP7_objectS0_);
-
-void _ZN6cognac39cognac_printMaximumStackUsageStatusImplEv(void) {
+_object *cognac_printMaximumStackUsageStatus(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z35cognac_printMaximumStackUsageStatusP7_objectS0_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_checkBordersP7_objectS0_);
+_object *cognac_checkBorders(_object* p0, _object* p1)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_isEverythingUnlockedP7_object);
 
@@ -294,11 +469,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_listDownloadedMusicsP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_logMemoryInfoP7_objectS0_S0_);
+_object *cognac_logMemoryInfo(_object* p0, _object* p1, _object* p2)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_logFreeListsP7_object);
+_object *cognac_logFreeLists(_object* p0)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_crawlCStackP7_object);
+_object *cognac_crawlCStack(_object* p0)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", initcognac);
 
