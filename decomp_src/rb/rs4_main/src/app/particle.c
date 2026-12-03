@@ -361,7 +361,28 @@ char *partCusConvExt(char *p, int cus)
 	return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/particle", partInitEnvCntx);
+void *memcpy(void *, const void *, unsigned int);
+typedef struct { int i[8]; } PartEnvHead;
+typedef struct { PartEnvHead h; float f[4]; } PartEnvCntx;
+PartEnvCntx *partInitEnvCntx(PartEnvCntx *src)
+{
+	PartEnvCntx *p;
+	PartEnvCntx *ret = NULL;
+	if (src != NULL) {
+		p = _memAlloc(0x30, &D_000FE0C4, 0x2C6);
+		if (p == NULL)
+			consPrintf(&D_000FE100, &D_000FE0C4, 0x2C7, "partInitEnvCntx", "pEnvCntx!= NULL");
+		memcpy(p, src, 0x20);
+		p->f[0] = src->f[0];
+		p->f[1] = src->f[1];
+		p->f[2] = src->f[2];
+		p->f[3] = src->f[3];
+		ret = p;
+	}
+	return ret;
+}
+/* STAND-IN: three unreferenced "" strings follow partInitEnvCntx's in the orig .rodata (source unknown) */
+__asm__(".section .rodata\n.align 2\n.asciz \"\"\n.align 2\n.asciz \"\"\n.align 2\n.asciz \"\"\n.previous");
 
 int partFreeEnvCntx(void *p)
 {
