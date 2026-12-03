@@ -125,4 +125,70 @@ int dis2d(int x0, int y0, int x1, int y1)
 	return sqrtf(dx * dx + dy * dy);
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_s_nettest", inv_labo);
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+void psp_loopstart(void);
+void psp_loopend(void);
+void inv_labo(void)
+{
+	char buf[64];
+	int x1, y1, x2, y2, x1e;
+	int dx, dy, ex, ey;
+	int y1h, x2w, y2h;
+
+	x1 = 0;
+	x1e = 1;
+	y1 = 0;
+	x2 = 240;
+	y2 = 136;
+	for (;;) {
+		psp_loopstart();
+		dx = ABS(x2 - x1);
+		dy = ABS(y2 - y1);
+		sprintf(buf, "x1=%d y1=%d x2=%d y2=%d", x1, y1, x2, y2);
+		debug_text(10, 10, buf);
+		sprintf(buf, "ax=%d ay=%d", dx, dy);
+		debug_text(10, 20, buf);
+		x2w = x2 + 16;
+		y1h = y1 + 8;
+		y2h = y2 + 8;
+		ex = ABS(x2w - x1e);
+		ey = ABS(y2h - y1h);
+		sprintf(buf, "ax=%d ay=%d", ex, ey);
+		debug_text(10, 30, buf);
+		if (dx < 16) {
+			if (dy < 8) {
+				if (ex < 16) {
+					if (ey < 8) {
+						sprintf(buf, "hit!!");
+						debug_text(10, 50, buf);
+					}
+				}
+			}
+		}
+		if (pad_sw() & 8)
+			break;
+		if (pad_tr() & 0x10)
+			y1--;
+		if (pad_tr() & 0x40)
+			y1++;
+		if (pad_tr() & 0x80) {
+			x1--;
+			x1e = x1 + 1;
+		}
+		if (pad_tr() & 0x20) {
+			x1 = x1e;
+			x1e = x1 + 1;
+		}
+		if (pad_tr() & 0x1000)
+			y2--;
+		if (pad_tr() & 0x4000)
+			y2++;
+		if (pad_tr() & 0x2000)
+			x2++;
+		if (pad_tr() & 0x8000)
+			x2--;
+		poly_set(x1, y1, 1, 8, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 2, 2, 1, 255);
+		poly_set(x2, y2, 16, 8, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 2, 2, 1, 255);
+		psp_loopend();
+	}
+}
