@@ -6,7 +6,7 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_INTERP
 #define INTERP_LINKONCE_VKFS
-/* KeyFrameSequence<quaternion>() defined at the end */
+/* KeyFrameSequence<quaternion>() defined before Path::evaluate */
 #define INTERP_KFSQ_CTOR_LATE
 #include "../main.hpp"
 #include <fstream>
@@ -1082,11 +1082,23 @@ template<class T> interp::KeyFrameSequenceBase<T>::KeyFrameSequenceBase()
     invalidate_cached_key_interval();
 }
 
+template<class T> T interp::KeyFrameSequence<T>::evaluate(float t)
+{
+    float u;
+    T v;
+    KeyFrame<T> *k1 = 0, *k2 = 0;
+    if (!this->evaluate_setup(t, u, v, k1, k2))
+        return v;
+    INTERP_ASSERT_KFS(k1, D_00163E44, kfs_data<T>::kfs_evaluate(), 215);
+    INTERP_ASSERT_KFS(k2, D_00163E1C, kfs_data<T>::kfs_evaluate(), 216);
+    math::vector_xyzw w = math::vector_xyzw(u * (u * u), u * u, u, 1) * BEZIER_BASIS_18E25C;
+    T base = this->_relative ? this->_default : this->op_identity();
+    return this->op(base, w.x * k1->value() + w.y * k1->_tangent[1] + w.z * k2->_tangent[0] + w.w * k2->value());
+}
+
 /* END template bodies */
 
 /* the object's template instances (.gnu.linkonce.t), explicitly instantiated in the original's order */
-INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp16KeyFrameSequenceIfE8evaluateEf, 44)
-
 template void std::__destroy_aux<interp::KeyFrame<float> *>(interp::KeyFrame<float> *, interp::KeyFrame<float> *, __false_type);
 
 INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp8KeyFrameIN4math10quaternionEEC1Ev, 46)
@@ -1206,6 +1218,12 @@ void interp::Path::save(std::string name)
     f.close();
 }
 
+/* STAND-IN (INTERP_KFSQ_CTOR_LATE): defined here so that KeyFrameSequenceBase<quaternion>() is queued after
+   <float>() and before KeyFrameSequence<float>::evaluate (their .rodata pools) */
+inline interp::KeyFrameSequence<math::quaternion>::KeyFrameSequence()
+{
+}
+
 math::Frame interp::Path::evaluate(float t)
 {
     float s = t * _count;
@@ -1215,10 +1233,4 @@ math::Frame interp::Path::evaluate(float t)
 int interp::Path::size() const
 {
     return _count;
-}
-
-/* STAND-IN (INTERP_KFSQ_CTOR_LATE): defined last so that KeyFrameSequenceBase<quaternion>() is queued after
-   <float>() (their .rodata pools) */
-inline interp::KeyFrameSequence<math::quaternion>::KeyFrameSequence()
-{
 }
