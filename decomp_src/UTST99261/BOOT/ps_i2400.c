@@ -139,6 +139,7 @@ int ps_i2406(PsIpc *msg) {
     flag = 0;
     ret = 0;
     pad3 = 0;
+    /* STAND-IN: the UTF-8 prompt strings (and D_00137BF4 below) stay INCLUDE_RODATA labels */
     user = D_00137B20;
     pass = D_00137B44;
     node = HST_searchSessionIDHistoryNode(msg->x04);
