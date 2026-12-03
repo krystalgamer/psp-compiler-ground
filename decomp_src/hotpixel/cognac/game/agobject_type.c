@@ -44,7 +44,13 @@ struct Particles;
 namespace cognac { struct AGObject { _object o; _object *p08, *p0c, *p10; int w14, w18, w1c, w20; unsigned char b24, b25, b26; }; }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z16agobject_deallocPN6cognac8AGObjectE);
+void agobject_dealloc(AGObject *a)
+{
+    Py_XDECREF(a->p08);
+    Py_XDECREF(a->p0c);
+    Py_XDECREF(a->p10);
+    a->o.ob_type->tp_free(a);
+}
 
 _object *agobject_new(_typeobject *type, _object *args, _object *kw)
 {
@@ -69,6 +75,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1CA048\n_Z41__static_initialization_and_destruction_0ii_1CA048 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac20cognac_agobject_typeE\n_GLOBAL__I__ZN6cognac20cognac_agobject_typeE = _GLOBAL__I__Z16agobject_deallocPN6cognac8AGObjectE__asm\n"
-            ".globl _GLOBAL__D__ZN6cognac20cognac_agobject_typeE\n_GLOBAL__D__ZN6cognac20cognac_agobject_typeE = _GLOBAL__D__Z16agobject_deallocPN6cognac8AGObjectE__asm\n");
+            ".globl _GLOBAL__I__ZN6cognac20cognac_agobject_typeE\n_GLOBAL__I__ZN6cognac20cognac_agobject_typeE = _GLOBAL__I__Z16agobject_deallocPN6cognac8AGObjectE\n"
+            ".globl _GLOBAL__D__ZN6cognac20cognac_agobject_typeE\n_GLOBAL__D__ZN6cognac20cognac_agobject_typeE = _GLOBAL__D__Z16agobject_deallocPN6cognac8AGObjectE\n");
 }

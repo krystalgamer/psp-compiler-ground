@@ -41,9 +41,9 @@ extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
 struct Particles;
 }
-extern "C" { extern const char D_003160C0[]; }
+extern "C" { extern const char D_003160C0[], D_003160C4[], D_003160C8[]; extern PyTypeObject PyString_Type; extern _object *PyExc_IOError; const char *PyString_AsString(_object *); }
 namespace cognac {
-struct PspVag { virtual ~PspVag(); };
+struct PspVag { PspVag(); virtual ~PspVag(); virtual int load(const char *); char pad[0x10]; };
 struct Sound { _object o; PspVag *vag; _object *path; };
 }
 using namespace cognac;
@@ -70,7 +70,24 @@ _object *sound_new(_typeobject *type, _object *args, _object *kw)
     return (_object *)s;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _Z10sound_initPN6cognac5SoundEP7_objectS3_);
+int sound_init(Sound *s, _object *args, _object *kw)
+{
+    _object *path = 0;
+    if (!PyArg_ParseTuple(args, D_003160C4, &PyString_Type, &path))
+        return -1;
+    if (path) {
+        _object *old = s->path;
+        s->path = path;
+        Py_INCREF(path);
+        Py_XDECREF(old);
+    }
+    s->vag = new PspVag;
+    if (s->vag->load(PyString_AsString(s->path))) {
+        PyErr_Format(PyExc_IOError, D_003160C8, PyString_AsString(s->path));
+        return -1;
+    }
+    return 0;
+}
 
 _object *sound_getPath(Sound *s)
 {
