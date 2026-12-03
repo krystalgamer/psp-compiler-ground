@@ -1125,6 +1125,14 @@ libgcc/libsupc++ DWARF names `gcc-3.3.6/` paths.
   So `-W` options belong in a unit's cflags when the game's build used
   them; other modules' leftover near-misses may be worth re-testing with
   `-Wall`.
+- **Hot Pixel's generic RenderWare library is another toolchain.**  Its
+  ~1,100 non-PSP functions (`_rt2d*`, `Rt2d*`, `_rp*`, `_rw*`, `Rx*`, `Rt*`)
+  load constants with `ori rd,$0,imm` and `lui;addiu`, and move with
+  `or rd,rs,$0`, where every psp-gcc/psp-as here uses `addiu`/`lui;ori`
+  and `addu`.  So that prebuilt library came from a different (later)
+  compiler or assembler and cannot be matched with these trees; the
+  PSP-specific overrides (`_rwPsp*`, `RwPsp*`, `RpPsp*`) and the game's own
+  C++ are cc1plus 1.9.2 `-O3 -fno-builtin-memcpy` with exceptions and RTTI.
 - **Hot Pixel's RenderWare zlib 1.1.3 and libpng 1.0.12 are C++.**  They
   were built by cc1plus 1.9.2 at `-O3 -fno-builtin` (with `<iostream>`
   first: each object has an `ios_base::Init` constructor), from ANSI-style
