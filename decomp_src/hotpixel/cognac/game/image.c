@@ -1,4 +1,77 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+extern "C" {
+_object *PyString_FromString(const char *);
+_object *RtPNGImageRead(const char *);
+_object *RwTextureRead(const char *, const char *);
+}
+#define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
+#define PyInt_Check(op) (_PyExt_GetObjType(op) == &PyInt_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyInt_Type))
+extern "C" { extern const char D_0030A170[], D_0030A18C[], D_0030A1B0[], D_0030A1CC[], D_0030A1F0[], D_0030A20C[], D_0030A2CC[], D_0030A2EC[], D_0030A318[], D_0030A338[], D_0030A230[], D_0030A250[], D_0030A0E0[], D_0030A100[], D_0030A128[], D_0030A148[], D_0030A278[], D_0030A29C[]; }
+extern "C" const char D_0030A0D4[];
+extern "C" char *image_move_kwlist[] __asm__("_ZZ10image_movePN6cognac5ImageEP7_objectS3_E6kwlist");
+extern "C" char *image_scale_kwlist[] __asm__("_ZZ11image_scalePN6cognac5ImageEP7_objectS3_E6kwlist");
+extern "C" char *image_setPosition_kwlist[] __asm__("_ZZ17image_setPositionPN6cognac5ImageEP7_objectS3_E6kwlist");
+struct RwImage;
+struct RwTexture;
+namespace cognac {
+struct Image {
+    _object o;
+    char pad08[0x14];
+    const char *url;
+    float w20, w24, w28, w2c;
+    char pad30[4];
+    int isVisible;
+    float x, y, z, angle, scaleX, scaleY;
+    unsigned char r, g, b, a;
+    char pad54[2];
+    unsigned char flipX, flipY;
+    char pad58[0x79 - 0x58];
+    unsigned char dirty;
+};
+}
+using namespace cognac;
+void refreshBrushUV(Image *);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z41__static_initialization_and_destruction_0ii_1A40D0);
 
@@ -6,9 +79,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z20RasterFormatT
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z25ImageFormatToRasterFormatP7RwImageRiS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac11loadRwImageEPKc);
+namespace cognac {
+_object *loadRwImage(const char *path)
+{
+    return RtPNGImageRead(path);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac13loadRwTextureEPKc);
+namespace cognac {
+_object *loadRwTexture(const char *path)
+{
+    return RwTextureRead(path, 0);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z13image_deallocPN6cognac5ImageE);
 
@@ -28,43 +111,192 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_getColo
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z12image_renderPN6cognac5ImageE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_getxPN6cognac5ImageEPv);
+_object *image_getx(Image *i, void *)
+{
+    return PyFloat_FromDouble(i->x);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_getyPN6cognac5ImageEPv);
+_object *image_gety(Image *i, void *)
+{
+    return PyFloat_FromDouble(i->y);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_getzPN6cognac5ImageEPv);
+_object *image_getz(Image *i, void *)
+{
+    return PyFloat_FromDouble(i->z);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_getanglePN6cognac5ImageEPv);
+_object *image_getangle(Image *i, void *)
+{
+    return PyFloat_FromDouble(i->angle);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z15image_getScaleXPN6cognac5ImageEPv);
+_object *image_getScaleX(Image *i, void *)
+{
+    return PyFloat_FromDouble(i->scaleX);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z15image_getScaleYPN6cognac5ImageEPv);
+_object *image_getScaleY(Image *i, void *)
+{
+    return PyFloat_FromDouble(i->scaleY);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z15image_setScaleXPN6cognac5ImageEP7_objectPv);
+int image_setScaleX(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A0E0);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A100);
+        return -1;
+    }
+    float f = PyFloat_AsDouble(v);
+    i->scaleX = f;
+    i->w20 = f * i->w28;
+    i->dirty = 1;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z15image_setScaleYPN6cognac5ImageEP7_objectPv);
+int image_setScaleY(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A128);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A148);
+        return -1;
+    }
+    float f = PyFloat_AsDouble(v);
+    i->scaleY = f;
+    i->w24 = f * i->w2c;
+    i->dirty = 1;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_setxPN6cognac5ImageEP7_objectPv);
+int image_setx(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A170);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A18C);
+        return -1;
+    }
+    i->x = PyFloat_AsDouble(v);
+    i->dirty = 1;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_setyPN6cognac5ImageEP7_objectPv);
+int image_sety(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A1B0);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A1CC);
+        return -1;
+    }
+    i->y = PyFloat_AsDouble(v);
+    i->dirty = 1;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_setzPN6cognac5ImageEP7_objectPv);
+int image_setz(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A1F0);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A20C);
+        return -1;
+    }
+    i->z = PyFloat_AsDouble(v);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_setanglePN6cognac5ImageEP7_objectPv);
+int image_setangle(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A230);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A250);
+        return -1;
+    }
+    i->angle = PyFloat_AsDouble(v);
+    i->dirty = 1;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z18image_getisVisiblePN6cognac5ImageEPv);
+_object *image_getisVisible(Image *i, void *)
+{
+    return PyInt_FromLong(i->isVisible);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z18image_setisVisiblePN6cognac5ImageEP7_objectPv);
+int image_setisVisible(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A278);
+        return -1;
+    }
+    if (!PyInt_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A29C);
+        return -1;
+    }
+    i->isVisible = PyInt_AsLong(v);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_getFlipXPN6cognac5ImageEPv);
+_object *image_getFlipX(Image *i, void *)
+{
+    return PyInt_FromLong(i->flipX);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_setFlipXPN6cognac5ImageEP7_objectPv);
+int image_setFlipX(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A2CC);
+        return -1;
+    }
+    if (!PyInt_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A2EC);
+        return -1;
+    }
+    i->flipX = PyInt_AsLong(v) != 0;
+    refreshBrushUV(i);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_getFlipYPN6cognac5ImageEPv);
+_object *image_getFlipY(Image *i, void *)
+{
+    return PyInt_FromLong(i->flipY);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_setFlipYPN6cognac5ImageEP7_objectPv);
+int image_setFlipY(Image *i, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A318);
+        return -1;
+    }
+    if (!PyInt_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030A338);
+        return -1;
+    }
+    i->flipY = PyInt_AsLong(v) != 0;
+    refreshBrushUV(i);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z12image_getUrlPN6cognac5ImageEPv);
+_object *image_getUrl(Image *i, void *)
+{
+    return PyString_FromString(i->url);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z12image_setUrlPN6cognac5ImageEP7_objectPv);
 
