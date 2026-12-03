@@ -626,6 +626,8 @@ segments:
       - [0x2DF248, rodata, asm/rodata_2DF148]
       - [0x2DF63C, .rodata, psp/rw_override/rtpng/zlib/crc32]
       - [0x2DFA3C, rodata, asm/rodata_2DF93C]
+      - [0x2DFDD8, .rodata, game/pspbackgroundmusic]
+      - [0x2DFDF0, rodata, asm/rodata_2DFCF0]
       - [0x2E0E8C, .rodata, psp/rw_override/rtpng/png/png]
       - [0x2E119C, .rodata, psp/rw_override/rtpng/zlib/zutil]
       - [0x2E1228, .rodata, psp/rw_override/rtpng/zlib/compress]

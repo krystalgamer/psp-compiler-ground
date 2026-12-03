@@ -78,14 +78,19 @@ private:
     bool f44;
 };
 }
-extern "C" { extern const float D_002DFCE4, D_002DFCEC, D_002DFCD8; extern const char D_002DF980[]; }
+extern "C" { extern const char D_002DF980[]; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _Z41__static_initialization_and_destruction_0ii_59F4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicControllerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicControllerC1Ev);
+namespace cognac {
+PspBackgroundMusicController::PspBackgroundMusicController()
+    : h0(-1), f18(-1), initialized(false), f1d(false), playing(false), b1f(false),
+      masterVolume(1.0f), savedL(1.0f), savedR(1.0f), endEvent(std::string(D_002DF980)), f44(false)
+{
+    endEvent.create();
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController11getInstanceEv);
 
@@ -99,11 +104,11 @@ namespace cognac {
 void PspBackgroundMusicController::setVolume(float l, float r)
 {
     if (b1f) {
-        volL2 = (int)(l * D_002DFCE4 * masterVolume);
-        volR2 = (int)(r * D_002DFCE4 * masterVolume);
+        volL2 = (int)(l * 32768.0f * masterVolume);
+        volR2 = (int)(r * 32768.0f * masterVolume);
     } else {
-        volL = (int)(l * D_002DFCE4 * masterVolume);
-        volR = (int)(r * D_002DFCE4 * masterVolume);
+        volL = (int)(l * 32768.0f * masterVolume);
+        volR = (int)(r * 32768.0f * masterVolume);
     }
 }
 }
@@ -187,11 +192,11 @@ void PspBackgroundMusicController::setMusicMasterVolume(float v)
     masterVolume = v;
     float l = savedL, r = savedR;
     if (b1f) {
-        volL2 = (int)(l * D_002DFCEC * v);
-        volR2 = (int)(r * D_002DFCEC * v);
+        volL2 = (int)(l * 32768.0f * v);
+        volR2 = (int)(r * 32768.0f * v);
     } else {
-        volL = (int)(l * D_002DFCEC * v);
-        volR = (int)(r * D_002DFCEC * v);
+        volL = (int)(l * 32768.0f * v);
+        volR = (int)(r * 32768.0f * v);
     }
 }
 }

@@ -217,6 +217,7 @@ rodata 0x36D0B0 newlib/libc/stdio/vfprintf/__sprint_2
 dataunit Python/frozen 1.9.2 Python/frozen.c
 cst8 0x2EE7D8-0x2EE7F8 Objects/longobject
 cst4 0x2EE7F8-0x2EE808 Objects/longobject
+cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 
 # zlib 1.1.3 and libpng 1.0.12 objects of RenderWare's rtpng (cognac src/psp/rw_override/rtpng), built as C++
 # (<iostream> included: each has a static ios_base::Init); game code between them stays asm (`ADDR -` ends the object before it)
@@ -361,6 +362,8 @@ rodata 0x2DF140 psp/rw_override/rtpng/zlib/uncompr
 rodata 0x2DF148 asm/text_4F0
 rodata 0x2DF53C psp/rw_override/rtpng/zlib/crc32
 rodata 0x2DF93C asm/text_4F0
+rodata 0x2DFCD8 game/pspbackgroundmusic
+rodata 0x2DFCF0 asm/text_4F0
 rodata 0x2E109C psp/rw_override/rtpng/zlib/zutil
 rodata 0x2E1128 psp/rw_override/rtpng/zlib/compress
 rodata 0x2E1130 psp/rw_override/rtpng/png/pngrio
