@@ -26,6 +26,7 @@ void *_memAlloc(int, void *, int);
 int textPrintf(int *);
 int ScriptSearchName(char *s, unsigned int type, int *name);
 typedef struct ScrVar { struct ScrVar *next; int addr; int type; ScrTok *tok; } ScrVar;
+typedef struct { int w[9]; } ScrArg;
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001000E0);
 
@@ -921,7 +922,230 @@ int ScriptCompile(char *s, char *l)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptCompileInit);
+typedef struct { void *mem; int id; } ScrRoleE;
+typedef struct { unsigned int op : 8; unsigned int arg : 24; int w[3]; } ScrCode;
+typedef struct {
+	int res;
+	int dat;
+	int arg[7];
+	int pre;
+	ScrCode *pCode;
+	ScrCode *pCur;
+	int nCode;
+	void *pTime0, *pTime;
+	int nTime;
+	void *pSchedule0, *pSchedule;
+	int nSchedule;
+	void *pEvent0, *pEvent;
+	int nEvent;
+	ScrRoleE *pRole0, *pRole;
+	int nRole;
+	void *pNotice0, *pNotice;
+	int nNotice;
+	void *pNote0, *pNote;
+	int nNote;
+	int nRoleMem;
+	int nActor;
+	int nAttach;
+	int nSound;
+	int nEffect;
+	int f90;
+	int nProgram;
+	char pad98[0x128 - 0x98];
+	void *ppActorTask;
+	int f12C, f130;
+	void *ppEventTask;
+	void *ppScheduleTask;
+	void *ppSoundTask;
+	void *ppEffectTask;
+	int f144;
+	void *ppProgramTask;
+	int f14C, f150;
+	int nNode;
+	char **pNode;
+	char **pNodeCur;
+	int pI3d;
+} ScrCntx;
+typedef struct { char *str; int len; } ScrDatStr;
+int *resGetPtrTable(int, int);
+void *resGetDatLocal(int, int);
+ScrDatStr *resGetDatString(int, int);
+int **resGetDatTable(int, int);
+char *textInit(int, int, int, int);
+int textTerm(void *);
+int ScriptSettleVariable(char *, int);
+int ScriptCompileTerm(char *s);
+int i3dMakeMdl(void *);
+char *strchr(const char *, int);
+char *ScriptCompileInit(ScrArg *a)
+{
+	int *arg = a->w;
+	int res = arg[0];
+	int dat = arg[1];
+	int *tbl = resGetPtrTable(res, dat);
+	int *t = resGetDatLocal(res, *resGetPtrTable(res, *tbl));
+	char *text = textInit(t[0], t[1], -1, 1);
+	ScrCntx *s;
+	ScrCode code[3];
+	int ret, settle;
+
+	if (text == NULL)
+		consPrintf(&D_001000F4, &D_001000E0, 0xEE5, "ScriptCompileInit", "pText");
+	s = _memAllocZero(sizeof(ScrCntx), &D_001000E0, 0xEEC);
+	if (s == NULL)
+		consPrintf(&D_001000F4, &D_001000E0, 0xEED, "ScriptCompileInit", &D_001001E8);
+	consPrintf("%s : Cntx : %p\n", "ScriptCompileInit", s);
+	s->res = res;
+	s->dat = dat;
+	s->pCur = &code[1];
+	s->arg[0] = arg[2];
+	s->arg[1] = arg[3];
+	s->arg[2] = arg[4];
+	s->arg[3] = arg[5];
+	s->arg[4] = arg[6];
+	s->arg[5] = arg[7];
+	s->arg[6] = arg[8];
+	s->pre = 1;
+	consPrintf("%s : PreCompile\n", "ScriptCompileInit");
+	ret = ScriptCompile((char *)s, text);
+	if (ret == 1) {
+		int szTime = s->nTime * 8;
+		int szSchedule = s->nSchedule * 8;
+		int szEvent = s->nEvent * 8;
+		int szRole = s->nRole * 8;
+		int szNotice = s->nNotice * 4;
+		int szNote = s->nNote * 4;
+		ScrCode *pCode = _memAllocZero(s->nCode * 16 + 16, &D_001000E0, 0xF0A);
+		void *pTime, *pSchedule, *pEvent;
+		ScrRoleE *pRole;
+		void *pNotice, *pNote;
+		void *ppSchedule, *ppEvent, *ppActor, *ppSound, *ppEffect, *ppProgram;
+		int i;
+
+		pTime = s->nTime ? _memAllocZero(szTime, &D_001000E0, 0xF0B) : NULL;
+		pSchedule = s->nSchedule ? _memAllocZero(szSchedule, &D_001000E0, 0xF0C) : NULL;
+		pEvent = s->nEvent ? _memAllocZero(szEvent, &D_001000E0, 0xF0D) : NULL;
+		pRole = s->nRole ? _memAllocZero(szRole, &D_001000E0, 0xF0E) : NULL;
+		pNotice = s->nNotice ? _memAllocZero(szNotice, &D_001000E0, 0xF0F) : NULL;
+		pNote = s->nNote ? _memAllocZero(szNote, &D_001000E0, 0xF10) : NULL;
+
+		ppSchedule = s->nSchedule ? _memAllocZero(s->nSchedule * 4, &D_001000E0, 0xF12) : NULL;
+		ppEvent = s->nEvent ? _memAllocZero(s->nEvent * 4, &D_001000E0, 0xF13) : NULL;
+		ppActor = s->nActor ? _memAllocZero(s->nActor * 4, &D_001000E0, 0xF14) : NULL;
+		ppSound = s->nSound ? _memAllocZero(s->nSound * 4, &D_001000E0, 0xF15) : NULL;
+		ppEffect = s->nEffect ? _memAllocZero(s->nEffect * 4, &D_001000E0, 0xF16) : NULL;
+		ppProgram = s->nProgram ? _memAllocZero(s->nProgram * 4, &D_001000E0, 0xF17) : NULL;
+
+		if (sceKernelGetGPI() & 1) consPrintf("%s\n", "ScriptCompileInit");
+		if (sceKernelGetGPI() & 1) consPrintf("\n");
+		if (sceKernelGetGPI() & 1) consPrintf("nCode : %d\n", s->nCode);
+		if (sceKernelGetGPI() & 1) consPrintf("nTime : %d\n", s->nTime);
+		if (sceKernelGetGPI() & 1) consPrintf("nSchedule : %d\n", s->nSchedule);
+		if (sceKernelGetGPI() & 1) consPrintf("nEvent : %d\n", s->nEvent);
+		if (sceKernelGetGPI() & 1) consPrintf("nActor : %d\n", s->nActor);
+		if (sceKernelGetGPI() & 1) consPrintf("nRole : %d\n", s->nRole);
+		if (sceKernelGetGPI() & 1) consPrintf("nNotice : %d\n", s->nNotice);
+		if (sceKernelGetGPI() & 1) consPrintf("nNote : %d\n", s->nNote);
+		if (sceKernelGetGPI() & 1) consPrintf("nAttach : %d\n", s->nAttach);
+		if (sceKernelGetGPI() & 1) consPrintf("nSound : %d\n", s->nSound);
+		if (sceKernelGetGPI() & 1) consPrintf("nEffect : %d\n", s->nEffect);
+		if (sceKernelGetGPI() & 1) consPrintf("nProgram : %d\n", s->nProgram);
+		if (sceKernelGetGPI() & 1) consPrintf("\n");
+		if (sceKernelGetGPI() & 1) consPrintf("pCode : %p\n", pCode);
+		if (sceKernelGetGPI() & 1) consPrintf("pTime : %p\n", pTime);
+		if (sceKernelGetGPI() & 1) consPrintf("pSchedule : %p\n", pSchedule);
+		if (sceKernelGetGPI() & 1) consPrintf("pEvent : %p\n", pEvent);
+		if (sceKernelGetGPI() & 1) consPrintf("pRole : %p\n", pRole);
+		if (sceKernelGetGPI() & 1) consPrintf("pNotice : %p\n", pNotice);
+		if (sceKernelGetGPI() & 1) consPrintf("pNote : %p\n", pNote);
+		if (sceKernelGetGPI() & 1) consPrintf("\n");
+		if (sceKernelGetGPI() & 1) consPrintf("ppScheduleTask : %p\n", ppSchedule);
+		if (sceKernelGetGPI() & 1) consPrintf("ppEventTask : %p\n", ppEvent);
+		if (sceKernelGetGPI() & 1) consPrintf("ppActorTask : %p\n", ppActor);
+		if (sceKernelGetGPI() & 1) consPrintf("ppSoundTask : %p\n", ppSound);
+		if (sceKernelGetGPI() & 1) consPrintf("ppEffectTask : %p\n", ppEffect);
+		if (sceKernelGetGPI() & 1) consPrintf("ppProgramTask : %p\n", ppProgram);
+		if (sceKernelGetGPI() & 1) consPrintf("\n");
+
+		s->pCode = pCode;
+		s->pCur = pCode;
+		s->pTime0 = pTime;
+		s->pSchedule0 = pSchedule;
+		s->pEvent0 = pEvent;
+		s->pRole0 = pRole;
+		s->pRole = pRole;
+		s->pNotice0 = pNotice;
+		s->pNote0 = pNote;
+		s->pTime = pTime;
+		s->pSchedule = pSchedule;
+		s->pEvent = pEvent;
+		s->pNotice = pNotice;
+		s->pNote = pNote;
+		s->ppScheduleTask = ppSchedule;
+		s->ppEventTask = ppEvent;
+		s->ppActorTask = ppActor;
+		s->ppSoundTask = ppSound;
+		s->ppEffectTask = ppEffect;
+		s->ppProgramTask = ppProgram;
+		pCode->op = 0xD;
+		if (pRole) {
+			for (i = 0; i < s->nRole; i++) {
+				void *p = NULL;
+				p = s->nRoleMem ? _memAllocZero(s->nRoleMem * 4, &D_001000E0, 0xF59) : NULL;
+				s->pRole0[i].id = -1;
+				s->pRole0[i].mem = p;
+			}
+		}
+		s->pre = 0;
+		consPrintf("%s : Compile\n", "ScriptCompileInit");
+		ret = ScriptCompile((char *)s, text);
+	}
+	consPrintf("%s : Settle...\n", "ScriptCompileInit");
+	settle = ScriptSettleVariable((char *)s, ret);
+	ScriptCleanupName((char *)s);
+	textTerm(text);
+	if (ret == 1 && settle == 1) {
+		ScrDatStr *d;
+		char **node;
+		int *m;
+		consPrintf("%s : Complete !!\n", "ScriptCompileInit");
+		d = resGetDatString(res, tbl[7]);
+		if (d->len) {
+			char *p;
+			char *q = d->str;
+			int n = 0;
+			while (q) {
+				q = strchr(q, ' ');
+				if (q) q++;
+				n++;
+			}
+			s->nNode = n;
+			p = d->str;
+			node = _memAlloc(n * 4, &D_001000E0, 0xF7E);
+			if (node == NULL)
+				consPrintf(&D_001000F4, &D_001000E0, 0xF7F, "ScriptCompileInit", "pNode");
+			s->pNodeCur = s->pNode = node;
+			while (p) {
+				*s->pNodeCur = p;
+				p = strchr(p, ' ');
+				if (p) p++;
+				s->pNodeCur++;
+			}
+		}
+		m = (int *)resGetDatTable(res, tbl[2]);
+		if (m[1]) {
+			int mdl = i3dMakeMdl(m);
+			if (mdl == 0)
+				consPrintf(&D_001000F4, &D_001000E0, 0xF91, "ScriptCompileInit", "pI3d");
+			s->pI3d = mdl;
+		}
+	} else {
+		consPrintf("%s : Error !!\n", "ScriptCompileInit");
+		ScriptCompileTerm((char *)s);
+		s = NULL;
+	}
+	return (char *)s;
+}
 
 #define SFREE(p, l) if (p) _memFree(p, &D_001000E0, l)
 int ScriptCompileTerm(char *s)
@@ -979,7 +1203,6 @@ void _ScriptManual(void *arg0) {
     }
 }
 
-typedef struct { int w[9]; } ScrArg;
 typedef struct { void *inst; int a, b; } LandEnt;
 typedef struct { LandEnt e[3]; } LandArg;
 typedef struct {
