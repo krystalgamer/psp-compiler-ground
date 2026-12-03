@@ -3,6 +3,8 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
+#include <map>
 #include <string>
 
 struct _object;
@@ -108,6 +110,10 @@ struct Renderware {
 };
 extern int labelInstancesCount;
 }
+struct Rt2dFont;
+extern template class std::_Rb_tree<std::string, std::pair<const std::string, Rt2dFont *>, std::_Select1st<std::pair<const std::string, Rt2dFont *> >, std::less<std::string>, std::allocator<std::pair<const std::string, Rt2dFont *> > >;
+int cognac::labelInstancesCount;
+std::map<std::string, Rt2dFont *> rwFontMap;
 extern "C" {
 void Rt2dPathDestroy(void *);
 void Rt2dBrushDestroy(void *);
@@ -123,10 +129,7 @@ extern const char D_0030F3A4[], D_0030F464[], D_0030F46C[];
 extern const float D_0030F690, D_0030F694, D_0030F698;
 }
 extern const cognac::RwRGBA label_init_white __asm__("_ZZ10label_initPN6cognac5LabelEP7_objectS3_E5white");
-extern const cognac::RwRGBA label_init_transparent __asm__("_ZZ10label_initPN6cognac5LabelEP7_objectS3_E11transparent");
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z41__static_initialization_and_destruction_0ii_1B7C84);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _ZN6cognac12unloadRwFontEPKc);
 
@@ -169,7 +172,8 @@ int label_init(Label *l, _object *a, _object *)
     Rt2dDeviceSetLayerDepth(Renderware::getInstance()->camera->layerDepth * D_0030F698);
     l->z = Renderware::getInstance()->vwScale;
     l->color = label_init_white;
-    l->backColor = label_init_transparent;
+    static cognac::RwRGBA transparent;
+    l->backColor = transparent;
     return 0;
 }
 
@@ -363,6 +367,11 @@ RwTexture *TextureFilterMode(RwTexture *t, void *mode)
     return t;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _GLOBAL__I__ZN6cognac19labelInstancesCountE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _GLOBAL__D__ZN6cognac19labelInstancesCountE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1B7C84\n_Z41__static_initialization_and_destruction_0ii_1B7C84 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac19labelInstancesCountE\n"
+            ".globl _GLOBAL__D__ZN6cognac19labelInstancesCountE\n");
+}

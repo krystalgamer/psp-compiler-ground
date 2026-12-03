@@ -989,6 +989,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F3DC, name: game/particles_strategy_sprite_revert_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F3E0, name: game/camera_type }
       - { start: 0x3FEB70, type: bss, vram: 0x42F3E4, name: bss_42F3E4 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F408, name: game/label }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F420, name: game/particles_strategy_random_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F424, name: game/point_type }
       - { start: 0x3FEB70, type: bss, vram: 0x42F428, name: bss_42F428 }

@@ -513,6 +513,7 @@ bss 0x43A828 gcc-3.3.6/gcc/unwind-dw2
 bss 0x3FEB80 psp/rw_override/rwpspcache
 bss 0x3FEB84 -
 bss 0x42A408 psp/rw_override/rwfxrandombitmap
+bss 0x42F408 game/label
 bss 0x42F2D0 game/lock
 bss 0x42F2D4 -
 bss 0x3FFE34 game/callbackhandler
