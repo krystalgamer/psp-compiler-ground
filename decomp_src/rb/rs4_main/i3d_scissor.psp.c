@@ -45,7 +45,7 @@ int CalculateVertexSize(unsigned int vtype, int *pflags, unsigned int *palign) {
     return size;
 }
 
-void ClipCheck()
+int ClipCheck(float *clip)
 {
 	__asm__ volatile(
 		".set noreorder\n"
@@ -65,7 +65,7 @@ void ClipCheck()
 		: : : "memory");
 }
 
-void ScissorInter()
+void ScissorInter(void *out, void *b, void *a, float t)
 {
 	__asm__ volatile(
 		"mfc1 $2,$f12\n"
