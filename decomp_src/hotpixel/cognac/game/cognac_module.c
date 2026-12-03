@@ -441,10 +441,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z24cognac_setMemoryStickNewP7_objectS0_);
 
+void _ZN6cognac38cognac_printPythonFreeBlocksStatusImplEv(void) {
+}
+
 _object *cognac_printPythonFreeBlocksStatus(_object* p0, _object* p1)
 {
     Py_INCREF(Py_None);
     return Py_None;
+}
+
+void _ZN6cognac39cognac_printMaximumStackUsageStatusImplEv(void) {
 }
 
 _object *cognac_printMaximumStackUsageStatus(_object* p0, _object* p1)
