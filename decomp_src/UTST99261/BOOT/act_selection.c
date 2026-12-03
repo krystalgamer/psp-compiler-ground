@@ -150,7 +150,69 @@ void clearSelectionTarget(void *arg0) {
     M2C_FIELD(arg0, int *, 4) = 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/act_selection", forwardSearchTarget);
+int forwardSearchTarget(SelList *l, BOX *root, BOX *box, int start, char *pat, int cs) {
+    int pos;
+    int len;
+    int matched;
+
+    len = strlen(pat);
+    pos = start;
+    matched = 0;
+    while (box != NULL) {
+        if (box->content == 9) {
+            matched = forwardStrings(l, box, pos, pat, len, matched, cs);
+            if (matched < 0) {
+                return matched;
+            }
+            if (matched == 0) {
+                pos = 0;
+                if (l->head != NULL) {
+                    box = l->head->box;
+                    pos = M2C_FIELD(box->geom, int *, 4) + 1;
+                    clearSelectionTarget(l);
+                    if (pos < M2C_FIELD(box->geom, int *, 0xC)) {
+                        continue;
+                    }
+                    pos = 0;
+                }
+            } else {
+                if (matched == len) {
+                    return 1;
+                }
+                pos = 0;
+            }
+        } else {
+            matched = 0;
+            clearSelectionTarget(l);
+            pos = 0;
+        }
+        if ((root == box || box->content != 1) && box->child != NULL) {
+            matched = 0;
+            clearSelectionTarget(l);
+            box = box->child;
+        } else if (root == box) {
+            goto out;
+        } else if (box->next != NULL) {
+            box = box->next;
+        } else {
+            matched = 0;
+            if (root != box) {
+                clearSelectionTarget(l);
+                box = box->parent;
+                while (box != NULL && box != root && box->next == NULL) {
+                    box = box->parent;
+                }
+                box = (box != NULL && box != root) ? box->next : NULL;
+            } else {
+            out:
+                clearSelectionTarget(l);
+                break;
+            }
+        }
+    }
+    clearSelectionTarget(l);
+    return 0;
+}
 
 int backwardSearchTarget(SelList *l, BOX *root, BOX *box, int start, char *pat, int cs) {
     int len;
