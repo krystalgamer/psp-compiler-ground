@@ -22,8 +22,8 @@ void RtFSManagerClose(void);
 void RwCameraDestroy(RwCamera *);
 void RwFrameDestroy(RwFrame *);
 }
+enum RwDebugType { RW_DBG_DUMMY = 0, RW_DBG_1 = 1, RW_DBG_2 = 2 };
 namespace cognac {
-enum RwDebugType { RW_DBG_DUMMY = 0 };
 class Renderware {
 public:
     Renderware();
@@ -47,6 +47,7 @@ public:
     void initDefaultCameraGeometry(RwCamera *);
     void initDefaultCamera();
     void grabScreen(char *, int *);
+    void doPrintDebugInfo(RwDebugType, const char *);
     void init();
     void shutdown();
     void setCameraPos(const RwV3d *);
@@ -141,6 +142,19 @@ void RwImageFreePixels(RwImageX *);
 void RwImageDestroy(RwImageX *);
 extern const ImageDims D_0030AE90;
 }
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+extern const char D_0030AE20[], D_0030AE28[], D_0030AE74[];
+extern const char fn_doPrintDebugInfo[] __asm__("_ZZN6cognac10Renderware16doPrintDebugInfoE11RwDebugTypePKcE8__func__");
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z41__static_initialization_and_destruction_0ii_1ACBD0);
@@ -211,7 +225,24 @@ bool Renderware::initGraphicService()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware14printDebugInfoE11RwDebugTypePKc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware16doPrintDebugInfoE11RwDebugTypePKc);
+namespace cognac {
+void Renderware::doPrintDebugInfo(RwDebugType t, const char *msg)
+{
+    p40++;
+    if (p40 >= 4) {
+        switch (t) {
+        case RW_DBG_1:
+            zs::PspZslideLog::getInstance()->log(D_0030AE20, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030AE28, 0x1C4, fn_doPrintDebugInfo, D_0030AE74, msg);
+            break;
+        case RW_DBG_2:
+            zs::PspZslideLog::getInstance()->log(D_0030AE20, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030AE28, 0x1C7, fn_doPrintDebugInfo, D_0030AE74, msg);
+            break;
+        case 3:
+            break;
+        }
+    }
+}
+}
 
 extern "C" {
 void _ZN6cognac10Renderware19dummyPrintDebugInfoE11RwDebugTypePKc(void) {
