@@ -73,7 +73,86 @@ int I3dPicture__SetupFromTim2_WithImageConvertBuffer_PSP(void *a, void *b, void 
 	return I3dPicture__SetupFromTim2Sub_PSP(a, b, c, d, e);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_bitmap", I3dClut__SetupFromTim2);
+unsigned char *I3dGetTim2PictureHeader(void *, int);
+unsigned int *I3dTim2PictureHeader__Get_pClutImage(unsigned char *);
+int I3dClut__SetupFromTim2(unsigned char *clut, unsigned char *tim, int idx)
+{
+	unsigned char *h;
+	int ctype, fmt, n, bpp, type, ret;
+	unsigned int t;
+	bpp = 1;
+	I3dClut__FlushCache();
+	clut[0x26] = 0;
+	h = I3dGetTim2PictureHeader(tim, idx);
+	ctype = h[0x12];
+	fmt = h[0x13];
+	n = *(unsigned short *)(h + 0xE);
+	switch (ctype & 0x1F) {
+	case 0:
+		ret = 0xB;
+		goto end;
+	case 1:
+		type = 1;
+		break;
+	case 2:
+		ret = 3;
+		goto end;
+	case 3:
+		type = 3;
+		bpp = 2;
+		break;
+	default:
+		ret = 3;
+		goto end;
+	}
+	if ((fmt == 5 && !(ctype & 0x40)) || (fmt == 4 && (ctype & 0x40))) {
+		unsigned int *p = I3dTim2PictureHeader__Get_pClutImage(h);
+		unsigned int *q;
+		int j;
+		if (type == 1) {
+			for (; n > 0; n -= 32, p += 16)
+				for (q = p, j = 3; j >= 0; j--, q++) {
+					unsigned int a = q[4], b = q[8];
+					q[8] = a;
+					q[4] = b;
+				}
+		} else if (type == 3) {
+			for (; n > 0; n -= 32, p += 32)
+				for (q = p, j = 7; j >= 0; j--, q++) {
+					unsigned int a = q[8], b = q[16];
+					q[16] = a;
+					q[8] = b;
+				}
+		}
+		h[0x12] ^= 0x40;
+	}
+	t = !(h[0x10] & 2);
+	if (t && type == 3) {
+		struct { unsigned char r, g, b, a; } *p = (void *)I3dTim2PictureHeader__Get_pClutImage(h);
+		int k, cnt = *(unsigned short *)(h + 0xE);
+		for (k = 0; k < cnt; k++) {
+			int a = p[k].a * 255 / 128;
+			p[k].a = a < 255 ? a : 255;
+		}
+	}
+	tim[4] = 0x82;
+	h[0x10] |= 2;
+	if (fmt == 4) {
+		*(int *)(clut + 0x1C) = (*(unsigned short *)(h + 0xE) + 15) >> 4;
+	} else if (fmt == 5) {
+		*(int *)(clut + 0x1C) = (*(unsigned short *)(h + 0xE) + 255) >> 8;
+		bpp <<= 4;
+	}
+	*(unsigned int **)(clut + 0x18) = I3dTim2PictureHeader__Get_pClutImage(h);
+	*(int *)(clut + 0x20) = bpp << 5;
+	clut[0x25] = type;
+	clut[0x26] = 2;
+	clut[0x24] = bpp;
+	*(int *)(clut + 0x14) = 1;
+	ret = 0;
+end:
+	return ret;
+}
 
 int I3dPicture__Get_wPixel(char *p, int lv)
 {
