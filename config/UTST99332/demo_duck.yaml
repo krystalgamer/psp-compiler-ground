@@ -516,7 +516,7 @@ segments:
       - [0x16F048, .rodata, main_objs/sgl_Mesh_4]
       - [0x16FF78, rodata, asm/rodata_16FEF8]
       - [0x170B10, .rodata, main_objs/sgl_MeshBuilder_extruded_var_extruded_var]
-      - [0x170BD8, rodata, asm/rodata_170B58]
+      - [0x170BE0, rodata, asm/rodata_170B60]
       - [0x1711D8, .rodata, main_objs/sgl_MeshParams]
       - [0x171208, .rodata, main_objs/sgl_Stripper]
       - [0x171B94, rodata, asm/rodata_171B14]

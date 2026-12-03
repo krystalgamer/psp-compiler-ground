@@ -5,8 +5,6 @@
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_SGL
-extern const float D_0016DC34;
-#define SGL_POSITION_ONE D_0016DC34
 #define DEMO_TEMPLATE_DEFS 1
 #include "../main.hpp"
 
@@ -877,8 +875,6 @@ void sgl::MeshBuilder::finish()
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZN6common7t_arrayIN3sgl8PositionEEC2Ev);
-
 /* the original's .gnu.linkonce.t order */
 DEMO_LINKONCE_ORDER(DEMO_LINKONCE(_ZNSt6vectorIN3sgl7LineSet4LineESaIS2_EEaSERKS4_)
                     DEMO_LINKONCE(_ZNSt6vectorIN3sgl12TransformSet9TransformESaIS2_EEaSERKS4_)
@@ -923,10 +919,6 @@ template<class T> T max_(T, T);
 }
 extern "C" void t_array_Position_D0(void *) __asm__("_ZN6common7t_arrayIN3sgl8PositionEED0Ev");
 extern "C" void t_array2d_Position_D0(void *) __asm__("_ZN6common9t_array2dIN3sgl8PositionEED0Ev");
-/* t_array<Position>() stays asm (Position's default constructor schedules differently) */
-namespace common {
-extern template t_array<sgl::Position>::t_array();
-}
 
 extern "C" void sgl_MeshBuilder_extruded_var_extruded_var_instances(common::t_array2d<sgl::Position> *img, const sgl::Position *p, std::vector<sgl::LineSet::Line> *vl, std::vector<sgl::TransformSet::Transform> *vt, std::vector<bool> *vb, std::vector<float> *vf, std::vector<math::vector_xyzw> *vv, unsigned int n) __attribute__((section(".discard.asm")));
 extern "C" void sgl_MeshBuilder_extruded_var_extruded_var_instances(common::t_array2d<sgl::Position> *img, const sgl::Position *p, std::vector<sgl::LineSet::Line> *vl, std::vector<sgl::TransformSet::Transform> *vt, std::vector<bool> *vb, std::vector<float> *vf, std::vector<math::vector_xyzw> *vv, unsigned int n)
@@ -951,7 +943,6 @@ extern "C" void sgl_MeshBuilder_extruded_var_extruded_var_instances(common::t_ar
     img->addr();
     img->A::operator=(*img);
     img->A::release();
-    img->allocate(n);
     img->A2::~A2();
     t_array2d_Position_D0(img);
     img->A::~A();

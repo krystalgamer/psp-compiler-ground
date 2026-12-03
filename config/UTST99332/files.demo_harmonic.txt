@@ -127,10 +127,10 @@ bss 0x18D9C4 main_objs/math_TransformStackFunc
 # vector<short>::reserve()'s "vector::reserve")
 rodata 0x169508 main_objs/draw_mesh_enabled
 rodata 0x1699F0 -
-# sgl_MeshBuilder_extruded_var_extruded_var: the float pools up to grid()'s (t_array<Position>() stays asm, its pool
-# and allocate()'s stay data: SGL_POSITION_ONE)
+# sgl_MeshBuilder_extruded_var_extruded_var: the float pools, up to the instances t_array<Position>()'s and
+# allocate()'s
 rodata 0x16DB68 main_objs/sgl_MeshBuilder_extruded_var_extruded_var
-rodata 0x16DC30 -
+rodata 0x16DC38 -
 # sgl_Stripper: whole .rodata (the float pools in .rodata.cst4 first, then the strings)
 rodata 0x16E260 main_objs/sgl_Stripper
 cst4 0x16E260-0x16E280 main_objs/sgl_Stripper
