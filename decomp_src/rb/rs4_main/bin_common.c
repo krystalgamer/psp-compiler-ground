@@ -3627,7 +3627,28 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/bin_common", apfuncI3rAnimFloat
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/bin_common", apfuncI3rAnimFloat_SectionParam__GetMinMax_t);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/bin_common", I3rAnimVector4_SectionParam_Linear__GetMinMax);
+typedef struct { float x, y, z, w; } V4_;
+static inline void Lin3_(V4_ *a, float t, V4_ *o)
+{
+	float x = a[0].x * t + a[1].x;
+	float y = a[0].y * t + a[1].y;
+	float z = a[0].z * t + a[1].z;
+	o->x = x;
+	o->y = y;
+	o->z = z;
+}
+
+/* defined after the function (orig .rodata position, after the GetMinMax tables) */
+extern const float D_0010971C;
+void I3rAnimVector4_SectionParam_Linear__GetMinMax(V4_ *k, V4_ *mn, V4_ *mx, float t0, float t1)
+{
+	Lin3_(k, t0, mn);
+	mn->w = D_0010971C;
+	Lin3_(k, t1, mx);
+	mx->w = D_0010971C;
+}
+
+const float D_0010971C = 1.0f;
 
 #ifndef NULL
 #define NULL ((void *)0)
