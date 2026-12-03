@@ -2,9 +2,6 @@
 /* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
-/* Frame()'s 1.0f (AnimableTrackball::get) stays in the module's .rodata (asm) */
-extern const float D_0015B6B0;
-#define MATH_QUAT_ONE D_0015B6B0
 /* STAND-IN for the original's headers (no #pragma interface there): a region cc1plus sees as another file */
 #define CITYAPP_HASH #
 #define CITYAPP_COMDAT_BEGIN CITYAPP_HASH 1 "../lib/CityApp_classes.h"
@@ -962,7 +959,6 @@ extern const char D_0015A8DC[];     /* "keys.back() already a closing key" */
 extern const char D_0015A900[];     /* "! _keys.empty()" */
 extern const char D_0015A910[];     /* "trying to push a closing key in non closed animation" */
 extern const char D_0015A948[];     /* "_closed" */
-extern const float D_0015B6B4;      /* 1/3: KeyFrameSequence<float>::calc_tangent */
 extern const char PF_push_closing_key_f[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIfE16push_closing_keyEvE19__PRETTY_FUNCTION___15A890");
 extern const char PF_push_closing_key_q[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE16push_closing_keyEvE19__PRETTY_FUNCTION___15B23C");
 extern const char D_0015A264[];     /* "_Index < _keys.size()" */
@@ -975,7 +971,6 @@ extern const char D_0015AC34[];     /* "k1" */
 extern const char PF_kfs_evaluate_f[] __asm__("_ZZN6interp16KeyFrameSequenceIfE8evaluateEfE19__PRETTY_FUNCTION___15ABC4");
 /* this object's copy of the header static */
 extern const math::matrix BEZIER_BASIS_18E25C __asm__("_ZN4math12BEZIER_BASISE_189CA0");
-extern const float D_0015B6B8;      /* 1.0f: evaluate_setup<float> */
 extern const float D_0015B6C4;      /* 1.0f: evaluate_setup<quaternion> */
 extern const char D_0015A870[];     /* "t >= 0.f && t <= 1.f" */
 extern const char D_0015A888[];     /* "k > 0" */
@@ -1023,7 +1018,7 @@ template<> struct kfs_data<float> {
     static const char *calc_tangent_setup() { return PF_calc_tangent_setup_f; }
     static const char *setKeyTime() { return PF_setKeyTime_f; }
     static const char *find_key_interval() { return PF_find_key_interval_f; }
-    static float evaluate_setup_one() { return D_0015B6B8; }
+    static float evaluate_setup_one() { return 1.0f; }
     static const char *evaluate_setup() { return PF_evaluate_setup_f; }
     static const char *kfs_evaluate() { return PF_kfs_evaluate_f; }
     static float mcw_value() { return 0; }
@@ -1424,7 +1419,7 @@ template<class T> void interp::KeyFrameSequence<T>::calc_tangent(int i)
     if (this->calc_tangent_setup(i, a, b, c, s0, s1)) {
         KeyFrame<T> &k = this->_keys[i];
         T v = k.value();
-        const float third = D_0015B6B4;
+        const float third = 1.0f / 3;
         k._tangent[0] = v - c * s0 * third;
         k._tangent[1] = k.value() + c * s1 * third;
         if (k.getTangentType((keyframe_tangent::Side)1) == 1)
@@ -1530,6 +1525,20 @@ template<class T> void interp::KeyFrameSequenceBase<T>::setKeyTime(int _Index, f
     }
     calc_all_tangent();
     invalidate_cached_key_interval();
+}
+
+template<class T> T interp::KeyFrameSequence<T>::evaluate(float t)
+{
+    float u;
+    T v;
+    KeyFrame<T> *k1 = 0, *k2 = 0;
+    if (!this->evaluate_setup(t, u, v, k1, k2))
+        return v;
+    INTERP_ASSERT_KFS(k1, D_0015AC34, kfs_data<T>::kfs_evaluate(), 215);
+    INTERP_ASSERT_KFS(k2, D_0015AC0C, kfs_data<T>::kfs_evaluate(), 216);
+    math::vector_xyzw w = math::vector_xyzw(u * (u * u), u * u, u, 1) * BEZIER_BASIS_18E25C;
+    T base = this->_relative ? this->_default : this->op_identity();
+    return this->op(base, w.x * k1->value() + w.y * k1->_tangent[1] + w.z * k2->_tangent[0] + w.w * k2->value());
 }
 
 template<class T> bool interp::KeyFrameSequenceBase<T>::calc_tangent_setup(int i, T &a, T &b, T &c, float &s0, float &s1)
@@ -1798,8 +1807,6 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK6interp1
 CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_0000CD14, _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20KeyFrameSequenceBaseIfE17find_key_intervalEf);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp16KeyFrameSequenceIfE8evaluateEf);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE17find_key_intervalEf);
 
