@@ -59,11 +59,11 @@ rodata 0x1597D0 -
 rodata 0x159BC8 CityApp
 rodata 0x15A184 -
 # CityApp.cpp: its .rodata.cst4 float pools (pass-1 functions, then the template instances' up to
-# KeyFrameSequenceBase<quaternion>::insert(float, quaternion); linked apart from its .rodata, the asm data in between
+# KeyFrameSequenceBase<quaternion>::makeConsistantWith; linked apart from its .rodata, the asm data in between
 # stands for the rest of the object's .rodata)
-cst4 0x15B608-0x15B6CC CityApp
+cst4 0x15B608-0x15B6D0 CityApp
 rodata 0x15B608 CityApp
-rodata 0x15B6CC -
+rodata 0x15B6D0 -
 rodata 0x1749A0 menu
 # kernel_bridge (Sony's newlib glue, C): its "UserSbrk"
 rodata 0x177FB4 kernel_bridge

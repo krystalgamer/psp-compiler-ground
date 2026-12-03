@@ -962,7 +962,6 @@ extern const char PF_push_closing_key_q[] __asm__("_ZZN6interp20KeyFrameSequence
 extern const char D_0015A264[];     /* "_Index < _keys.size()" */
 extern const char PF_remove_f[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIfE6removeEjE19__PRETTY_FUNCTION___15A1D4");
 extern const char PF_remove_q[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE6removeEjE19__PRETTY_FUNCTION___15ADAC");
-extern const float D_0015B6CC;      /* 1.0f: makeConsistantWith<quaternion> */
 extern const char D_0015AC0C[];     /* "k2" */
 extern const char D_0015AC10[];     /* "../lib/interp/KeyFrameSequence.h" */
 extern const char D_0015AC34[];     /* "k1" */
@@ -1049,7 +1048,7 @@ template<> struct kfs_data<math::quaternion> {
     static const char *find_key_interval() { return PF_find_key_interval_q; }
     static float evaluate_setup_one() { return 1.0f; }
     static const char *evaluate_setup() { return PF_evaluate_setup_q; }
-    static math::quaternion mcw_value() { return math::quaternion(0, 0, 0, D_0015B6CC); }
+    static math::quaternion mcw_value() { return math::quaternion(0, 0, 0, 1.0f); }
     static const char *remove() { return PF_remove_q; }
     static const char *push_closing_key() { return PF_push_closing_key_q; }
     static const char *update_closing_key() { return PF_update_closing_key_q; }
