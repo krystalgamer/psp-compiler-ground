@@ -49,9 +49,11 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _Z41__static_initialization_and_destruction_0ii_6A14C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlagC2ERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlagC1ERKSs);
+namespace cognac {
+PspEventFlag::PspEventFlag(const std::string &n) : name(n), evid(-1)
+{
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlagD2Ev);
 
