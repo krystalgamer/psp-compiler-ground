@@ -11,7 +11,7 @@ struct SingletonManager {
 };
 template <class T>
 struct DefaultCreationPolicy {
-    static T *create() { return new T; }
+    static T *createInstance() { return new T; }
 };
 template <class T, class P = DefaultCreationPolicy<T> >
 class Singleton {
@@ -20,7 +20,7 @@ public:
     static T *getInstance()
     {
         if (!instance_) {
-            instance_ = P::create();
+            instance_ = P::createInstance();
             SingletonManager::registerSingletonDestructor(destroyInstance);
         }
         return instance_;
@@ -31,4 +31,5 @@ public:
 }
 }
 #define ZS_SINGLETON_INSTANCE(T) template <> T *zs::util::Singleton<T>::instance_
+#define ZS_SINGLETON_INSTANCE2(T, P) template <> T *zs::util::Singleton<T, P>::instance_
 #endif

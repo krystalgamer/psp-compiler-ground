@@ -171,6 +171,60 @@ ZS_SINGLETON_INSTANCE(cognac::MessageDialogManager);
 ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
 ZS_SINGLETON_INSTANCE(cognac::Cache);
 ZS_SINGLETON_INSTANCE(cognac::CacheFacade);
+extern "C" {
+extern const char D_0030D0D0[], D_0030D4CC[], D_0030D4F4[], D_0030D4FC[], D_0030D530[], D_0030D584[], D_0030D5CC[];
+extern const float D_0030E89C, D_0030E8A0, D_0030E8A4;
+extern char *kw_setSoundMasterVolume[] __asm__("_ZZ27cognac_setSoundMasterVolumeP7_objectS0_S0_E6kwlist");
+extern char *kw_getSoundMasterVolume[] __asm__("_ZZ27cognac_getSoundMasterVolumeP7_objectS0_S0_E6kwlist");
+extern char *kw_debugSetSoundLogLevel[] __asm__("_ZZ28cognac_debugSetSoundLogLevelP7_objectS0_S0_E6kwlist");
+extern char *kw_stopSound[] __asm__("_ZZ16cognac_stopSoundP7_objectS0_S0_E6kwlist");
+extern char *kw_playSound[] __asm__("_ZZ16cognac_playSoundP7_objectS0_S0_E6kwlist");
+extern char *kw_setVoicePitch[] __asm__("_ZZ20cognac_setVoicePitchP7_objectS0_S0_E6kwlist");
+extern const char func_stopSound[] __asm__("_ZZ16cognac_stopSoundP7_objectS0_S0_E8__func__");
+extern const char func_playSound[] __asm__("_ZZ16cognac_playSoundP7_objectS0_S0_E8__func__");
+extern const char func_setVoicePitch[] __asm__("_ZZ20cognac_setVoicePitchP7_objectS0_S0_E8__func__");
+extern const char func_stopAllSounds[] __asm__("_ZZN6cognac24cognac_stopAllSoundsImplEvE8__func__");
+}
+namespace cognac {
+extern PyTypeObject cognac_sound_type;
+class SoundEngine;
+struct SoundEngineCreationPolicy {
+    static SoundEngine *createInstance();
+};
+class SoundEngine : public zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy> {
+public:
+    virtual ~SoundEngine();
+    virtual void v2();
+    virtual void v3();
+    virtual int playSound(void *, int, bool, float, float);
+    virtual int setVoicePitch(int, float);
+    virtual int stopSound(int);
+    virtual int stopAllSounds();
+    virtual void setMasterVolume(int, float);
+    virtual float getMasterVolume(int);
+    virtual void setLogLevel(int);
+};
+}
+ZS_SINGLETON_INSTANCE2(cognac::SoundEngine, cognac::SoundEngineCreationPolicy);
+namespace cognac {
+class InputManager : public zs::util::Singleton<InputManager> {
+public:
+    InputManager();
+    virtual ~InputManager();
+    bool getKeyState(long);
+    char pad[0xAC - 4];
+};
+class CognacInput : public zs::util::Singleton<CognacInput> {
+public:
+    CognacInput();
+    virtual ~CognacInput();
+    void setUseAnalogForDigital(bool);
+    void dispatchMessages();
+    int pad[2];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::InputManager);
+ZS_SINGLETON_INSTANCE(cognac::CognacInput);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -188,7 +242,20 @@ _object *cognac_destroyCache(_object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_getKeyStateP7_objectS0_);
+_object *cognac_getKeyState(_object *, _object *v)
+{
+    if (_PyExt_GetObjType(v) != &PyInt_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyInt_Type)) {
+        PyErr_Format(PyExc_ValueError, D_0030D0D0);
+        return 0;
+    }
+    long key = PyInt_AsLong(v);
+    if (InputManager::getInstance()->getKeyState(key)) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_cacheFileOpenP7_objectS0_);
 
@@ -343,7 +410,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_setCameraPosP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_dispatchMessagesP7_objectS0_);
+_object *cognac_dispatchMessages(_object *, _object *)
+{
+    CognacInput::getInstance()->dispatchMessages();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_memoryBeginDiff(_object* p0, _object* p1)
 {
@@ -409,7 +481,16 @@ _object *cognac_getMusicMasterVolume(_object *p0, _object *p1)
     return Py_BuildValue(D_0030D418, (double)v);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_setSoundMasterVolumeP7_objectS0_S0_);
+_object *cognac_setSoundMasterVolume(_object *p0, _object *p1, _object *p2)
+{
+    int voice = 0;
+    float vol = D_0030E89C;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D4CC, kw_setSoundMasterVolume, &voice, &vol))
+        return 0;
+    SoundEngine::getInstance()->setMasterVolume(voice, vol);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_setSoundMasterCoefP7_objectS0_);
 
@@ -425,7 +506,13 @@ float cognac_getSoundMasterCoef_impl()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_getSoundMasterVolumeP7_objectS0_S0_);
+_object *cognac_getSoundMasterVolume(_object *p0, _object *p1, _object *p2)
+{
+    int voice = 0;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D210, kw_getSoundMasterVolume, &voice))
+        return 0;
+    return Py_BuildValue(D_0030D418, SoundEngine::getInstance()->getMasterVolume(voice));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_stopMusicP7_objectS0_);
 
@@ -451,13 +538,51 @@ _object *cognac_isMusicPlaying(_object *p0, _object *p1)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playSoundP7_objectS0_S0_);
+_object *cognac_playSound(_object *p0, _object *p1, _object *p2)
+{
+    void *snd = 0;
+    int voice = 0;
+    int loop = 0;
+    float vol = D_0030E8A0;
+    float pitch = D_0030E8A0;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D4F4, kw_playSound, &cognac_sound_type, &snd, &loop, &vol, &voice, &pitch))
+        return 0;
+    int r = SoundEngine::getInstance()->playSound(snd, voice, loop != 0, vol, pitch);
+    if (r == -1)
+        zs::PspZslideLog::getInstance()->log(D_0030D4FC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x3CD, func_playSound, D_0030D49C);
+    return PyInt_FromLong(r);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_setVoicePitchP7_objectS0_S0_);
+_object *cognac_setVoicePitch(_object *p0, _object *p1, _object *p2)
+{
+    int voice = 0;
+    float pitch = D_0030E8A4;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D4CC, kw_setVoicePitch, &voice, &pitch))
+        return 0;
+    if (SoundEngine::getInstance()->setVoicePitch(voice, pitch) == -1)
+        zs::PspZslideLog::getInstance()->log(D_0030D530, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x3E7, func_setVoicePitch, D_0030D49C);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_stopSoundP7_objectS0_S0_);
+_object *cognac_stopSound(_object *p0, _object *p1, _object *p2)
+{
+    int voice;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D210, kw_stopSound, &voice))
+        return 0;
+    if (SoundEngine::getInstance()->stopSound(voice) == -1)
+        zs::PspZslideLog::getInstance()->log(D_0030D584, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x3FB, func_stopSound, D_0030D49C);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac24cognac_stopAllSoundsImplEv);
+namespace cognac {
+void cognac_stopAllSoundsImpl()
+{
+    if (SoundEngine::getInstance()->stopAllSounds() == -1)
+        zs::PspZslideLog::getInstance()->log(D_0030D5CC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x407, func_stopAllSounds, D_0030D49C);
+}
+}
 
 _object *cognac_stopAllSounds(_object* p0, _object* p1)
 {
@@ -623,7 +748,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_debugPrintP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z28cognac_debugSetSoundLogLevelP7_objectS0_S0_);
+_object *cognac_debugSetSoundLogLevel(_object *p0, _object *p1, _object *p2)
+{
+    int level = 0;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D210, kw_debugSetSoundLogLevel, &level))
+        return 0;
+    SoundEngine::getInstance()->setLogLevel(level);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_poolPush(_object* p0, _object* p1)
 {
@@ -672,7 +805,15 @@ _object *cognac_breakpoint(_object* p0, _object* p1)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_getAnalogAxesP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_setAnalogForDigitalP7_objectS0_);
+_object *cognac_setAnalogForDigital(_object *, _object *v)
+{
+    if (_PyExt_GetObjType(v) != &PyBool_Type)
+        return 0;
+    bool b = v == &_Py_TrueStruct;
+    CognacInput::getInstance()->setUseAnalogForDigital(b);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_cloneParticles(_object *p0, _object *p1)
 {
