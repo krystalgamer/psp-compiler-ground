@@ -51,6 +51,7 @@ _object *PyLong_FromLongLong(long long);
 }
 namespace cognac {
 struct GameProfile {
+    ~GameProfile();
     char pad00[16];
     float musicMasterVolume;
     char pad14[4];
@@ -106,7 +107,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _Z4
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac16gameProfile_initEPNS_18GameProfileBindingE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac19gameProfile_deallocEPNS_18GameProfileBindingE);
+namespace cognac {
+int gameProfile_dealloc(GameProfileBinding *b)
+{
+    delete b->p;
+    b->p = 0;
+    return 0;
+}
+}
 
 namespace cognac {
 _object *gameprofile_get_musicMasterVolume(GameProfileBinding *b)
