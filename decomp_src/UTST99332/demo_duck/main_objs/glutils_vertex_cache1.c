@@ -166,9 +166,55 @@ void glutils::DrawDisk(float r, int n, float a0, float a1)
     glEnd();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils10DrawSphereEfiiff);
+/* an inline setter (its float parameters: the 0 stays a register, cf. the swc1 stores and the unfolded 0*0) */
+static inline void set_xyzw(math::vector_xyzw &v, float x, float y, float z, float w)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    v.w = w;
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_vertex_cache1", _ZN7glutils9DrawTorusEffiiffb);
+void glutils::DrawSphere(float r, int n, int m, float a0, float a1)
+{
+    vertex *v = vertex_cache1.get(m + 1);
+    float step = (a1 - a0) / (float)m;
+    for (int i = 0; i < m + 1; i++) {
+        float a = a1 - step * i;
+        set_xyzw(v[i].pos, r * cosf(a), 0, r * sinf(a), 1.0f);
+        v[i].f30 = v[i].pos;
+        v[i].f30.w = 0;
+        v[i].f30.normalize();
+    }
+    if (!wireframe)
+        solid_revolution(v, m + 1, n, 0, 6.2831855f);
+    else
+        wire_revolution(v, m + 1, n, 0, 6.2831855f);
+    vertex_cache1.release();
+}
+
+void glutils::DrawTorus(float r1, float r2, int n, int m, float a0, float a1, bool)
+{
+    const float two_pi = 6.2831855f;
+    float d = r2 - r1;
+    vertex *v = vertex_cache1.get(n + 1);
+    float step = -two_pi / (float)n;
+    for (int i = 0; i < n + 1; i++) {
+        float a = step * i + two_pi;
+        set_xyzw(v[i].pos, r2 + d * cosf(a), 0, d * sinf(a), 1.0f);
+        float c = cosf(a), s = sinf(a);
+        v[i].f30.x = c;
+        v[i].f30.y = 0;
+        v[i].f30.z = s;
+        v[i].f30.w = 0;
+        v[i].f30.normalize();
+    }
+    if (!wireframe)
+        solid_revolution(v, n + 1, m, a0, a1);
+    else
+        wire_revolution(v, n + 1, m, a0, a1);
+    vertex_cache1.release();
+}
 
 void glutils::DrawCylinder(float h, float r, int n, int m)
 {
