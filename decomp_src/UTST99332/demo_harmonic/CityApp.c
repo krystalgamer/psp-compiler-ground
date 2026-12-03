@@ -1642,10 +1642,6 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
     return 0;
 }
 
-/* the disassembler put these into dump<float>'s .s (asm) */
-extern template float interp::KeyFrameSequenceBase<float>::getLastTime() const;
-extern template float interp::KeyFrameSequenceBase<float>::getKeyTime(int) const;
-extern template void interp::KeyFrameSequenceBase<float>::setKeyTime(int, float);
 /* instances of later objects (interp_Path) */
 extern template void interp::KeyFrameSequenceBase<float>::setKeyValue(int, float);
 extern template void interp::KeyFrameSequenceBase<math::quaternion>::setKeyValue(int, math::quaternion);
@@ -1789,7 +1785,6 @@ DEMO_SHARED_OBJECT_BASE_DTOR
 CITYAPP_COMDAT_END
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_0000CD14, _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20KeyFrameSequenceBaseIfE17find_key_intervalEf);
 
