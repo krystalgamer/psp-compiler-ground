@@ -74,7 +74,7 @@ typedef struct {
 	s16 gx[256];		/* 0x028: guide dots */
 	s16 gy[256];		/* 0x228 */
 	u8 unk428;		/* 0x428 */
-	s8 unk429;		/* 0x429 */
+	u8 unk429;		/* 0x429 */
 	s16 unk42A;		/* 0x42A */
 	u8 guide_n;		/* 0x42C */
 	u8 guide_anim;		/* 0x42D */
