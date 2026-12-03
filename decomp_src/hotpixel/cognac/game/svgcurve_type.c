@@ -10,6 +10,8 @@ struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
+extern const char D_003102FC[];
+_object *Py_BuildValue(const char *, ...);
 _object *PyInt_FromLong(long);
 int PyDict_SetItemString(_object *, const char *, _object *);
 _object *PyFloat_FromDouble(float);
@@ -73,7 +75,12 @@ _object *svgcurve_getNumControlPoints(SVGCurve *s)
     return PyInt_FromLong((int)(s->points->end() - s->points->begin()) / 2);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z24svgcurve_getControlPointPN6cognac8SVGCurveEP7_object);
+_object *svgcurve_getControlPoint(SVGCurve *c, _object *a)
+{
+    int i = PyInt_AsLong(a);
+    std::vector<float> &p = *c->points;
+    return Py_BuildValue(D_003102FC, (double)p[2 * i], (double)p[2 * i + 1]);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac9findPointEPNS_8SVGCurveERf);
 
