@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 
@@ -44,6 +45,18 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
 namespace cognac {
+class PspPowerObserver;
+class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
+public:
+    CallbackHandler();
+    virtual ~CallbackHandler();
+    void addPowerObserver(PspPowerObserver *);
+    void removePowerObserver(PspPowerObserver *);
+    char pad[0x28];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+namespace cognac {
 class PspPowerObserver {
 public:
     virtual void onStandBy();
@@ -69,6 +82,7 @@ public:
     bool notifyObserver(char *);
     void disconnect();
     void finish();
+    PspP2pNetwork();
     virtual ~PspP2pNetwork();
     virtual void onStandBy();
     virtual void onSuspend();
@@ -90,15 +104,25 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _Z41__static_initialization_and_destruction_0ii_39554);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetworkC2Ev);
+namespace cognac {
+PspP2pNetwork::PspP2pNetwork()
+{
+    f8 = -1;
+    netModules = false;
+    f0e = false;
+    matchingRoomState = 8;
+    gameModeState = 8;
+    CallbackHandler::getInstance()->addPowerObserver(this);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetworkC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetworkD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetworkD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetworkD0Ev);
+namespace cognac {
+PspP2pNetwork::~PspP2pNetwork()
+{
+    CallbackHandler::getInstance()->removePowerObserver(this);
+    PspModulesManager::getInstance()->netUnload();
+}
+}
 
 namespace cognac {
 void PspP2pNetwork::onStandBy()
