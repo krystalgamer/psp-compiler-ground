@@ -44,16 +44,36 @@ extern "C" {
 extern _object *D_003FB808;
 extern const char D_00311F4C[];
 }
-namespace cognac { struct ParticlesStrategyBlackHole { _object o; }; }
+namespace cognac { struct ParticlesStrategyBlackHole { _object o; char pad[0x28]; _object *cb2; _object *cb; }; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _Z41__static_initialization_and_destruction_0ii_1C9A6C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac38particles_strategy_black_hole_traverseEPNS_26ParticlesStrategyBlackHoleEPFiP7_objectPvES4_);
+namespace cognac {
+int particles_strategy_black_hole_traverse(ParticlesStrategyBlackHole *s, int (*visit)(_object *, void *), void *arg)
+{
+    if (s->cb) {
+        int err = visit(s->cb, arg);
+        if (err)
+            return err;
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac35particles_strategy_black_hole_clearEPNS_26ParticlesStrategyBlackHoleE);
+namespace cognac {
+int particles_strategy_black_hole_clear(ParticlesStrategyBlackHole *s)
+{
+    _object *tmp = s->cb;
+    if (tmp) {
+        s->cb = 0;
+        Py_DECREF(tmp);
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac37particles_strategy_black_hole_deallocEPNS_26ParticlesStrategyBlackHoleE);
 

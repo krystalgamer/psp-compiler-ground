@@ -46,18 +46,44 @@ extern const char D_0030FAAC[], D_0030FAD4[];
 }
 namespace cognac {
 struct Particles { char pad[0x34]; float size; };
-struct ParticlesStrategyLifeTime { _object o; float f08, f0c, f10; };
+struct ParticlesStrategyLifeTime { _object o; float f08, f0c; _object *cb; };
 }
 extern "C" char *kwlist_particles_strategy_lifetime_type [] __asm__("_ZZN6cognac32particles_strategy_lifetime_initEPNS_25ParticlesStrategyLifeTimeEP7_objectS3_E6kwlist");
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _Z41__static_initialization_and_destruction_0ii_1BA5C4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac36particles_strategy_lifetime_traverseEPNS_25ParticlesStrategyLifeTimeEPFiP7_objectPvES4_);
+namespace cognac {
+int particles_strategy_lifetime_traverse(ParticlesStrategyLifeTime *s, int (*visit)(_object *, void *), void *arg)
+{
+    if (s->cb) {
+        int err = visit(s->cb, arg);
+        if (err)
+            return err;
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac33particles_strategy_lifetime_clearEPNS_25ParticlesStrategyLifeTimeE);
+namespace cognac {
+int particles_strategy_lifetime_clear(ParticlesStrategyLifeTime *s)
+{
+    _object *tmp = s->cb;
+    if (tmp) {
+        s->cb = 0;
+        Py_DECREF(tmp);
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac35particles_strategy_lifetime_deallocEPNS_25ParticlesStrategyLifeTimeE);
+namespace cognac {
+void particles_strategy_lifetime_dealloc(ParticlesStrategyLifeTime *s)
+{
+    particles_strategy_lifetime_clear(s);
+    s->o.ob_type->tp_free(s);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac32particles_strategy_lifetime_initEPNS_25ParticlesStrategyLifeTimeEP7_objectS3_);
 

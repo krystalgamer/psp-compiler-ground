@@ -55,9 +55,29 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breako
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac32particles_strategy_breakout_initEPNS_25ParticlesStrategyBreakOutEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac36particles_strategy_breakout_traverseEPNS_25ParticlesStrategyBreakOutEPFiP7_objectPvES4_);
+namespace cognac {
+int particles_strategy_breakout_traverse(ParticlesStrategyBreakOut *s, int (*visit)(_object *, void *), void *arg)
+{
+    if (s->m1c) {
+        int err = visit(s->m1c, arg);
+        if (err)
+            return err;
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac33particles_strategy_breakout_clearEPNS_25ParticlesStrategyBreakOutE);
+namespace cognac {
+int particles_strategy_breakout_clear(ParticlesStrategyBreakOut *s)
+{
+    _object *tmp = s->m1c;
+    if (tmp) {
+        s->m1c = 0;
+        Py_DECREF(tmp);
+    }
+    return 0;
+}
+}
 
 namespace cognac {
 void particles_strategy_breakout_dealloc(ParticlesStrategyBreakOut *s)
