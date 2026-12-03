@@ -1,14 +1,82 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+extern "C" { extern const char D_003160C0[]; }
+namespace cognac {
+struct PspVag { virtual ~PspVag(); };
+struct Sound { _object o; PspVag *vag; _object *path; };
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _Z41__static_initialization_and_destruction_0ii_1E4344);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _Z13sound_deallocPN6cognac5SoundE);
+void sound_dealloc(Sound *s)
+{
+    if (s->vag)
+        delete s->vag;
+    Py_XDECREF(s->path);
+    s->o.ob_type->tp_free(s);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _Z9sound_newP11_typeobjectP7_objectS2_);
+_object *sound_new(_typeobject *type, _object *args, _object *kw)
+{
+    Sound *s = (Sound *)type->tp_alloc(type, 0);
+    if (s) {
+        s->vag = 0;
+        s->path = PyString_FromString(D_003160C0);
+        if (!s->path) {
+            Py_DECREF(s);
+            return 0;
+        }
+    }
+    return (_object *)s;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _Z10sound_initPN6cognac5SoundEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _Z13sound_getPathPN6cognac5SoundE);
+_object *sound_getPath(Sound *s)
+{
+    _object *p = s->path;
+    Py_INCREF(p);
+    return p;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/sound_type", _GLOBAL__I__ZN6cognac17cognac_sound_typeE);
 

@@ -1,4 +1,49 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+extern "C" {
+extern _object *D_003FC088;
+extern const char D_00313BD0[];
+}
+namespace cognac { struct Dummy { _object o; }; }
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _Z41__static_initialization_and_destruction_0ii_1D5EAC);
 
@@ -12,7 +57,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac24curveanim_visitParticlesEPNS_26ParticlesStrategyCurveAnimEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac48finish_cognac_particles_strategy_curve_anim_typeEv);
+namespace cognac {
+void finish_cognac_particles_strategy_curve_anim_type()
+{
+    PyDict_SetItemString(D_003FC088, D_00313BD0, PyInt_FromLong(16));
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _GLOBAL__I__ZN6cognac41cognac_particles_strategy_curve_anim_typeE);
 
