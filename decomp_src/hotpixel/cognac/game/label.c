@@ -3,8 +3,13 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
 
 struct _object;
+struct RwTexture {
+    char pad[0x50];
+    unsigned filtering;
+};
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
@@ -43,14 +48,45 @@ struct Particles;
 #define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
 extern "C" { extern const char D_0030F574[], D_0030F590[], D_0030F4E4[], D_0030F504[], D_0030F52C[], D_0030F54C[]; extern const float D_0030F6B0, D_0030F6B4; }
 namespace cognac {
+struct RwRGBA {
+    unsigned char r, g, b, a;
+};
+struct ColorObj {
+    _object o;
+    RwRGBA c;
+};
 struct Label {
     _object o;
-    char pad08[0xC];
+    const char *fontName;
+    std::string *text;
+    void *brush;
     float width, height;
     float w1c, w20;
     float x, y, z;
+    char pad30[2];
+    RwRGBA color;
+    RwRGBA backColor;
+    char pad3a[2];
+    float bx0, by0, bx1, by1;
 };
+
+extern PyTypeObject cognac_color_type;
 }
+extern "C" {
+void Rt2dBrushSetRGBA(void *, const void *, const void *, const void *, const void *);
+extern const char D_0030F5B4[], D_0030F5D4[], D_0030F470[];
+extern char *kw_label_setPosition[] __asm__("_ZZ17label_setPositionPN6cognac5LabelEP7_objectS3_E6kwlist");
+extern char *kw_label_move[] __asm__("_ZZ10label_movePN6cognac5LabelEP7_objectS3_E6kwlist");
+}
+extern "C" {
+extern const char D_0030F47C[];
+extern const float D_0030F69C, D_0030F6B8;
+extern char *kw_label_setBoundingBox[] __asm__("_ZZ20label_setBoundingBoxPN6cognac5LabelEP7_objectS3_E6kwlist");
+extern char *kw_label_scale[] __asm__("_ZZ11label_scalePN6cognac5LabelEP7_objectS3_E6kwlist");
+char *PyString_AsString(_object *);
+float Rt2dFontGetStringWidth(void *, const char *, float);
+}
+void *getRwFont(const char *);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z41__static_initialization_and_destruction_0ii_1B7C84);
@@ -65,11 +101,48 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z9label_newP11_t
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z10label_initPN6cognac5LabelEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z10label_movePN6cognac5LabelEP7_objectS3_);
+_object *label_move(Label *l, _object *a, _object *k)
+{
+    float dx, dy;
+    _object *r = 0;
+    if (PyArg_ParseTupleAndKeywords(a, k, D_0030F470, kw_label_move, &dx, &dy)) {
+        Py_INCREF(Py_None);
+        r = Py_None;
+        l->x += dx;
+        l->y += dy;
+    }
+    return r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z11label_scalePN6cognac5LabelEP7_objectS3_);
+_object *label_scale(Label *l, _object *a, _object *k)
+{
+    float sx, sy;
+    _object *r = 0;
+    if (PyArg_ParseTupleAndKeywords(a, k, D_0030F470, kw_label_scale, &sx, &sy)) {
+        l->width *= sx;
+        l->height *= sy;
+        Py_INCREF(Py_None);
+        r = Py_None;
+        l->w1c = l->width * D_0030F69C;
+        l->w20 = l->height * D_0030F69C;
+    }
+    return r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z20label_setBoundingBoxPN6cognac5LabelEP7_objectS3_);
+_object *label_setBoundingBox(Label *l, _object *a, _object *k)
+{
+    float b0, b1, b2, b3;
+    _object *r = 0;
+    if (PyArg_ParseTupleAndKeywords(a, k, D_0030F47C, kw_label_setBoundingBox, &b0, &b1, &b2, &b3)) {
+        l->bx0 = b0;
+        l->by0 = b1;
+        l->bx1 = b2;
+        l->by1 = b3;
+        Py_INCREF(Py_None);
+        r = Py_None;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z12label_renderPN6cognac5LabelE);
 
@@ -130,7 +203,18 @@ int label_setheight(Label *l, _object *v)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z17label_setPositionPN6cognac5LabelEP7_objectS3_);
+_object *label_setPosition(Label *l, _object *a, _object *k)
+{
+    float px, py;
+    _object *r = 0;
+    if (PyArg_ParseTupleAndKeywords(a, k, D_0030F470, kw_label_setPosition, &px, &py)) {
+        r = Py_None;
+        l->x = px;
+        Py_INCREF(Py_None);
+        l->y = py;
+    }
+    return r;
+}
 
 int label_setz(Label *l, _object *v)
 {
@@ -146,21 +230,66 @@ int label_setz(Label *l, _object *v)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z13label_settextPN6cognac5LabelEP7_object);
+int label_settext(Label *l, _object *v)
+{
+    const char *s = PyString_AsString(v);
+    if (!s)
+        return -1;
+    l->text->assign(s);
+    float w = Rt2dFontGetStringWidth(getRwFont(l->fontName), l->text->c_str(), l->height);
+    l->width = w;
+    l->w1c = w * D_0030F6B8;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z13label_gettextPN6cognac5LabelE);
+_object *label_gettext(Label *l)
+{
+    return PyString_FromString(l->text->c_str());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z14label_setColorPN6cognac5LabelEP7_objectPv);
+int label_setColor(Label *l, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030F5B4);
+        return -1;
+    }
+    l->color = ((ColorObj *)v)->c;
+    Rt2dBrushSetRGBA(l->brush, &l->color, &l->color, &l->color, &l->color);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z14label_getColorPN6cognac5LabelEPv);
+_object *label_getColor(Label *l, void *)
+{
+    ColorObj *o = (ColorObj *)_PyObject_New(&cognac_color_type);
+    o->c = l->color;
+    return &o->o;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z18label_setBackColorPN6cognac5LabelEP7_objectPv);
+int label_setBackColor(Label *l, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030F5D4);
+        return -1;
+    }
+    l->backColor = ((ColorObj *)v)->c;
+    Rt2dBrushSetRGBA(l->brush, &l->backColor, &l->backColor, &l->backColor, &l->backColor);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z18label_getBackColorPN6cognac5LabelEPv);
+_object *label_getBackColor(Label *l, void *)
+{
+    ColorObj *o = (ColorObj *)_PyObject_New(&cognac_color_type);
+    o->c = l->backColor;
+    return &o->o;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z9getRwFontPKc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z17TextureFilterModeP9RwTexturePv);
+RwTexture *TextureFilterMode(RwTexture *t, void *mode)
+{
+    t->filtering = (t->filtering & ~0xFFu) | ((unsigned)mode & 0xFF);
+    return t;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _GLOBAL__I__ZN6cognac19labelInstancesCountE);
 
