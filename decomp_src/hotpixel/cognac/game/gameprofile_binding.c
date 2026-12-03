@@ -40,8 +40,12 @@ extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
 struct Particles;
 }
+#include <vector>
 struct PyIntObject { _object o; long ival; };
 extern "C" {
+extern const char D_0031142C[];
+extern _object *PyExc_IndexError;
+long PyLong_AsLong(_object *);
 long long PyLong_AsLongLong(_object *);
 _object *PyLong_FromLongLong(long long);
 }
@@ -89,6 +93,10 @@ struct GameProfile {
     int Game_size;
     char paddc[12];
     int UnlockedChapters_size;
+    char padec[8];
+    std::vector<float> cognitiveProfile;
+    char pad100[4];
+    std::vector<float> cognitiveHistory;
 };
 struct GameProfileBinding { _object o; GameProfile *p; };
 }
@@ -434,13 +442,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_CognitiveProfileEPNS_18GameProfileBindingEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_CognitiveProfile_sizeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_CognitiveProfile_size(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->cognitiveProfile.size());
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_CognitiveHistoryEPNS_18GameProfileBindingEP7_object);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_CognitiveHistoryEPNS_18GameProfileBindingEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_CognitiveHistory_sizeEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_CognitiveHistory_size(GameProfileBinding *b)
+{
+    return PyInt_FromLong(b->p->cognitiveHistory.size());
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_unserializeEPNS_18GameProfileBindingEP7_objectS3_);
 
