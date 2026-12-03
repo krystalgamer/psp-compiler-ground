@@ -20,6 +20,8 @@ int PyObject_IsInstance(_object *, PyTypeObject *);
 extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
 extern _object _Py_TrueStruct, _Py_ZeroStruct;
 _object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
 int PyCallable_Check(_object *);
 int PyErr_Format(_object *, const char *, ...);
 extern _object *PyExc_TypeError;
@@ -42,7 +44,7 @@ extern "C" {
 extern _object *D_003FC088;
 extern const char D_00313BD0[];
 }
-namespace cognac { struct Dummy { _object o; }; }
+namespace cognac { struct ParticlesStrategyCurveAnim { _object o; _object *path; }; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _Z41__static_initialization_and_destruction_0ii_1D5EAC);
@@ -53,7 +55,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac22curveanim_setcurvepathEPNS_26ParticlesStrategyCurveAnimEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac22curveanim_getcurvepathEPNS_26ParticlesStrategyCurveAnimE);
+namespace cognac {
+_object *curveanim_getcurvepath(ParticlesStrategyCurveAnim *s)
+{
+    _object *p = s->path;
+    Py_INCREF(p);
+    return p;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac24curveanim_visitParticlesEPNS_26ParticlesStrategyCurveAnimEP7_object);
 

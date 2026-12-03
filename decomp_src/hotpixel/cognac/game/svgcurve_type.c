@@ -1,4 +1,52 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+#include <vector>
+extern "C" { extern const float D_00310308, D_00310318; }
+namespace cognac {
+struct SVGCurveData { char pad[0x70]; float width; };
+struct SVGCurve { _object o; char pad08[4]; std::vector<float> *points; char pad10[0x1C - 0x10]; SVGCurveData *a; SVGCurveData *b; char pad24[0x38 - 0x24]; float colorThreshold; };
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z41__static_initialization_and_destruction_0ii_1BD920);
 
@@ -6,15 +54,24 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z16svgcu
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac13svgcurve_initEPNS_8SVGCurveEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z4Polyfffff);
+float Poly(float a, float b, float c, float d, float t)
+{
+    return ((a * t + b) * t + c) * t + d;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z14PolyDerivativefffff);
+float PolyDerivative(float a, float b, float c, float d, float t)
+{
+    return ((a * D_00310308 * t + (b + b)) * t) + c;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac17svgcurve_addcurveEPNS_8SVGCurveEP7_object);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z13svgcurve_movePN6cognac8SVGCurveEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z28svgcurve_getNumControlPointsPN6cognac8SVGCurveE);
+_object *svgcurve_getNumControlPoints(SVGCurve *s)
+{
+    return PyInt_FromLong((int)(s->points->end() - s->points->begin()) / 2);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z24svgcurve_getControlPointPN6cognac8SVGCurveEP7_object);
 
@@ -26,13 +83,24 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z17svgcu
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z19svgcurve_getTangentPN6cognac8SVGCurveEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z17svgcurve_setWidthPN6cognac8SVGCurveEP7_objectPv);
+int svgcurve_setWidth(SVGCurve *s, _object *v, void *)
+{
+    s->a->width = PyFloat_AsDouble(v) * D_00310318;
+    s->b->width = PyFloat_AsDouble(v) * D_00310318;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z17svgcurve_getWidthPN6cognac8SVGCurveEPv);
+_object *svgcurve_getWidth(SVGCurve *s, void *)
+{
+    return PyFloat_FromDouble(s->a->width + s->a->width);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z26svgcurve_setColorThresholdPN6cognac8SVGCurveEP7_objectPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z26svgcurve_getColorThresholdPN6cognac8SVGCurveEPv);
+_object *svgcurve_getColorThreshold(SVGCurve *s, void *)
+{
+    return PyFloat_FromDouble(s->colorThreshold);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z18svgcurve_cutBezierPfS_S_fffff);
 
