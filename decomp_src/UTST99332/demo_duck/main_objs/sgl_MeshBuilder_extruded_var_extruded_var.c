@@ -301,7 +301,11 @@ sgl::Normal sgl::MeshBuilder::transform_normal(const Normal &n) const
     return Normal(math::normalize(n * getTransform().transpose().inverse()));
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZNK3sgl11MeshBuilder18transform_positionERKNS_8PositionE);
+sgl::Position sgl::MeshBuilder::transform_position(const Position &p) const
+{
+    const math::matrix &m = getTransform();
+    return Position(m.r[0] * p.x + m.r[1] * p.y + m.r[2] * p.z + m.r[3] * p.w);
+}
 
 sgl::Color sgl::MeshBuilder::transform_color(const Color &c) const
 {
