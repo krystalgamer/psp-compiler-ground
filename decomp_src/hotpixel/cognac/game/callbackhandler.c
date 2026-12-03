@@ -18,6 +18,8 @@ extern const char D_002E28FC[], D_002E2904[], D_002E2928[], D_002E295C[], D_002E
 extern const char D_002E2728[], D_002E274C[], D_002E27A0[], D_002E27D0[];
 int sceKernelCreateCallback(const char *, int (*)(int, int, void *), void *);
 extern const char fn_createCb[] __asm__("_ZZN6cognac15CallbackHandler14createCallbackEPKcPFiiiPvERiE8__func__");
+extern const char D_002E2444[];
+extern const char fn_msFunction[] __asm__("_ZZN6cognac15CallbackHandler10msFunctionEiiPvE8__func__");
 extern const char fn_regExit[] __asm__("_ZZN6cognac15CallbackHandler20registerExitCallbackEvE8__func__");
 extern const char fn_regUmd[] __asm__("_ZZN6cognac15CallbackHandler19registerUmdCallbackEvE8__func__");
 extern const char fn_regPower[] __asm__("_ZZN6cognac15CallbackHandler21registerPowerCallbackEvE8__func__");
@@ -32,17 +34,22 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-namespace zs {
-namespace util {
-template <class T>
-struct DefaultCreationPolicy {};
-template <class T, class P = DefaultCreationPolicy<T> >
-class Singleton {
+#include "zs_singleton.h"
+namespace cognac {
+class MemStickManager : public zs::util::Singleton<MemStickManager> {
 public:
-    virtual ~Singleton() {}
+    MemStickManager();
+    virtual ~MemStickManager();
+    void setMemoryStickNew(bool);
+    int pad[2];
+};
+class PspBackgroundMusicController {
+public:
+    static PspBackgroundMusicController *getInstance();
+    void stopMSMusic();
 };
 }
-}
+ZS_SINGLETON_INSTANCE(cognac::MemStickManager);
 namespace cognac {
 class PspPowerObserver;
 class PspEventFlag {
@@ -128,7 +135,21 @@ bool CallbackHandler::needsReboot() const
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler12exitFunctionEiiPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler10msFunctionEiiPv);
+namespace cognac {
+int CallbackHandler::msFunction(int arg1, int arg2, void *arg3)
+{
+    if (arg2 < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E2444, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x98, fn_msFunction, D_002E2478, arg2);
+    } else if (arg2 == 1) {
+        _memoryStickInserted = true;
+        MemStickManager::getInstance()->setMemoryStickNew(true);
+    } else if (arg2 == 2) {
+        _memoryStickInserted = false;
+        PspBackgroundMusicController::getInstance()->stopMSMusic();
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler13powerFunctionEiiPv);
 
