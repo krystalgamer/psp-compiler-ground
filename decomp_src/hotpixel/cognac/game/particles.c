@@ -47,7 +47,7 @@ extern "C" { extern int _rpPTankAtomicDataOffset; extern const char D_003135EC[]
 namespace cognac {
 struct RwV2d { float x, y; };
 struct PTankData { char pad0[0x40]; unsigned flags; char pad44[0xC0 - 0x44]; RwV2d constSize; };
-struct ParticlesProps { char pad0[8]; float mass; float maxSpeed; };
+struct ParticlesProps { char pad0[8]; float mass; float maxSpeed; float *speeds; };
 class Particles {
 public:
     _object o;
@@ -72,6 +72,11 @@ public:
     int activeCount, maxCount;
     char pad9c[0xA8 - 0x9c];
     int properties;
+    static _object *particles_repr(Particles *);
+    static _object *particles_get_constant_size(Particles *);
+    static _object *particles_translate_system(Particles *, _object *, _object *);
+    static _object *particles_get_particle_speed(Particles *, _object *);
+    static _object *particles_set_particle_speed(Particles *, _object *);
     static _object *particles_get_x(Particles *);
     static _object *particles_get_y(Particles *);
     static _object *particles_get_z(Particles *);
@@ -107,6 +112,24 @@ public:
     void unlockParticles();
 };
 }
+struct RwImage {
+    char pad[4];
+    int width, height;
+    char pad0c[8];
+    unsigned char *pixels;
+};
+struct Vec3Obj {
+    _object o;
+    float x, y, z;
+};
+extern "C" {
+_object *PyString_FromFormat(const char *, ...);
+_object *Py_BuildValue(const char *, ...);
+extern const char D_0031383C[], D_0031388C[], D_003133F0[], D_003136D8[], D_003137EC[], D_00313834[];
+extern char *kw_translate_system[] __asm__("_ZZN6cognac9Particles26particles_translate_systemEPS0_P7_objectS3_E6kwlist");
+}
+namespace cognac { extern PyTypeObject cognac_vector3d_type; }
+#define PyInt_Check(op) (_PyExt_GetObjType(op) == &PyInt_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyInt_Type))
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _Z41__static_initialization_and_destruction_0ii_1CFF60);
@@ -131,7 +154,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles25particles_init_white_gridEPS0_ii);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac29particles_count_opaque_pixelsEP7RwImage);
+namespace cognac {
+int particles_count_opaque_pixels(RwImage *img)
+{
+    int count = 0;
+    unsigned char *p = img->pixels;
+    int n = img->width * img->height;
+    for (int i = 0; i < n; i++, p += 4) {
+        if (p[3])
+            count++;
+    }
+    return count;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles20particles_init_ptankEPS0_i);
 
@@ -147,7 +182,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles16particles_renderEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles27particles_get_constant_sizeEPS0_);
+namespace cognac {
+_object *Particles::particles_get_constant_size(Particles *p)
+{
+    PTankData *d = *(PTankData **)((char *)p->atomic + _rpPTankAtomicDataOffset);
+    RwV2d *cs = &d->constSize;
+    return Py_BuildValue(D_003133F0, cs->x, cs->y);
+}
+}
 
 namespace cognac {
 _object *Particles::particles_active_particles_count(Particles *p)
@@ -265,7 +307,19 @@ _object *Particles::particles_get_y(Particles *p)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_set_zEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles26particles_translate_systemEPS0_P7_objectS3_);
+namespace cognac {
+_object *Particles::particles_translate_system(Particles *p, _object *a, _object *k)
+{
+    float dx = 0, dy = 0, dz = p->z;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_003136D8, kw_translate_system, &dx, &dy, &dz))
+        return 0;
+    p->x = dx;
+    p->y = dy;
+    p->z = dz;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles25particles_reset_positionsEPS0_);
 
@@ -350,7 +404,22 @@ _object *Particles::particles_get_properties(Particles *p)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_get_particle_speedEPS0_P7_object);
+namespace cognac {
+_object *Particles::particles_get_particle_speed(Particles *p, _object *idx)
+{
+    if (!PyInt_Check(idx)) {
+        PyErr_Format(PyExc_TypeError, D_003137EC);
+        return 0;
+    }
+    long i = PyInt_AsLong(idx);
+    float *s = (float *)((char *)p->props->speeds + i * 16);
+    Vec3Obj *v = (Vec3Obj *)_PyObject_New(&cognac_vector3d_type);
+    v->x = s[0];
+    v->y = s[1];
+    v->z = s[2];
+    return &v->o;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_set_particle_speedEPS0_P7_object);
 
