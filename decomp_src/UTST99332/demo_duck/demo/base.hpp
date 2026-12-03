@@ -28,6 +28,8 @@ public:
     void copyImageDstPf(PixelFormat);
     void copyImageEnd();
     void copyImage(int, int, int, int, void *, void *);
+    void log() const;
+    bool is32bits() const { return f0 == 3; }
     void *displayBuffer() const { return f14 ? b40.p0 : b40.p1; }
     void *drawBuffer() const { return f14 ? b5C.p0 : b5C.p1; }
     int f0;
@@ -275,7 +277,10 @@ template<class T> void handle<T>::invalidate()
         set_data(0);
     }
 }
-template<class T> handle<T> &handle<T>::operator=(const handle &o)
+/* the first handle<P> (P a level-1 template parameter) built outside the class names its parameter Other: cc1plus 3.3's
+   lookup_template_class reuses that type for every later handle<T> of a function template, so the original's
+   __PRETTY_FUNCTION__s read "common::handle<Other> scene::Graph::getMappedNode(...) [with T = ...]" */
+template<class Other> handle<Other> &handle<Other>::operator=(const handle &o)
 {
     if (d != o.d) {
         invalidate();

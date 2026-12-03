@@ -21,7 +21,43 @@ psp::Vram::Vram() : f0(-1), f4(false), f8(0), fC(0), f10(0), f14(0), src_pf((Pix
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/psp_vram", _ZN3psp4Vram4initENS_11PixelFormatE);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/psp_vram", _ZNK3psp4Vram3logEv);
+/* log()'s strings and constants stay in the module's .rodata (asm) */
+extern "C" const char D_00162FA8[], D_00162F64[], D_00162F88[], D_00162F68[], D_00162F4C[], D_00162D40[], D_00162D68[],
+    D_00162D70[], D_00162D7C[], D_00162D84[], D_00162D8C[], D_00162D94[], D_00162DD4[], D_00162DDC[], D_00162E04[],
+    D_00162E0C[], D_00162E28[], D_00162E2C[], D_00162E64[], D_00162E90[], D_00162E94[], D_00162E98[], D_00162E9C[],
+    D_00162EBC[], D_00162ED8[], D_00162EF4[], D_00162F14[], D_00162F30[];
+extern "C" const float D_00163104, D_00163108, D_0016310C, D_00163110, D_00163114, D_00163118, D_0016311C, D_00163120;
+
+void psp::Vram::log() const
+{
+    if (f0 == 0)
+        common::Log() << D_00162FA8 << D_00162F64;
+    if (f0 == 1)
+        common::Log() << D_00162F88 << D_00162F64;
+    if (f0 == 2)
+        common::Log() << D_00162F68 << D_00162F64;
+    if (f0 == 3)
+        common::Log() << D_00162F4C << D_00162F64;
+    common::Log() << D_00162D40;
+    common::Log() << D_00162D68 << (int)((unsigned int)b5C.p0 * D_00163104 * D_00163108) << D_00162D70;
+    common::Log() << D_00162D7C << (int)((unsigned int)b5C.p1 * D_00163104 * D_00163108) << D_00162D70;
+    common::Log() << D_00162D84 << (int)((unsigned int)b5C.f8 * D_00163104 * D_00163108) << D_00162D70;
+    common::Log() << D_00162D8C << (int)((unsigned int)b5C.fC * D_00163104 * D_00163108) << D_00162D94;
+    common::Log() << D_00162DD4 << (int)((unsigned int)b5C.f10 * D_00163104 * D_00163108) << D_00162DDC;
+    common::Log() << D_00162E04 << (int)((unsigned int)b5C.f18 * D_00163104 * D_00163108) << D_00162D70;
+    common::Log() << D_00162D40;
+    const Area &a = a18;
+    common::Log() << D_00162E0C << (int)((a._end - a._f4) * D_0016310C * D_00163104) / D_00163104 << D_00162E28;
+    common::Log() << D_00162E2C;
+    common::Log() << (int)((a._end - a._f4) / (float)(unsigned int)f10 * D_00163104) / D_00163104 << D_00162E64
+                  << (is32bits() ? D_00162E90 : D_00162E94) << D_00162E98;
+    common::Log() << (int)((a._end - a._f4) * D_00163110 * D_00163104) / D_00163104 << D_00162E9C;
+    common::Log() << (int)((a._end - a._f4) * D_00163114 * D_00163104) / D_00163104 << D_00162EBC;
+    common::Log() << (int)((a._end - a._f4) * D_00163118 * D_00163104) / D_00163104 << D_00162ED8;
+    common::Log() << (int)((a._end - a._f4) * D_00163114 * D_00163104) / D_00163104 << D_00162EF4;
+    common::Log() << (int)((a._end - a._f4) * D_0016311C * D_00163104) / D_00163104 << D_00162F14;
+    common::Log() << (int)((a._end - a._f4) * D_00163120 * D_00163104) / D_00163104 << D_00162F30;
+}
 
 void psp::Vram::copyImageBegin(bool b)
 {
