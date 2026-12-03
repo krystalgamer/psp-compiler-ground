@@ -4,8 +4,43 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
-extern "C" { extern const float D_002DFCE8; }
+#include <string>
+#include "zs_singleton.h"
+extern "C" { extern const float D_002DFCE8; extern const char D_002DFB0C[]; }
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+void at3_bgm_play_end(int);
+void DvdUmdIoTerm();
+extern const char D_002DF9F8[], D_002DFA54[], D_002DFBBC[], D_002DFC28[], D_002DFC84[], D_002DFC88[], D_002DFCB0[];
+extern const char fn_stop[] __asm__("_ZZN6cognac28PspBackgroundMusicController4stopEvE8__func__");
+extern const char fn_toggle[] __asm__("_ZZN6cognac28PspBackgroundMusicController6toggleEvE8__func__");
+extern const char fn_waitEnd[] __asm__("_ZZN6cognac28PspBackgroundMusicController15waitForMusicEndEvE8__func__");
+}
 namespace cognac {
+bool startsWith(const std::string &, const std::string &);
+class PspUmdManager : public zs::util::Singleton<PspUmdManager> {
+public:
+    PspUmdManager();
+    virtual ~PspUmdManager();
+    int getDataSource() const;
+    int pad[3];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
+namespace cognac {
+class PspEventFlag {
+public:
+    void waitEvent(int);
+    char pad[8];
+};
 class PspBackgroundMusicController {
 public:
     void endOfThreadCallback();
@@ -14,15 +49,28 @@ public:
     void getVolume(float &, float &);
     void setVolume(float, float);
     void setMusicMasterVolume(float);
+    void stop();
+    void toggle();
+    void waitForMusicEnd();
+    void play(const std::string &, float, float);
+    void stopMSMusic();
+    void resumeMSMusic();
+    void stopUMDMusic();
+    void resumeUMDMusic();
 private:
     char pad0[0xC];
     int volL, volR;
-    char pad14[0x1E - 0x14];
+    char pad14[0x1C - 0x14];
+    bool initialized;
+    char pad1d;
     bool playing;
     bool b1f;
     float masterVolume;
     int volL2, volR2;
     float savedL, savedR;
+    PspEventFlag endEvent;
+    char pad3c[4];
+    std::string url;
 };
 }
 extern "C" { extern const float D_002DFCE4, D_002DFCEC; }
@@ -57,13 +105,45 @@ void PspBackgroundMusicController::setVolume(float l, float r)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController4stopEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController11stopMSMusicEv);
+namespace cognac {
+void PspBackgroundMusicController::stopMSMusic()
+{
+    if (startsWith(url, std::string(D_002DFB0C))) {
+        playing = false;
+        stop();
+    }
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController13resumeMSMusicEv);
+namespace cognac {
+void PspBackgroundMusicController::resumeMSMusic()
+{
+    if (startsWith(url, std::string(D_002DFB0C))) {
+        playing = true;
+        play(url, savedL, savedR);
+    }
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController12stopUMDMusicEv);
+namespace cognac {
+void PspBackgroundMusicController::stopUMDMusic()
+{
+    if (!startsWith(url, std::string(D_002DFB0C))) {
+        playing = false;
+        stop();
+    }
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController14resumeUMDMusicEv);
+namespace cognac {
+void PspBackgroundMusicController::resumeUMDMusic()
+{
+    if (!startsWith(url, std::string(D_002DFB0C))) {
+        playing = true;
+        play(url, savedL, savedR);
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController6toggleEv);
 
@@ -74,7 +154,18 @@ bool PspBackgroundMusicController::isPlaying()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController15waitForMusicEndEv);
+namespace cognac {
+void PspBackgroundMusicController::waitForMusicEnd()
+{
+    if (!initialized) {
+        zs::PspZslideLog::getInstance()->log(D_002DFC28, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DF9F8, 0x146, fn_waitEnd, D_002DFA54);
+    } else {
+        zs::PspZslideLog::getInstance()->log(D_002DFC88, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DF9F8, 0x14A, fn_waitEnd, D_002DFC84);
+        endEvent.waitEvent(1);
+        zs::PspZslideLog::getInstance()->log(D_002DFCB0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DF9F8, 0x14C, fn_waitEnd, D_002DFC84);
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController9getVolumeERfS1_);
 
