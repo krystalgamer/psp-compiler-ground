@@ -238,19 +238,38 @@ void _rwStateCache_AlphaTest(void)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z24_rwPspCameraPluginAttachv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwDeviceGetHandle);
+extern char dGPspDevice[] __asm__("_ZZ18_rwDeviceGetHandleE11dGPspDevice");
+void *_rwDeviceGetHandle(void) { return dGPspDevice; }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspRenderStateSet);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspRenderStateGet);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspTextureSetDefaultMipmapSlope);
+extern float _rwPspMipmapSlopeDefault;
+float RpPspTextureSetDefaultMipmapSlope(float s) { _rwPspMipmapSlopeDefault = s; return s; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspTextureGetDefaultMipmapSlope);
+float RpPspTextureGetDefaultMipmapSlope(void) { return _rwPspMipmapSlopeDefault; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspTextureSetMipmapSlope);
+extern int _rwPspRasterExtOffset;
+void *RpPspTextureSetMipmapSlope(void *tex, float s)
+{
+    char *ras;
+    if (tex && (ras = *(char **)tex))
+        *(float *)(ras + _rwPspRasterExtOffset + 0x60) = s;
+    else
+        tex = 0;
+    return tex;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspTextureGetMipmapSlope);
+float RpPspTextureGetMipmapSlope(void *tex)
+{
+    if (tex) {
+        char *ras = *(char **)tex;
+        if (ras)
+            return *(float *)(ras + _rwPspRasterExtOffset + 0x60);
+    }
+    return 0.0f;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z29_rwPspMipmapSlopePluginAttachv);
 
@@ -274,9 +293,9 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z19PspRasterShowRasterPvS_i);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z23PspHintRenderFront2BackPvS_i);
+extern "C++" int PspHintRenderFront2Back(void *, void *, int) { return 1; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z13PspNoStandardPvS_i);
+extern "C++" int PspNoStandard(void *, void *, int) { return 0; }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z25_rwPspClearScreenWithQuadi);
 
