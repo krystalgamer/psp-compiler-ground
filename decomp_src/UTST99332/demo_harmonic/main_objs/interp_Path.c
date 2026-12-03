@@ -154,7 +154,7 @@ INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/interp_
 
  
  
-INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/interp_Path", _ZSt13__destroy_auxIPN6interp8KeyFrameIfEEEvT_S4_12__false_type, 65)
+template void std::__destroy_aux<interp::KeyFrame<float> *>(interp::KeyFrame<float> *, interp::KeyFrame<float> *, __false_type);
 
  
  
