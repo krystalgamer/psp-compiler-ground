@@ -766,7 +766,7 @@ extern char *D_000828EC;
 void beat_help_off(void);
 int inv_netgame_linkcheck2(int st);
 void inv_font_ascii_posf(char *str, int x, int y, int w, int h, int r, int g, int b, int a, int mode);
-void poly_set(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+int poly_set(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
 	int s0, int s1, int s2, int s3, int s4, int s5, int s6, int s7,
 	int s8, int s9, int s10, int s11, int s12, int s13, int s14, int s15, int s16);
 extern int D_003490C8, D_003490CC;
@@ -847,7 +847,7 @@ extern char *D_000828EC;
 void beat_help_off(void);
 int inv_netgame_linkcheck2(int st);
 void inv_font_ascii_posf(char *str, int x, int y, int w, int h, int r, int g, int b, int a, int mode);
-void poly_set(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+int poly_set(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
 	int s0, int s1, int s2, int s3, int s4, int s5, int s6, int s7,
 	int s8, int s9, int s10, int s11, int s12, int s13, int s14, int s15, int s16);
 void game_cnt_netdead(void)
@@ -905,7 +905,64 @@ INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", end_result_fon
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", game_cnt_nameentry);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", game_cnt_hiscore_3B97C);
+typedef struct { u8 p[0x80]; int sc[5]; char nm[5][9]; } HS_T;
+#define HS (*(HS_T *)&save_data)
+typedef struct { int x0, y0, x1, y1, x2, y2, x3, y3; } HSPOS_T;
+extern const HSPOS_T D_0007DE70;
+extern char D_0007DCDC[];
+extern char *future_name_list[];
+int pad_sw(void);
+int pad_ret_button(void);
+int pad_cansel_button(void);
+void game_cnt_hiscore_3B97C(void)
+{
+	HSPOS_T pos = D_0007DE70;
+	int i, y;
+	char *nm;
+
+	(&gmain.cam)->f4c += 0.01f;
+	(&gmain.cam)->f0 = 10;
+	if (gmain.f4 == 0) {
+		df_fade_start(0, 0, 0, 0, 60);
+		gmain.f4++;
+	} else if (gmain.f4 == 1) {
+		if (df_fade_check()) {
+			gmain.f4 = 10;
+			gmain.f8 = 0;
+		}
+	} else if (gmain.f4 == 10) {
+		if (++gmain.f8 >= 600 || (pad_sw() & (pad_ret_button() | pad_cansel_button())) || (pad_sw() & 8)) {
+			gmain.f4 = 20;
+			gmain.f8 = 0;
+		}
+	} else if (gmain.f4 == 20) {
+		df_fade_start(0, 0, 0, 1, 60);
+		gmain.f4++;
+	} else if (gmain.f4 == 21) {
+		if (df_fade_check())
+			gmain.f4++;
+	} else {
+		if (gmain.ff28 != 0) {
+			gmain.f105c = 0;
+			gmain.fc = 0;
+			gmain.f1060 = 0;
+			goto disp;
+		}
+		gmain.f0 = 1;
+		gmain.f4 = 0;
+		gmain.f8 = 0;
+	}
+disp:
+	poly_set(0, 0, 480, 272, 0, 0, 0, 0, 160, 0, 0, 0, 160, 0, 0, 0, 64, 0, 0, 0, 64, 2000, 2, 1, 255);
+	inv_font_ascii_posf(future_name_list[107], pos.x0, pos.y0, 100, 100, 255, 255, 255, 255, 3);
+	poly_set(0, pos.y0 + 12, 480, 1, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 2100, 2, 1, 255);
+	for (i = 0; i < 5; i++) {
+		inv_font_ascii_posf(future_name_list[110 + i], pos.x1, pos.y1 + i * 40, 100, 100, 255, 255, 255, 255, 4);
+		inv_font_ascii_posf(HS.nm[i], pos.x2, pos.y2 + i * 40, 100, 100, 255, 255, 255, 255, 3);
+		sprintf(text_buf, D_0007DCDC, HS.sc[i]);
+		inv_font_ascii_posf(text_buf, pos.x3, pos.y3 + i * 40, 100, 100, 255, 255, 255, 255, 5);
+	}
+}
 
 void inv_polydisp_clear(void)
 {
