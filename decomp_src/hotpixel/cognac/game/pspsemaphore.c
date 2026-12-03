@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 
@@ -18,14 +19,20 @@ public:
 };
 }
 namespace cognac {
-class PspSemaphore {
+class LockObject {
+public:
+    virtual ~LockObject() {}
+    virtual void lock() = 0;
+    virtual void unlock() = 0;
+};
+class PspSemaphore : public LockObject {
 public:
     PspSemaphore(const std::string &);
     virtual ~PspSemaphore();
     void create();
     void release();
-    void lock();
-    void unlock();
+    virtual void lock();
+    virtual void unlock();
     std::string name;
     int sema;
 };
@@ -39,15 +46,19 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _Z41__static_initialization_and_destruction_0ii_5EF98);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _ZN6cognac12PspSemaphoreC2ERKSs);
+namespace cognac {
+PspSemaphore::PspSemaphore(const std::string &n) : name(n), sema(-1)
+{
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _ZN6cognac12PspSemaphoreC1ERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _ZN6cognac12PspSemaphoreD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _ZN6cognac12PspSemaphoreD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspsemaphore", _ZN6cognac12PspSemaphoreD0Ev);
+namespace cognac {
+PspSemaphore::~PspSemaphore()
+{
+    if (sema > 0)
+        release();
+}
+}
 
 namespace cognac {
 void PspSemaphore::create()
