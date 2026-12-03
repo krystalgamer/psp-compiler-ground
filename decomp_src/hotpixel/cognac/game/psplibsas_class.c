@@ -15,6 +15,12 @@ public:
 }
 extern "C" {
 int sceSasSetVolume(int, int, int, int, int);
+int sceSasSetKeyOff(int);
+int sceKernelWaitSema(int, int, void *);
+int sceKernelSignalSema(int, int);
+extern const char D_002E091C[], D_002E0930[], D_002E0970[], D_002E0598[];
+extern const char fn_stopVoice[] __asm__("_ZZN6cognac9PspLibSas9stopVoiceEiE8__func__");
+extern const char fn_stopAllSounds[] __asm__("_ZZN6cognac9PspLibSas13stopAllSoundsEvE8__func__");
 extern const char D_002E05B4[], D_002E0600[], D_002E08E8[];
 extern const float D_002E0A60, D_002E0A64;
 extern const char fn_applyVoiceVolume[] __asm__("_ZZN6cognac9PspLibSas16applyVoiceVolumeEiiE8__func__");
@@ -26,12 +32,20 @@ public:
     float getSoundMasterVolume(int);
     void applyVoiceVolume(int, int);
     void setVoiceVolume(int, int, float);
+    int findVoice(int);
+    int stopSound(int);
+    void stopVoice(int);
+    int stopAllSounds();
 private:
-    char pad0[0x34];
+    char pad0[0x20];
+    int sema;
+    char pad24[0x10];
     float *masterVolumes;
     char pad38[4];
     int logLevel;
-    char pad40[0xC0];
+    char pad40[0x20];
+    int voiceIds[32];
+    bool released[32];
     float voiceVolumes[32];
 };
 }
@@ -89,7 +103,17 @@ void PspLibSas::setVoiceVolume(int group, int voice, float vol)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9findVoiceEi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9stopSoundEi);
+namespace cognac {
+int PspLibSas::stopSound(int id)
+{
+    sceKernelWaitSema(sema, 1, 0);
+    int v = findVoice(id);
+    if (v >= 0)
+        stopVoice(v);
+    sceKernelSignalSema(sema, 1);
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9stopVoiceEi);
 
