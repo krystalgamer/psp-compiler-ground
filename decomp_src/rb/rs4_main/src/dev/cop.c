@@ -988,7 +988,60 @@ void copQuatMat()
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/cop", copMatQuat);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/cop", copInterQuat);
+float copAcos(float);
+float copDotQuatF(float *, float *) __asm__("copDotQuat");
+extern const float D_000F9C28;
+extern const float D_000F9C2C;
+void copInterQuat(float *q0, float *q1, float *out, float t)
+{
+	float q[4] __attribute__((aligned(16)));
+	float w[4] __attribute__((aligned(16)));
+	float d, ang, s;
+
+	d = copDotQuatF(q0, q1);
+	if (*(int *)&d < 0) {
+		d = -d;
+		q[0] = -q1[0];
+		q[1] = -q1[1];
+		q[2] = -q1[2];
+		q[3] = -q1[3];
+	} else {
+		q[0] = q1[0];
+		q[1] = q1[1];
+		q[2] = q1[2];
+		q[3] = q1[3];
+	}
+	if (D_000F9C2C < D_000F9C28 - d) {
+		ang = copAcos(d);
+		s = copCosSin(0, ang);
+		w[3] = copCosSin(0, (D_000F9C28 - t) * ang) / s;
+		w[0] = copCosSin(0, t * ang) / s;
+	} else {
+		w[3] = D_000F9C28 - t;
+		w[0] = t;
+	}
+	__asm__ volatile(
+		"lv.q C000.q,0(%0)\n"
+		"lv.q C010.q,0(%1)\n"
+		"lv.q C020.q,0(%2)\n"
+		"vscl.q C030.q,C000.q,S023.s\n"
+		"vscl.q C100.q,C010.q,S020.s\n"
+		"vadd.q C100.q,C100.q,C030.q\n"
+		"vdot.q S030.s,C100.q,C100.q\n"
+		"vrsq.s S030.s,S030.s\n"
+		"vcmp.s ES,S030.s,S030.s\n"
+		".set noreorder\n"
+		"bvf 0,1f\n"
+		"nop\n"
+		".set reorder\n"
+		"vzero.s S030.s\n"
+		"1:\n"
+		"vscl.q C100.q,C100.q,S030.s\n"
+		"sv.q C100.q,0(%3)\n"
+		: : "r"(q0), "r"(q), "r"(w), "r"(out) : "memory");
+}
+const float D_000F9C28 = 1.0f;
+const float D_000F9C2C = 9.999999975e-07f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/dev/cop", copInterQuatAng);
 
