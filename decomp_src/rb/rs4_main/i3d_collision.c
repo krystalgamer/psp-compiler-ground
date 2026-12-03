@@ -374,7 +374,105 @@ int I3cSSS_IntersectTriA(const float *s, const unsigned short *tri, const float 
 }
 const float D_00109B1C = 1.0f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3cRSS_IntersectTriA);
+extern const float D_00109B20;
+int I3dcs_GetIntersectRayCapA(const float *, const float *, const float *, const float *, float *, float *);
+int I3cRSS_IntersectTriA(const float *s, const unsigned short *tri, const float *verts, I3cTriCb *cb, int ev, unsigned char f, const float *scale)
+{
+	float nrm[4] __attribute__((aligned(16)));
+	float e[3][4] __attribute__((aligned(16)));
+	float v[3][4] __attribute__((aligned(16)));
+	float hit[4] __attribute__((aligned(16)));
+	float endp[4] __attribute__((aligned(16)));
+	float cap[4] __attribute__((aligned(16)));
+	float tmp[4] __attribute__((aligned(16)));
+	float dd[4] __attribute__((aligned(16)));
+	float p[4] __attribute__((aligned(16)));
+	float cr[4] __attribute__((aligned(16)));
+	float dv[4] __attribute__((aligned(16)));
+	float u;
+	float tt;
+	const float *dir;
+	float one;
+	int k;
+	float r, d3, f3, f1, d;
+
+	if (scale) {
+		I3dVecMulA(v[0], (const float *)((const char *)verts + (tri[0] << 4)), scale);
+		I3dVecMulA(v[1], (const float *)((const char *)verts + (tri[1] << 4)), scale);
+		I3dVecMulA(v[2], (const float *)((const char *)verts + (tri[2] << 4)), scale);
+	} else {
+		I3dVecCopyA(v[0], (const float *)((const char *)verts + (tri[0] << 4)));
+		I3dVecCopyA(v[1], (const float *)((const char *)verts + (tri[1] << 4)));
+		I3dVecCopyA(v[2], (const float *)((const char *)verts + (tri[2] << 4)));
+	}
+	iI3dVecSubA_(e[0], v[1], v[0]);
+	iI3dVecSubA_(e[1], v[2], v[1]);
+	iI3dVecCrsA_(nrm, e[0], e[1]);
+	dir = s + 4;
+	if (iI3dVecDotA_(nrm, dir) < 0.0f) return 0;
+	iI3dVecNrmA_(nrm);
+	r = s[3];
+	iI3dVecSubA_(dd, s, v[0]);
+	if (0.0f < iI3dVecDotA_(nrm, dd)) return 0;
+	iI3dVecSclA_(tmp, nrm, -r);
+	one = D_00109B20;
+	iI3dVecAddA_(cap, tmp, v[0]);
+	d3 = iI3dVecDotA_(nrm, cap);
+	iI3dVecSubA_(e[2], v[0], v[2]);
+	iI3dVecAddA_(endp, s, dir);
+	f3 = iI3dVecDotA_(nrm, s) - d3;
+	f1 = iI3dVecDotA_(nrm, endp) - d3;
+	/* d3 reused (a dead variable) for the denominator, as in the segment variant */
+	d3 = f3 - f1;
+	if (d3 == 0.0f) {
+		tt = 0.0f;
+	} else {
+		tt = f3 / d3;
+		if (tt < 0.0f) tt = 0.0f;
+	}
+	iI3dVecSclA_(p, dir, tt);
+	iI3dVecAddA_(p, s, p);
+	for (k = 0; k < 3; k++) {
+		iI3dVecCrsA_(cr, e[k], nrm);
+		iI3dVecSubA_(dv, p, v[k]);
+		if (0.0f < iI3dVecDotA_(cr, dv)) break;
+	}
+	if (k == 3) {
+		I3dVecSubA(cr, p, v[0]);
+		I3dVecScaleA(cr, nrm, I3dVecDotA(nrm, cr));
+		I3dVecSubA(hit, p, cr);
+		ev = (ev << 16) + 3;
+	} else {
+		float r2 = r * r;
+		for (; k < 3; k++) {
+			if (I3dcs_GetSqrDistRaySegA(s, dir, v[k], e[k], 0, &u) < r2) break;
+		}
+		if (k == 3) return 0;
+		if (u <= 0.0f) {
+			iI3dVecMovA_(hit, v[k]);
+			ev = (ev << 16) | k;
+		} else if (D_00109B20 <= u) {
+			int nk = (k + 1) % 3;
+			iI3dVecMovA_(hit, v[nk]);
+			ev = (ev << 16) | nk;
+		} else {
+			ev = (ev << 16) | k | 0x10;
+			iI3dVecSclA_(hit, e[k], u);
+			iI3dVecAddA_(hit, hit, v[k]);
+		}
+		iI3dVecMovA_(cap, v[k]);
+		cap[3] = r;
+		if (!(I3dcs_GetIntersectRayCapA(s, dir, cap, e[k], &tt, 0) & 1)) tt = 0.0f;
+	}
+	if (cb->fn != 0) {
+		if (scale) I3dVecMulA(hit, hit, scale + 4);
+		nrm[3] = one;
+		hit[3] = tt;
+		if (!cb->fn(cb, ev, tri, verts, nrm, hit)) return -1;
+	}
+	return 1;
+}
+const float D_00109B20 = 1.0f;
 
 int I3dcs_IsIntersectCapBoxA();
 int I3cSSS_IntersectTriA();
