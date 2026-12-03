@@ -358,7 +358,12 @@ void sgxAttrMergeEnable(short *d, short *s)
     { int t0 = s[0], t1 = d[0]; d[0] = t1 | t0; }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgx", sgxStackMemOpen);
+void sgxStackMemOpen(int *s, int base, int align)
+{
+	s[0] = align > 0 ? (base + align - 1) & -align : base;
+	s[1] = 0;
+	s[2] = align;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
