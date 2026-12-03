@@ -4,6 +4,19 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+extern const char D_002E49D4[], D_002E4A24[], D_002E4A48[];
+extern const char fn_dispbuf_create[] __asm__("_ZZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEiiE8__func__");
+}
 namespace pspvideo {
 struct t_displayBuffer {
     char **frames;
@@ -14,16 +27,30 @@ struct t_displayBuffer {
     int capacity;
     int mode;
 };
+struct t_avSyncControl {
+    t_displayBuffer *buf;
+};
+int avsync_Compare(t_avSyncControl *);
 extern int frameCount, frameLoss;
+extern char *displayBuf[2];
 }
 namespace cognac {
 void freeForVideo(void *);
 void *mallocForVideo(unsigned);
 void *memalignForVideo(int, unsigned);
+unsigned getLargestAvailableMemoryBlock();
+void logHeapStats();
 }
 namespace pspvideo {
 int dispbuf_setMode(t_displayBuffer *, int);
+
 int dispbuf_getCapacity(t_displayBuffer *);
+}
+extern "C" {
+unsigned sceGeEdramGetAddr();
+int sceDmacMemcpy(void *, const void *, unsigned);
+int sceDisplaySetFrameBuf(void *, int, int, int);
+int sceDisplayWaitVblankStart();
 }
 using namespace pspvideo;
 
@@ -64,6 +91,8 @@ int dispbuf_delete(t_displayBuffer *b)
     return 0;
 }
 }
+
+
 
 namespace pspvideo {
 int dispbuf_getDrawbuf(t_displayBuffer *b, char **out)
@@ -131,7 +160,33 @@ int dispbuf_getMode(t_displayBuffer *b)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _ZN8pspvideo15dispbuf_displayEPv);
+namespace pspvideo {
+int dispbuf_display(void *arg)
+{
+    t_displayBuffer *b = ((t_avSyncControl *)arg)->buf;
+    dispbuf_setMode(b, avsync_Compare((t_avSyncControl *)arg));
+    if (b->count > 0) {
+        if (b->mode != 3) {
+            if (b->mode == 1) {
+                sceDmacMemcpy(displayBuf[0], b->frames[b->readIdx], 0x88000);
+                sceDisplaySetFrameBuf(displayBuf[0], 0x200, 3, 1);
+                char *t = displayBuf[0];
+                displayBuf[0] = displayBuf[1];
+                displayBuf[1] = t;
+                b->readIdx = (b->readIdx + 1) % b->capacity;
+                sceDisplayWaitVblankStart();
+            } else {
+                b->readIdx = (b->readIdx + 1) % b->capacity;
+            }
+            b->count--;
+            frameCount++;
+        }
+    } else {
+        frameLoss++;
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _GLOBAL__I__ZN8pspvideo10frameCountE);
 
