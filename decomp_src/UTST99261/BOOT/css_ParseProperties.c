@@ -35,6 +35,7 @@ void *MEM_calloc(int pool, int size);
 void freeCSSPrimitiveValue(void *v, int all);
 extern u16 *CSSIdentNames[];
 #define CSS_TOUPPER(c) ((u16)((c) - 'a') < 26 ? (c) - 32 : (c))
+typedef struct CSSPVX { s16 type; s16 x2; int x4; int ident; int xC; int x10; int x14; } CSSPVX;
 u16 *ParseUNIT(s16 *out, u16 *p) {
     char buf[256];
     u16 *ret = NULL;
@@ -518,7 +519,128 @@ u16 *ParseBackgroundImage(CSSVALUE *v, u16 *p) {
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_ParseProperties", ParseBackgroundPosition);
+u16 *ParseBackgroundPosition(CSSVALUE *v, u16 *p) {
+    u16 *s;
+    CSSPVX a = { 0 };
+    CSSPVX b = { 0 };
+    u16 *r;
+    CSSPVX *h;
+    CSSPVX *w;
+    int hk;
+    int vk;
+    if ((r = ParseCSSIdent(v, p, 0x4D)) != NULL) {
+        return r;
+    }
+    if ((r = ParseUNIT(&a.type, p)) != NULL) {
+        h = newCSSPrimitiveValue(1);
+        if (h == NULL) {
+            return NULL;
+        }
+        w = newCSSPrimitiveValue(1);
+        if (w == NULL) {
+            MEM_free(0, h);
+            return NULL;
+        }
+        *h = a;
+        p = CSS_SkipBlanksAndComments(r);
+        if (*p == ',') {
+            p++;
+            p = CSS_SkipBlanksAndComments(p);
+        }
+        if ((r = ParseUNIT(&w->type, p)) != NULL) {
+            p = r;
+        } else {
+            *w = a;
+        }
+        v->type = 4;
+        *(CSSPVX **)&v->unit = h;
+        *(CSSPVX **)&v->unk24 = w;
+        return p;
+    }
+    if ((r = ParseIDENT(&a.type, p, 0xB9)) != NULL) {
+        hk = 1;
+    } else if ((r = ParseIDENT(&a.type, p, 0x1C)) != NULL) {
+        hk = 3;
+    } else if ((r = ParseIDENT(&a.type, p, 0x19)) != NULL) {
+        hk = 1;
+    } else if ((r = ParseIDENT(&a.type, p, 0x8D)) != NULL) {
+        hk = 2;
+    } else if ((r = ParseIDENT(&a.type, p, 0x5A)) != NULL) {
+        hk = 2;
+    } else {
+        return r;
+    }
+    h = newCSSPrimitiveValue(0x15);
+    if (h == NULL) {
+        return NULL;
+    }
+    w = newCSSPrimitiveValue(0x15);
+    if (w == NULL) {
+        MEM_free(0, h);
+        return NULL;
+    }
+    s = CSS_SkipBlanksAndComments(r);
+    if (*s == ',') {
+        s++;
+        s = CSS_SkipBlanksAndComments(s);
+    }
+    vk = 0;
+    if ((r = ParseIDENT(&b.type, s, 0xB9)) != NULL) {
+        vk = 1;
+    } else if ((r = ParseIDENT(&b.type, s, 0x1C)) != NULL) {
+        vk = 3;
+    } else if ((r = ParseIDENT(&b.type, s, 0x19)) != NULL) {
+        vk = 1;
+    } else if ((r = ParseIDENT(&b.type, s, 0x8D)) != NULL) {
+        vk = 2;
+    } else if ((r = ParseIDENT(&b.type, s, 0x5A)) != NULL) {
+        vk = 2;
+    } else {
+        r = s;
+    }
+    if (hk != vk) {
+        if (hk == 1) {
+            if (vk == 2 || vk == 3) {
+                *w = a;
+                *h = b;
+            } else {
+                *w = a;
+                a.ident = 0x1C;
+                *h = a;
+            }
+        } else if (hk == 2) {
+            if (vk == 1 || vk == 3) {
+                *h = a;
+                *w = b;
+            } else {
+                *h = a;
+                a.ident = 0x1C;
+                *w = a;
+            }
+        } else if (vk == 1) {
+            *h = a;
+            *w = b;
+        } else if (vk == 2) {
+            *w = a;
+            *h = b;
+        } else {
+            *w = a;
+            a.ident = 0x1C;
+            *h = a;
+        }
+    } else if (hk == 3) {
+        *h = a;
+        *w = b;
+    } else {
+        MEM_free(0, h);
+        MEM_free(0, w);
+        return NULL;
+    }
+    v->type = 4;
+    *(CSSPVX **)&v->unit = h;
+    *(CSSPVX **)&v->unk24 = w;
+    return r;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
