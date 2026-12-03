@@ -969,7 +969,6 @@ extern const char D_0015AC34[];     /* "k1" */
 extern const char PF_kfs_evaluate_f[] __asm__("_ZZN6interp16KeyFrameSequenceIfE8evaluateEfE19__PRETTY_FUNCTION___15ABC4");
 /* this object's copy of the header static */
 extern const math::matrix BEZIER_BASIS_18E25C __asm__("_ZN4math12BEZIER_BASISE_189CA0");
-extern const float D_0015B6C4;      /* 1.0f: evaluate_setup<quaternion> */
 extern const char D_0015A870[];     /* "t >= 0.f && t <= 1.f" */
 extern const char D_0015A888[];     /* "k > 0" */
 extern const char PF_evaluate_setup_f[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIfE14evaluate_setupEfRfS2_RPNS_8KeyFrameIfEES6_E19__PRETTY_FUNCTION___15A7E8");
@@ -985,7 +984,6 @@ extern const char D_0015A38C[];     /* "_Time < _keys[_Index+1].time()" */
 extern const char D_0015A3AC[];     /* "_keys[_Index-1].time() < _Time" */
 extern const char PF_setKeyTime_f[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIfE10setKeyTimeEifE19__PRETTY_FUNCTION___15A314");
 extern const char PF_setKeyTime_q[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE10setKeyTimeEifE19__PRETTY_FUNCTION___15AE60");
-extern const float D_0015B6C0;      /* 1.0f: calc_tangent_setup<quaternion> */
 extern const char D_0015A6A8[];     /* "count == 1 || count == 2" */
 extern const char D_0015A6C4[];     /* "dt != 0.f" */
 extern const char D_0015A6D0[];     /* "error in tangent setup" */
@@ -1041,14 +1039,15 @@ template<> struct kfs_data<float> {
     static const char *setKeyValue() { return PF_setKeyValue_f; }
 };
 template<> struct kfs_data<math::quaternion> {
+    static math::quaternion ins_value() { return math::quaternion(0, 0, 0, 1.0f); }
     static const char *insert() { return PF_insert_q; }
     static const char *insert_fn() { return FN_insert_q; }
-    static float cts_one() { return D_0015B6C0; }
+    static float cts_one() { return 1.0f; }
     static void cts_zero(math::quaternion &x, float one) { x = math::quaternion(0, 0, 0, one); }
     static const char *calc_tangent_setup() { return PF_calc_tangent_setup_q; }
     static const char *setKeyTime() { return PF_setKeyTime_q; }
     static const char *find_key_interval() { return PF_find_key_interval_q; }
-    static float evaluate_setup_one() { return D_0015B6C4; }
+    static float evaluate_setup_one() { return 1.0f; }
     static const char *evaluate_setup() { return PF_evaluate_setup_q; }
     static math::quaternion mcw_value() { return math::quaternion(0, 0, 0, D_0015B6CC); }
     static const char *remove() { return PF_remove_q; }
@@ -1647,7 +1646,6 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
 }
 
 /* still asm */
-template<> size_t interp::KeyFrameSequenceBase<math::quaternion>::insert(float, math::quaternion);
 template<> interp::KeyFrame<math::quaternion>::KeyFrame();
 template<> interp::KeyFrame<math::quaternion>::KeyFrame(float, math::quaternion, bool);
 /* the disassembler put KeyFrame<quaternion>()'s start into this instance's .s: both stay asm */
@@ -1807,7 +1805,6 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE17find_key_intervalEf);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE6insertEfS2_);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vectorIN6interp8KeyFrameIN4math10quaternionEEESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_);
 CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_00012EB8, _ZNSt6vectorIN6interp8KeyFrameIN4math10quaternionEEESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_);
