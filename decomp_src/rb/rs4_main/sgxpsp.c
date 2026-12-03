@@ -311,7 +311,7 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", D_0010B094);
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", D_0010B0AC);
 
 extern int D_00120858;
-void PcmSendMain();
+int PcmSendMain();
 int PcmSendInit(int *p, int a1, int prio, int a3, int n, int a5, int a6)
 {
 	int th;
@@ -363,7 +363,47 @@ void PcmSendTerm(int *p) {
     p[8] = 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxpsp", PcmSendMain);
+typedef struct { int f0; unsigned int mode; int f8; int fC; int n; int ch; int wait; int delay; int f20; int *buf; } PcmCtx_;
+typedef struct { char pad[0x64]; volatile int run; int stack; void (*cb)(int *, int); char pad2[0x43C - 0x70]; int at3; char pad3[0x464 - 0x440]; int sas; } PcmWork_;
+int sceWaveAudioSetSample(int, int);
+int sceWaveAudioSetVolume(int, int, int);
+int sceWaveAudioSetFormat(int, int);
+int sceWaveAudioWriteBlocking(int, int, int, void *);
+int sceDisplayWaitVblank(void);
+void sceKernelDcacheWritebackInvalidateAll(void);
+int At3Mix(int *, int, int);
+void SasDecode(int *, int);
+#define W_ ((PcmWork_ *)gWork_1207F0)
+int PcmSendMain(int args, PcmCtx_ *c)
+{
+	int bank = 0;
+	int clear;
+	int *buf;
+	sceWaveAudioSetSample(c->ch, c->n);
+	sceWaveAudioSetVolume(c->ch, 0x8000, 0x8000);
+	sceWaveAudioSetFormat(c->ch, 0);
+	while (W_->run) {
+		clear = 1;
+		buf = c->buf + c->n * bank;
+		if (c->wait) {
+			sceDisplayWaitVblank();
+			sceKernelDelayThread(c->delay);
+		}
+		if ((c->mode == 0 || c->mode == 2) && W_->at3) clear = At3Mix(buf, c->n, 1);
+		if (c->mode < 2 && W_->sas) {
+			SasDecode(buf, clear);
+			clear = 0;
+		}
+		if (clear) memset(buf, 0, c->n * 4);
+		if (W_->cb) W_->cb(buf, c->n);
+		sceKernelDcacheWritebackInvalidateAll();
+		sceWaveAudioWriteBlocking(c->ch, 0x8000, 0x8000, buf);
+		bank ^= 1;
+	}
+	if (gSgxDebugFlags & 4) sgxPrintf("PCM free stack (%d/%d)\n", sceKernelGetThreadStackFreeSize(0), W_->stack);
+	return 0;
+}
+#undef W_
 
 extern int gWork_1207F0[];
 int sgxPspSetMasterDecodeCallback(int cb)
