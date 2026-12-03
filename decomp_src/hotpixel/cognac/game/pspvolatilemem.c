@@ -54,7 +54,7 @@ public:
     void *allocAligned(int, unsigned);
     void release(void *);
     unsigned getFreeSize() const;
-    AllocatedBlock *findAllocatedBlock(void *);
+    std::vector<AllocatedBlock>::iterator findAllocatedBlock(void *);
     void callCancelCallbacks();
     void onStandBy();
     void onSuspend();
@@ -72,6 +72,12 @@ private:
 }
 ZS_SINGLETON_INSTANCE(cognac::PspVolatileMemManager);
 ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+extern "C" {
+extern const char D_002E38C4[], D_002E38F8[], D_002E3924[], D_002E3970[], D_002E39BC[], D_002E3A00[], D_002E3A50[], D_002E3A98[], D_002E3AB0[], D_002E3AE0[];
+extern const char fn_alloc[] __asm__("_ZZN6cognac21PspVolatileMemManager5allocEjE8__func__");
+extern const char fn_allocAligned[] __asm__("_ZZN6cognac21PspVolatileMemManager12allocAlignedEijE8__func__");
+extern const char fn_release[] __asm__("_ZZN6cognac21PspVolatileMemManager7releaseEPvE8__func__");
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _Z41__static_initialization_and_destruction_0ii_25050);
@@ -183,9 +189,52 @@ bool PspVolatileMemManager::doUnlock()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManager5allocEj);
+namespace cognac {
+void *PspVolatileMemManager::alloc(unsigned n)
+{
+    if (lockCount == 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E3924, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E36EC, 0xB0, fn_alloc, D_002E3744);
+        return 0;
+    }
+    if (freeSize < n) {
+        zs::PspZslideLog::getInstance()->log(D_002E38F8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E36EC, 0xB8, fn_alloc, D_002E3744, n, freeSize);
+        return 0;
+    }
+    AllocatedBlock b;
+    b.ptr = curPtr;
+    b.size = n;
+    blocks.push_back(b);
+    curPtr += n;
+    freeSize -= n;
+    if (verbose)
+        zs::PspZslideLog::getInstance()->log(D_002E38C4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E36EC, 0xC6, fn_alloc, D_002E3788, n, b.ptr);
+    return b.ptr;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManager12allocAlignedEij);
+namespace cognac {
+void *PspVolatileMemManager::allocAligned(int align, unsigned n)
+{
+    if (lockCount == 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E3A00, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E36EC, 0xD2, fn_allocAligned, D_002E3744);
+        return 0;
+    }
+    unsigned total = n + align;
+    if (freeSize < total) {
+        zs::PspZslideLog::getInstance()->log(D_002E39BC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E36EC, 0xDA, fn_allocAligned, D_002E3744, n, freeSize, align);
+        return 0;
+    }
+    AllocatedBlock b;
+    b.ptr = (void *)(((unsigned)curPtr + align - 1) & -align);
+    b.size = n;
+    blocks.push_back(b);
+    curPtr += total;
+    freeSize -= n;
+    if (verbose)
+        zs::PspZslideLog::getInstance()->log(D_002E3970, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E36EC, 0xE8, fn_allocAligned, D_002E3788, n, b.ptr, align);
+    return b.ptr;
+}
+}
 
 namespace cognac {
 unsigned PspVolatileMemManager::getFreeSize() const
@@ -194,13 +243,35 @@ unsigned PspVolatileMemManager::getFreeSize() const
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManager7releaseEPv);
+namespace cognac {
+void PspVolatileMemManager::release(void *p)
+{
+    if (lockCount == 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E3A50, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E36EC, 0xFA, fn_release, D_002E3744);
+        return;
+    }
+    std::vector<AllocatedBlock>::iterator it = findAllocatedBlock(p);
+    if (it == blocks.end()) {
+        zs::PspZslideLog::getInstance()->log(D_002E3AE0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E36EC, 0x101, fn_release, D_002E3744);
+        return;
+    }
+    if (verbose)
+        zs::PspZslideLog::getInstance()->log(D_002E3AB0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E36EC, 0x108, fn_release, D_002E3788, it->size, it->ptr);
+    blocks.erase(it);
+    if (blocks.empty()) {
+        if (verbose)
+            zs::PspZslideLog::getInstance()->log(D_002E3A98, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E36EC, 0x110, fn_release, D_002E3788);
+        curPtr = (char *)memPtr;
+        freeSize = memSize;
+    }
+}
+}
 
 namespace cognac {
-PspVolatileMemManager::AllocatedBlock *PspVolatileMemManager::findAllocatedBlock(void *p)
+std::vector<PspVolatileMemManager::AllocatedBlock>::iterator PspVolatileMemManager::findAllocatedBlock(void *p)
 {
-    AllocatedBlock *it = &*blocks.begin();
-    while (it != &*blocks.end() && it->ptr != p)
+    std::vector<AllocatedBlock>::iterator it = blocks.begin();
+    while (it != blocks.end() && it->ptr != p)
         it++;
     return it;
 }
