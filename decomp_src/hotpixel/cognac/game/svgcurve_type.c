@@ -10,6 +10,8 @@ struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
+void Rt2dBrushDestroy(void *);
+void Rt2dPathDestroy(void *);
 extern const char D_003102FC[];
 _object *Py_BuildValue(const char *, ...);
 _object *PyInt_FromLong(long);
@@ -47,12 +49,24 @@ struct Particles;
 extern "C" { extern const float D_00310308, D_00310318; }
 namespace cognac {
 struct SVGCurveData { char pad[0x70]; float width; };
-struct SVGCurve { _object o; char pad08[4]; std::vector<float> *points; char pad10[0x1C - 0x10]; SVGCurveData *a; SVGCurveData *b; char pad24[0x30 - 0x24]; unsigned char flag30; int pointIndex; float colorThreshold; float thresholdPos; };
+struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; char pad2c[4]; unsigned char flag30; int pointIndex; float colorThreshold; float thresholdPos; };
 int findPoint(SVGCurve *, float &);
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z16svgcurve_deallocPN6cognac8SVGCurveE);
+void svgcurve_dealloc(SVGCurve *c)
+{
+    Rt2dBrushDestroy(c->a);
+    Rt2dBrushDestroy(c->b);
+    Rt2dPathDestroy(c->path14);
+    Rt2dPathDestroy(c->path18);
+    Py_DECREF(c->o24);
+    Py_DECREF(c->o28);
+    delete c->v08;
+    delete c->points;
+    delete c->v10;
+    c->o.ob_type->tp_free(c);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac13svgcurve_initEPNS_8SVGCurveEP7_objectS3_);
 
@@ -122,6 +136,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1BD920\n_Z41__static_initialization_and_destruction_0ii_1BD920 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac20cognac_svgcurve_typeE\n_GLOBAL__I__ZN6cognac20cognac_svgcurve_typeE = _GLOBAL__I__Z16svgcurve_deallocPN6cognac8SVGCurveE__asm\n"
-            ".globl _GLOBAL__D__ZN6cognac20cognac_svgcurve_typeE\n_GLOBAL__D__ZN6cognac20cognac_svgcurve_typeE = _GLOBAL__D__Z16svgcurve_deallocPN6cognac8SVGCurveE__asm\n");
+            ".globl _GLOBAL__I__ZN6cognac20cognac_svgcurve_typeE\n_GLOBAL__I__ZN6cognac20cognac_svgcurve_typeE = _GLOBAL__I__Z16svgcurve_deallocPN6cognac8SVGCurveE\n"
+            ".globl _GLOBAL__D__ZN6cognac20cognac_svgcurve_typeE\n_GLOBAL__D__ZN6cognac20cognac_svgcurve_typeE = _GLOBAL__D__Z16svgcurve_deallocPN6cognac8SVGCurveE\n");
 }
