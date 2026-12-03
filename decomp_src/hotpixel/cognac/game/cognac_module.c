@@ -50,7 +50,7 @@ void PyExt_PrintArenaStats();
 }
 void printCognacHelp();
 namespace cognac {
-struct Renderware { int w00, w04, w08, w0c; static Renderware *getInstance(); void init(); void shutdown(); RwV3d *getCameraPos(); RwV3d *getCameraDefaultPos(); void setCameraPos(const RwV3d *); };
+struct Renderware { int w00, w04, w08, w0c; float w10; void *camera; void *raster; static Renderware *getInstance(); void clearTemporaryRefs(); void init(); void shutdown(); RwV3d *getCameraPos(); RwV3d *getCameraDefaultPos(); void setCameraPos(const RwV3d *); };
 float cognac_getSoundMasterCoef_impl();
 float frame_getFakeFrameDuration();
 float frame_getFrameMultiplier();
@@ -313,6 +313,25 @@ int PyErr_Format(_object *, const char *, ...);
 namespace cognac {
 void unloadRwFont(const char *);
 }
+struct CameraObj : _object {
+    void *rw;
+};
+extern "C" {
+int RwCameraClear(void *, const void *, int);
+int RwCameraShowRaster(void *, void *, int);
+int RwCameraBeginUpdate(void *);
+void RwCameraEndUpdate(void *);
+_object *PyObject_CallMethod(_object *, const char *, const char *, ...);
+extern const char D_0030B754[], D_0030D270[], D_0030D284[], D_0030D2AC[], D_0030D2F4[], D_0030D308[], D_0030D340[];
+extern const char rw_black[] __asm__("_ZZN6cognac14cognac_rwClearEvE5black");
+extern const char func_rwClear[] __asm__("_ZZN6cognac14cognac_rwClearEvE8__func__");
+extern const char func_flip[] __asm__("_ZZN6cognac16cognac_flip_implEvE8__func__");
+extern const char func_render[] __asm__("_ZZN6cognac18cognac_render_implEP7_objectS1_E8__func__");
+extern char *kw_render[] __asm__("_ZZ13cognac_renderP7_objectS0_S0_E6kwlist");
+}
+namespace cognac {
+extern PyTypeObject cognac_camera_type;
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -372,17 +391,88 @@ _object *cognac_srand(_object *, _object *args)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac18cognac_render_implEP7_objectS1_);
+namespace cognac {
+int cognac_render_impl(_object *self, _object *cam)
+{
+    int ret;
+    if (cam) {
+        if (cam->ob_type != &cognac_camera_type) {
+            PyErr_SetString(PyExc_TypeError, D_0030D2AC);
+            return -1;
+        }
+        CameraObj *c = (CameraObj *)cam;
+        if (RwCameraBeginUpdate(c->rw)) {
+            _object *r = PyObject_CallMethod(self, D_0030B754, 0);
+            RwCameraEndUpdate(c->rw);
+            ret = -1;
+            if (r) {
+                Py_DECREF(r);
+                ret = 0;
+            }
+        } else {
+            zs::PspZslideLog::getInstance()->log(D_0030D284, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x15E, func_render, D_0030D270);
+            ret = 0;
+        }
+    } else if (RwCameraBeginUpdate(Renderware::getInstance()->camera)) {
+        _object *r = PyObject_CallMethod(self, D_0030B754, 0);
+        RwCameraEndUpdate(Renderware::getInstance()->camera);
+        ret = -1;
+        if (r) {
+            Py_DECREF(r);
+            ret = 0;
+        }
+    } else {
+        zs::PspZslideLog::getInstance()->log(D_0030D284, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x16E, func_render, D_0030D270);
+        ret = 0;
+    }
+    return ret;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z13cognac_renderP7_objectS0_S0_);
+_object *cognac_render(_object *, _object *a, _object *k)
+{
+    _object *obj;
+    _object *cam = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D2F4, kw_render, &obj, &cam))
+        return 0;
+    if (cognac_render_impl(obj, cam) < 0)
+        return 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac14cognac_rwClearEv);
+namespace cognac {
+void cognac_rwClear()
+{
+    if (!RwCameraClear(Renderware::getInstance()->camera, rw_black, 3))
+        zs::PspZslideLog::getInstance()->log(D_0030D308, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x18E, func_rwClear, D_0030D270);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z12cognac_clearP7_objectS0_);
+_object *cognac_clear(_object *, _object *)
+{
+    cognac_rwClear();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac16cognac_flip_implEv);
+namespace cognac {
+void cognac_flip_impl()
+{
+    if (!RwCameraShowRaster(Renderware::getInstance()->camera, Renderware::getInstance()->raster, 1))
+        zs::PspZslideLog::getInstance()->log(D_0030D340, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x1A0, func_flip, D_0030D270);
+    Renderware::getInstance()->clearTemporaryRefs();
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac11cognac_flipEP7_objectS1_);
+namespace cognac {
+_object *cognac_flip(_object *, _object *)
+{
+    cognac_flip_impl();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 _object *cognac_screenWidthHeightDepth(_object *, _object *)
 {
