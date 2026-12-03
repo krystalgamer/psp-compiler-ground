@@ -5,24 +5,99 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
+struct WrapBits { unsigned u:1, v:1, w:1, rest:29; };
 struct RwPspCacheT {
-    unsigned stale0:1, stale1:3, stale4:1, depthTest:1, shade:1, depthWrite:1, texFilter:1, stale9:2, alphaEnable:1,
-             stale12:1, stale13:4, stale17:1, stencilEnable:1, stale19:3, stale22:3, stale25:1, alphaTest:2, stale28:4;
-    int w04, w08, w0c, w10, w14;
-    int depthTestOn, shadeMode, depthWriteOn, w24, w28, w2c, alphaEnableOn;
-    int w34, w38, w3c, w40, w44, w48, stencilEnableOn, w50, w54, w58, w5c, w60, w64, w68;
-    int alphaFunc, alphaRef, w74, w78, depthTestCap, depthTestState, w84, w88, stencilCap, stencilState,
-        alphaCap, alphaState;
-    int rest[(0x17C - 0x9C) / 4];
+    unsigned dirty;
+    void *raster;
+    int w08;
+    WrapBits wrapU;
+    WrapBits wrapV;
+    int w14;
+    int depthTestOn;
+    int shadeMode;
+    int depthWriteOn;
+    int texFilter;
+    int blendA;
+    int blendB;
+    int alphaEnableOn;
+    int w34;
+    int fogOn;
+    unsigned fogColor;
+    int w40;
+    int w44;
+    int cullMode;
+    int stencilEnableOn;
+    int stencilFail;
+    int stencilZFail;
+    int stencilZPass;
+    int stencilFunc;
+    unsigned char stencilRef; char p61[3];
+    unsigned char stencilMask; char p65[3];
+    int w68;
+    int alphaFunc;
+    int alphaRef;
+    int w74;
+    int w78;
+    int depthTestCap;
+    int depthTestState;
+    int w84;
+    int w88;
+    int stencilCap;
+    int stencilState;
+    int alphaCap;
+    int alphaState;
+    int cullCap;
+    int cullState;
+    int wA4;
+    int wA8;
+    int fogCap;
+    int fogState;
+    int wB4;
+    int wB8;
+    int rasterCap;
+    int rasterState;
+    int padC4[27];
+    int curWrapU;
+    int curWrapV;
+    int curTexFilterMin;
+    int curTexFilterMag;
+    int pad140[3];
+    int blendEq;
+    int curBlendA;
+    int curBlendB;
+    int curFixA;
+    int curFixB;
+    int curStencilFunc;
+    int curStencilRef;
+    int curStencilMask;
+    int curStencilFail;
+    int curStencilZFail;
+    int curStencilZPass;
+    int w178;
 };
+struct DgGlobals { char pad[0x84]; float f84, f88; };
 extern "C" {
 extern RwPspCacheT _rwPspCache;
+extern DgGlobals *dgGGlobals;
 extern const int AlphaTestFuncs[];
+extern const int BlendModes[];
+extern const int FixBlendModes[];
+extern const int StencilFuncs[];
+extern const int StencilOps[];
 void RwPspDLEnable(int cap);
 void RwPspDLDisable(int cap);
 void RwPspDLDepthMask(int mask);
-void RwPspDLShadeModel(int mode, int mode2);
+void RwPspDLShadeModel(int a, int b);
 void RwPspDLAlphaFunc(int func, int ref, int mask);
+void RwPspDLFog(unsigned color, float a, float b);
+void RwPspDLFrontFace(int f);
+void RwPspDLTexFilter(int a, int b);
+void RwPspDLTexWrap(int u, int v);
+void RwPspDLBlendEquation(int a, int b, int c);
+void RwPspDLBlendConstantA(int a);
+void RwPspDLBlendConstantB(int a);
+void RwPspDLStencilFunc(int a, int b, int c);
+void RwPspDLStencilOp(int a, int b, int c);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z41__static_initialization_and_destruction_0ii_AD5C);
 
@@ -47,7 +122,7 @@ void _rwStateCache_DepthTest(void)
         RwPspDLDisable(_rwPspCache.depthTestCap);
         _rwPspCache.depthTestState = 0;
     }
-    _rwPspCache.depthTest = 0;
+    _rwPspCache.dirty &= ~0x20;
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_ShadeMode);
@@ -55,12 +130,28 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 void _rwStateCache_DepthWrite(void)
 {
     RwPspDLDepthMask(_rwPspCache.depthWriteOn ? 0 : 0xFFFF);
-    _rwPspCache.depthWrite = 0;
+    _rwPspCache.dirty &= ~0x80;
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_TexFilter);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_BlendMode);
+void _rwStateCache_BlendMode(void)
+{
+    if (_rwPspCache.dirty & 0x200) {
+        int i = _rwPspCache.blendA;
+        _rwPspCache.curFixA = FixBlendModes[i];
+        _rwPspCache.curBlendA = BlendModes[i];
+        RwPspDLBlendConstantA(_rwPspCache.curFixA);
+    }
+    if (_rwPspCache.dirty & 0x400) {
+        int i = _rwPspCache.blendB;
+        _rwPspCache.curFixB = FixBlendModes[i];
+        _rwPspCache.curBlendB = BlendModes[i];
+        RwPspDLBlendConstantB(_rwPspCache.curFixB);
+    }
+    RwPspDLBlendEquation(_rwPspCache.blendEq, _rwPspCache.curBlendA, _rwPspCache.curBlendB);
+    _rwPspCache.dirty &= ~0x600;
+}
 
 void _rwStateCache_AlphaEnable(void)
 {
@@ -73,10 +164,24 @@ void _rwStateCache_AlphaEnable(void)
         RwPspDLDisable(_rwPspCache.alphaCap);
         _rwPspCache.alphaState = 0;
     }
-    _rwPspCache.alphaEnable = 0;
+    _rwPspCache.dirty &= ~0x800;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_Fog);
+void _rwStateCache_Fog(void)
+{
+    if (_rwPspCache.fogOn) {
+        unsigned c = _rwPspCache.fogColor;
+        RwPspDLFog(((c & 0xFF00FF00) | ((c >> 16) & 0xFF)) | ((c & 0xFF) << 16), dgGGlobals->f88, dgGGlobals->f84);
+        if (!_rwPspCache.fogState) {
+            RwPspDLEnable(_rwPspCache.fogCap);
+            _rwPspCache.fogState = 1;
+        }
+    } else if (_rwPspCache.fogState) {
+        RwPspDLDisable(_rwPspCache.fogCap);
+        _rwPspCache.fogState = 0;
+    }
+    _rwPspCache.dirty &= ~0x1E000;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_CullMode);
 
@@ -91,18 +196,38 @@ void _rwStateCache_StencilEnable(void)
         RwPspDLDisable(_rwPspCache.stencilCap);
         _rwPspCache.stencilState = 0;
     }
-    _rwPspCache.stencilEnable = 0;
+    _rwPspCache.dirty &= ~0x40000;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_StencilFunc);
+void _rwStateCache_StencilFunc(void)
+{
+    if (_rwPspCache.dirty & 0x400000)
+        _rwPspCache.curStencilFunc = StencilFuncs[_rwPspCache.stencilFunc];
+    if (_rwPspCache.dirty & 0x800000)
+        _rwPspCache.curStencilRef = _rwPspCache.stencilRef;
+    if (_rwPspCache.dirty & 0x1000000)
+        _rwPspCache.curStencilMask = _rwPspCache.stencilMask;
+    RwPspDLStencilFunc(_rwPspCache.curStencilFunc, _rwPspCache.curStencilRef, _rwPspCache.curStencilMask);
+    _rwPspCache.dirty &= ~0x1C00000;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_StencilOp);
+void _rwStateCache_StencilOp(void)
+{
+    if (_rwPspCache.dirty & 0x80000)
+        _rwPspCache.curStencilFail = StencilOps[_rwPspCache.stencilFail];
+    if (_rwPspCache.dirty & 0x100000)
+        _rwPspCache.curStencilZFail = StencilOps[_rwPspCache.stencilZFail];
+    if (_rwPspCache.dirty & 0x200000)
+        _rwPspCache.curStencilZPass = StencilOps[_rwPspCache.stencilZPass];
+    RwPspDLStencilOp(_rwPspCache.curStencilFail, _rwPspCache.curStencilZFail, _rwPspCache.curStencilZPass);
+    _rwPspCache.dirty &= ~0x380000;
+}
 
 void _rwStateCache_AlphaTest(void)
 {
     int ref = _rwPspCache.alphaRef;
     RwPspDLAlphaFunc(AlphaTestFuncs[_rwPspCache.alphaFunc], ref, 0xFF);
-    _rwPspCache.alphaTest = 0;
+    _rwPspCache.dirty &= ~0xc000000;
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z24_rwPspCameraPluginAttachv);
