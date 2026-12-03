@@ -42,7 +42,11 @@ extern "C" {
 extern _object *D_003FD028;
 extern const char D_00315E18[];
 }
-namespace cognac { struct ParticlesStrategyBreakOut { _object o; }; }
+namespace cognac {
+struct ParticlesStrategyCentralForce { _object o; char pad[0x10]; float (*force)(float); };
+int particles_strategy_central_force_init(ParticlesStrategyCentralForce *, _object *, _object *);
+struct ParticlesStrategyBreakOut : ParticlesStrategyCentralForce { _object *m1c; int w20, w24, w28, w2c, w30; };
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _Z41__static_initialization_and_destruction_0ii_1E3734);
@@ -53,7 +57,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breako
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac33particles_strategy_breakout_clearEPNS_25ParticlesStrategyBreakOutE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac35particles_strategy_breakout_deallocEPNS_25ParticlesStrategyBreakOutE);
+namespace cognac {
+void particles_strategy_breakout_dealloc(ParticlesStrategyBreakOut *s)
+{
+    _object *m = s->m1c;
+    if (m) {
+        s->m1c = 0;
+        Py_DECREF(m);
+    }
+    s->o.ob_type->tp_free(s);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac43particles_strategy_breakout_visit_particlesEPNS_25ParticlesStrategyBreakOutEP7_object);
 

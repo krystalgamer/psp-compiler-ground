@@ -259,8 +259,6 @@ segments:
       - [0x1E53FC, c, game/graphicdisturber_type]
       - [0x1E5BDC, c, game/particles_strategy_size_type]
       - [0x1E5DEC, asm, asm/text_1E5CEC]
-      - [0x1EF088, c, rw/rt2dbrush]
-      - [0x1F0238, asm, asm/text_1F0138]
       - [0x24FD58, c, libgu]
       - [0x2535EC, c, fpu]
       - [0x253954, c, triangle]

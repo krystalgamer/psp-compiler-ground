@@ -172,7 +172,6 @@ game/asteroidgame_type                       1.9.2           game/asteroidgame_t
 game/particles_strategy_bound_central_force_type 1.9.2           game/particles_strategy_bound_central_force_type.c
 game/graphicdisturber_type                   1.9.2           game/graphicdisturber_type.c
 game/particles_strategy_size_type            1.9.2           game/particles_strategy_size_type.c
-rw/rt2dbrush                                 1.9.2           rw/rt2dbrush.c
 libgu                                        1.12.1.internal libgu.c
 fpu                                          1.12.1.internal fpu.c
 triangle                                     1.12.1.internal triangle.c
