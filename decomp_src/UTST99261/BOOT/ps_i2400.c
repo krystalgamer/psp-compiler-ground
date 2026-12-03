@@ -88,6 +88,17 @@ int HST_getCSSURIlen(void *arg0);
 int ps_isGetRequest(void *node);
 void ps_errStringParseDomBuild(int *node, char *str);
 int HST_getMethodType(void *arg0);
+int HST_getSessionID(void *n);
+int HST_setSessionID(void *n, int sid);
+int ps_sessionGen(void);
+int HST_getCurURIlen(void *n);
+char *HST_getCurURI(void *n);
+int UTL_guessMIMETypeFromName(char *name);
+void sendMPL_REQ_LOAD_PAGE(PsIpc *m, int sid);
+void ps_getsend(void *n, int mode, int a2, void *a3);
+void ps_postsend_history(void *n, int mode);
+int strncmp(const char *a, const char *b, unsigned int n);
+void *HST_searchSessionIDHistoryNode(int sid);
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/ps_i2400", D_00137B18);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/ps_i2400", D_00137B1C);
@@ -96,7 +107,301 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/ps_i2400", D_00137B20);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/ps_i2400", D_00137B44);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/ps_i2400", ps_i2406);
+int ps_i2406(PsIpc *msg) {
+    PsIpc m;
+    PsIpc lp;
+    PsIpc dlg;
+    PsDomBuild b;
+    PsDomResult dr;
+    char buf[0x400];
+    char *user;
+    char *pass;
+    int *node;
+    int *pw;
+    int *data;
+    int *res;
+    int *n2;
+    int *hdr;
+    int *t;
+    int *r;
+    int *x;
+    char *p;
+    int pad1;
+    int pad2;
+    int pad3;
+    int size;
+    int n;
+    int i;
+    int mode;
+    int ret;
+    int flag;
+
+    flag = 0;
+    ret = 0;
+    pad3 = 0;
+    user = D_00137B20;
+    pass = D_00137B44;
+    node = HST_searchSessionIDHistoryNode(msg->x04);
+    if (node == NULL) {
+        ps_halt("ps_i2406(session ERR) failed");
+    }
+    if (node[15] == 1 && msg->x08 == 1) {
+        node[15] = 2;
+        if (node[24] != 0) {
+            HST_httpHeaderFree(node[24]);
+        }
+        node[24] = (int)HST_httpHeaderDisassemble(msg->x1C, msg->x18);
+        if (msg->x18 != 0) {
+            MEM_free(0, (void *)msg->x1C);
+        }
+        if (msg->x10 == 0x191 && AuthDialogCancel == 0) {
+            pad1 = 3 - ((unsigned int)(strlen(user) + 3) % 4);
+            pad2 = 3 - ((unsigned int)(strlen(pass) + 3) % 4);
+            size = strlen(user) + strlen(pass) + pad1 + pad2 + 0x1C;
+            pw = ps_PassWordChk(node[1], node[0]);
+            if (pw != NULL) {
+                pad3 = 3 - ((pw[0] + 3) % 4);
+                size += pw[0] + pw[2] + pad3;
+            }
+            data = MEM_malloc(0, size);
+            memset(data, 0, size);
+            data[0] = 3;
+            data[1] = strlen(user);
+            memcpy(data + 2, user, strlen(user));
+            p = (char *)data + (strlen(user) + pad1) + 8;
+            *(int *)p = strlen(pass);
+            memcpy(p + 4, pass, strlen(pass));
+            p += strlen(pass) + pad2 + 4;
+            if (pw != NULL) {
+                *(int *)p = pw[0];
+                memcpy(p + 4, (void *)pw[1], pw[0]);
+                p = p + pw[0] + pad3 + 4;
+                *(int *)p = pw[2];
+                memcpy(p + 4, (void *)pw[3], pw[2]);
+            } else {
+                ((int *)p)[0] = 0;
+                ((int *)p)[1] = 0;
+            }
+            dlg.type = 2;
+            dlg.x04 = msg->x04;
+            dlg.x08 = 0;
+            dlg.cmd = 0xE;
+            dlg.x10 = 0;
+            dlg.x14 = 0x80000001;
+            dlg.x18 = size;
+            dlg.x1C = (int)data;
+            ps_sndmsg(&dlg, 1);
+            before_ps_sts = buf_ps_sts;
+            buf_Message_cnt++;
+            if (pw != NULL) {
+                MEM_free(0, pw);
+            }
+            return 0x13;
+        }
+        AuthDialogCancel = 0;
+        return buf_ps_sts;
+    }
+    if (node[15] == 1 && msg->x08 == 0) {
+        node[15] = 4;
+        if (node[24] != 0) {
+            HST_httpHeaderFree(node[24]);
+        }
+        node[24] = (int)HST_httpHeaderDisassemble(msg->x1C, msg->x18);
+    }
+    b.x[0] = node[1];
+    b.x[1] = node[0];
+    b.x[2] = node[5];
+    b.x[3] = node[4];
+    b.x[4] = node[7];
+    b.x[5] = node[6];
+    if (msg->x14 == 0 && msg->x08 == 1) {
+        b.x[6] = msg->x18;
+        b.x[7] = msg->x1C;
+    } else {
+        char sep[4];
+        char sep2[2];
+
+        /* STAND-IN: the initializers stay INCLUDE_RODATA (D_00137B18/D_00137B1C) */
+        __builtin_memcpy(sep, D_00137B18, 4);
+        __builtin_memcpy(sep2, D_00137B1C, 2);
+        memset(buf, 0, 0x400);
+        if (msg->x18 < 0x400) {
+            memcpy(buf, (void *)msg->x1C, msg->x18);
+        } else {
+            __builtin_memcpy(buf, (void *)msg->x1C, 0x3FF);
+        }
+        n = msg->x18;
+        for (i = 0; i < msg->x18 - 3; i++) {
+            if (memcmp((char *)msg->x1C + i, sep, 4) == 0) {
+                n = i + 4;
+                break;
+            }
+        }
+        if (n == msg->x18) {
+            for (i = 0; i < msg->x18 - 1; i++) {
+                if (memcmp((char *)msg->x1C + i, sep2, 2) == 0) {
+                    n = i + 2;
+                    break;
+                }
+            }
+        }
+        if (n == msg->x18) {
+            b.x[7] = 0;
+            b.x[6] = 0;
+        } else {
+            b.x[7] = msg->x1C + n;
+            b.x[6] = msg->x18 - n;
+        }
+        memset(buf, 0, 0x400);
+        if (msg->x18 < 0x400) {
+            memcpy(buf, (void *)b.x[7], b.x[6]);
+        } else {
+            __builtin_memcpy(buf, (void *)b.x[7], 0x3FF);
+        }
+    }
+    b.x[9] = msg->x04;
+    hdr = (int *)node[24];
+    Encoding(node, 0, &b.x[10]);
+    if (node[15] == 2) {
+        b.x[11] = 0;
+        node[15] = 3;
+    } else {
+        b.x[11] = 1;
+    }
+    if (msg->x08 == 1 && msg->x14 == 0) {
+        b.x[12] = 0;
+        if (hdr[3] != 0 && strncmp((char *)hdr[3], "text/plain", 10) == 0) {
+            b.x[12] = 2;
+        }
+    } else if (msg->x08 == 0 && msg->x14 == 0) {
+        if (hdr[3] != 0 && strncmp((char *)hdr[3], "text/html", 9) == 0) {
+            b.x[12] = 0;
+            b.x[11] = 0;
+        } else {
+            b.x[12] = 2;
+        }
+    } else if (msg->x14 == 2) {
+        b.x[12] = 7;
+    } else {
+        b.x[12] = 1;
+    }
+    b.x[13] = Accession;
+    res = parseDomBuild(b.x);
+    if (res == NULL) {
+        dr.type = 0;
+        dr.len = 0;
+        dr.data = 0;
+        dr.x0C = 0;
+        dr.x10 = 0;
+        res = (int *)&dr;
+        flag = 1;
+    }
+    n2 = HST_searchSessionIDHistoryNode(msg->x04);
+    initMPL_REQ_LOAD_PAGE(&lp);
+    lp.x04 = msg->x04;
+    ps_sndmsg(&lp, 4);
+    switch (res[0]) {
+    case 1:
+        t = MEM_malloc(0, res[1] * 2 + 12);
+        if (t == NULL) {
+            ps_halt("(char*)E_malloc(ps_i2406) failed");
+        }
+        t[1] = res[1];
+        t[2] = (int)(t + 3);
+        memcpy((void *)t[2], (void *)res[2], res[1] * 2);
+        t[0] = n2[26];
+        MEM_free(0, (void *)res[2]);
+        m.type = 2;
+        m.x04 = msg->x04;
+        m.x08 = 1;
+        m.cmd = 0x30B;
+        m.x10 = 0;
+        m.x14 = 0;
+        m.x18 = res[1] * 2 + 12;
+        m.x1C = (int)t;
+        ps_sndmsg(&m, 4);
+        ret = 0x12;
+        break;
+    case 0:
+        ret = 8;
+        break;
+    case 2:
+        t = HST_getJSURI(node, HST_getJSURIlen(node));
+        if (t == NULL) {
+            ps_halt("ExternalHistory = NULL\n");
+        }
+        if (node[12] == 1) {
+            mode = 2;
+        } else {
+            mode = psCacheMode;
+        }
+        ps_getsend(t, mode, 3, res);
+        ret = 0x1A;
+        break;
+    case 3:
+        t = HST_getCSSURI(node, HST_getCSSURIlen(node));
+        if (t == NULL) {
+            ps_halt("ExternalHistory = NULL\n");
+        }
+        if (node[12] == 1) {
+            mode = 2;
+        } else {
+            mode = psCacheMode;
+        }
+        ps_getsend(t, mode, 1, 0);
+        ret = 0x1A;
+        break;
+    default:
+        ps_halt("ps_i2406(parseDomBuild) failed.");
+        break;
+    }
+    while ((x = ps_searchRequestFlagHistoryNode(node, 0)) != NULL) {
+        if (ps_isGetRequest(x) == 0) {
+            HST_setRequestFlag(x, 5);
+            ps_errStringParseDomBuild(x, D_00137BF4);
+        } else if ((unsigned int)(UTL_guessMIMETypeFromName(HST_getCurURI(x)) - 1) < 4) {
+            if (HST_getSessionID(x) == 0) {
+                HST_setSessionID(x, ps_sessionGen());
+            }
+            b.x[0] = HST_getCurURIlen(x);
+            b.x[1] = (int)HST_getCurURI(x);
+            b.x[2] = x[5];
+            b.x[3] = x[4];
+            b.x[4] = x[7];
+            b.x[5] = x[6];
+            b.x[6] = 0;
+            b.x[7] = 0;
+            b.x[9] = HST_getSessionID(x);
+            b.x[11] = 0;
+            b.x[12] = 3;
+            b.x[13] = Accession;
+            r = parseDomBuild(b.x);
+            if (r != NULL) {
+                MEM_free(0, r);
+            }
+            sendMPL_REQ_LOAD_PAGE(&lp, HST_getSessionID(x));
+            x[15] = 4;
+        } else {
+            if (x[12] == 1) {
+                mode = 2;
+            } else {
+                mode = psCacheMode;
+            }
+            if (HST_getMethodType(x) == 0) {
+                ps_getsend(x, mode, 0, 0);
+            } else {
+                ps_postsend_history(x, mode);
+            }
+        }
+    }
+    if (msg->x18 != 0) {
+        MEM_free(0, (void *)msg->x1C);
+    }
+    if (res != NULL && flag == 0) {
+        MEM_free(0, res);
+    }
+    return ret;
+}
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/ps_i2400", D_00137BF4);
 
