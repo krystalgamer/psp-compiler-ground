@@ -7,6 +7,7 @@
 #pragma interface
 struct RwV3d { float x, y, z; };
 struct RwFrame { char pad[0x40]; RwV3d pos; };
+struct RwVec2 { float x, y; };
 struct RwCamera { int pad0; RwFrame *frame; char pad8[0x60 - 8]; void *frameBuffer; void *zBuffer; };
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
@@ -43,13 +44,16 @@ public:
     void terminateRenderwareFilesystem();
     void destroyCamera(RwCamera *);
     void initDefaultCameraGeometry(RwCamera *);
+    void initDefaultCamera();
+    void setCameraPos(const RwV3d *);
     static void dummyPrintDebugInfo(RwDebugType, const char *);
     static bool isInitializedFlag;
 private:
     int width, height, f0c;
     float fov;
     RwCamera *camera;
-    void *p18, *p1c, *p20, *p24;
+    void *p18;
+    float vwX, vwY, vwScale;
     float nearClip, farClip;
     bool logs;
     RwV3d defaultPos;
@@ -78,6 +82,16 @@ extern const char D_0030AEA0[], D_0030AEA4[];
 struct RwImage;
 void rawImageWrite(RwImage *, const char *);
 namespace cognac { void clearRwFontCache(); }
+extern "C" {
+float tanf(float);
+void RwCameraSetViewWindow(RwCamera *, const RwVec2 *);
+void RwFrameSetIdentity(RwFrame *);
+void RwFrameRotate(RwFrame *, const RwV3d *, int, float);
+void RwFrameTranslate(RwFrame *, const RwV3d *, int);
+void RwCameraSetNearClipPlane(RwCamera *, float);
+void RwCameraSetFarClipPlane(RwCamera *, float);
+extern const RwV3d D_0030AE84;
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z41__static_initialization_and_destruction_0ii_1ACBD0);
@@ -98,7 +112,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10
 
 namespace cognac {
 Renderware::Renderware()
-    : width(0x1e0), height(0x110), f0c(0x20), fov(1.5707964f), camera(0), p18(0), p1c(0), p20(0), p24(0),
+    : width(0x1e0), height(0x110), f0c(0x20), fov(1.5707964f), camera(0), p18(0), vwX(0), vwY(0), vwScale(0),
       nearClip(0.05f), farClip(10000.0f), logs(1), p40(0), tempRefs(0)
 {
     defaultPos.x = 0;
@@ -171,7 +185,18 @@ void Renderware::destroyCamera(RwCamera *c)
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware17initDefaultCameraEv);
+namespace cognac {
+void Renderware::initDefaultCamera()
+{
+    vwScale = (float)width / (2.0f * tanf(fov * 0.5f));
+    float t = tanf(fov * 0.5f);
+    defaultPos.z = vwScale;
+    vwX = t;
+    defaultPos.y = (float)height * 0.5f;
+    defaultPos.x = (float)width * 0.5f;
+    vwY = ((float)height / (float)width) * t;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware25initDefaultCameraGeometryEP8RwCamera);
 
@@ -241,7 +266,17 @@ RwV3d *Renderware::getCameraDefaultPos()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware12setCameraPosEPK5RwV3d);
+namespace cognac {
+void Renderware::setCameraPos(const RwV3d *pos)
+{
+    if (isInitializedFlag) {
+        RwFrame *f = camera->frame;
+        RwV3d axis = D_0030AE84;
+        RwFrameRotate(f, &axis, 0, 180.0f);
+        RwFrameTranslate(f, pos, 2);
+    }
+}
+}
 
 namespace cognac {
 void Renderware::addTemporaryRef(_object *o)
