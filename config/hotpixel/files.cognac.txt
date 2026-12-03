@@ -278,6 +278,9 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 # python bindings of Image
 0x1A40D0 game/image 1.9.2 game/image.c
 0x1A5CB4 -
+# the cognac python module (cognac_* functions)
+0x1AD8C0 game/cognac_module 1.9.2 game/cognac_module.c
+0x1B6358 -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm

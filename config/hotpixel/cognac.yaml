@@ -221,6 +221,8 @@ segments:
       - [0x19A358, asm, asm/text_19A258]
       - [0x1A41D0, c, game/image]
       - [0x1A5DB4, asm, asm/text_1A5CB4]
+      - [0x1AD9C0, c, game/cognac_module]
+      - [0x1B6458, asm, asm/text_1B6358]
       - [0x1B7228, c, game/particles_strategy_sprite_revert_type]
       - [0x1B767C, c, game/camera_type]
       - [0x1B7D84, c, game/label]
