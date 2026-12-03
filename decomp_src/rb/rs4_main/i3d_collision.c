@@ -6,7 +6,6 @@ extern float g_I3cIntersectEpsilon;
 extern unsigned char g_bI3cStrictScale;
 float I3dcs_GetSqrDistLineSegA(const float *, const float *, const float *, const float *, float *, float *);
 float I3dcs_GetSqrDistRaySegA(const float *, const float *, const float *, const float *, float *, float *);
-float I3dcs_GetSqrDistSegSegA(const float *, const float *, const float *, const float *, float *, float *);
 int I3dcs_GetIntersectLineCylA(int, int, int, int, M2C_UNK, M2C_UNK); /* extern */
 int I3dcs_GetIntersectRayCylA(int, int, int, int, M2C_UNK, M2C_UNK); /* extern */
 int I3dcs_GetIntersectSegCylA(int, int, int, int, M2C_UNK, M2C_UNK); /* extern */
@@ -739,7 +738,257 @@ const float D_00109B4C = 1e-4f;
 
 const float D_00109B50 = 1.0f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3dcs_GetSqrDistSegSegA);
+extern const float D_00109B54;
+extern const float D_00109B58;
+/* STAND-IN: the float pool (1e-4f, 1.0f) precedes the jump table in the original .rodata; defined under other C
+   names (same assembler names) ahead of the function so they are not folded into literals and come first. */
+const float D_00109B54_ __asm__("D_00109B54") = 1e-4f;
+const float D_00109B58_ __asm__("D_00109B58") = 1.0f;
+float I3dcs_GetSqrDistSegSegA(const float *p0, const float *d0, const float *p1, const float *d1, float *ps, float *pt)
+{
+	float a00, a01, a11, b0, b1, c, det, s, t, d = 0.0f, tmp;
+	int region;
+
+	__asm__ volatile(
+		"lv.q C000.q,0(%0)\n"
+		"lv.q C010.q,0(%2)\n"
+		"lv.q C020.q,0(%1)\n"
+		"lv.q C030.q,0(%3)\n"
+		"vsub.q C100.q,C010.q,C000.q\n"
+		"vdot.t S110.s,C020.t,C020.t\n"
+		"vdot.t S111.s,C020.t,C030.t\n"
+		"vdot.t S112.s,C030.t,C030.t\n"
+		"vdot.t S120.s,C100.t,C020.t\n"
+		"vdot.t S121.s,C100.t,C030.t\n"
+		"vdot.t S122.s,C100.t,C100.t\n"
+		"vneg.s S121.s,S121.s\n"
+		: : "r"(p0), "r"(d0), "r"(p1), "r"(d1));
+	__asm__ volatile("mfv $6,S110.s\nmtc1 $6,%0\n" : "=f"(a00) : : "$6");
+	__asm__ volatile("mfv $6,S111.s\nmtc1 $6,%0\n" : "=f"(a01) : : "$6");
+	__asm__ volatile("mfv $6,S112.s\nmtc1 $6,%0\n" : "=f"(a11) : : "$6");
+	__asm__ volatile("mfv $6,S120.s\nmtc1 $6,%0\n" : "=f"(b0) : : "$6");
+	__asm__ volatile("mfv $6,S121.s\nmtc1 $6,%0\n" : "=f"(b1) : : "$6");
+	__asm__ volatile("mfv $6,S122.s\nmtc1 $6,%0\n" : "=f"(c) : : "$6");
+	det = fabsf(a00 * a11 - a01 * a01);
+	if (det >= D_00109B54) {
+		__asm__ volatile("" : : "f"(s)); /* STAND-IN: early (uninitialised) reference to s so the allocator gives s f10 and t f11 like the original */
+		s = a11 * b0 + a01 * b1;
+		t = a00 * b1 + a01 * b0;
+		if (s >= 0.0f) {
+			if (s <= det) {
+				if (t >= 0.0f) {
+					if (t <= det)
+						region = 0;
+					else
+						region = 3;
+				} else
+					region = 7;
+			} else {
+				if (t >= 0.0f) {
+					if (t <= det)
+						region = 1;
+					else
+						region = 2;
+				} else
+					region = 8;
+			}
+		} else {
+			if (t >= 0.0f) {
+				if (t <= det)
+					region = 5;
+				else
+					region = 4;
+			} else
+				region = 6;
+		}
+		while (region >= 0) {
+			switch (region) {
+			case 0:
+				{
+					float inv = D_00109B58 / det;
+					s *= inv;
+					t *= inv;
+					d = s * (a00 * s - a01 * t - (b0 + b0)) + t * (a11 * t - a01 * s - (b1 + b1)) + c;
+				}
+				region = -1;
+				break;
+			case 1:
+				tmp = a01 + b1;
+				s = D_00109B58;
+				if (tmp <= 0.0f) {
+					t = 0.0f;
+					d = a00 - (b0 + b0) + c;
+				} else if (a11 <= tmp) {
+					t = D_00109B58;
+					d = a00 + a11 + c - 2.0f * (tmp + b0);
+				} else {
+					t = tmp / a11;
+					d = a00 - tmp * t - (b0 + b0) + c;
+				}
+				region = -1;
+				break;
+			case 2:
+				tmp = a01 + b0;
+				if (tmp < a00) {
+					t = D_00109B58;
+					if (tmp <= 0.0f) {
+						s = 0.0f;
+						d = a11 - (b1 + b1) + c;
+					} else {
+						s = tmp / a00;
+						d = a11 - tmp * s - (b1 + b1) + c;
+					}
+				} else {
+					tmp = a01 + b1;
+					s = D_00109B58;
+					if (tmp <= 0.0f) {
+						t = 0.0f;
+						d = a00 - (b0 + b0) + c;
+					} else if (a11 <= tmp) {
+						t = D_00109B58;
+						d = a00 + a11 + c - 2.0f * (tmp + b0);
+					} else {
+						t = tmp / a11;
+						d = a00 - tmp * t - (b0 + b0) + c;
+					}
+				}
+				region = -1;
+				break;
+			case 3:
+				tmp = a01 + b0;
+				t = D_00109B58;
+				if (tmp <= 0.0f) {
+					s = 0.0f;
+					d = a11 - (b1 + b1) + c;
+				} else if (a00 <= tmp) {
+					s = D_00109B58;
+					d = a00 + a11 + c - 2.0f * (tmp + b1);
+				} else {
+					s = tmp / a00;
+					d = a11 - tmp * s - (b1 + b1) + c;
+				}
+				region = -1;
+				break;
+			case 4:
+				tmp = a01 + b0;
+				if (tmp >= 0.0f) {
+					t = D_00109B58;
+					if (a00 <= tmp) {
+						s = D_00109B58;
+						d = a00 + a11 + c - 2.0f * (tmp + b1);
+					} else {
+						s = tmp / a00;
+						d = a11 - tmp * s - (b1 + b1) + c;
+					}
+					region = -1;
+					break;
+				}
+			case 5:
+				s = 0.0f;
+				if (b1 <= 0.0f) {
+					t = 0.0f;
+					d = c;
+				} else if (a11 <= b1) {
+					t = D_00109B58;
+					d = a11 - (b1 + b1) + c;
+				} else {
+					t = b1 / a11;
+					d = c - b1 * t;
+				}
+				region = -1;
+				break;
+			case 6:
+				if (b0 >= 0.0f) {
+					t = 0.0f;
+					if (a00 <= b0) {
+						s = D_00109B58;
+						d = a00 - (b0 + b0) + c;
+					} else {
+						s = b0 / a00;
+						d = c - b0 * s;
+					}
+					region = -1;
+				} else
+					region = 5;
+				break;
+			case 7:
+				t = 0.0f;
+				if (b0 <= 0.0f) {
+					s = 0.0f;
+					d = c;
+				} else if (a00 <= b0) {
+					s = D_00109B58;
+					d = a00 - (b0 + b0) + c;
+				} else {
+					s = b0 / a00;
+					d = c - b0 * s;
+				}
+				region = -1;
+				break;
+			case 8:
+				if (b0 < a00) {
+					t = 0.0f;
+					if (b0 <= 0.0f) {
+						s = 0.0f;
+						d = c;
+					} else {
+						s = b0 / a00;
+						d = c - b0 * s;
+					}
+					region = -1;
+				} else
+					region = 1;
+				break;
+			}
+		}
+	} else {
+		if (a01 <= 0.0f) {
+			if (b0 < 0.0f) {
+				s = 0.0f;
+				t = 0.0f;
+				d = c;
+			} else if (b0 <= a00) {
+				s = b0 / a00;
+				t = 0.0f;
+				d = c - b0 * s;
+			} else {
+				s = D_00109B58;
+				tmp = a00 - b0;
+				if (tmp <= a01) {
+					t = D_00109B58;
+					d = a00 + a11 + c - 2.0f * (a01 + b0 + b1);
+				} else {
+					t = tmp / a01;
+					d = a00 - (b0 + b0) + c + t * (a11 * t - 2.0f * (a01 + b1));
+				}
+			}
+		} else {
+			if (a00 <= b0) {
+				s = D_00109B58;
+				t = 0.0f;
+				d = a00 - (b0 + b0) + c;
+			} else if (!(b0 >= 0.0f)) {
+				s = 0.0f;
+				if (a01 <= -b0) {
+					t = D_00109B58;
+					d = a11 - (b1 + b1) + c;
+				} else {
+					t = -b0 / a01;
+					d = c + t * (a11 * t - (b1 + b1));
+				}
+			} else {
+				s = b0 / a00;
+				t = 0.0f;
+				d = c - b0 * s;
+			}
+		}
+	}
+	if (ps)
+		*ps = s;
+	if (pt)
+		*pt = t;
+	return fabsf(d);
+}
 
 int I3dcs_IsIntersectSphereBoxA(const float *sph, const float *unused, const float *ext)
 {
