@@ -60,7 +60,8 @@ public:
     float x, y, z, uniformScale;
     char pad38[8];
     void *positions;
-    char pad44[0x50 - 0x44];
+    void *graphicPositions;
+    char pad48[0x50 - 0x48];
     void *colors;
     void *pulseDirections;
     float width, height;
@@ -80,6 +81,9 @@ public:
     static _object *particles_particle_position(Particles *, _object *);
     static _object *particles_particle_pos(Particles *, _object *);
     static _object *particles_particle_position_vector(Particles *, _object *);
+    static _object *particles_particle_graphic_position(Particles *, _object *);
+    static _object *particles_particle_graphic_pos(Particles *, _object *);
+    static _object *particles_particle_color(Particles *, _object *);
     static _object *particles_get_x(Particles *);
     static _object *particles_get_y(Particles *);
     static _object *particles_get_z(Particles *);
@@ -147,6 +151,7 @@ _object *Py_BuildValue(const char *, ...);
 extern const char D_003133F0[], D_003133F8[];
 }
 namespace cognac { extern PyTypeObject cognac_vector3d_type; }
+extern "C" { extern const char D_00313400[], D_00313420[], D_00313834[]; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _Z41__static_initialization_and_destruction_0ii_1CFF60);
@@ -271,11 +276,57 @@ _object *Particles::particles_particle_pos(Particles *p, _object *idx)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles35particles_particle_graphic_positionEPS0_P7_object);
+namespace cognac {
+_object *Particles::particles_particle_graphic_position(Particles *p, _object *idx)
+{
+    long i = PyInt_AsLong(idx);
+    void *lock[4];
+    RpPTankAtomicLock(p->atomic, lock, 1, (RpPTankLockFlags)0x80000000);
+    PTankArray *a = (PTankArray *)p->graphicPositions;
+    float *e = (float *)(a->data + i * a->stride);
+    float x = e[0];
+    float y = e[1];
+    RpPTankAtomicUnlock(p->atomic);
+    return Py_BuildValue(D_003133F0, x, y);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles30particles_particle_graphic_posEPS0_P7_object);
+namespace cognac {
+_object *Particles::particles_particle_graphic_pos(Particles *p, _object *idx)
+{
+    long i = PyInt_AsLong(idx);
+    void *lock[4];
+    RpPTankAtomicLock(p->atomic, lock, 1, (RpPTankLockFlags)0x80000000);
+    PTankArray *a = (PTankArray *)p->graphicPositions;
+    float *e = (float *)(a->data + i * a->stride);
+    float x = e[0];
+    float y = e[1];
+    float z = e[2];
+    RpPTankAtomicUnlock(p->atomic);
+    return Py_BuildValue(D_003133F8, x, y, z);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles24particles_particle_colorEPS0_P7_object);
+namespace cognac {
+_object *Particles::particles_particle_color(Particles *p, _object *idx)
+{
+    if (p->properties & 1) {
+        long i = PyInt_AsLong(idx);
+        void *lock[4];
+        RpPTankAtomicLock(p->atomic, lock, 2, (RpPTankLockFlags)0x80000000);
+        PTankArray *a = (PTankArray *)p->colors;
+        unsigned char *c = (unsigned char *)(a->data + i * a->stride);
+        unsigned char r = c[0];
+        unsigned char g = c[1];
+        unsigned char b = c[2];
+        unsigned char al = c[3];
+        RpPTankAtomicUnlock(p->atomic);
+        return Py_BuildValue(D_00313420, r, g, b, al);
+    }
+    PyErr_Format(PyExc_TypeError, D_00313400);
+    return 0;
+}
+}
 
 namespace cognac {
 _object *Particles::particles_get_particles_use_grid(Particles *p)
