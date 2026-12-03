@@ -20,6 +20,8 @@ int PyObject_IsInstance(_object *, PyTypeObject *);
 extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
 extern _object _Py_TrueStruct, _Py_ZeroStruct;
 _object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
 int PyCallable_Check(_object *);
 int PyErr_Format(_object *, const char *, ...);
 extern _object *PyExc_TypeError;

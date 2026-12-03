@@ -5,7 +5,8 @@
 #include "common.h"
 
 struct _object;
-struct PyTypeObject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0xA0 - 0x1C]; void (*tp_free)(void *); };
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
 _object *PyInt_FromLong(long);
@@ -18,6 +19,9 @@ _object *_PyObject_New(PyTypeObject *);
 int PyObject_IsInstance(_object *, PyTypeObject *);
 extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
 extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+_object *PyBool_FromLong(long);
+long PyInt_AsLong(_object *);
 int PyCallable_Check(_object *);
 int PyErr_Format(_object *, const char *, ...);
 extern _object *PyExc_TypeError;
@@ -28,8 +32,9 @@ int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
 extern _object _Py_NoneStruct;
 }
 #define Py_None (&_Py_NoneStruct)
-#define Py_INCREF(o) ((o)->ob_refcnt++)
-#define Py_DECREF(o) do { if (--(o)->ob_refcnt == 0) _PyExt_GetObjType(o)->tp_dealloc(o); } while (0)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
 extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };

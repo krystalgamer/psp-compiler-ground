@@ -44,7 +44,8 @@ struct Particles;
 extern "C" { extern const float D_00310308, D_00310318; }
 namespace cognac {
 struct SVGCurveData { char pad[0x70]; float width; };
-struct SVGCurve { _object o; char pad08[4]; std::vector<float> *points; char pad10[0x1C - 0x10]; SVGCurveData *a; SVGCurveData *b; char pad24[0x38 - 0x24]; float colorThreshold; };
+struct SVGCurve { _object o; char pad08[4]; std::vector<float> *points; char pad10[0x1C - 0x10]; SVGCurveData *a; SVGCurveData *b; char pad24[0x30 - 0x24]; unsigned char flag30; int pointIndex; float colorThreshold; float thresholdPos; };
+int findPoint(SVGCurve *, float &);
 }
 using namespace cognac;
 
