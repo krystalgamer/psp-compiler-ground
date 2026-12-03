@@ -1005,6 +1005,7 @@ typedef std::vector<KFq> VKq;
 namespace interp {
 template<class T> struct kfs_data;
 template<> struct kfs_data<float> {
+    typedef float kf_zero;
     static float ins_value() { return 0; }
     static const char *insert() { return PF_insert_f; }
     static const char *insert_fn() { return FN_insert_f; }
@@ -1038,6 +1039,8 @@ template<> struct kfs_data<float> {
     static const char *setKeyValue() { return PF_setKeyValue_f; }
 };
 template<> struct kfs_data<math::quaternion> {
+    /* STAND-IN hook: KeyFrame<quaternion>'s members are constructed as quaternion(0, 0, 0, 1) */
+    struct kf_zero { operator math::quaternion() const { return math::quaternion(0, 0, 0, 1.0f); } };
     static math::quaternion ins_value() { return math::quaternion(0, 0, 0, 1.0f); }
     static const char *insert() { return PF_insert_q; }
     static const char *insert_fn() { return FN_insert_q; }
@@ -1071,13 +1074,10 @@ template<> struct kfs_data<math::quaternion> {
 };
 }
 
-template<class T> interp::KeyFrame<T>::KeyFrame() : _time(0), _value(0)
+template<class T> interp::KeyFrame<T>::KeyFrame()
+    : _time(0), _value(typename kfs_data<T>::kf_zero()), _type(), _closing(false),
+      _tangent0(typename kfs_data<T>::kf_zero()), _tangent1(typename kfs_data<T>::kf_zero())
 {
-    _type[0] = (keyframe_tangent::Type)0;
-    _type[1] = (keyframe_tangent::Type)0;
-    _closing = false;
-    _tangent[0] = 0;
-    _tangent[1] = 0;
 }
 
 /* inline: ~CityApp inlines it into the first two sequences of its light trackball's path; the third (and
@@ -1193,12 +1193,10 @@ template<class T> void interp::KeyFrame<T>::setTime(float t)
     _time = t;
 }
 
-template<class T> interp::KeyFrame<T>::KeyFrame(float t, T v, bool c) : _time(t), _value(v), _closing(c)
+template<class T> interp::KeyFrame<T>::KeyFrame(float t, T v, bool c)
+    : _time(t), _value(v), _type(), _closing(c), _tangent0(typename kfs_data<T>::kf_zero()),
+      _tangent1(typename kfs_data<T>::kf_zero())
 {
-    _type[0] = (keyframe_tangent::Type)0;
-    _type[1] = (keyframe_tangent::Type)0;
-    _tangent[0] = 0;
-    _tangent[1] = 0;
 }
 
 template<class T> int interp::KeyFrameSequenceBase<T>::size() const
@@ -1416,12 +1414,12 @@ template<class T> void interp::KeyFrameSequence<T>::calc_tangent(int i)
         KeyFrame<T> &k = this->_keys[i];
         T v = k.value();
         const float third = 1.0f / 3;
-        k._tangent[0] = v - c * s0 * third;
-        k._tangent[1] = k.value() + c * s1 * third;
+        k._tangent0 = v - c * s0 * third;
+        k._tangent1 = k.value() + c * s1 * third;
         if (k.getTangentType((keyframe_tangent::Side)1) == 1)
-            k._tangent[0] = k.value() - b * s0 * third;
+            k._tangent0 = k.value() - b * s0 * third;
         if (k.getTangentType((keyframe_tangent::Side)2) == 1)
-            k._tangent[1] = k.value() + a * s1 * third;
+            k._tangent1 = k.value() + a * s1 * third;
     }
 }
 
@@ -1534,7 +1532,7 @@ template<class T> T interp::KeyFrameSequence<T>::evaluate(float t)
     INTERP_ASSERT_KFS(k2, D_0015AC0C, kfs_data<T>::kfs_evaluate(), 216);
     math::vector_xyzw w = math::vector_xyzw(u * (u * u), u * u, u, 1) * BEZIER_BASIS_18E25C;
     T base = this->_relative ? this->_default : this->op_identity();
-    return this->op(base, w.x * k1->value() + w.y * k1->_tangent[1] + w.z * k2->_tangent[0] + w.w * k2->value());
+    return this->op(base, w.x * k1->value() + w.y * k1->_tangent1 + w.z * k2->_tangent0 + w.w * k2->value());
 }
 
 template<class T> bool interp::KeyFrameSequenceBase<T>::calc_tangent_setup(int i, T &a, T &b, T &c, float &s0, float &s1)
@@ -1644,17 +1642,10 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
     return 0;
 }
 
-/* still asm */
-template<> interp::KeyFrame<math::quaternion>::KeyFrame();
-template<> interp::KeyFrame<math::quaternion>::KeyFrame(float, math::quaternion, bool);
-/* the disassembler put KeyFrame<quaternion>()'s start into this instance's .s: both stay asm */
-extern template void VKq::_M_fill_insert(VKq::iterator, VKq::size_type, const KFq &);
-/* the disassembler put these into dump<float>'s / _M_fill_insert<quaternion>'s .s (asm) */
+/* the disassembler put these into dump<float>'s .s (asm) */
 extern template float interp::KeyFrameSequenceBase<float>::getLastTime() const;
 extern template float interp::KeyFrameSequenceBase<float>::getKeyTime(int) const;
 extern template void interp::KeyFrameSequenceBase<float>::setKeyTime(int, float);
-extern template bool interp::KeyFrame<math::quaternion>::isClosingKey() const;
-extern template VKq::iterator VKq::erase(VKq::iterator, VKq::iterator);
 /* instances of later objects (interp_Path) */
 extern template void interp::KeyFrameSequenceBase<float>::setKeyValue(int, float);
 extern template void interp::KeyFrameSequenceBase<math::quaternion>::setKeyValue(int, math::quaternion);
@@ -1805,9 +1796,5 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE17find_key_intervalEf);
 
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vectorIN6interp8KeyFrameIN4math10quaternionEEESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_);
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", func_00012EB8, _ZNSt6vectorIN6interp8KeyFrameIN4math10quaternionEEESaIS4_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS4_S6_EEjRKS4_);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN6interp8KeyFrameIN4math10quaternionEEC1EfS2_b);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN5scene5Graph7newNodeINS_9TransformEEEN6common6handleIT_EESsb);

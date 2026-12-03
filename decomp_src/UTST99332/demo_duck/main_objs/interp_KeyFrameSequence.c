@@ -36,12 +36,12 @@ void interp::KeyFrameSequence<math::quaternion>::calc_tangent(int i)
     float s0, s1;
     if (calc_tangent_setup(i, a, b, c, s0, s1)) {
         KeyFrame<math::quaternion> &k = _keys[i];
-        k._tangent[0] = c * s0;
-        k._tangent[1] = c * s1;
+        k._tangent0 = c * s0;
+        k._tangent1 = c * s1;
         if (k.getTangentType((keyframe_tangent::Side)1) == 1)
-            k._tangent[0] = b * s0;
+            k._tangent0 = b * s0;
         if (k.getTangentType((keyframe_tangent::Side)2) == 1)
-            k._tangent[1] = a * s1;
+            k._tangent1 = a * s1;
     }
 }
 
@@ -53,8 +53,8 @@ math::quaternion interp::KeyFrameSequence<math::quaternion>::evaluate(float t)
     if (!evaluate_setup(t, u, q, k0, k1))
         return q;
     math::vector_xyzw b = math::vector_xyzw(u * (u * u), u * u, u, 1.0f) * CUMULATIVE_BERNSTIEN_BASIS;
-    math::quaternion w1 = k0->_tangent[1] * (1.0f / 3);
-    math::quaternion w3 = k1->_tangent[0] * (1.0f / 3);
+    math::quaternion w1 = k0->_tangent1 * (1.0f / 3);
+    math::quaternion w3 = k1->_tangent0 * (1.0f / 3);
     math::quaternion w2 = (w1.exp().conj() * k0->value().conj() * k1->value() * w3.exp().conj()).log();
     math::quaternion base = _relative ? _default : op_identity();
     return op(base, k0->value() * (w1 * b.x).exp() * (w2 * b.y).exp() * (w3 * b.z).exp());

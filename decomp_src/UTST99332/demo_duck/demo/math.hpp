@@ -279,7 +279,7 @@ public:
     T _value;
     keyframe_tangent::Type _type[2];
     bool _closing;
-    T _tangent[2];
+    T _tangent0, _tangent1;
 };
 class VirtualKeyFrameSequence {
 public:

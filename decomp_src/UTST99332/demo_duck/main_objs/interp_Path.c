@@ -401,8 +401,8 @@ template<class T> interp::KeyFrame<T>::KeyFrame() : _time(0), _value(0)
     _type[0] = (keyframe_tangent::Type)0;
     _type[1] = (keyframe_tangent::Type)0;
     _closing = false;
-    _tangent[0] = 0;
-    _tangent[1] = 0;
+    _tangent0 = 0;
+    _tangent1 = 0;
 }
 
 template<class T> inline interp::KeyFrameSequenceBase<T>::~KeyFrameSequenceBase()
@@ -520,8 +520,8 @@ template<class T> interp::KeyFrame<T>::KeyFrame(float t, T v, bool c) : _time(t)
 {
     _type[0] = (keyframe_tangent::Type)0;
     _type[1] = (keyframe_tangent::Type)0;
-    _tangent[0] = 0;
-    _tangent[1] = 0;
+    _tangent0 = 0;
+    _tangent1 = 0;
 }
 
 template<class T> int interp::KeyFrameSequenceBase<T>::size() const
@@ -739,12 +739,12 @@ template<class T> void interp::KeyFrameSequence<T>::calc_tangent(int i)
         KeyFrame<T> &k = this->_keys[i];
         T v = k.value();
         const float third = D_00163A3C;
-        k._tangent[0] = v - c * s0 * third;
-        k._tangent[1] = k.value() + c * s1 * third;
+        k._tangent0 = v - c * s0 * third;
+        k._tangent1 = k.value() + c * s1 * third;
         if (k.getTangentType((keyframe_tangent::Side)1) == 1)
-            k._tangent[0] = k.value() - b * s0 * third;
+            k._tangent0 = k.value() - b * s0 * third;
         if (k.getTangentType((keyframe_tangent::Side)2) == 1)
-            k._tangent[1] = k.value() + a * s1 * third;
+            k._tangent1 = k.value() + a * s1 * third;
     }
 }
 
@@ -1093,7 +1093,7 @@ template<class T> T interp::KeyFrameSequence<T>::evaluate(float t)
     INTERP_ASSERT_KFS(k2, D_00163E1C, kfs_data<T>::kfs_evaluate(), 216);
     math::vector_xyzw w = math::vector_xyzw(u * (u * u), u * u, u, 1) * BEZIER_BASIS_18E25C;
     T base = this->_relative ? this->_default : this->op_identity();
-    return this->op(base, w.x * k1->value() + w.y * k1->_tangent[1] + w.z * k2->_tangent[0] + w.w * k2->value());
+    return this->op(base, w.x * k1->value() + w.y * k1->_tangent1 + w.z * k2->_tangent0 + w.w * k2->value());
 }
 
 /* END template bodies */
