@@ -6,16 +6,25 @@
 struct ScePspFMatrix4 { float m[16]; } __attribute__((aligned(16)));
 struct tagGpTEXDESC;
 
-struct GpPrim {
+struct GpVec4 {
+	float x, y, z, w;
+	GpVec4() {}
+	~GpVec4() {}
+};
+
+/* a typedef'd unnamed struct: its implicit constructor is emitted in .text (not .gnu.linkonce)
+   right after the static initialisation function, as in the original */
+typedef struct {
 	int a, b, c, d;
-	float sx, sy, sz, sw;
+	GpVec4 scale;
 	ScePspFMatrix4 mtx;
 	tagGpTEXDESC *tex;
 	int w, h;
 	int cx, cy;
 	unsigned int col;
 	int pad[2];
-};
+} SAMPLE_ANM_DATA;
+typedef SAMPLE_ANM_DATA GpPrim;
 
 /* a union: member stores get alias set 0 (getValue(FXY) reloads ka.keys after the out.x store) */
 union FVEC {
@@ -23,6 +32,14 @@ union FVEC {
 		float x, y, z, w;
 	};
 	float v[4];
+	FVEC() {}
+	FVEC(float a, float b, float c, float d)
+	{
+		x = a;
+		y = b;
+		z = c;
+		w = d;
+	}
 	void Set(float a, float b, float c, float d)
 	{
 		x = a;
@@ -326,9 +343,9 @@ void GpPrim_Init()
 		p->a = 0;
 		p->b = 0;
 		p->c = 0;
-		p->sx = D_00108F14;
-		p->sy = D_00108F14;
-		p->sz = D_00108F14;
+		p->scale.x = D_00108F14;
+		p->scale.y = D_00108F14;
+		p->scale.z = D_00108F14;
 		p->mtx.m[0] = D_00108F14;
 		p->mtx.m[1] = 0;
 		p->mtx.m[2] = 0;
@@ -352,6 +369,21 @@ void GpPrim_Init()
 		p->col = 0x80808080;
 	}
 }
+
+extern "C" {
+int GpPrim_cnt;
+int GpPrim_dcnt;
+GpPrim sample_anm_list[128];
+}
+extern "C" const float D_00108F38;
+namespace B2A {
+List<ManagerNode> managerList;
+int managerList_pad; /* STAND-IN: 4 unreferenced bss bytes between managerList and initTrans */
+FVEC initTrans(0.0f, 0.0f, 0.0f, 0.0f);
+FVEC initScale(D_00108F38, D_00108F38, 0.0f, 0.0f); /* STAND-IN: the 1.0f sits in the asm rodata (D_00108F38) */
+}
+/* STAND-IN: the module's .ctors/.dtors tables stay asm and name this TU's local static-ctor/dtor symbols */
+__asm__(".globl _GLOBAL__I__Z11GpPrim_Initv\n.globl _GLOBAL__D__Z11GpPrim_Initv");
 
 extern "C" const float D_00108F14 = 1.0f;
 
@@ -1120,15 +1152,3 @@ void B2A::Player::Set(int i)
 	active = 0;
 	f14 = 0;
 }
-extern "C" {
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _Z41__static_initialization_and_destruction_0ii_5A4F0);
-
-void _ZN15SAMPLE_ANM_DATAC1Ev(void) {
-}
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _GLOBAL__I__Z11GpPrim_Initv);
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _GLOBAL__D__Z11GpPrim_Initv);
-
-} /* extern "C": m2c drafts with mangled names, kept as C linkage */

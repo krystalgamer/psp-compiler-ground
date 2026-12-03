@@ -377,6 +377,8 @@ rodata 0x10F164 scert/rt_util/rt_timebase
 rodata 0x10F21C scert/rt_util/rt_token
 bss 0x11B758 src/net/saru_network_resident_data
 bss 0x11BA7C -
+bss 0x11BA90 src/bx/b2a
+bss 0x11FAD0 -
 bss 0x139E50 gcc-3.3.6/gcc/unwind-dw2
 bss 0x139F28 gcc-3.3.6/gcc/unwind-dw2-fde
 bss 0x139F38 -
