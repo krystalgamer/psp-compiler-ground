@@ -4,10 +4,21 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
+#include "zs_singleton.h"
 #include <set>
 #include <deque>
 struct _object;
-extern "C" _object *PyInt_FromLong(long);
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+_object *PyString_FromString(const char *);
+int PyObject_HasAttr(_object *, _object *);
+_object *PyObject_CallMethodObjArgs(_object *, _object *, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+}
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -17,9 +28,15 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-extern "C" { extern const char D_002E6300[], D_002E6330[], D_002E6384[], D_002E63A8[]; extern const char fn_setMatchingRoom[] __asm__("_ZZN6cognac13PspP2pNetwork20setMatchingRoomStateEjE8__func__"); extern const char fn_setGameMode[] __asm__("_ZZN6cognac13PspP2pNetwork16setGameModeStateEjE8__func__"); }
+extern "C" { extern const char D_002E6804[], D_002E6424[], D_002E6300[], D_002E6330[], D_002E6384[], D_002E63A8[]; extern const char fn_notifyObserver[] __asm__("_ZZN6cognac13PspP2pNetwork14notifyObserverEPcE8__func__"); extern const char fn_setMatchingRoom[] __asm__("_ZZN6cognac13PspP2pNetwork20setMatchingRoomStateEjE8__func__"); extern const char fn_setGameMode[] __asm__("_ZZN6cognac13PspP2pNetwork16setGameModeStateEjE8__func__"); }
 namespace cognac {
-class PspP2pNetwork {
+class PspPowerObserver {
+public:
+    virtual void onStandBy();
+    virtual void onSuspend();
+    virtual void onResume();
+};
+class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork>, public PspPowerObserver {
 public:
     static int getEventFlag();
     static int getStateFlag();
@@ -35,14 +52,19 @@ public:
     _object *getErrorCode();
     void addObserver(_object *);
     void removeObserver(_object *);
-    void onResume();
-    void onSuspend();
+    bool notifyObserver(char *);
+    virtual ~PspP2pNetwork();
+    virtual void onStandBy();
+    virtual void onSuspend();
+    virtual void onResume();
     void setGameModeState(unsigned);
     void setMatchingRoomState(unsigned);
 private:
-    char pad0[0xC];
+    int f8;
     bool netModules;
-    char pad0d[3];
+    char pad0d;
+    bool f0e;
+    char pad0f;
     std::set<_object *> observers;
     int matchingRoomState;
     int gameModeState;
@@ -62,7 +84,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetworkD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork9onStandByEv);
+namespace cognac {
+void PspP2pNetwork::onStandBy()
+{
+    onSuspend();
+}
+}
 
 namespace cognac {
 void PspP2pNetwork::onSuspend()
@@ -176,7 +203,26 @@ void PspP2pNetwork::removeObserver(_object *o)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork14notifyObserverEPc);
+namespace cognac {
+bool PspP2pNetwork::notifyObserver(char *name)
+{
+    _object *s = PyString_FromString(name);
+    for (std::set<_object *>::iterator it = observers.begin(); it != observers.end(); ++it) {
+        if (PyObject_HasAttr(*it, s) == 1) {
+            _object *r = PyObject_CallMethodObjArgs(*it, s, 0);
+            if (r) {
+                Py_DECREF(r);
+            } else {
+                zs::PspZslideLog::getInstance()->log(D_002E6804, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0x203, fn_notifyObserver, D_002E6424, name);
+                Py_DECREF(s);
+                return false;
+            }
+        }
+    }
+    Py_DECREF(s);
+    return true;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _GLOBAL__I__ZN6cognac13PspP2pNetwork9errorCodeE);
 
