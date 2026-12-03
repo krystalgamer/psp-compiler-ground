@@ -1,11 +1,20 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
 
 struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
+_object *PyDict_New();
+_object *PyString_FromString(const char *);
+PyTypeObject *_PyExt_GetObjType(_object *);
+extern const char D_002E8720[], D_002E8730[], D_002E873C[], D_002E8748[], D_002E8754[], D_002E875C[];
 unsigned strlen(const char *);
 int sprintf(char *, const char *, ...);
 int sceNetAdhocGameModeDeleteMaster();
@@ -23,35 +32,78 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+class Buffer {
+public:
+    Buffer(void *, unsigned, bool);
+    virtual ~Buffer();
+    void *getData() const;
+private:
+    void *data;
+    unsigned size;
+    bool owned;
+};
 namespace cognac {
-class PspP2pGameMode {
+class PspP2pGameMode : public zs::util::Singleton<PspP2pGameMode> {
+public:
+    PspP2pGameMode();
+    virtual ~PspP2pGameMode();
 public:
     _object *getPeerDict();
     _object *getPlayerDict();
     void clearData();
     void setGroupName(char *);
 private:
-    char pad0[4];
     char groupName[0x14];
     _object *playerDict;
     _object *peerDict;
-    char pad20[0x20];
+    _object *keys[6];
+    Buffer *sendBuf;
+    Buffer *recvBuf;
     int replicaId;
+    int f44, f48, f4c, f50, f54, f58, f5c;
 };
 }
+extern template class zs::util::Singleton<cognac::PspP2pGameMode>;
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _Z41__static_initialization_and_destruction_0ii_55384);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameModeC2Ev);
+namespace cognac {
+PspP2pGameMode::PspP2pGameMode()
+{
+    f58 = 0;
+    f5c = 0;
+    char *a = new char[0x100];
+    char *b = new char[0x100];
+    f48 = 0x10;
+    playerDict = PyDict_New();
+    peerDict = PyDict_New();
+    keys[0] = PyString_FromString(D_002E8720);
+    keys[1] = PyString_FromString(D_002E8730);
+    keys[2] = PyString_FromString(D_002E873C);
+    keys[3] = PyString_FromString(D_002E8748);
+    keys[4] = PyString_FromString(D_002E8754);
+    keys[5] = PyString_FromString(D_002E875C);
+    sendBuf = new Buffer(a, 0x100, false);
+    recvBuf = new Buffer(b, 0x100, false);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameModeC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameModeD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameModeD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameModeD0Ev);
+namespace cognac {
+PspP2pGameMode::~PspP2pGameMode()
+{
+    delete[] (char *)sendBuf->getData();
+    delete[] (char *)recvBuf->getData();
+    Py_DECREF(playerDict);
+    Py_DECREF(peerDict);
+    for (unsigned i = 0; i < 6; i++)
+        Py_DECREF(keys[i]);
+    delete[] keys;
+    delete sendBuf;
+    delete sendBuf; /* the original deletes the same member twice (recvBuf is leaked) */
+}
+}
 
 namespace cognac {
 _object *PspP2pGameMode::getPlayerDict()
