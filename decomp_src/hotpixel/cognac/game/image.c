@@ -53,7 +53,8 @@ extern "C" const char D_0030A0D4[];
 extern "C" char *image_move_kwlist[] __asm__("_ZZ10image_movePN6cognac5ImageEP7_objectS3_E6kwlist");
 extern "C" char *image_scale_kwlist[] __asm__("_ZZ11image_scalePN6cognac5ImageEP7_objectS3_E6kwlist");
 extern "C" char *image_setPosition_kwlist[] __asm__("_ZZ17image_setPositionPN6cognac5ImageEP7_objectS3_E6kwlist");
-struct RwImage;
+struct RwImage { int pad0, pad4, pad8; int depth; };
+extern "C" int RwImageFindRasterFormat(RwImage *, int, int *, int *, int *, int *);
 struct RwTexture;
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -117,7 +118,16 @@ void refreshBrushUV(Image *);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z20RasterFormatToStringi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z25ImageFormatToRasterFormatP7RwImageRiS1_);
+void ImageFormatToRasterFormat(RwImage *img, int &depth, int &fmt)
+{
+    int w, h, d;
+    int dp = img->depth;
+    depth = dp;
+    if (dp == 8)
+        RwImageFindRasterFormat(img, 4, &w, &h, &d, &fmt);
+    else
+        fmt = 4;
+}
 
 namespace cognac {
 _object *loadRwImage(const char *path)
