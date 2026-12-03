@@ -127,7 +127,7 @@ int OS_thread_mutex_create(void);
 int OS_thread_mutex_init(int m, int a);
 int sprintf(char *buf, const char *fmt, ...);
 extern char D_00130210[];
-int pspBrowserEventCallback();
+void pspBrowserEventCallback();
 typedef struct PSPDLGREQ {
     struct PSPDLGREQ *next;
     int type;               /* 0x4 */
@@ -150,7 +150,333 @@ INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", D_00130210);
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", D_00130214);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/pspBrowser", pspBrowserEventCallback);
+typedef struct { u16 type; u16 x02; int x[9]; } PSPEVDLG;
+typedef struct { int ok; char *s1; char *s2; int x0C; } PSPEVREPLY;
+typedef struct PSPEVDLGNODE {
+    struct PSPEVDLGNODE *next;
+    int mask;
+    PSPEVDLG dlg;
+    PSPEVREPLY reply;
+} PSPEVDLGNODE;
+typedef struct { int d[4]; int x10; char *url; } PSPEVIMG;
+typedef struct { void *next; void *prev; PURL *url; int d[4]; } PSPIMGREQ;
+typedef struct { char *a; char *b; int c; } PSPEVFOCUS;
+typedef struct { s16 type; void *data; } PSPEVENT;
+int ESP_currentHistoryIndex(void);
+char *ESP_getHistoryURL(int i);
+PURL *URL_new(char *s);
+int UTL_sizequeue(void *q);
+unsigned int strlen(const char *);
+char *strcpy(char *, const char *);
+
+void pspBrowserEventCallback(PSPEVENT *ev, void *arg)
+{
+    switch (ev->type) {
+    case 1:
+        if (pspBrowserInstance.unk0 == 5) {
+            if (pspBrowserInstance.unk10 != NULL) {
+                ESP_free(pspBrowserInstance.unk10);
+                pspBrowserInstance.unk10 = NULL;
+            }
+            ESP_terminateCore();
+        }
+        pspBrowserInstance.unk0 = 2;
+        if (pspBrowserInstance.unk10 != NULL) {
+            ESP_loadPage(pspBrowserInstance.unk10, 0, 0, 0);
+            ESP_free(pspBrowserInstance.unk10);
+            pspBrowserInstance.unk10 = NULL;
+        }
+        break;
+    case 2:
+        if (pspBrowserInstance.unk0 == 3)
+            pspBrowserInstance.unk0 = 4;
+        else
+            pspBrowserInstance.flags &= ~1;
+        break;
+    case 7:
+        if (pspBrowserInstance.flags & 0x01000000) {
+            ESP_abortLoading();
+            pspBrowserInstance.flags &= ~0x01000000;
+        } else if (pspBrowserInstance.flags & 0x400000) {
+            pspBrowserInstance.flags = (pspBrowserInstance.flags | 0x800000) & ~0x400000;
+        }
+        break;
+    case 3:
+        pspBrowserInstance.flags |= 4;
+        pspBrowserInstance.unkCC = 0;
+        break;
+    case 4:
+        pspBrowserInstance.flags |= 4;
+        pspBrowserInstance.unkCC = ((int *)ev->data)[1];
+        break;
+    case 5:
+      {
+        int *v = ev->data;
+        if (pspBrowserInstance.flags & 0x80000) {
+            pspBrowserInstance.flags &= ~4;
+            pspBrowserInstance.flags &= ~0x3F0000;
+        } else if (pspBrowserInstance.flags & 0x40000) {
+            pspBrowserInstance.flags &= ~4;
+            pspBrowserInstance.flags &= ~0x300000;
+            pspBrowserInstance.flags |= v[0] == 0 ? 0x100000 : 0x200000;
+            pspBrowserInstance.flags &= ~0xF0000;
+        } else if (pspBrowserInstance.flags & 0x01000000) {
+            pspBrowserInstance.flags &= ~4;
+            pspBrowserInstance.flags &= ~0x03C00000;
+        } else if (pspBrowserInstance.flags & 0x800000) {
+            pspBrowserInstance.flags &= ~4;
+            pspBrowserInstance.flags &= ~0x02000000;
+            pspBrowserInstance.flags |= (v[0] != 0) << 25;
+            pspBrowserInstance.flags &= ~0x01C00000;
+        } else {
+            pspBrowserInstance.flags &= ~8;
+            pspBrowserInstance.flags |= (v[0] != 0) << 3;
+            pspBrowserInstance.flags &= ~4;
+            if (!(pspBrowserInstance.flags & 0x04000000)) {
+                char *url = ESP_getHistoryURL(ESP_currentHistoryIndex());
+
+                if (url != NULL) {
+                    ESP_free(pspBrowserInstance.unk14);
+                    pspBrowserInstance.unk14 = url;
+                }
+            }
+        }
+        break;
+      }
+    case 20:
+      {
+        int *d = ev->data;
+
+        pspBrowserInstance.unk7C = d[0];
+        pspBrowserInstance.unk80 = d[1];
+        pspBrowserInstance.unk84 = d[4];
+        pspBrowserInstance.unk88 = d[5];
+        break;
+      }
+    case 21:
+      {
+        int *d = ev->data;
+        char *p;
+
+        if (pspBrowserInstance.unk94 != NULL)
+            ESP_free(pspBrowserInstance.unk94);
+        pspBrowserInstance.unk8C = d[1];
+        pspBrowserInstance.unk90 = d[2];
+        if ((pspBrowserInstance.unk94 = ESP_malloc(d[4] != 0 ? strlen((char *)d[4]) + 1 : 1)) == NULL)
+            goto fail;
+        p = (char *)d[4];
+        strcpy(pspBrowserInstance.unk94, p != NULL ? p : D_00130210);
+        pspBrowserInstance.flags |= 0x100;
+        break;
+      }
+    case 23:
+      {
+        char **f = ev->data;
+        int n;
+        int m;
+        char **pp;
+        char *p;
+
+        n = 0;
+        if (f[1] != NULL)
+            n = strlen(f[1]) + 1;
+        if (f[2] != NULL)
+            m = n + strlen(f[2]) + 1;
+        else
+            m = n;
+        pp = (char **)ESP_malloc(m + 8);
+        if (pp == NULL)
+            goto fail;
+        pp[0] = NULL;
+        pp[1] = NULL;
+        p = (char *)(pp + 2);
+        if (f[1] != NULL) {
+            pp[0] = p;
+            strcpy(p, f[1]);
+            p += strlen(f[1]) + 1;
+        }
+        if (f[2] != NULL) {
+            pp[1] = p;
+            strcpy(p, f[2]);
+            p += strlen(f[2]) + 1;
+        }
+        OS_thread_mutex_lock(pspBrowserInstance.mutex);
+        if (pspBrowserInstance.unk98 != NULL)
+            ESP_free(pspBrowserInstance.unk98);
+        pspBrowserInstance.unk98 = pp;
+        OS_thread_mutex_unlock(pspBrowserInstance.mutex);
+        break;
+      }
+    case 24:
+        pspBrowserInstance.unkA0 = 1;
+        break;
+    case 13:
+      {
+        PSPEVDLG *dl;
+        PSPEVREPLY *res;
+        PSPEVDLGNODE *dn;
+        int m;
+
+        dl = ev->data;
+        res = arg;
+        if (dl->type == 0)
+            m = 0x400;
+        else if (dl->type == 1)
+            m = 0x800;
+        else if (dl->type == 4)
+            m = 0x1000;
+        else if (dl->type == 3)
+            m = 0x2000;
+        else if (dl->type == 6)
+            m = 0x4000;
+        else if (dl->type == 7)
+            m = 0x8000;
+        else
+            m = 0;
+        res->ok = 0;
+        if (m != 0) {
+            dn = (PSPEVDLGNODE *)ESP_malloc(0x40);
+            if (dn == NULL)
+                goto fail;
+            dn->mask = m;
+            dn->dlg = *dl;
+            dn->reply = *res;
+            dn->next = (PSPEVDLGNODE *)pspBrowserInstance.unkA8;
+            pspBrowserInstance.unkA8 = (int)dn;
+            pspBrowserInstance.flags |= m;
+            pspBrowserInstance.flags = dn->next != NULL ? pspBrowserInstance.flags & ~dn->next->mask : pspBrowserInstance.flags;
+            res->ok = -1;
+        }
+        break;
+      }
+    case 9:
+      {
+        PURL *u = URL_new(*(char **)ev->data);
+
+        if (u == NULL) {
+        fail:
+            pspBrowserInstance.flags |= 0x04000000;
+            break;
+        }
+        if (u->scheme != NULL && strcmp(D_00130214, u->scheme) == 0
+            && pspBrowserGetExtensionCallback(pspBrowserInstance.anchorExt, u->host) != NULL) {
+            OS_thread_mutex_lock(pspBrowserInstance.mutex);
+            if (pspBrowserInstance.anchorUrl != NULL)
+                URL_free(pspBrowserInstance.anchorUrl);
+            pspBrowserInstance.anchorUrl = u;
+            OS_thread_mutex_unlock(pspBrowserInstance.mutex);
+            u = NULL;
+        }
+        if (u != NULL)
+            URL_free(u);
+        break;
+      }
+    case 22:
+      {
+        int *d = ev->data;
+        int n;
+        PSPEVIMG *e;
+        PURL *u;
+        PSPIMGREQ *r;
+        u8 q[8];
+
+        n = d[0];
+        e = (PSPEVIMG *)(d + 1);
+        UTL_initqueue(q);
+        for (; n > 0; n--, e++) {
+            u = URL_new(e->url);
+            if (u == NULL) {
+                pspBrowserInstance.flags |= 0x04000000;
+                break;
+            }
+            if (u->scheme != NULL && strcmp(D_00130214, u->scheme) == 0
+                && pspBrowserGetExtensionCallback(pspBrowserInstance.imageExt, u->host) != NULL) {
+                r = (PSPIMGREQ *)ESP_malloc(0x1C);
+                if (r == NULL) {
+                    pspBrowserInstance.flags |= 0x04000000;
+                    URL_free(u);
+                    break;
+                }
+                r->url = u;
+                r->d[0] = e->d[0];
+                r->d[1] = e->d[1];
+                r->d[2] = e->d[2];
+                r->d[3] = e->d[3];
+                UTL_enqueue((int)q, (signed char *)r);
+                u = NULL;
+            }
+            if (u != NULL)
+                URL_free(u);
+        }
+        if (n > 0) {
+            while ((r = UTL_dequeue(q)) != NULL) {
+                URL_free(r->url);
+                ESP_free((signed char *)r);
+            }
+        } else if (UTL_sizequeue(q) != 0) {
+            OS_thread_mutex_lock(pspBrowserInstance.mutex);
+            while ((r = UTL_dequeue(pspBrowserInstance.imageReq)) != NULL) {
+                URL_free(r->url);
+                ESP_free((signed char *)r);
+            }
+            while ((r = UTL_dequeue(q)) != NULL)
+                UTL_enqueue((int)pspBrowserInstance.imageReq, (signed char *)r);
+            OS_thread_mutex_unlock(pspBrowserInstance.mutex);
+        }
+        break;
+      }
+    case 10:
+      {
+        PSPEVFOCUS *fc = ev->data;
+        int n;
+        char **pp;
+
+        if (pspBrowserInstance.flags & 0x3F0000)
+            break;
+        if (fc->b == NULL)
+            break;
+        for (n = 0; ((char **)pspBrowserInstance.unkC8)[n] != NULL; n++) {
+            if (strcmp(fc->b, ((char **)pspBrowserInstance.unkC8)[n]) == 0) {
+                pp = (char **)ESP_malloc(0xC);
+                if (pp == NULL) {
+                    pspBrowserInstance.flags |= 0x04000000;
+                    break;
+                }
+                pp[0] = ESP_malloc(strlen(fc->a) + 1);
+                if (pp[0] == NULL) {
+                    pspBrowserInstance.flags |= 0x04000000;
+                    ESP_free((signed char *)pp);
+                    break;
+                }
+                pp[1] = ESP_malloc(strlen(fc->b) + 1);
+                if (pp[1] == NULL) {
+                    pspBrowserInstance.flags |= 0x04000000;
+                    ESP_free(pp[0]);
+                    ESP_free((signed char *)pp);
+                    break;
+                }
+                strcpy(pp[0], fc->a);
+                strcpy(pp[1], fc->b);
+                ((int *)pp)[2] = fc->c;
+                if (pspBrowserInstance.unkD0 != NULL) {
+                    ESP_free(pspBrowserInstance.unkD0[0]);
+                    ESP_free(pspBrowserInstance.unkD0[1]);
+                    ESP_free((signed char *)pspBrowserInstance.unkD0);
+                }
+                pspBrowserInstance.unkD0 = (void **)pp;
+                pspBrowserInstance.flags |= 0x10000;
+                break;
+            }
+        }
+        break;
+      }
+    case 18:
+        if (pspBrowserInstance.unk0 != 3)
+            pspBrowserInstance.flags |= 0x04000000;
+        break;    case 25: /* STAND-IN: an event 25 that is ignored (the jump table covers 0..25) */
+        break;
+    }
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
