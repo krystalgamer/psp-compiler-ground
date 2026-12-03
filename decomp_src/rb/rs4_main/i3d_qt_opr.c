@@ -132,7 +132,34 @@ void I3dQtGetSplineCP(float *out, const float *q0, const float *q, const float *
 const float D_001096E8 = -1.0f;
 const float D_001096EC = -0.25f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_qt_opr", I3dQtFromEuler);
+float sinf(float);
+float cosf(float);
+extern const float D_001096F0;
+void I3dQtFromEuler(float *q, float *e)
+{
+	float h = D_001096F0;
+	float x, y, z, sz, cz, sy, cy, sx, cx;
+	float cxcy, cxsy, sxcy, sxsy;
+	z = e[2] * h;
+	sz = sinf(z);
+	cz = cosf(z);
+	y = e[1] * h;
+	sy = sinf(y);
+	cy = cosf(y);
+	x = e[0] * h;
+	sx = sinf(x);
+	cx = cosf(x);
+	sxsy = sx * sy;
+	cxsy = cx * sy;
+	sxcy = sx * cy;
+	cxcy = cx * cy;
+	q[0] = sxcy * cz - cxsy * sz;
+	q[1] = cxsy * cz - sxcy * sz;
+	q[2] = cxcy * sz - sxsy * cz;
+	q[3] = cxcy * cz - sxsy * sz;
+}
+
+const float D_001096F0 = 0.5f;
 
 #ifndef NULL
 #define NULL ((void *)0)
