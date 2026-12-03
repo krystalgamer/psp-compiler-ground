@@ -219,7 +219,9 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x03B4C psp/rw_override/rtpng/png/pnggccrd       1.9.2 psp/rw_override/rtpng/png/pnggccrd.c
 0x03C08 -
 0x05798 psp/rw_override/rtpng/zlib/crc32         1.9.2 psp/rw_override/rtpng/zlib/crc32.c
-0x059F4 -
+0x059F4 game/pspbackgroundmusic 1.9.2 game/pspbackgroundmusic.c
+0x072E4 -
+0x091CC game/pspLibSas 1.9.2 game/psplibsas_class.c
 0x0AD5C psp/rw_override/rwpspcache      1.9.2 psp/rw_override/rwpspcache.c
 0x0DBF4 psp/rw_override/rtpng/png/png            1.9.2 psp/rw_override/rtpng/png/png.c
 0x0E790 psp/rw_override/rtpng/zlib/zutil         1.9.2 psp/rw_override/rtpng/zlib/zutil.c
@@ -228,6 +230,8 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x0EC00 -
 0x10394 psp/rw_override/rtpng/png/pngwtran       1.9.2 psp/rw_override/rtpng/png/pngwtran.c
 0x10E70 -
+0x14780 game/callbackhandler 1.9.2 game/callbackhandler.c
+0x168E4 -
 0x17B5C psp/rw_override/rtpng/png/pngget         1.9.2 psp/rw_override/rtpng/png/pngget.c
 0x18908 psp/rw_override/rtpng/png/pngerror       1.9.2 psp/rw_override/rtpng/png/pngerror.c
 0x18C68 psp/rw_override/rtpng/png/pngrtran       1.9.2 psp/rw_override/rtpng/png/pngrtran.c
@@ -237,7 +241,8 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x22848 psp/rw_override/rtpng/zlib/infutil       1.9.2 psp/rw_override/rtpng/zlib/infutil.c
 0x22A94 -
 0x23130 psp/rw_override/rtpng/zlib/deflate       1.9.2 psp/rw_override/rtpng/zlib/deflate.c
-0x25050 -
+0x25050 game/pspvolatilemem 1.9.2 game/pspvolatilemem.c
+0x26608 -
 0x27C5C psp/rw_override/rtpng/zlib/adler32       1.9.2 psp/rw_override/rtpng/zlib/adler32.c
 0x27E9C psp/rw_override/rtpng/zlib/inftrees      1.9.2 psp/rw_override/rtpng/zlib/inftrees.c
 0x287B0 psp/rw_override/rtpng/zlib/infcodes      1.9.2 psp/rw_override/rtpng/zlib/infcodes.c
@@ -281,6 +286,7 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x1A5CB4 game/buffer 1.9.2 game/buffer.c
 0x1A6244 -
 # the cognac python module (cognac_* functions)
+0x1ACBD0 game/renderware 1.9.2 game/renderware.c
 0x1AD8C0 game/cognac_module 1.9.2 game/cognac_module.c
 0x1B6358 -
 # cognac::CacheObject, PspUmdManager
