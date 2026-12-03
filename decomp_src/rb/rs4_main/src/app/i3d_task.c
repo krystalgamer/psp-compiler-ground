@@ -2,13 +2,13 @@
 #include "common.h"
 #include "m2c_macros.h"
 M2C_UNK _memFree(int, M2C_UNK *, M2C_UNK);
-extern unsigned char i3dTask_View;
+void *i3dTask_View();
 
-extern unsigned char i3dTask_View;
+void *i3dTask_View();
 
-extern unsigned char i3dTask_View;
+void *i3dTask_View();
 
-extern unsigned char i3dTask_View;
+void *i3dTask_View();
 
 extern unsigned char D_000FD5E0;
 
@@ -114,7 +114,7 @@ void *i3dTask_EzDraw(void *arg0, unsigned int arg1, int arg2, int arg3) {
         M2C_FIELD(arg0, signed char *, 0x24) = 0;
         M2C_FIELD(arg0, int *, 0x2C) = 0;
         taskMake(NULL, i3dTask_Light, NULL, 0);
-        taskMake(NULL, &i3dTask_View, NULL, 1);
+        taskMake(NULL, i3dTask_View, NULL, 1);
         if (gameGetGameMode() == 1) {
             taskMake(NULL, i3dTask_WallPaper, NULL, 0);
             taskMake(NULL, i3dTask_AiAi, NULL, 0xFF);
@@ -271,8 +271,6 @@ int i3dTask_Stage(StageTask *t, unsigned int msg, StageArg *a, int d)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", D_000FD750);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", i3dTask_View);
-
 typedef struct { void *buf; int width; int fmt; void *zbuf; int zbw; } AiDrawBuf;
 typedef struct { int cur; AiDrawBuf b[2]; } AiDrawEnv;
 typedef struct { float x, y, z, w; } AiV4;
@@ -285,6 +283,9 @@ void I3dRenderStage__ClosePacket(void *s, void *p);
 int gameGetEntry(void);
 void *I3dPk2dPrim_DrawSpriteFTU(void *, AiV4 *, AiV4 *, AiV4 *, AiV4 *, AiV4 *);
 #define cassertA(e, l, s) if (!(e)) consPrintf(&D_000FD5C4, &D_000FD5E0, l, "i3dTask_AiAi", s)
+
+INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d_task", i3dTask_View);
+
 void *i3dTask_AiAi(void *Tp, unsigned int msg, void *Vp, int prio)
 {
 	switch (msg) {
@@ -657,8 +658,8 @@ int i3dCameraProc(char *Tp, CamArg *Ap)
 	void *root = Ap->root;
 	unsigned int i;
 	float w, h;
-	taskSendProc(Tp, &i3dTask_View, 0x10, (int)prm, 0);
-	taskSendProc(Tp, &i3dTask_View, 0x12, (int)mat, 0);
+	taskSendProc(Tp, i3dTask_View, 0x10, (int)prm, 0);
+	taskSendProc(Tp, i3dTask_View, 0x12, (int)mat, 0);
 	for (i = 0; i < 6; i++) {
 		int idx = I3rRoot__GetNodeIndexByName(root, pCameraNodeTbl[i]);
 		char *n;
@@ -699,29 +700,29 @@ int i3dCameraProc(char *Tp, CamArg *Ap)
 	prm[4] = -w;
 	prm[5] = w;
 	copMulMat(Tp + 0xD0, mat, mat);
-	taskSendProc(Tp, &i3dTask_View, 0x11, (int)prm, 0);
-	taskSendProc(Tp, &i3dTask_View, 0x13, (int)mat, 0);
+	taskSendProc(Tp, i3dTask_View, 0x11, (int)prm, 0);
+	taskSendProc(Tp, i3dTask_View, 0x13, (int)mat, 0);
 	return 1;
 }
 
 void i3dCameraGetParam(int a, int b)
 {
-	taskSendProc(a, &i3dTask_View, 0x10, b, 0);
+	taskSendProc(a, i3dTask_View, 0x10, b, 0);
 }
 
 void i3dCameraSetParam(int a, int b)
 {
-	taskSendProc(a, &i3dTask_View, 0x11, b, 0);
+	taskSendProc(a, i3dTask_View, 0x11, b, 0);
 }
 
 void i3dCameraGetMatrix(int a, int b)
 {
-	taskSendProc(a, &i3dTask_View, 0x12, b, 0);
+	taskSendProc(a, i3dTask_View, 0x12, b, 0);
 }
 
 void i3dCameraSetMatrix(int a, int b)
 {
-	taskSendProc(a, &i3dTask_View, 0x13, b, 0);
+	taskSendProc(a, i3dTask_View, 0x13, b, 0);
 }
 
 float tanf(float);
@@ -731,7 +732,7 @@ void i3dCameraCardBattle(void)
 	float w;
 	float h;
 	float fov;
-	taskSendProc(0, &i3dTask_View, 0x10, (int)p, 0);
+	taskSendProc(0, i3dTask_View, 0x10, (int)p, 0);
 	p[0] = 50.0f;
 	p[1] = 350.0f;
 	fov = 0.7853982f;
@@ -741,7 +742,7 @@ void i3dCameraCardBattle(void)
 	p[3] = h;
 	p[4] = -w;
 	p[5] = w;
-	taskSendProc(0, &i3dTask_View, 0x11, (int)p, 0);
+	taskSendProc(0, i3dTask_View, 0x11, (int)p, 0);
 }
 
 extern char *pTypeTbl[];
