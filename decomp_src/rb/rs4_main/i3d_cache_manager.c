@@ -578,4 +578,76 @@ int I3dPicture__Destruct(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_cache_manager", I3dPicture__SetupFromGim_PSP);
+void *sceGimPictureCreate(void *);
+int sceGimPictureLoadFile(void *, void *, int, int);
+unsigned short *sceGimPictureGetImage(void *);
+unsigned short *sceGimPictureGetPalette(void *);
+int I3dPicture__SetupFromGim_PSP(char *pic, void *buf, int size, int flags)
+{
+	void *g;
+	unsigned short *img, *pal, *im2;
+	unsigned int w, h;
+	I3dPicture__FlushCache(pic);
+	I3dPicture__Destruct(pic);
+	g = sceGimPictureCreate(0);
+	if (g == NULL) {
+		pic[0x8C] = 0;
+		return 1;
+	}
+	if (!sceGimPictureLoadFile(g, buf, size, flags)) {
+		pic[0x8C] = 0;
+		sceGimPictureDelete(g);
+		return 1;
+	}
+	img = sceGimPictureGetImage(g);
+	pal = sceGimPictureGetPalette(g);
+	switch (img[2]) {
+	case 0:
+		pic[0x8E] = 0;
+		break;
+	case 1:
+		pic[0x8E] = 1;
+		break;
+	case 2:
+		pic[0x8E] = 1;
+		break;
+	case 3:
+		pic[0x8E] = 1;
+		break;
+	case 4:
+	case 5:
+	case 6:
+	case 7:
+		switch (pal[2]) {
+		case 0:
+			pic[0x8E] = 0;
+			break;
+		case 1:
+			pic[0x8E] = 1;
+			break;
+		case 2:
+			pic[0x8E] = 1;
+			break;
+		case 3:
+			pic[0x8E] = 1;
+			break;
+		}
+		break;
+	}
+	pic[0x8C] = 3;
+	*(void **)(pic + 0x18) = g;
+	pic[0x8D] = 0;
+	pic[0x90] = img[0x15] >= 2 ? (unsigned char)5 : (unsigned char)1;
+	pic[0x91] = 1;
+	pic[0x94] = img[0x15];
+	pic[0x95] = 0;
+	*(int *)(pic + 0x98) = 0;
+	*(int *)(pic + 0x9C) = 0;
+	im2 = sceGimPictureGetImage(g);
+	*(unsigned short *)(pic + 0x88) = im2[4];
+	*(unsigned short *)(pic + 0x8A) = im2[5];
+	if (*(unsigned short *)(pic + 0x88) > 0x200) return 3;
+	if (*(unsigned short *)(pic + 0x8A) > 0x200) return 3;
+	*(int *)(pic + 0x14) = 1;
+	return 0;
+}
