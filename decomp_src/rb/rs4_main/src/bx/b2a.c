@@ -126,6 +126,7 @@ struct TM2Parts {
 	TM2Parts();
 	~TM2Parts();
 	void ReAssign();
+	void Draw(ScePspFMatrix4 *, int);
 };
 
 struct B2aFile {
@@ -863,7 +864,76 @@ void B2A::Manager::play(int sc, float frame)
 	}
 }
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/bx/b2a", _ZN3B2A7Manager4drawEiP14ScePspFMatrix4S2_j); }
+/* the colour is modulated in a register: a BCol bitfield view of the word */
+union BColU { unsigned int u; B2A::BCol b; };
+void B2A::Manager::draw(int n, ScePspFMatrix4 *a, ScePspFMatrix4 *b, unsigned int col)
+{
+	ScePspFMatrix4 m;
+	for (;;) {
+		Object *o = &scene[n];
+		unsigned int f;
+		BColU c;
+		int part;
+		o->mtx = *b;
+		__asm__ volatile("lv.q C000.q, 0(%0)" : : "r"(b));
+		__asm__ volatile("lv.q C010.q, 16(%0)" : : "r"(b));
+		__asm__ volatile("lv.q C020.q, 32(%0)" : : "r"(b));
+		__asm__ volatile("lv.q C030.q, 48(%0)" : : "r"(b));
+		f = *(unsigned int *)&o->link._4;
+		if (!(f & 4))
+			__asm__ volatile("vzero.p C030.p\n");
+		if (!(f & 2))
+			__asm__ volatile(
+				"lv.q C000.q, 0(%0)\n"
+				"lv.q C010.q, 16(%0)\n"
+				"lv.q C020.q, 32(%0)\n"
+				: : "r"(a));
+		c.u = (f & 8) ? col : 0x80808080;
+		__asm__ volatile(
+			"vmidt.q E100.q\n"
+			"lv.s S130.s, 0(%0)\n"
+			"lv.s S131.s, 4(%0)\n"
+			"lv.s S132.s, 8(%0)\n"
+			"vmmul.q E200.q, E100.q, E000.q\n"
+			: : "r"(&o->prev.pos));
+		__asm__ volatile(
+			"mtv %0, S000.s\n"
+			"vcst.s S001.s, VFPU_2_PI\n"
+			"vmul.s S000.s, S000.s, S001.s\n"
+			"vrot.q C100.q, S000.s, [c,s,0,0]\n"
+			"vrot.q C110.q, S000.s, [-s,c,0,0]\n"
+			"vidt.q C120.q\n"
+			"vidt.q C130.q\n"
+			"vmmul.q E000.q, E100.q, E200.q\n"
+			: : "r"(-o->prev.rot));
+		__asm__ volatile(
+			"vmidt.q E100.q\n"
+			"mtv %0, S100.s\n"
+			"mtv %1, S111.s\n"
+			"vmmul.q E200.q, E100.q, E000.q\n"
+			: : "r"(o->prev.scale.x), "r"(o->prev.scale.y));
+		__asm__ volatile(
+			"sv.q C200.q, 0(%0)\n"
+			"sv.q C210.q, 16(%0)\n"
+			"sv.q C220.q, 32(%0)\n"
+			"sv.q C230.q, 48(%0)\n"
+			: : "r"(&m) : "memory");
+		c.b.r = ColMul(c.b.r, ((RGBA *)&o->prev.col)->r);
+		c.b.g = ColMul(c.b.g, ((RGBA *)&o->prev.col)->g);
+		c.b.b = ColMul(c.b.b, ((RGBA *)&o->prev.col)->b);
+		c.b.a = ColMul(c.b.a, ((RGBA *)&o->prev.col)->a);
+		part = o->prev._8;
+		if (part > 0)
+			file->parts[part - 1].Draw(&m, c.u);
+		else if (part < 0)
+			draw(~part, a, &m, c.u);
+		if (o->link.child)
+			draw(o->link.child, a, &m, c.u);
+		if (!o->link.sibling)
+			break;
+		n = o->link.sibling;
+	}
+}
 
 extern "C" const float D_00108F2C;
 void B2A::Manager::getValue(float &out, KeyArray<LOOP> &ka, float t)
