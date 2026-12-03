@@ -2231,7 +2231,109 @@ sppp_isempty(struct ifnet *ifp)
 /*
  * Enqueue transmit packet.
  */
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet_inet/nonmatchings/if_spppsubr", func_00029384);
+static int
+sppp_output(struct ifnet *ifp, struct mbuf *m,
+	    struct sockaddr *dst, struct rtentry *rt)
+{
+	struct sppp *sp = (struct sppp *) ifp;
+	struct ppp_header *h = NULL;
+	int s, len, rv = 0;
+	u_int16_t protocol;
+
+	s = splnet();
+
+	if ((ifp->if_flags & (IFF_UP | IFF_RUNNING)) != (IFF_UP | IFF_RUNNING)) {
+		m_freem(m);
+		splx(s);
+		return (ENETDOWN);
+	}
+
+	if (dst->sa_family == AF_INET) {
+		struct ip *ip = NULL;
+
+		if (m->m_len >= sizeof(struct ip)) {
+			ip = mtod(m, struct ip *);
+			if (ip && ip->ip_src.s_addr == 0) {
+				u_int8_t proto = ip->ip_p;
+
+				m_freem(m);
+				splx(s);
+				if (proto == IPPROTO_TCP)
+					return (EADDRNOTAVAIL);
+				else
+					return (0);
+			}
+		}
+	}
+
+	if ((sp->pp_flags & PP_NOFRAMING) == 0) {
+		/*
+		 * Prepend general data packet PPP header. For now, IP only.
+		 */
+		M_PREPEND(m, PPP_HEADER_LEN, M_DONTWAIT);
+		if (! m)
+			goto nobufs;
+		h = mtod(m, struct ppp_header *);
+		h->address = PPP_ALLSTATIONS;        /* broadcast address */
+		h->control = PPP_UI;                 /* Unnumbered Info */
+	}
+
+	switch (dst->sa_family) {
+	case AF_INET:   /* Internet Protocol */
+		protocol = htons(PPP_IP);
+		if (sp->state[IDX_IPCP] != STATE_OPENED)
+			rv = ENETDOWN;
+		break;
+	default:
+		m_freem(m);
+		++ifp->if_oerrors;
+		splx(s);
+		return (EAFNOSUPPORT);
+	}
+
+	if (sp->pp_flags & PP_NOFRAMING) {
+		M_PREPEND(m, 2, M_DONTWAIT);
+		if (m == NULL) {
+		  nobufs:
+			++ifp->if_oerrors;
+			splx(s);
+			return (ENOBUFS);
+		}
+		memcpy(mtod(m, u_int16_t *), &protocol, 2);
+	} else {
+		memcpy(&h->protocol, &protocol, 2);
+	}
+
+	/*
+	 * Queue message on interface, and start output if interface
+	 * not yet active.
+	 */
+	len = m->m_pkthdr.len;
+	if (IF_QFULL(&ifp->if_snd)) {
+		IF_DROP(&ifp->if_snd);
+		m_freem(m);
+		if (rv == 0)
+			rv = ENOBUFS;
+	} else
+		IF_ENQUEUE(&ifp->if_snd, m);
+	if (rv != 0) {
+		++ifp->if_oerrors;
+		splx(s);
+		return (rv);
+	}
+
+	if (! (ifp->if_flags & IFF_OACTIVE))
+		(*ifp->if_start)(ifp);
+
+	/*
+	 * Count output packets and bytes.
+	 * The packet length includes header + additional hardware framing
+	 * according to RFC 1333.
+	 */
+	ifp->if_obytes += len + sp->pp_framebytes;
+	splx(s);
+	return (0);
+}
 
 static void
 sppp_null(struct sppp *unused)
