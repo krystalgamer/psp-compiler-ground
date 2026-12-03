@@ -478,7 +478,11 @@ int sgxResSyncUse(int id, int wait)
         if (wait && busy) {
             if (sgxGetCurrentThreadID() == sgxGetMainThreadID()) sgxProc(0.0f);
         }
-    /* STAND-IN: __builtin_expect reproduces the orig not-taken back edge; goto/for/return loop forms did not */
+    /* STAND-IN: __builtin_expect reproduces the orig not-taken back edge; goto/for/return loop forms did not.
+       predict.c: the latch gets PRED_LOOP_BRANCH (89%, first match) unless a `continue` note sits on it; continue
+       alone is 56% taken, return-block heuristics don't apply (busy goes through the return label). Only
+       continue + goto on the back side reaches 35% (`if (wait && busy) goto next; break; next: continue;`, also
+       matches, tmp/mw6/v/rsu5.v #0) -- no more natural than the expect. */
     } while (__builtin_expect(wait && busy, 0));
     return busy;
 }
