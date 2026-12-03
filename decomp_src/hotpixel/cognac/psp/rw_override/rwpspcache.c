@@ -87,7 +87,7 @@ extern const int StencilOps[];
 void RwPspDLEnable(int cap);
 void RwPspDLDisable(int cap);
 void RwPspDLDepthMask(int mask);
-void RwPspDLShadeModel(int a, int b);
+void RwPspDLShadeModel(int a);
 void RwPspDLAlphaFunc(int func, int ref, int mask);
 void RwPspDLFog(unsigned color, float a, float b);
 void RwPspDLFrontFace(int f);
@@ -125,7 +125,14 @@ void _rwStateCache_DepthTest(void)
     _rwPspCache.dirty &= ~0x20;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_ShadeMode);
+void _rwStateCache_ShadeMode(void)
+{
+    if (_rwPspCache.shadeMode == 1)
+        RwPspDLShadeModel(0);
+    else if (_rwPspCache.shadeMode == 2)
+        RwPspDLShadeModel(1);
+    _rwPspCache.dirty &= ~0x40;
+}
 
 void _rwStateCache_DepthWrite(void)
 {
