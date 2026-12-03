@@ -1,13 +1,14 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 
 #include <string>
 #include <list>
 #include "zs_singleton.h"
-class Buffer { public: unsigned getSize() const; };
+class Buffer { public: virtual ~Buffer(); unsigned getSize() const; };
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -21,6 +22,8 @@ extern "C" {
 extern const char D_0030AB0C[], D_0030AB58[], D_0030ABA0[], D_0030ABD0[];
 extern const char D_0030AB74[];
 extern const char fn_setBuffer[] __asm__("_ZZN6cognac11CacheObject9setBufferEP6BufferE8__func__");
+extern const char D_0030AAE4[];
+extern const char fn_dtor[] __asm__("_ZZN6cognac11CacheObjectD1EvE8__func__");
 extern const char fn_lock[] __asm__("_ZZN6cognac11CacheObject4lockEvE8__func__");
 extern const char fn_unlock[] __asm__("_ZZN6cognac11CacheObject6unlockEvE8__func__");
 }
@@ -31,6 +34,7 @@ public:
     Cache();
     virtual ~Cache();
     void addObject(CacheObject *);
+    void removeObject(CacheObject *);
     char pad[0x18 - 4];
 };
 class CacheObject {
@@ -79,11 +83,17 @@ CacheObject::CacheObject(const std::string &u) : loaded(false), lockCount(0), ev
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectD0Ev);
+namespace cognac {
+CacheObject::~CacheObject()
+{
+    if (lockCount > 0)
+        zs::PspZslideLog::getInstance()->log(D_0030AAE4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030AB0C, 0x2B, fn_dtor, D_0030AB58, url.c_str());
+    for (std::list<CacheObject *>::iterator it = subObjects.begin(); it != subObjects.end(); ++it)
+        Cache::getInstance()->removeObject(*it);
+    if (buffer)
+        delete buffer;
+}
+}
 
 namespace cognac {
 int CacheObject::setBuffer(Buffer *b)
