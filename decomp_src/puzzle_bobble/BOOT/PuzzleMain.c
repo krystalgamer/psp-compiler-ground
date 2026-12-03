@@ -1811,7 +1811,7 @@ INCLUDE_ASM("tmp/asm/puzzle_bobble/BOOT/nonmatchings/PuzzleMain", CheckNext);
 #endif
 
 #ifdef NON_MATCHING
-/* diff 227 (tmp/pb8): size matches once DrawBubble is prototyped (float arg); s0-s3 assignment differs (orig st=s3, i=s2). */
+/* Score 229 (tmp/pb8/vts.py; baseline 281) after hill-climbing the ent[] store order; DrawBubble must be prototyped (float arg); orig has st=s3, i=s2 (we: s2/s3 swapped) and lhu+seh for unk458. */
 void DrawBubble(float scale, int x, int y, int col, int frame);
 void TermChain(PZL_STAT *st);
 void CheckBallDrop(PZL_STAT *st)
@@ -1884,15 +1884,15 @@ void CheckBallDrop(PZL_STAT *st)
 			st->rainbow[i] = 0;
 			st->ent[st->unk458].x = x2;
 			st->ent[st->unk458].y = y2;
+			st->ent[st->unk458].flag = 1;
 			st->ent[st->unk458].x += MapXBeginPos[st->mapno * 3 + st->mapsub] - 8;
 			st->ent[st->unk458].y += st->ofs_y + st->scroll * 14 + 32;
 			st->ent[st->unk458].col = st->mp.map[i];
 			st->ent[st->unk458].vy = -st->unk456;
-			ey[st->mp.map[i]] = y2;
 			ent[st->mp.map[i]] = st->unk458;
-			used[st->mp.map[i]] = 1;
+			ey[st->mp.map[i]] = y2;
 			ex[st->mp.map[i]] = x2;
-			st->ent[st->unk458].flag = 1;
+			used[st->mp.map[i]] = 1;
 			st->unk456 += 2;
 			st->unk458 = (st->unk458 + 1) % 192;
 			DrawBubble(0.0f, x2 + MapXBeginPos[st->mapno * 3 + st->mapsub] + 72, y2 + st->ofs_y + st->scroll * 14, st->mp.map[i] - 1, 0);
