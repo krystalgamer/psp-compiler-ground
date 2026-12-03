@@ -989,6 +989,36 @@ template<class T> T interp::KeyFrameSequence<T>::evaluate(float t)
     return this->op(base, w.x * k1->value() + w.y * k1->_tangent1 + w.z * k2->_tangent0 + w.w * k2->value());
 }
 
+/* the basic_string<char *> instances are main's (this object's linkonce copies and _S_construct's message, at the end of
+   its .rodata, are not linked): kept out of the object */
+extern template std::basic_string<char>::basic_string(char *, char *, const std::allocator<char> &);
+extern template char *std::basic_string<char>::_S_construct(char *, char *, const std::allocator<char> &, std::forward_iterator_tag);
+extern const char D_00164600[], D_00164608[], D_00164610[];
+template<class T> void interp::KeyFrameSequence<T>::dump(const char *name) const
+{
+    common::Log() << name << D_00163A58;
+    int i = 0;
+    for (typename std::vector<KeyFrame<T> >::const_iterator k = this->_keys.begin(); k < this->_keys.end(); ++k, ++i) {
+        common::Log() << D_00164600 << i << D_00163A58;
+        std::string s;
+        {
+            s += D_00164608;
+            std::ostringstream t;
+            t.fill(' ');
+            t.width(10);
+            t << k->time();
+            s += t.str();
+            s += D_00164610;
+            std::ostringstream v;
+            v.fill(' ');
+            v.width(10);
+            v << k->value();
+            s += v.str();
+        }
+        common::Log() << s << D_00163A58;
+    }
+}
+
 /* END template bodies */
 
 /* the object's template instances (.gnu.linkonce.t), explicitly instantiated in the original's order */
@@ -999,7 +1029,6 @@ template void std::__destroy_aux<interp::KeyFrame<float> *>(interp::KeyFrame<flo
 
 INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp20KeyFrameSequenceBaseIfE17find_key_intervalEf, 58)
 
-INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZNK6interp16KeyFrameSequenceIfE4dumpEPKc, 43)
 
 template<class T> void interp::KeyFrameSequence<T>::typed_fix()
 {
