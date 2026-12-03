@@ -1,4 +1,27 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+extern "C" { extern const float D_002DFCE8; }
+namespace cognac {
+class PspBackgroundMusicController {
+public:
+    void endOfThreadCallback();
+    void getMusicMasterVolume(float &);
+    bool isPlaying();
+    void getVolume(float &, float &);
+private:
+    char pad0[0xC];
+    int volL, volR;
+    char pad14[0x1E - 0x14];
+    bool playing;
+    bool b1f;
+    float masterVolume;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _Z41__static_initialization_and_destruction_0ii_59F4);
 
@@ -28,17 +51,32 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController6toggleEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController9isPlayingEv);
+namespace cognac {
+bool PspBackgroundMusicController::isPlaying()
+{
+    return playing;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController15waitForMusicEndEv);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController9getVolumeERfS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController20getMusicMasterVolumeERf);
+namespace cognac {
+void PspBackgroundMusicController::getMusicMasterVolume(float &v)
+{
+    v = masterVolume;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController20setMusicMasterVolumeEf);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController19endOfThreadCallbackEv);
+namespace cognac {
+void PspBackgroundMusicController::endOfThreadCallback()
+{
+    playing = false;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", __tcf_0_71B0);
 

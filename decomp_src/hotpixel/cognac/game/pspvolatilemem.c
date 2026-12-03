@@ -1,4 +1,19 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+namespace cognac {
+class PspVolatileMemManager {
+public:
+    unsigned getFreeSize() const;
+private:
+    char pad0[0x18];
+    unsigned freeSize;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _Z41__static_initialization_and_destruction_0ii_25050);
 
@@ -34,7 +49,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cogn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManager12allocAlignedEij);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZNK6cognac21PspVolatileMemManager11getFreeSizeEv);
+namespace cognac {
+unsigned PspVolatileMemManager::getFreeSize() const
+{
+    return freeSize;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManager7releaseEPv);
 

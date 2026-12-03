@@ -1,4 +1,22 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+namespace cognac {
+class CallbackHandler {
+public:
+    static unsigned char isMemoryStickInserted();
+    static void resetMemoryStickInserted();
+    bool needsReboot() const;
+    static bool _memoryStickInserted;
+private:
+    char pad0[4];
+    bool reboot;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _Z41__static_initialization_and_destruction_0ii_14780);
 
@@ -12,11 +30,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandlerD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler24resetMemoryStickInsertedEv);
+namespace cognac {
+void CallbackHandler::resetMemoryStickInserted()
+{
+    _memoryStickInserted = false;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler21isMemoryStickInsertedEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZNK6cognac15CallbackHandler11needsRebootEv);
+namespace cognac {
+bool CallbackHandler::needsReboot() const
+{
+    return reboot;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler12exitFunctionEiiPv);
 

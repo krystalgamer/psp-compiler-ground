@@ -1,4 +1,28 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct RwV3d { float x, y, z; };
+namespace cognac {
+enum RwDebugType { RW_DBG_DUMMY = 0 };
+class Renderware {
+public:
+    void enableLogs(bool);
+    static bool isInitialized();
+    RwV3d *getCameraDefaultPos();
+    float getScreenAspectRatio();
+    static void dummyPrintDebugInfo(RwDebugType, const char *);
+    static bool isInitializedFlag;
+private:
+    char pad0[4];
+    int width, height;
+    char pad0c[0x34 - 0xC];
+    RwV3d defaultPos;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z41__static_initialization_and_destruction_0ii_1ACBD0);
 
@@ -28,6 +52,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware16doPrintDebugInfoE11RwDebugTypePKc);
 
+extern "C" {
 void _ZN6cognac10Renderware19dummyPrintDebugInfoE11RwDebugTypePKc(void) {
 }
 
@@ -51,6 +76,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10
 
 void _ZN6cognac10Renderware10doShutdownEv(void) {
 }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware4initEv);
 
@@ -66,7 +92,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware12getCameraPosEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware19getCameraDefaultPosEv);
+namespace cognac {
+RwV3d *Renderware::getCameraDefaultPos()
+{
+    return &defaultPos;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware12setCameraPosEPK5RwV3d);
 
