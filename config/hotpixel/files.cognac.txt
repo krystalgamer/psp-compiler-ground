@@ -101,6 +101,9 @@ rodata 0x307B74 Objects/rangeobject
 rodata 0x307CEC Objects/setobject
 rodata 0x307E90 Python/getcompiler
 rodata 0x307EB8 asm/text_19A258
+rodata 0x30ADE8 game/renderware
+rodata 0x30AE00 asm/text_19A258
+cst4 0x30ADE8-0x30AE00 game/renderware
 rodata 0x367560 libgu
 rodata 0x3679DC fpu
 rodata 0x3679FC triangle

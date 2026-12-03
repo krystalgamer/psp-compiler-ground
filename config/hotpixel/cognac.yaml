@@ -761,6 +761,8 @@ segments:
       - [0x307DEC, .rodata, Objects/setobject]
       - [0x307F90, .rodata, Python/getcompiler]
       - [0x307FB8, rodata, asm/rodata_307EB8]
+      - [0x30AEE8, .rodata, game/renderware]
+      - [0x30AF00, rodata, asm/rodata_30AE00]
       - [0x367660, .rodata, libgu]
       - [0x367ADC, .rodata, fpu]
       - [0x367AFC, .rodata, triangle]
