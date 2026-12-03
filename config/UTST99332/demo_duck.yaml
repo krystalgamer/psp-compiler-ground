@@ -556,7 +556,7 @@ segments:
       - [0x17451C, .rodata, main_objs/interp_VectorRGBAnim]
       - [0x174538, rodata, asm/rodata_1744B8]
       - [0x17527C, .rodata, main_objs/sh_VerticesVector]
-      - [0x175298, rodata, asm/rodata_175218]
+      - [0x17529C, rodata, asm/rodata_17521C]
       - [0x1758A8, .rodata, main_objs/common_FileDump]
       - [0x175A58, rodata, asm/rodata_1759D8]
       - [0x175B58, .rodata, main_objs/basic_parser_basic_parser]
