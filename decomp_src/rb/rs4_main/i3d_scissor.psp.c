@@ -554,7 +554,34 @@ unsigned int *I3dGuTexScale_PSP(unsigned int *p, float u, float v)
     return p + 2;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_scissor.psp", I3dGuSetMatrix_PSP);
+extern const unsigned int D_0010966C[];
+unsigned int *I3dGuSetMatrix_PSP(unsigned int *p, int type, const unsigned int *m)
+{
+	unsigned int cmd = D_0010966C[type];
+	unsigned int c, a0, a1, a2, a3;
+	p[0] = cmd;
+	if (type == 0) {
+		a0 = m[0]; a1 = m[1]; a2 = m[2]; a3 = m[3];
+		p[1] = (cmd + 0x01000000) | (a0 >> 8); p[2] = (cmd + 0x01000000) | (a1 >> 8); p[3] = (cmd + 0x01000000) | (a2 >> 8); p[4] = (cmd + 0x01000000) | (a3 >> 8);
+		a0 = m[4]; a1 = m[5]; a2 = m[6]; a3 = m[7];
+		p[5] = (cmd + 0x01000000) | (a0 >> 8); p[6] = (cmd + 0x01000000) | (a1 >> 8); p[7] = (cmd + 0x01000000) | (a2 >> 8); p[8] = (cmd + 0x01000000) | (a3 >> 8);
+		a0 = m[8]; a1 = m[9]; a2 = m[10]; a3 = m[11];
+		p[9] = (cmd + 0x01000000) | (a0 >> 8); p[10] = (cmd + 0x01000000) | (a1 >> 8); p[11] = (cmd + 0x01000000) | (a2 >> 8); p[12] = (cmd + 0x01000000) | (a3 >> 8);
+		a0 = m[12]; a1 = m[13]; a2 = m[14]; a3 = m[15];
+		p[13] = (cmd + 0x01000000) | (a0 >> 8); p[14] = (cmd + 0x01000000) | (a1 >> 8); p[15] = (cmd + 0x01000000) | (a2 >> 8); p[16] = (cmd + 0x01000000) | (a3 >> 8);
+		return p + 17;
+	} else {
+		a0 = m[0]; a1 = m[1]; a2 = m[2];
+		p[1] = (cmd + 0x01000000) | (a0 >> 8); p[2] = (cmd + 0x01000000) | (a1 >> 8); p[3] = (cmd + 0x01000000) | (a2 >> 8);
+		a0 = m[4]; a1 = m[5]; a2 = m[6];
+		p[4] = (cmd + 0x01000000) | (a0 >> 8); p[5] = (cmd + 0x01000000) | (a1 >> 8); p[6] = (cmd + 0x01000000) | (a2 >> 8);
+		a0 = m[8]; a1 = m[9]; a2 = m[10];
+		p[7] = (cmd + 0x01000000) | (a0 >> 8); p[8] = (cmd + 0x01000000) | (a1 >> 8); p[9] = (cmd + 0x01000000) | (a2 >> 8);
+		a0 = m[12]; a1 = m[13]; a2 = m[14];
+		p[10] = (cmd + 0x01000000) | (a0 >> 8); p[11] = (cmd + 0x01000000) | (a1 >> 8); p[12] = (cmd + 0x01000000) | (a2 >> 8);
+		return p + 13;
+	}
+}
 
 unsigned int *I3dGuSetBoneMatrixIndex_PSP(unsigned int *p, int index)
 {
