@@ -241,7 +241,9 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x27C5C psp/rw_override/rtpng/zlib/adler32       1.9.2 psp/rw_override/rtpng/zlib/adler32.c
 0x27E9C psp/rw_override/rtpng/zlib/inftrees      1.9.2 psp/rw_override/rtpng/zlib/inftrees.c
 0x287B0 psp/rw_override/rtpng/zlib/infcodes      1.9.2 psp/rw_override/rtpng/zlib/infcodes.c
-0x29068 -
+0x29068 psp/rw_override/rwpspdl         1.9.2 psp/rw_override/rwpspdl.c
+0x2B298 psp/rw_override/rwfxrandombitmap 1.9.2 psp/rw_override/rwfxrandombitmap.c
+0x2BF04 psp/pspvideo_dispbuf       1.9.2 psp/pspvideo_dispbuf.c
 0x2C564 psp/rw_override/rtpng/zlib/infblock      1.9.2 psp/rw_override/rtpng/zlib/infblock.c
 0x2D35C -
 0x30CB0 psp/rw_override/rtpng/png/pngwio         1.9.2 psp/rw_override/rtpng/png/pngwio.c

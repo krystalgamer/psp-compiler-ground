@@ -18,6 +18,9 @@ psp/rw_override/rtpng/zlib/deflate           1.9.2           psp/rw_override/rtp
 psp/rw_override/rtpng/zlib/adler32           1.9.2           psp/rw_override/rtpng/zlib/adler32.c
 psp/rw_override/rtpng/zlib/inftrees          1.9.2           psp/rw_override/rtpng/zlib/inftrees.c
 psp/rw_override/rtpng/zlib/infcodes          1.9.2           psp/rw_override/rtpng/zlib/infcodes.c
+psp/rw_override/rwpspdl                      1.9.2           psp/rw_override/rwpspdl.c
+psp/rw_override/rwfxrandombitmap             1.9.2           psp/rw_override/rwfxrandombitmap.c
+psp/pspvideo_dispbuf                         1.9.2           psp/pspvideo_dispbuf.c
 psp/rw_override/rtpng/zlib/infblock          1.9.2           psp/rw_override/rtpng/zlib/infblock.c
 psp/rw_override/rtpng/png/pngwio             1.9.2           psp/rw_override/rtpng/png/pngwio.c
 psp/rw_override/rtpng/png/pngwutil           1.9.2           psp/rw_override/rtpng/png/pngwutil.c
