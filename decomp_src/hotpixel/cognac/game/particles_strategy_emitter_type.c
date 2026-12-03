@@ -49,6 +49,8 @@ namespace cognac {
 struct Particles { char pad[0x34]; float size; };
 struct ParticlesStrategyEmitter { _object o; float f08, f0c, f10, f14; };
 }
+extern "C" const float D_00311C90;
+extern "C" const char D_00311C7C[];
 extern "C" char *kwlist_particles_strategy_emitter_type [] __asm__("_ZZN6cognac31particles_strategy_emitter_initEPNS_24ParticlesStrategyEmitterEP7_objectS3_E6kwlist");
 using namespace cognac;
 
@@ -59,7 +61,16 @@ void particles_strategy_emitter_dealloc(ParticlesStrategyEmitter *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac31particles_strategy_emitter_initEPNS_24ParticlesStrategyEmitterEP7_objectS3_);
+namespace cognac {
+int particles_strategy_emitter_init(ParticlesStrategyEmitter *s, _object *args, _object *kw)
+{
+    s->f08 = 0;
+    s->f0c = D_00311C90;
+    s->f14 = 0;
+    s->f10 = 0;
+    return PyArg_ParseTupleAndKeywords(args, kw, D_00311C7C, kwlist_particles_strategy_emitter_type, &s->f08, &s->f0c, &s->f10) ? 0 : -1;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac42particles_strategy_emitter_visit_particlesEPNS_24ParticlesStrategyEmitterEP7_object);
 

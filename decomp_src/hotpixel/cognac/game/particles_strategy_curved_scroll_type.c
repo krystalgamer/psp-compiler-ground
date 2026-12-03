@@ -45,10 +45,22 @@ extern "C" {
 extern _object *D_003FC96C;
 extern const char D_0031504C[];
 }
-namespace cognac { struct Dummy { _object o; }; }
+namespace cognac { struct Dummy { _object o; }; struct ParticlesStrategyCurvedScroll { _object o; float f08, f0c, f10, f14, f18; }; }
+extern "C" const char D_00315010[];
+extern "C" char *kwlist_curved_scroll [] __asm__("_ZZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3_E6kwlist");
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _ZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3_);
+namespace cognac {
+int init(ParticlesStrategyCurvedScroll *s, _object *args, _object *kw)
+{
+    s->f08 = 0;
+    s->f0c = 0;
+    s->f10 = 0;
+    s->f14 = 0;
+    s->f18 = 0;
+    return PyArg_ParseTupleAndKeywords(args, kw, D_00315010, kwlist_curved_scroll, &s->f08, &s->f0c, &s->f10, &s->f18) ? 0 : -1;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _ZN6cognac14visitParticlesEPNS_29ParticlesStrategyCurvedScrollEP7_object);
 
@@ -64,6 +76,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1DF188\n_Z41__static_initialization_and_destruction_0ii_1DF188 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE\n_GLOBAL__I__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE = _GLOBAL__I__ZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3___asm\n"
-            ".globl _GLOBAL__D__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE\n_GLOBAL__D__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE = _GLOBAL__D__ZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3___asm\n");
+            ".globl _GLOBAL__I__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE\n_GLOBAL__I__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE = _GLOBAL__I__ZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3_\n"
+            ".globl _GLOBAL__D__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE\n_GLOBAL__D__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE = _GLOBAL__D__ZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3_\n");
 }
