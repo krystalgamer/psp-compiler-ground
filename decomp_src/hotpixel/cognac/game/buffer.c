@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 
@@ -8,6 +9,7 @@
 extern "C" {
 extern const char D_0030A488[], D_0030A4B8[], D_0030A500[];
 void *memalign(unsigned, unsigned);
+void *memcpy(void *, const void *, unsigned);
 }
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0 };
@@ -26,6 +28,7 @@ public:
     Buffer(const Buffer &);
     virtual ~Buffer();
     void create(unsigned, int);
+    void createCopy(void *, unsigned, int);
     void release();
     void *getData() const;
     unsigned getSize() const;
@@ -66,17 +69,21 @@ void Buffer::create(unsigned s, int align)
         zs::PspZslideLog::getInstance()->log(D_0030A488, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030A4B8, 0x34, buf_create_func, D_0030A500, s, align);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _ZN6Buffer10createCopyEPvji);
+void Buffer::createCopy(void *src, unsigned s, int align)
+{
+    create(s, align);
+    if (data)
+        memcpy(data, src, s);
+}
 
 Buffer::Buffer(const Buffer &b) : data(b.getData()), size(b.getSize()), owned(false)
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _ZN6BufferD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _ZN6BufferD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/buffer", _ZN6BufferD0Ev);
+Buffer::~Buffer()
+{
+    release();
+}
 
 void Buffer::release()
 {
