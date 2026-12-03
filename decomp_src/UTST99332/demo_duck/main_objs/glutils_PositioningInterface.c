@@ -23,11 +23,9 @@ glutils::PositioningInterface::PositioningInterface()
 {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterfaceD2Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterfaceD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterfaceD0Ev);
+glutils::PositioningInterface::~PositioningInterface()
+{
+}
 
 const math::matrix &glutils::PositioningInterface::get_transform() const
 {
@@ -156,8 +154,8 @@ DEMO_LINKONCE_ORDER(
 #undef INCLUDE_ASM
 #define INCLUDE_ASM(FOLDER, NAME) INCLUDE_ASM_LINKONCE(FOLDER, NAME)
 
-/* not inline: the inline destructors call its D2 (instances of this object) */
-template<class T> interp::KeyFrameSequenceBase<T>::~KeyFrameSequenceBase()
+/* inline: ~PositioningInterface inlines the first two KeyFrameSequenceBase<float> dtors (the -O3 budget makes it call the third, and KeyFrameSequenceBase<quaternion>'s, D2: instances of this object) */
+template<class T> inline interp::KeyFrameSequenceBase<T>::~KeyFrameSequenceBase()
 {
 }
 
@@ -194,5 +192,3 @@ void glutils_PositioningInterface_instances()
 /* the object's weak tail (linkonce copies), still asm */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterfaceD1Ev);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterfaceD0Ev);

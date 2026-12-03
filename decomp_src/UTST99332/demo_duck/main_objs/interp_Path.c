@@ -947,9 +947,9 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
     return 0;
 }
 
-/* Uses every instance this object holds, from a non-template function in a discarded section: the instances are then
-   implicit instantiations, as in the original (an explicit instantiation would change how cc1plus inlines the library
-   code they instantiate, e.g. __default_alloc_template<true,0>::allocate) */
+/* The vector operator=s only the asm Path::load uses (implicit instantiations, from a non-template function in a
+   discarded section). Mentioning more instances here would queue them before the ones C++ code needs and change the
+   order of the instances' float pools. */
 /* STAND-IN: queues KeyFrameSequenceBase<float>() before <quaternion>() */
 struct interp_Path_kfsb_f : interp::KeyFrameSequenceBase<float> {
     interp_Path_kfsb_f() {}
