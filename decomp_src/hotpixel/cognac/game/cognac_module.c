@@ -332,6 +332,27 @@ extern char *kw_render[] __asm__("_ZZ13cognac_renderP7_objectS0_S0_E6kwlist");
 namespace cognac {
 extern PyTypeObject cognac_camera_type;
 }
+extern "C" {
+extern const char D_0030D434[];
+extern const float D_0030E888, D_0030E88C;
+extern char *kw_playMusic[] __asm__("_ZZ16cognac_playMusicP7_objectS0_S0_E6kwlist");
+}
+extern float currentLeftVolume, currentRightVolume;
+namespace fatFileMaker {
+class FatFile {
+public:
+    enum EOpenMode { OPEN_READ = 0 };
+    FatFile();
+    ~FatFile();
+    int open(const char *, EOpenMode);
+    int getFilesCount() const;
+    const char *getFileName(unsigned) const;
+    char pad[0x120];
+};
+}
+namespace cognac {
+void playMusic(const std::string &, float, float);
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -714,7 +735,25 @@ _object *cognac_getVideoVolume(_object* p0)
     return PyFloat_FromDouble(getVideoVolume());
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playMusicP7_objectS0_S0_);
+_object *cognac_playMusic(_object *, _object *a, _object *k)
+{
+    char *name;
+    float left = D_0030E888;
+    float right = D_0030E88C;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D434, kw_playMusic, &name, &left, &right))
+        return 0;
+    if (right == D_0030E88C)
+        right = left;
+    if (currentPlayedMusic.compare(name) != 0 || currentLeftVolume != left || currentRightVolume != right) {
+        playMusic(std::string(name), left, right);
+        currentPlayedMusic = name;
+        currentLeftVolume = left;
+        currentRightVolume = right;
+    }
+    musicWasStopped = 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_setMusicVolume(_object *, _object *a, _object *k)
 {
@@ -913,7 +952,25 @@ _object *cognac_listDir(_object *, _object *a, _object *k)
     return list;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z14cognac_listFatP7_objectS0_S0_);
+_object *cognac_listFat(_object *, _object *a, _object *k)
+{
+    char *path = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D3F8, kw_listFat, &path))
+        return 0;
+    fatFileMaker::FatFile f;
+    if (f.open(path, fatFileMaker::FatFile::OPEN_READ) != 0) {
+        PyErr_Format(PyExc_IOError, D_0030D6D0, path);
+        return 0;
+    }
+    _object *list = PyList_New(0);
+    int n = f.getFilesCount();
+    for (int i = 0; i < n; i++) {
+        _object *s = PyString_FromString(f.getFileName(i));
+        PyList_Append(list, s);
+        Py_XDECREF(s);
+    }
+    return list;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_listDirFromMSP7_objectS0_S0_);
 
