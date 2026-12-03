@@ -104,7 +104,7 @@ def file_units(t, name, cus, text_end):
     ents, ends = [], []
     for line in path.read_text().splitlines():
         line = line.split("#")[0].split()
-        if line and line[0] not in ("rodata", "bss", "dataunit", "cst4", "cst8"):
+        if line and line[0] not in ("rodata", "bss", "dataunit", "cst4", "cst8", "relocs"):
             if line[1:] == ["-"]:
                 ends.append(int(line[0], 16))
                 continue

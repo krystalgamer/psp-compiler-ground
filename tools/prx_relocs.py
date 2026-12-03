@@ -8,6 +8,7 @@ are relative to the addr_base segment, which splat cannot know about, so we
 emit explicit HI16/LO16 symbol references for every pair.
 """
 import argparse
+import bisect
 import re
 import struct
 import sys
@@ -50,6 +51,12 @@ def main():
             z = re.search(r"\bsize:(0x[0-9A-Fa-f]+|\d+)", m[3])
             if z and re.search(r"\bnosplit\b", m[3]):
                 whole.append((int(m[2], 0), int(z[1], 0), m[1]))
+
+    # `relocs regpair` in config/TARGET/files.MODULE.txt (next to the names
+    # file): pair each LO16 with the HI16 of its base register's lui
+    regpair = any(re.search(r"^\s*relocs\s+regpair\b", p.read_text(), re.M)
+                  for f in args.names if f.name.startswith("symbol_addrs.")
+                  for p in [f.with_name("files." + f.name[len("symbol_addrs."):])] if p.is_file())
 
     def inside(target):
         return next(((a, n) for a, z, n in whole if a < target < a + z), None)
@@ -122,6 +129,16 @@ def main():
     for data in prxinfo.reloc_tables(elf) if not static else []:
         ents = [struct.unpack_from("<II", data, i) for i in range(0, len(data), 8)]
         hi_value = {}
+        hi_reg = {}
+        # a lui shared by several LO16s: the table can list a later LO16 after
+        # another register's HI16 (each HI16 is moved next to its first LO16)
+        reg_his = {}
+        for ofs, info in ents if regpair else []:
+            ob = (info >> 8) & 0xFF
+            if info & 0xFF == R_MIPS_HI16 and ob < len(segs):
+                reg_his.setdefault((ob, (info >> 16) & 0xFF, (word(file_offset(ob, ofs)) >> 16) & 31), []).append(ofs)
+        for v in reg_his.values():
+            v.sort()
         for i, (ofs, info) in enumerate(ents):
             typ, ofs_base, addr_base = info & 0xFF, (info >> 8) & 0xFF, (info >> 16) & 0xFF
             if ofs_base >= len(segs):
@@ -144,8 +161,17 @@ def main():
                 lo_insn = word(file_offset((lo[1] >> 8) & 0xFF, lo[0]))
                 target = ((insn & 0xFFFF) << 16) + sext16(lo_insn & 0xFFFF)
                 hi_value[addr_base] = insn & 0xFFFF
+                hi_reg[addr_base] = (insn >> 16) & 31
             else:
-                target = (hi_value.get(addr_base, 0) << 16) + sext16(insn & 0xFFFF)
+                hi = hi_value.get(addr_base, 0)
+                rs = (insn >> 21) & 31
+                if regpair and hi_reg.get(addr_base, rs) != rs:
+                    # the nearest preceding lui of the base register
+                    his = reg_his.get((ofs_base, addr_base, rs), [])
+                    j = bisect.bisect_left(his, ofs)
+                    if j:
+                        hi = word(file_offset(ofs_base, his[j - 1])) & 0xFFFF
+                target = (hi << 16) + sext16(insn & 0xFFFF)
             if typ != R_MIPS_32 and segs[addr_base]["p_vaddr"] and 0 <= target <= 0xFFFFFFFF:
                 # spimdisasm also pairs the raw (unrelocated) immediates,
                 # which point at bogus low addresses; ban those.
