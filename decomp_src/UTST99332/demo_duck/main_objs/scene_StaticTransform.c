@@ -51,11 +51,17 @@ inline const char *scene::StaticTransform::getTypeName() const
 {
     return "StaticTransform";
 }
-/* clone() (asm) inlines StaticTransform::operator= -> BVdata::operator= -> create(): create's __PRETTY_FUNCTION__
-   stays in .rodata (its warning is dead code); this linkonce copy (discarded by the link) emits it there */
-inline void StaticTransform_refs(scene::StaticTransform &a, const scene::StaticTransform &b)
+inline common::handle<scene::Node> scene::StaticTransform::clone(std::string suffix) const
 {
-    a = b;
+    std::string name = getBasename();
+    name += suffix;
+    common::handle<StaticTransform> h(new StaticTransform(name.c_str(), false));
+    *h = *this;
+    h->setName(name.c_str());
+    h->_m._mapped = false;
+    while (h->getParentCount())
+        h->decrParentCount();
+    return h;
 }
 SGL_LINKONCE_END
 
@@ -66,8 +72,3 @@ void scene::StaticTransform::flatten(math::TransformStack &ts)
     Group::flatten(ts);
     math_TransformStack_pop(ts);
 }
-
-/* inline in the class too (weak copies in the tail), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_StaticTransform", _ZNK5scene15StaticTransform5cloneESs);

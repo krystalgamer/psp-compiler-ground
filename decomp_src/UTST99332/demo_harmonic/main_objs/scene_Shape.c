@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-exceptions */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define SCENE_BVDATA_CREATE
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 /* BVdata::create's strings in this object */
@@ -118,9 +119,16 @@ inline const char *scene::Shape::getTypeName() const
 {
     return D_00169DDC;
 }
+inline common::handle<scene::Node> scene::Shape::clone(std::string suffix) const
+{
+    std::string name = getBasename();
+    name += suffix;
+    common::handle<Shape> h(new Shape(name.c_str(), false));
+    *h = *this;
+    h->setName(name.c_str());
+    h->_m._mapped = false;
+    while (h->getParentCount())
+        h->decrParentCount();
+    return h;
+}
 SGL_LINKONCE_END
-
-/* inline in the class too (weak copies in the tail), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Shape", _ZNK5scene5Shape5cloneESs);

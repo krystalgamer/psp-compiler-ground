@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-exceptions */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define SCENE_BVDATA_CREATE
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_TEMPLATE_DEFS
@@ -47,6 +48,18 @@ inline bool scene::Group::isGroup() const
 inline bool scene::Group::isClonable() const
 {
     return true;
+}
+inline common::handle<scene::Node> scene::Group::clone(std::string suffix) const
+{
+    std::string name = getBasename();
+    name += suffix;
+    common::handle<Group> h(new Group(name.c_str(), false));
+    *h = *this;
+    h->setName(name.c_str());
+    h->_m._mapped = false;
+    while (h->getParentCount())
+        h->decrParentCount();
+    return h;
 }
 SGL_LINKONCE_END
 
@@ -146,11 +159,6 @@ void scene::Group::traverse(TraversalType type, sgl::Frustum &frustum, const mat
     traverse(tvs);
 }
 
-/* used by clone() (asm) */
+/* used by clone() */
 template std::list<common::handle<scene::Node> > &std::list<common::handle<scene::Node> >::operator=(const std::list<common::handle<scene::Node> > &);
 template std::list<common::handle<scene::Node> >::iterator std::list<common::handle<scene::Node> >::erase(std::list<common::handle<scene::Node> >::iterator);
-
-/* the object's weak tail (linkonce copies), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Group", _ZNK5scene5Group5cloneESs);

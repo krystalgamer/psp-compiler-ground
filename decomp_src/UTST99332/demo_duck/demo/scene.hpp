@@ -241,7 +241,8 @@ public:
     {
         if (o._bv) {
 #ifdef SCENE_BVDATA_CREATE
-            if (!_bv)
+            /* STAND-IN: the original's inlined clone() tests _bv twice (`bnel v0; ... beq v0`) */
+            if (!valid() && !_bv)
                 create(sgl::BV::Type(0));
 #else
             if (!_bv && !valid())

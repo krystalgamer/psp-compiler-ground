@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-exceptions */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
+#define SCENE_BVDATA_CREATE
 #define DEMO_STATICS_MATH
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_SGL
@@ -71,6 +72,19 @@ inline const char *scene::Mesh::getTypeName() const
 inline bool scene::Mesh::isClonable() const
 {
     return true;
+}
+
+inline common::handle<scene::Node> scene::Mesh::clone(std::string suffix) const
+{
+    std::string name = getBasename();
+    name += suffix;
+    common::handle<Mesh> h(new Mesh(name.c_str(), false));
+    *h = *this;
+    h->setName(name.c_str());
+    h->_m._mapped = false;
+    while (h->getParentCount())
+        h->decrParentCount();
+    return h;
 }
 SGL_LINKONCE_END
 
@@ -163,7 +177,6 @@ template std::vector<int>::~vector();
 /* the object's weak tail (linkonce copies), still asm */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Mesh", _ZNK5scene4Mesh5cloneESs);
 /* an implicit constructor the (asm) Mesh constructors call: emitted through a discarded user */
 void scene_Mesh_StencilShadowData_ref(void *p) __attribute__((section(".discard.instances")));
 void scene_Mesh_StencilShadowData_ref(void *p)

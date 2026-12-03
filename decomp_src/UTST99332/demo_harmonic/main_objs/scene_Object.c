@@ -23,11 +23,17 @@ inline const char *scene::Object::getTypeName() const
 {
     return "Object";
 }
-/* clone() (asm) inlines Object::operator= -> BVdata::operator= -> create(): create's __PRETTY_FUNCTION__
-   stays in .rodata (its warning is dead code); this linkonce copy (discarded by the link) emits it there */
-inline void Object_refs(scene::Object &a, const scene::Object &b)
+inline common::handle<scene::Node> scene::Object::clone(std::string suffix) const
 {
-    a = b;
+    std::string name = getBasename();
+    name += suffix;
+    common::handle<Object> h(new Object(name.c_str(), false));
+    *h = *this;
+    h->setName(name.c_str());
+    h->_m._mapped = false;
+    while (h->getParentCount())
+        h->decrParentCount();
+    return h;
 }
 SGL_LINKONCE_END
 
@@ -44,8 +50,3 @@ void scene::Object::flatten(math::TransformStack &ts)
 {
     Group::flatten(ts);
 }
-
-/* inline in the class too (weak copies in the tail), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Object", _ZNK5scene6Object5cloneESs);

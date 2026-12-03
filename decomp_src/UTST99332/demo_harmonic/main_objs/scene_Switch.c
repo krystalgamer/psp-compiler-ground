@@ -23,11 +23,17 @@ inline const char *scene::Switch::getTypeName() const
 {
     return "Switch";
 }
-/* clone() (asm) inlines Switch::operator= -> BVdata::operator= -> create(): create's __PRETTY_FUNCTION__
-   stays in .rodata (its warning is dead code); this linkonce copy (discarded by the link) emits it there */
-inline void Switch_refs(scene::Switch &a, const scene::Switch &b)
+inline common::handle<scene::Node> scene::Switch::clone(std::string suffix) const
 {
-    a = b;
+    std::string name = getBasename();
+    name += suffix;
+    common::handle<Switch> h(new Switch(name.c_str(), false));
+    *h = *this;
+    h->setName(name.c_str());
+    h->_m._mapped = false;
+    while (h->getParentCount())
+        h->decrParentCount();
+    return h;
 }
 SGL_LINKONCE_END
 
@@ -65,8 +71,3 @@ common::handle<scene::Node> scene::Switch::getChild()
         ++it;
     return *it;
 }
-
-/* inline in the class too (weak copies in the tail), still asm */
-#undef INCLUDE_ASM
-#define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Switch", _ZNK5scene6Switch5cloneESs);
