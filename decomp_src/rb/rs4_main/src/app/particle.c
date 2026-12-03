@@ -394,7 +394,53 @@ int partFreeEnvCntx(void *p)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/particle", D_000FE190);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/particle", partInitEmitCntx);
+typedef struct { float m[16]; } PeMtx;
+typedef struct { float v[12]; } PeXf;
+typedef struct {
+	PeMtx mtx;
+	PeXf xf;
+	int f70;
+	float f74, f78;
+	float *res;
+	void *base;
+	int inst;
+	int pad[2];
+} PeCntx;
+extern const PeXf D_000FE190_x __asm__("D_000FE190");
+PeCntx *partInitEmitCntx(int inst, float *res, int *pres, int a3)
+{
+	PeCntx *p = (PeCntx *)_memAlloc(0x90, &D_000FE0C4, 0x2FE);
+	if (p == NULL)
+		consPrintf(&D_000FE100, &D_000FE0C4, 0x300, "partInitEmitCntx", "pEmtCntx!= NULL");
+	{
+		PeMtx m = {{1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f}};
+		p->mtx = m;
+	}
+	{
+		PeXf x = D_000FE190_x;
+		p->xf = x;
+	}
+	p->f70 = 0;
+	p->f78 = 1.0f;
+	if (res == NULL)
+		consPrintf(&D_000FE100, &D_000FE0C4, 0x312, "partInitEmitCntx", "pEmitRes!= NULL");
+	p->inst = inst;
+	p->f74 = *res;
+	p->res = res;
+	if (pres == NULL)
+		consPrintf(&D_000FE100, &D_000FE0C4, 0x31B, "partInitEmitCntx", "tPartRes.c!= NULL");
+	switch (*pres) {
+	case 0:
+		p->base = _partInit2DBaseCntx((int)pres, (char *)a3);
+		break;
+	case 1:
+		p->base = _partInit3DBaseCntx((int)pres, (char *)a3);
+		break;
+	}
+	return p;
+}
+/* STAND-IN: two unreferenced "" strings follow partInitEmitCntx's in the orig .rodata (source unknown) */
+__asm__(".section .rodata\n.align 2\n.asciz \"\"\n.align 2\n.asciz \"\"\n.previous");
 
 int partFreeEmitCntx(void *arg0) {
     int **temp_v1;
