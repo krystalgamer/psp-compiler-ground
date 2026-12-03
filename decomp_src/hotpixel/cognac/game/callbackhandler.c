@@ -4,16 +4,28 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
+#include <list>
 namespace cognac {
+class PspPowerObserver;
+class PspEventFlag {
+public:
+    int waitEvent(int);
+};
 class CallbackHandler {
 public:
     static unsigned char isMemoryStickInserted();
     static void resetMemoryStickInserted();
     bool needsReboot() const;
+    void waitPowerResume();
+    void removePowerObserver(PspPowerObserver *);
+    void addPowerObserver(PspPowerObserver *);
     static bool _memoryStickInserted;
 private:
     char pad0[4];
     bool reboot;
+    char pad8[0x10];
+    std::list<PspPowerObserver *> powerObservers;
+    PspEventFlag powerEvent;
 };
 }
 using namespace cognac;
@@ -66,11 +78,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler19registerUmdCallbackEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler16addPowerObserverEPNS_16PspPowerObserverE);
+namespace cognac {
+void CallbackHandler::addPowerObserver(PspPowerObserver *o)
+{
+    powerObservers.push_back(o);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler19removePowerObserverEPNS_16PspPowerObserverE);
+namespace cognac {
+void CallbackHandler::removePowerObserver(PspPowerObserver *o)
+{
+    powerObservers.remove(o);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler15waitPowerResumeEv);
+namespace cognac {
+void CallbackHandler::waitPowerResume()
+{
+    powerEvent.waitEvent(1);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler5startEv);
 
