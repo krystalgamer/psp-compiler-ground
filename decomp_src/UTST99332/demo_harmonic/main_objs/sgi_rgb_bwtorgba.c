@@ -10,7 +10,7 @@
 __asm__(".globl _GLOBAL__I__ZN7sgi_rgb8bwtorgbaEPhS0_i");
 __asm__(".globl _GLOBAL__D__ZN7sgi_rgb8bwtorgbaEPhS0_i");
 
-/* the object's .gnu.linkonce.t sections in the original's order (ImageRec's inline destructor clones are asm) */
+/* the object's .gnu.linkonce.t sections in the original's order */
 DEMO_LINKONCE_ORDER(
     DEMO_LINKONCE(_ZN6common7t_arrayIjEC1Ev)
     DEMO_LINKONCE(_ZN6common7t_arrayIjED1Ev)
@@ -107,7 +107,7 @@ namespace sgi_rgb {
 class ImageRec : public common::FileDump {
 public:
     ImageRec() : common::FileDump(0), _imagic(0) {}
-    virtual ~ImageRec() {}
+    virtual ~ImageRec();
     bool open(const char *);
     void get_row(unsigned char *, int, int, unsigned int);
     unsigned int getSize() const { return _size; }
@@ -124,6 +124,12 @@ public:
     common::t_array<int> _rowSize;       /* 0x60 */
 };
 }
+/* inline in the class (the weak D1/D0 emitted with the vtable) */
+SGL_LINKONCE_BEGIN
+inline sgi_rgb::ImageRec::~ImageRec()
+{
+}
+SGL_LINKONCE_END
 static inline void ConvertShort(unsigned short *array, long length)
 {
     unsigned char *ptr = (unsigned char *)array;
@@ -260,9 +266,7 @@ template void common::t_array<unsigned int>::allocate(unsigned int);
 
 template void common::t_array<int>::allocate(unsigned int);
 
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgi_rgb_bwtorgba", _ZN7sgi_rgb8ImageRecD1Ev, _ZN7sgi_rgb8ImageRecD1Ev)
 
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgi_rgb_bwtorgba", _ZN7sgi_rgb8ImageRecD0Ev, _ZN7sgi_rgb8ImageRecD0Ev)
 
 template void common::t_array<int>::swap(common::t_array<int> &);
 
