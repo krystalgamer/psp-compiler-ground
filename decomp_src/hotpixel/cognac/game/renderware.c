@@ -5,6 +5,7 @@
 #include "common.h"
 
 #pragma interface
+#include "zs_singleton.h"
 struct RwV3d { float x, y, z; };
 struct RwFrame { char pad[0x40]; RwV3d pos; };
 struct RwVec2 { float x, y; };
@@ -45,6 +46,8 @@ public:
     void destroyCamera(RwCamera *);
     void initDefaultCameraGeometry(RwCamera *);
     void initDefaultCamera();
+    void init();
+    void shutdown();
     void setCameraPos(const RwV3d *);
     static void dummyPrintDebugInfo(RwDebugType, const char *);
     static bool isInitializedFlag;
@@ -92,6 +95,19 @@ void RwCameraSetNearClipPlane(RwCamera *, float);
 void RwCameraSetFarClipPlane(RwCamera *, float);
 extern const RwV3d D_0030AE84;
 }
+namespace cognac {
+class RenderwareFXManager;
+struct RenderwareFXManagerCreationPolicy {
+    static RenderwareFXManager *createInstance();
+};
+class RenderwareFXManager : public zs::util::Singleton<RenderwareFXManager, RenderwareFXManagerCreationPolicy> {
+public:
+    virtual ~RenderwareFXManager();
+    virtual void fxInit();
+    virtual void fxShutdown();
+};
+}
+ZS_SINGLETON_INSTANCE2(cognac::RenderwareFXManager, cognac::RenderwareFXManagerCreationPolicy);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z41__static_initialization_and_destruction_0ii_1ACBD0);
@@ -229,9 +245,30 @@ void Renderware::doShutdown() {}
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware4initEv);
+namespace cognac {
+void Renderware::init()
+{
+    if (isInitializedFlag)
+        return;
+    isInitializedFlag = true;
+    initGraphicService();
+    initImageFormats();
+    initRenderwareFilesystem();
+    RenderwareFXManager::getInstance()->fxInit();
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware8shutdownEv);
+namespace cognac {
+void Renderware::shutdown()
+{
+    if (!isInitializedFlag)
+        return;
+    isInitializedFlag = false;
+    RenderwareFXManager::getInstance()->fxShutdown();
+    terminateRenderwareFilesystem();
+    terminateGraphicService();
+}
+}
 
 namespace cognac {
 void Renderware::enableLogs(bool b) { logs = b; }
