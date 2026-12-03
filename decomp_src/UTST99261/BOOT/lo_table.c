@@ -30,6 +30,41 @@ typedef struct TBOX {
 int calcBoxMinWidth();
 int calcBoxMaxWidth();
 int getTableCellMaxWidth(int ctx, BOX *root, int cbw);
+typedef struct {
+    int min;                    /* 0x0 */
+    int max;                    /* 0x4 */
+    int fixed;                  /* 0x8 */
+    int type;                   /* 0xC */
+    int width;                  /* 0x10 */
+} COLSPEC;
+
+typedef struct {
+    u8 unk0[0x10];
+    u16 row;                    /* 0x10 */
+    u16 col;                    /* 0x12 */
+    u16 colspan;                /* 0x14 */
+} CELLGEOM;
+
+typedef struct {
+    u8 unk0[0x18];
+    int width;                  /* 0x18 */
+    int unk1C;
+    CELLGEOM *geom;             /* 0x20 */
+} CELLBOX;
+
+typedef struct {
+    u8 unk0[0x8];
+    int spacing;                /* 0x8 */
+    int cbw;                    /* 0xC: containing block width of the last layout */
+    int avail;                  /* 0x10 */
+    u16 rows;                   /* 0x14 */
+    u8 unk16[0x2];
+    u16 cols;                   /* 0x18 */
+    u8 unk1A[0x6];
+    COLSPEC *colspec;           /* 0x20 */
+    CELLBOX **cells;            /* 0x24 */
+} TABGEOM;
+
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_table", getTableColumnSpec);
 
 int getTableCellMinWidth(int ctx, BOX *root, int cbw)
@@ -249,40 +284,6 @@ int getTableCellMaxWidth(int ctx, BOX *root, int cbw)
     return mx + (st->unk36 + st->unk2E + st->unk2A + st->unk32);
 }
 
-typedef struct {
-    int min;                    /* 0x0 */
-    int max;                    /* 0x4 */
-    int fixed;                  /* 0x8 */
-    int type;                   /* 0xC */
-    int width;                  /* 0x10 */
-} COLSPEC;
-
-typedef struct {
-    u8 unk0[0x10];
-    u16 row;                    /* 0x10 */
-    u16 col;                    /* 0x12 */
-    u16 colspan;                /* 0x14 */
-} CELLGEOM;
-
-typedef struct {
-    u8 unk0[0x18];
-    int width;                  /* 0x18 */
-    int unk1C;
-    CELLGEOM *geom;             /* 0x20 */
-} CELLBOX;
-
-typedef struct {
-    u8 unk0[0x8];
-    int spacing;                /* 0x8 */
-    int cbw;                    /* 0xC: containing block width of the last layout */
-    int avail;                  /* 0x10 */
-    u16 rows;                   /* 0x14 */
-    u8 unk16[0x2];
-    u16 cols;                   /* 0x18 */
-    u8 unk1A[0x6];
-    COLSPEC *colspec;           /* 0x20 */
-    CELLBOX **cells;            /* 0x24 */
-} TABGEOM;
 
 void setCellWidth(TBOX *table) {
     TABGEOM *g;
