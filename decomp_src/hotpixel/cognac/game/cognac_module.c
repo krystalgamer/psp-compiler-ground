@@ -75,6 +75,20 @@ void frame_setFrameMultiplier(float);
 void frame_toggleShowFps();
 void toggleMusic();
 }
+extern "C" {
+extern const char D_0030D210[], D_0030D3F8[], D_0030DB38[], D_0030D418[], D_0030D360[];
+int PyArg_ParseTuple(_object *, const char *, ...);
+_object *Py_BuildValue(const char *, ...);
+void *malloc(unsigned);
+void PyExt_EnableLeakLogger();
+}
+namespace cognac {
+extern bool isLivesInfinite, isEverythingUnlocked;
+bool isMusicPlaying();
+void getMusicMasterVolume(float &);
+class Particles { public: _object *clone(); };
+}
+struct LeakLogger { static void enable(bool); };
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -246,7 +260,14 @@ _object *cognac_memoryBeginDiff(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_memoryEndDiffP7_objectS0_);
+_object *cognac_memoryEndDiff(_object *p0, _object *p1)
+{
+    int v;
+    if (!PyArg_ParseTuple(p1, D_0030D3F8, &v))
+        return 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playVideoP7_objectS0_S0_);
 
@@ -267,7 +288,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_setMusicMasterVolumeP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_getMusicMasterVolumeP7_objectS0_);
+_object *cognac_getMusicMasterVolume(_object *p0, _object *p1)
+{
+    float v;
+    getMusicMasterVolume(v);
+    return Py_BuildValue(D_0030D418, (double)v);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_setSoundMasterVolumeP7_objectS0_S0_);
 
@@ -301,7 +327,15 @@ _object *cognac_toggleMusic(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_isMusicPlayingP7_objectS0_);
+_object *cognac_isMusicPlaying(_object *p0, _object *p1)
+{
+    if (isMusicPlaying()) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playSoundP7_objectS0_S0_);
 
@@ -397,7 +431,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_cacheSyncP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_cacheEnableJobStatsP7_objectS0_);
+_object *cognac_cacheEnableJobStats(_object *p0, _object *p1)
+{
+    int v = 0;
+    if (!PyArg_ParseTuple(p1, D_0030D210, &v))
+        return 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_cachePrintP7_object);
 
@@ -468,14 +509,26 @@ _object *cognac_logMemoryUsage(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z33cognac_setLeakLoggerBreakAllocNumP7_objectS0_);
+_object *cognac_setLeakLoggerBreakAllocNum(_object *p0, _object *p1)
+{
+    int v = 0;
+    if (!PyArg_ParseTuple(p1, D_0030D210, &v))
+        return 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_getPythonAllocatedSize(_object* p0, _object* p1)
 {
     return PyInt_FromLong(-1);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_testAllocP7_objectS0_);
+_object *cognac_testAlloc(_object *p0, _object *p1)
+{
+    malloc(0x1E240);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_breakpoint(_object* p0, _object* p1)
 {
@@ -487,7 +540,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_setAnalogForDigitalP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_cloneParticlesP7_objectS0_);
+_object *cognac_cloneParticles(_object *p0, _object *p1)
+{
+    Particles *p;
+    PyArg_ParseTuple(p1, D_0030DB38, &p);
+    return p->clone();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_unloadFontP7_objectS0_);
 
@@ -502,7 +560,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z14cognac_getDateP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z29cognac_beginLeakLoggerSectionP7_object);
+_object *cognac_beginLeakLoggerSection(_object *p0)
+{
+    LeakLogger::enable(1);
+    PyExt_EnableLeakLogger();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_endLeakLoggerSectionP7_objectS0_S0_);
 
@@ -551,11 +615,27 @@ _object *cognac_checkBorders(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_isEverythingUnlockedP7_object);
+_object *cognac_isEverythingUnlocked(_object *p0)
+{
+    if (isEverythingUnlocked) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_unlockEverythingP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_isLivesInfiniteP7_object);
+_object *cognac_isLivesInfinite(_object *p0)
+{
+    if (isLivesInfinite) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_setLivesInfiniteP7_objectS0_S0_);
 
