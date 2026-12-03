@@ -1,4 +1,27 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct SceNetEtherAddr { unsigned short s[3]; };
+namespace cognac {
+class PspP2pMatchingRoom {
+public:
+    SceNetEtherAddr *getPeerAddr();
+    char *getPeerName();
+    SceNetEtherAddr *getPlayerAddr();
+    char *getPlayerName();
+    void resetPeer();
+private:
+    char pad0[0x21];
+    char playerName[0x1FC - 0x21];
+    SceNetEtherAddr playerAddr;
+    SceNetEtherAddr peerAddr;
+    char peerName[1];
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _Z41__static_initialization_and_destruction_0ii_6309C);
 
@@ -36,7 +59,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7setPeerERNS_8PeerDataE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom9resetPeerEv);
+namespace cognac {
+void PspP2pMatchingRoom::resetPeer()
+{
+    peerAddr.s[0] = 0;
+    peerAddr.s[1] = 0;
+    peerAddr.s[2] = 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7hasPeerEv);
 
@@ -48,13 +78,33 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom20getPeerNameByAddressEP15SceNetEtherAddr);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom11getPeerNameEv);
+namespace cognac {
+char *PspP2pMatchingRoom::getPeerName()
+{
+    return peerName;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom13getPlayerNameEv);
+namespace cognac {
+char *PspP2pMatchingRoom::getPlayerName()
+{
+    return playerName;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom13getPlayerAddrEv);
+namespace cognac {
+SceNetEtherAddr *PspP2pMatchingRoom::getPlayerAddr()
+{
+    return &playerAddr;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom11getPeerAddrEv);
+namespace cognac {
+SceNetEtherAddr *PspP2pMatchingRoom::getPeerAddr()
+{
+    return &peerAddr;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom6updateEv);
 

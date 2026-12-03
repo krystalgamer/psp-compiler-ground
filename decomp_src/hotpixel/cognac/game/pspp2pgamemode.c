@@ -1,4 +1,22 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+namespace cognac {
+class PspP2pGameMode {
+public:
+    _object *getPeerDict();
+    _object *getPlayerDict();
+private:
+    char pad0[0x18];
+    _object *playerDict;
+    _object *peerDict;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _Z41__static_initialization_and_destruction_0ii_55384);
 
@@ -12,9 +30,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cogn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameModeD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode13getPlayerDictEv);
+namespace cognac {
+_object *PspP2pGameMode::getPlayerDict()
+{
+    return playerDict;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode11getPeerDictEv);
+namespace cognac {
+_object *PspP2pGameMode::getPeerDict()
+{
+    return peerDict;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode4initEv);
 

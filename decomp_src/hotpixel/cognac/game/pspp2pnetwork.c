@@ -1,4 +1,30 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+namespace cognac {
+class PspP2pNetwork {
+public:
+    static int getEventFlag();
+    static int getStateFlag();
+    static void setStateFlag(int);
+    static void resetEventFlag();
+    bool checkNetModules();
+    int getGameModeState();
+    int getMatchingRoomState();
+    static int eventFlag;
+    static int stateFlag;
+private:
+    char pad0[0xC];
+    bool netModules;
+    char pad0d[0x1C - 0xD];
+    int matchingRoomState;
+    int gameModeState;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _Z41__static_initialization_and_destruction_0ii_39554);
 
@@ -18,19 +44,49 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork8onResumeEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork12getEventFlagEv);
+namespace cognac {
+int PspP2pNetwork::getEventFlag()
+{
+    return eventFlag;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork14resetEventFlagEv);
+namespace cognac {
+void PspP2pNetwork::resetEventFlag()
+{
+    eventFlag = 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork12getErrorCodeEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork12getStateFlagEv);
+namespace cognac {
+int PspP2pNetwork::getStateFlag()
+{
+    return stateFlag;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork12setStateFlagEi);
+namespace cognac {
+void PspP2pNetwork::setStateFlag(int f)
+{
+    stateFlag = f;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork20getMatchingRoomStateEv);
+namespace cognac {
+int PspP2pNetwork::getMatchingRoomState()
+{
+    return matchingRoomState;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork16getGameModeStateEv);
+namespace cognac {
+int PspP2pNetwork::getGameModeState()
+{
+    return gameModeState;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork20setMatchingRoomStateEj);
 
@@ -44,7 +100,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork15adhocCtlHandlerEiiPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork15checkNetModulesEv);
+namespace cognac {
+bool PspP2pNetwork::checkNetModules()
+{
+    return netModules;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork6updateEv);
 
