@@ -443,7 +443,53 @@ unsigned int *I3dPk3dPrim__DrawTriStrip(unsigned int *p, unsigned int n, void *p
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dPrim__DrawTriStripQ_PSP);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dPrim__DrawLineStrip);
+unsigned int *I3dPk3dPrim__DrawLineStrip(unsigned int *p, unsigned int n, void *pos, void *nrm, void *col, void *uv, unsigned char *flags)
+{
+	unsigned int vt, vt2, vtype;
+	unsigned int addr;
+	unsigned int i = 0, cnt = 0, start;
+	vt = nrm ? 0x60 : 0;
+	vt2 = uv ? vt | 3 : vt;
+	vtype = col ? vt2 | 0x19C : vt2 | 0x180;
+	p = GeCmd_(p, 0x17, nrm != NULL);
+	p = GeCmd_(p, 0x1E, uv != NULL);
+	p = GeCmd_(p, 0x1D, 0);
+	if (uv) {
+		p[0] = 0x483F8000;
+		p[1] = 0x493F8000;
+		p[2] = 0x4A000000;
+		p[3] = 0x4B000000;
+		p += 4;
+	}
+	__asm__ volatile("" : : "r"(flags)); /* STAND-IN: extra reference to flags so the allocator gives it s3 and n s4 like the original */
+	if (flags == NULL) {
+		p = CreateArray(p, &addr, 0, n, pos, nrm, col, uv);
+		p = GePrim_(p, 2, vtype, addr, n);
+	} else {
+		unsigned int cmd = 0x12000000 | vtype;
+		for (;;) {
+			start = i;
+			while (i < n) {
+				if (cnt >= 2 && flags[i] != 0) break;
+				i++;
+				cnt++;
+			}
+			if (cnt >= 2) {
+				unsigned int a;
+				p = CreateArray(p, &a, start, cnt, pos, nrm, col, uv);
+				p = GePrim_(p, 2, vtype, a, cnt);
+			}
+			if (i < n) {
+				while (flags[++i] != 0 && i < n)
+					;
+			}
+			if (i == n) break;
+			i--;
+			cnt = 0;
+		}
+	}
+	return p;
+}
 
 void I3dMatUnit(float *);
 void I3dMatTranslate(float *, float *, const float *);
