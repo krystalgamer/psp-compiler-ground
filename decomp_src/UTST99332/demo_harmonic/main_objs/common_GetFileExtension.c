@@ -70,7 +70,22 @@ std::string common::GetPathLessFilename(std::string s)
     return std::string(s, 0, p);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZN6common11GetBasenameESs);
+std::string common::GetBasename(std::string s)
+{
+    if (s == D_0015C848)
+        return s;
+    std::string::size_type slash = LastSlash(s);
+    std::string::size_type dot = s.find_last_of(D_0015C83C);
+    if (slash == s.size() - 1)
+        return std::string(D_0015C848);
+    if (dot == 0)
+        return std::string(D_0015C848);
+    std::string::size_type start = slash == std::string::npos ? 0 : slash + 1;
+    std::string::size_type end = dot == std::string::npos ? s.size() - 1 : dot - 1;
+    if (start >= end)
+        return std::string(D_0015C848);
+    return std::string(s, start, end - start + 1);
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/common_GetFileExtension", _ZN6common15GetFileLessPathESs);
 
