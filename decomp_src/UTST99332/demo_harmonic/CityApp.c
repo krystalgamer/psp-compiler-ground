@@ -1715,9 +1715,8 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
     ((scene::Graph::NodeMultiMap *)0)->find(*(const std::string *)0);
     /* basic_string<char *>(char *, char *) + _S_construct<char *> (its message: rodata 0x15A158 CityApp) */
     std::string cs((char *)0, (char *)0);
-    /* called by the asm vector<handle<Car> >::_M_insert_aux (near-miss: two registers swapped) */
-    typedef std::vector<common::handle<CityApp::Car> >::iterator CarIt;
-    std::__uninitialized_copy_aux(CarIt(), CarIt(), CarIt(), __false_type());
+    /* vector<handle<Car> >::_M_insert_aux (the asm add_car's push_back) */
+    cars.push_back(c);
     ((scene::Graph *)0)->getMappedNode<scene::Texture>(*(const std::string *)0);
     ((scene::Graph *)0)->getMappedNode<scene::Transform>(*(const std::string *)0);
     std::ostringstream os;
@@ -1732,7 +1731,6 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vectorIN6common6handleIN7CityApp3CarEEESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_);
 
 CITYAPP_COMDAT_BEGIN
 inline void glutils::AnimableTrackball::set(math::Frame f)

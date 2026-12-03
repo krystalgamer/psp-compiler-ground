@@ -497,9 +497,6 @@ template size_t sgl::PrimitiveIndex<int>::countTrianglesInStrips() const;
 template int sgl::PrimitiveIndex<int>::countTriangles() const;
 /* asm: near-miss (Graph.h newNode<T>, scene.hpp: one delay slot filled from the other path) */
 extern template common::handle<scene::Mesh> scene::Graph::newNode<scene::Mesh>(std::string, bool);
-/* asm (near-miss: v1/a2 swapped in the copy of the new element) */
-extern template void std::vector<common::handle<scene::Node> >::_M_insert_aux(std::vector<common::handle<scene::Node> >::iterator,
-                                                                               const common::handle<scene::Node> &);
 extern "C" void scene_Graph_uses(scene::Graph *g, scene_graph_uses::TreeO *to, scene_graph_uses::TreeA *ta,
                                  std::vector<common::handle<scene::Node> > *vn, std::list<common::handle<scene::Node> > *ln,
                                  std::vector<sgl::Color> *vc, common::handle<scene::Node> *hn, common::handle<const scene::Node> *hc,
@@ -573,7 +570,6 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _Z
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph7newNodeINS_4MeshEEEN6common6handleIT_EESsb);
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph7newNodeINS_7TextureEEEN6common6handleIT_EESsb);
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZN5scene5Graph7newNodeINS_13DefaultShaderEEEN6common6handleIT_EESsb);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/scene_Graph", _ZNSt6vectorIN6common6handleIN5scene4NodeEEESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_);
 /* STAND-IN: float pointer views (row y/z/w through a row base register, as in the original) */
 static inline bool matrix_row_equal(const math::vector_xyzw &a, const math::vector_xyzw &b, float e)
 {

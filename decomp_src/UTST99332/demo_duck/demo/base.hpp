@@ -231,9 +231,10 @@ public:
         }
     }
     handle(const handle &o) {
-        d = o.d;
-        if (d)
-            d->count++;
+        handle_internal::data *p = o.d;
+        d = p;
+        if (p)
+            p->count++;
     }
     template<class U> handle(const handle<U> &o);
     virtual ~handle() { invalidate(); }
