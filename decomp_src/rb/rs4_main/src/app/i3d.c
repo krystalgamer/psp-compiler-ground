@@ -355,7 +355,29 @@ int i3dAsmHit(void *arg0, int arg1) {
     return arg1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dReleaseImg);
+int I3dPicture__Destruct(void *);
+int i3dReleaseImg(void *arg0)
+{
+	char *p;
+	int b;
+
+	if (sceKernelGetGPI() & 1) {
+		consPrintf(&D_000FCC88, "i3dReleaseImg");
+	}
+	if (M2C_FIELD(arg0, unsigned char *, 0x19) != 2) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x221, "i3dReleaseImg", &D_000FCDF4);
+	}
+	b = (M2C_FIELD(arg0, int *, 0x10) + 15) & ~15;
+	p = (char *)b + 16;
+	b = 0; /* kills CSE's p == b + 16, so p + 0xA0 is not refolded to b + 0xB0 */
+	if (I3dPicture__Destruct(p) != 0) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x229, "i3dReleaseImg", &D_000FCDB0);
+	}
+	if (I3dPicture__Destruct(p + 0xA0) != 0) {
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x22C, "i3dReleaseImg", &D_000FCDB0);
+	}
+	return 1;
+}
 
 int i3dReleaseMdl() {
     return 1;
