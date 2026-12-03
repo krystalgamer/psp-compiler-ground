@@ -122,6 +122,11 @@ int mes_string_new(EvCtx *ctx, unsigned short *s, int len);
 typedef int (*EvGetFn)(EvCtx *, EvObj *, unsigned int);
 void mes_object_mark(void *arg0);
 void mes_object_free(void *arg0);
+extern int D_005852A0;
+extern int D_005852E4;
+extern int D_00585334;
+extern int D_00585350;
+extern int D_00585364;
 void *mes_eval_scope_new(EvCtx *ctx, int a, int b, int c)
 {
     char *o = mes_gc_alloc(ctx, 5);
@@ -663,7 +668,48 @@ int mes_eval_object_delete(EvCtx *ctx, void *obj, unsigned int id)
     return 8;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_object_set);
+int mes_eval_object_set(int ctx, int obj, int id, int v, int flags)
+{
+    if (obj == 0)
+        return 0;
+    switch ((unsigned int)obj & 3) {
+    case 0:
+        if (obj == 4)
+            return 0;
+        if (obj == 0xC || obj == 8)
+            return mes_eval_object_canput((EvCtx *)ctx, (EvObj *)D_00585334, id);
+        if ((unsigned int)(obj - 0x10) <= 0xC)
+            return mes_eval_object_canput((EvCtx *)ctx, (EvObj *)D_00585350, id);
+        break;
+    case 1:
+    case 2:
+        return mes_eval_object_canput((EvCtx *)ctx, (EvObj *)D_00585350, id);
+    case 3:
+        if ((unsigned int)id == D_005852E4)
+            return 0;
+        return mes_eval_object_canput((EvCtx *)ctx, (EvObj *)D_00585364, id);
+    }
+    if (v == 0x20)
+        return mes_eval_object_delete((EvCtx *)ctx, (void *)obj, id) == 0xC;
+    if (!mes_eval_object_canput((EvCtx *)ctx, (EvObj *)obj, id))
+        return 0;
+    if ((unsigned int)id == D_005852A0) {
+        if (v == 0 || v == 4)
+            M2C_FIELD(obj, int *, 8) = 0;
+        else
+            M2C_FIELD(obj, int *, 8) = mes_eval_to_object((EvCtx *)ctx, v);
+        return 1;
+    }
+    {
+        int (*fn)(EvCtx *, int, unsigned int, int) = (int (*)(EvCtx *, int, unsigned int, int))(*(EvGc **)obj)->f14;
+        if (fn != 0) {
+            fn((EvCtx *)ctx, obj, id, v);
+            return 1;
+        }
+    }
+    mes_object_set(obj, id, v, flags);
+    return 1;
+}
 
 int mes_eval_object_put(int a, int b, int c, int d)
 {
