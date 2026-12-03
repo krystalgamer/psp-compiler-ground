@@ -1557,7 +1557,7 @@ void *I3dPk3dSprite__Draw(void *, void *, void *);
 void *I3dPk3dSprite__Term(void *);
 void I3dRenderStage__ClosePacket(int, void *);
 
-/* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
+/* STAND-IN: a named float in i3d.c's .rodata.cst4 pool (the C reads it through the extern) */
 __asm__(".section .rodata.cst4,\"aM\",@progbits,4\n.align 2\n.globl D_000FD510\nD_000FD510: .float 1\n.previous");
 extern const float D_000FD510;
 extern unsigned char D_000FD3E4;
@@ -1632,7 +1632,7 @@ int i3dDrawSprtN(char *tex, char *mat, float *prm, char *arr, int n)
 }
 
 
-/* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
+/* STAND-IN: a named float in i3d.c's .rodata.cst4 pool (the C reads it through the extern) */
 __asm__(".section .rodata.cst4,\"aM\",@progbits,4\n.align 2\n.globl D_000FD514\nD_000FD514: .float 1\n.previous");
 extern float D_000FD514;
 
@@ -1676,7 +1676,7 @@ int i3dDrawSprtR(char *tex, char *mat, char *prm)
 	return 1;
 }
 
-/* the float constants sit in .rodata between the strings, not in .rodata.cst4 */
+/* STAND-IN: named floats in i3d.c's .rodata.cst4 pool (the C reads them through the externs) */
 __asm__(".section .rodata.cst4,\"aM\",@progbits,4\n.align 2\n.globl D_000FD518\nD_000FD518: .float 480\n.globl D_000FD51C\nD_000FD51C: .float 272\n.previous");
 extern const float D_000FD518, D_000FD51C;
 typedef struct { float x, y, z, w; } I3dV4;
