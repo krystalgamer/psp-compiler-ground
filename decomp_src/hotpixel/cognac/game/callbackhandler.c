@@ -20,6 +20,7 @@ int sceKernelCreateCallback(const char *, int (*)(int, int, void *), void *);
 extern const char fn_createCb[] __asm__("_ZZN6cognac15CallbackHandler14createCallbackEPKcPFiiiPvERiE8__func__");
 extern const char D_002E2444[];
 extern const char fn_msFunction[] __asm__("_ZZN6cognac15CallbackHandler10msFunctionEiiPvE8__func__");
+extern const char fn_exitFunction[] __asm__("_ZZN6cognac15CallbackHandler12exitFunctionEiiPvE8__func__");
 extern const char fn_regExit[] __asm__("_ZZN6cognac15CallbackHandler20registerExitCallbackEvE8__func__");
 extern const char fn_regUmd[] __asm__("_ZZN6cognac15CallbackHandler19registerUmdCallbackEvE8__func__");
 extern const char fn_regPower[] __asm__("_ZZN6cognac15CallbackHandler21registerPowerCallbackEvE8__func__");
@@ -43,6 +44,18 @@ public:
     void setMemoryStickNew(bool);
     int pad[2];
 };
+class PspUmdManager : public zs::util::Singleton<PspUmdManager> {
+public:
+    PspUmdManager();
+    virtual ~PspUmdManager();
+    int getDataSource() const;
+    int pad[3];
+};
+class Application {
+public:
+    static bool freezeMainLoop;
+};
+void frame_setFakeFrameDuration(float);
 class PspBackgroundMusicController {
 public:
     static PspBackgroundMusicController *getInstance();
@@ -50,6 +63,14 @@ public:
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::MemStickManager);
+ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
+extern "C" {
+extern bool timeLineSpeed_stopped, timeLineSpeed_faked;
+extern float timeLineSpeed_fakeFrameDuration;
+extern const float D_002E2ACC;
+extern const char D_002E23B0[];
+extern const char fn_restoreTL[] __asm__("_ZZ20restoreTimeLineSpeedvE8__func__");
+}
 namespace cognac {
 class PspPowerObserver;
 class PspEventFlag {

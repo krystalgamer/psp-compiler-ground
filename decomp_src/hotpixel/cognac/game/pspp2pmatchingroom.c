@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <vector>
 
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -23,6 +24,8 @@ extern const char fn_stopMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom12st
 }
 struct SceNetEtherAddr { unsigned short s[3]; };
 extern "C" int memcmp(const void *, const void *, unsigned);
+extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" { extern const char D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
 namespace cognac {
 class PspP2pMatchingRoom {
 public:
@@ -35,11 +38,19 @@ public:
     int stopMatching();
     bool hasPeer();
     bool isPeer(SceNetEtherAddr *);
+    void setPlaylistParams(int, int, char, int, float, std::vector<unsigned short> &);
 private:
     char pad0[4];
     int matchingId;
-    char pad8[0x21 - 8];
-    char playerName[0x1FC - 0x21];
+    char pad8[0x20 - 8];
+    bool f20;
+    char playerName[0xA4 - 0x21];
+    int plA4, plA8;
+    char plAC;
+    int plB0;
+    float plB4;
+    unsigned plCount;
+    unsigned short plBuf[0xA0];
     SceNetEtherAddr playerAddr;
     SceNetEtherAddr peerAddr;
     char peerName[1];
