@@ -24,10 +24,12 @@ psp/pspvideo_dispbuf                         1.9.2           psp/pspvideo_dispbu
 psp/rw_override/rtpng/zlib/infblock          1.9.2           psp/rw_override/rtpng/zlib/infblock.c
 psp/rw_override/rtpng/png/pngwio             1.9.2           psp/rw_override/rtpng/png/pngwio.c
 psp/rw_override/rtpng/png/pngwutil           1.9.2           psp/rw_override/rtpng/png/pngwutil.c
+game/pspp2pnetwork                           1.9.2           game/pspp2pnetwork.c
 psp/rw_override/rtpng/zlib/inflate           1.9.2           psp/rw_override/rtpng/zlib/inflate.c
 psp/rw_override/rtpng/png/pngtrans           1.9.2           psp/rw_override/rtpng/png/pngtrans.c
 psp/rw_override/rtpng/png/pngpread           1.9.2           psp/rw_override/rtpng/png/pngpread.c
 psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtpng/png/pngrutil.c
+game/pspp2pgamemode                          1.9.2           game/pspp2pgamemode.c
 psp/rw_override/rtpng/png/pngwrite           1.9.2           psp/rw_override/rtpng/png/pngwrite.c
 game/strfile                                 1.9.2           game/strfile.c
 game/rwgfxtask                               1.9.2           game/rwgfxtask.c
@@ -35,6 +37,7 @@ game/pspumdmanager                           1.9.2           game/pspumdmanager.
 game/pspsemaphore                            1.9.2           game/pspsemaphore.c
 psp/rw_override/rtpng/png/pngmem             1.9.2           psp/rw_override/rtpng/png/pngmem.c
 psp/rw_override/rtpng/zlib/inffast           1.9.2           psp/rw_override/rtpng/zlib/inffast.c
+game/pspp2pmatchingroom                      1.9.2           game/pspp2pmatchingroom.c
 psp/rw_override/rtpng/png/pngvcrd            1.9.2           psp/rw_override/rtpng/png/pngvcrd.c
 psp/rw_override/rtpng/png/pngread            1.9.2           psp/rw_override/rtpng/png/pngread.c
 game/pspeventflag                            1.9.2           game/pspeventflag.c

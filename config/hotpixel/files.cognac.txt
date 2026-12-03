@@ -261,7 +261,8 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x5F7D8 psp/rw_override/rtpng/png/pngmem         1.9.2 psp/rw_override/rtpng/png/pngmem.c
 0x5FB68 -
 0x62B98 psp/rw_override/rtpng/zlib/inffast       1.9.2 psp/rw_override/rtpng/zlib/inffast.c
-0x6309C -
+0x6309C game/pspp2pmatchingroom 1.9.2 game/pspp2pmatchingroom.c
+0x66DB0 -
 0x68024 psp/rw_override/rtpng/png/pngvcrd        1.9.2 psp/rw_override/rtpng/png/pngvcrd.c
 0x680E0 psp/rw_override/rtpng/png/pngread        1.9.2 psp/rw_override/rtpng/png/pngread.c
 0x6A14C game/pspeventflag 1.9.2 game/pspeventflag.c
@@ -287,6 +288,11 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x1AC4A0 -
 0x5DF80 game/pspumdmanager 1.9.2 game/pspumdmanager.c
 0x5EAAC -
+# P2P network classes
+0x39554 game/pspp2pnetwork 1.9.2 game/pspp2pnetwork.c
+0x3BD5C -
+0x55384 game/pspp2pgamemode 1.9.2 game/pspp2pgamemode.c
+0x570DC -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
