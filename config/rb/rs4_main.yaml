@@ -548,7 +548,7 @@ segments:
       - [0xFC748, .rodata, src/app/game]
       - [0xFCCE4, .rodata, src/app/gim]
       - [0xFCD40, .rodata, src/app/i3d]
-      - [0xFD630, .rodata, src/app/i3d_task]
+      - [0xFD600, .rodata, src/app/i3d_task]
       - [0xFDAF4, .rodata, src/app/init]
       - [0xFDB54, .rodata, src/app/locale]
       - [0xFDBD4, .rodata, src/app/main]
