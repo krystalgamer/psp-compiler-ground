@@ -1,4 +1,98 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+_object *PyString_FromString(const char *);
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+struct RpAtomic;
+enum RpPTankLockFlags { RPPTANKLOCKFLAG_DUMMY = 0 };
+extern "C" { int RpPTankAtomicLock(RpAtomic *, void *, unsigned, RpPTankLockFlags); void RpPTankAtomicUnlock(RpAtomic *); }
+namespace cognac {
+struct ParticlesProps { char pad0[8]; float mass; float maxSpeed; };
+class Particles {
+public:
+    _object o;
+    char pad08[8];
+    RpAtomic *atomic;
+    char pad14[8];
+    _object *pixelTexturePath;
+    char pad20[4];
+    ParticlesProps *props;
+    float x, y, z, uniformScale;
+    char pad38[8];
+    void *positions;
+    char pad44[0x50 - 0x44];
+    void *colors;
+    void *pulseDirections;
+    float width, height;
+    char pad60[0x78 - 0x60];
+    float rotation2D;
+    unsigned char useGrid;
+    char pad7d[0x84 - 0x7d];
+    void *lifeTimes, *deathTimes, *initialPositions, *initialColors;
+    int activeCount, maxCount;
+    char pad9c[0xA8 - 0x9c];
+    int properties;
+    static _object *particles_get_x(Particles *);
+    static _object *particles_get_y(Particles *);
+    static _object *particles_get_z(Particles *);
+    static _object *particles_get_mass(Particles *);
+    static _object *particles_get_max_speed(Particles *);
+    static _object *particles_get_properties(Particles *);
+    static _object *particles_get_rotation2D(Particles *);
+    static _object *particles_get_uniform_scale(Particles *);
+    static _object *particles_get_particles_width(Particles *);
+    static _object *particles_get_particles_height(Particles *);
+    static _object *particles_max_particles_count(Particles *);
+    static _object *particles_active_particles_count(Particles *);
+    static _object *particles_get_particles_use_grid(Particles *);
+    static _object *particles_get_pixelTexturePath(Particles *);
+    void *getPositions();
+    void *getColors();
+    void *getLifeTimes();
+    void *getDeathTimes();
+    void *getInitialPositions();
+    void *getInitialColors();
+    void *getPulseDirections();
+    bool lockParticles(unsigned, RpPTankLockFlags);
+    void unlockParticles();
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _Z41__static_initialization_and_destruction_0ii_1CFF60);
 
@@ -40,9 +134,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles27particles_get_constant_sizeEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles32particles_active_particles_countEPS0_);
+namespace cognac {
+_object *Particles::particles_active_particles_count(Particles *p)
+{
+    return PyInt_FromLong(p->activeCount);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles29particles_max_particles_countEPS0_);
+namespace cognac {
+_object *Particles::particles_max_particles_count(Particles *p)
+{
+    return PyInt_FromLong(p->maxCount);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles27particles_particle_positionEPS0_P7_object);
 
@@ -54,17 +158,37 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles24particles_particle_colorEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles32particles_get_particles_use_gridEPS0_);
+namespace cognac {
+_object *Particles::particles_get_particles_use_grid(Particles *p)
+{
+    return PyInt_FromLong(p->useGrid);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles32particles_set_particles_use_gridEPS0_P7_object);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_get_particles_sizeEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles29particles_get_particles_widthEPS0_);
+namespace cognac {
+_object *Particles::particles_get_particles_width(Particles *p)
+{
+    return PyFloat_FromDouble(p->width);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles30particles_get_particles_heightEPS0_);
+namespace cognac {
+_object *Particles::particles_get_particles_height(Particles *p)
+{
+    return PyFloat_FromDouble(p->height);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles18particles_get_massEPS0_);
+namespace cognac {
+_object *Particles::particles_get_mass(Particles *p)
+{
+    return PyFloat_FromDouble(p->props->mass);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_set_particles_sizeEPS0_P7_object);
 
@@ -76,15 +200,30 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles30particles_set_pixelTexturePathEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles30particles_get_pixelTexturePathEPS0_);
+namespace cognac {
+_object *Particles::particles_get_pixelTexturePath(Particles *p)
+{
+    return p->pixelTexturePath;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_set_xEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_get_xEPS0_);
+namespace cognac {
+_object *Particles::particles_get_x(Particles *p)
+{
+    return PyFloat_FromDouble(p->x);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_set_yEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_get_yEPS0_);
+namespace cognac {
+_object *Particles::particles_get_y(Particles *p)
+{
+    return PyFloat_FromDouble(p->y);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_set_zEPS0_P7_object);
 
@@ -92,11 +231,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles25particles_reset_positionsEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_get_zEPS0_);
+namespace cognac {
+_object *Particles::particles_get_z(Particles *p)
+{
+    return PyFloat_FromDouble(p->z);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles23particles_set_max_speedEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles23particles_get_max_speedEPS0_);
+namespace cognac {
+_object *Particles::particles_get_max_speed(Particles *p)
+{
+    return PyFloat_FromDouble(p->props->maxSpeed);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles14particles_moveEPS0_P7_objectS3_);
 
@@ -112,15 +261,30 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles24particles_set_rotation2DEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles24particles_get_rotation2DEPS0_);
+namespace cognac {
+_object *Particles::particles_get_rotation2D(Particles *p)
+{
+    return PyFloat_FromDouble(p->rotation2D);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles27particles_set_uniform_scaleEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles27particles_get_uniform_scaleEPS0_);
+namespace cognac {
+_object *Particles::particles_get_uniform_scale(Particles *p)
+{
+    return PyFloat_FromDouble(p->uniformScale);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles27particles_restore_particlesEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles24particles_get_propertiesEPS0_);
+namespace cognac {
+_object *Particles::particles_get_properties(Particles *p)
+{
+    return PyInt_FromLong(p->properties);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_get_particle_speedEPS0_P7_object);
 
@@ -128,23 +292,69 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles14particles_reprEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles12getPositionsEv);
+namespace cognac {
+void *Particles::getPositions()
+{
+    return positions;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles9getColorsEv);
+namespace cognac {
+void *Particles::getColors()
+{
+    return colors;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles13lockParticlesEj16RpPTankLockFlags);
+namespace cognac {
+bool Particles::lockParticles(unsigned a, RpPTankLockFlags b)
+{
+    void *lock[4];
+    return RpPTankAtomicLock(atomic, lock, a, b);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15unlockParticlesEv);
+namespace cognac {
+void Particles::unlockParticles()
+{
+    RpPTankAtomicUnlock(atomic);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles16getInitialColorsEv);
+namespace cognac {
+void *Particles::getInitialColors()
+{
+    return initialColors;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles12getLifeTimesEv);
+namespace cognac {
+void *Particles::getLifeTimes()
+{
+    return lifeTimes;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles13getDeathTimesEv);
+namespace cognac {
+void *Particles::getDeathTimes()
+{
+    return deathTimes;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles19getInitialPositionsEv);
+namespace cognac {
+void *Particles::getInitialPositions()
+{
+    return initialPositions;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles18getPulseDirectionsEv);
+namespace cognac {
+void *Particles::getPulseDirections()
+{
+    return pulseDirections;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac28finish_cognac_particles_typeEv);
 
