@@ -38,7 +38,7 @@ SPR_T *SprHeadGet(void);
 
 extern int classic_fade_x;
 extern int D_0039AED0;
-void poly_set(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
+int poly_set(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
 	int s0, int s1, int s2, int s3, int s4, int s5, int s6, int s7,
 	int s8, int s9, int s10, int s11, int s12, int s13, int s14, int s15, int s16);
 
@@ -937,7 +937,52 @@ INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_e
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_main);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_shima", classic_inv_draw);
+typedef struct { u8 b[0x10000]; } BLK64K;
+typedef struct { u8 pad0[0x10]; int f10; u8 pad14[0x24]; int f38, f3c, f40, f44; } CLD_T;
+extern CLD_T classicwork_d __asm__("classicwork");
+extern TEXINFO *systex[];
+extern int sys_screen[];
+extern int sysdispflg, sysdrawflg;
+extern int D_0028EFA8;
+int sprite_set(int tex, int x, int y, int w, int h, int u, int v, int sw, int sh, int a9, int a10, int r, int g, int b, int a, int pri, int mode, int a17, int alpha);
+void classic_inv_draw(int flags)
+{
+	int tex;
+	int i;
+	int ty;
+	CLD_T *c;
+
+	/* STAND-IN: __builtin_expect raises the arm frequency so tex outranks the classicwork hi part in global alloc (tex s2, hi s3 as orig) */
+	if (__builtin_expect(nowplay == 0, 1)) {
+		*(BLK64K *)systex[sysdrawflg]->buf = *(BLK64K *)ptexdis1[0]->buf;
+		tex = sys_screen[sysdispflg];
+		sysdispflg = (sysdispflg + 1) & 1;
+		sysdrawflg = (sysdrawflg + 1) & 1;
+	} else if (nowplay == 1) {
+		*(BLK64K *)systex[sysdrawflg]->buf = *(BLK64K *)ptexdis2[0]->buf;
+		tex = sys_screen[sysdispflg];
+		sysdispflg = (sysdispflg + 1) & 1;
+		sysdrawflg = (sysdrawflg + 1) & 1;
+	}
+	c = &classicwork_d;
+	if (c->f10 == 0) {
+		c->f38 = hato(c->f38, 0x80, 2);
+		c->f3c = hato(c->f3c, 8, 2);
+		c->f40 = hato(c->f40, 0x64, 2);
+	} else {
+		c->f38 = hato(c->f38, 0, 2);
+		c->f3c = hato(c->f3c, 0, 2);
+		c->f40 = hato(c->f40, 0xD6, 2);
+	}
+	c->f44 = hato(c->f44, 0x64, 2);
+	if (flags & 1)
+		sprite_set(tex, c->f38, c->f3c, 0xE0, 0x100, 0, 0, c->f40, c->f44, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 1, 2, 0, 0xFF);
+	if (flags & 2)
+		sprite_set(D_0028EFA8, c->f38, c->f3c, 0xE0, 0x100, 0, 0, c->f40, c->f44, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x64, 2, 1, 0xFF);
+	ty = classicwork_d.f10 == 0 ? 0xE0 : 0x1E0;
+	for (i = 0; i < 0x80; i++)
+		poly_set(classicwork_d.f38, i * 2, ty, 1, 0, 0x10, 0x10, 0x10, 0x30, 0x10, 0x10, 0x10, 0x30, 0x10, 0x10, 0x10, 0x30, 0x10, 0x10, 0x10, 0x30, 2, 2, 1, 0xFF);
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
