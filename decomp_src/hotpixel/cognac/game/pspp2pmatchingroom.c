@@ -1,9 +1,13 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
 #include <vector>
+#include <map>
+#include <string>
 
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -23,12 +27,28 @@ extern const char fn_finishMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom14
 extern const char fn_stopMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom12stopMatchingEvE8__func__");
 }
 struct SceNetEtherAddr { unsigned short s[3]; };
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+typedef _typeobject PyTypeObject;
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyDict_New();
+PyTypeObject *_PyExt_GetObjType(_object *);
+extern "C" char *strcpy(char *, const char *);
+extern "C" void *memset(void *, int, unsigned);
+}
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+struct PeerData { char pad[0x15C]; };
+}
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
-extern "C" { extern const char D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
+extern "C" { extern const char D_002EA898[], D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
 namespace cognac {
-class PspP2pMatchingRoom {
+class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> {
 public:
+    PspP2pMatchingRoom();
+    virtual ~PspP2pMatchingRoom();
     SceNetEtherAddr *getPeerAddr();
     char *getPeerName();
     SceNetEtherAddr *getPlayerAddr();
@@ -40,9 +60,10 @@ public:
     bool isPeer(SceNetEtherAddr *);
     void setPlaylistParams(int, int, char, int, float, std::vector<unsigned short> &);
 private:
-    char pad0[4];
     int matchingId;
-    char pad8[0x20 - 8];
+    char roomName[8];
+    std::map<std::string, PeerData> peers;
+    _object *dict;
     bool f20;
     char playerName[0xA4 - 0x21];
     int plA4, plA8;
@@ -56,19 +77,29 @@ private:
     char peerName[1];
 };
 }
+extern template class zs::util::Singleton<cognac::PspP2pMatchingRoom>;
+extern template class std::_Rb_tree<std::string, std::pair<const std::string, cognac::PeerData>, std::_Select1st<std::pair<const std::string, cognac::PeerData> >, std::less<std::string>, std::allocator<std::pair<const std::string, cognac::PeerData> > >;
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _Z41__static_initialization_and_destruction_0ii_6309C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoomC2Ev);
+namespace cognac {
+PspP2pMatchingRoom::PspP2pMatchingRoom()
+{
+    matchingId = -1;
+    memset(roomName, 0, sizeof roomName);
+    memcpy(roomName, D_002EA898, 5);
+    resetPeer();
+    dict = PyDict_New();
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoomC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoomD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoomD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoomD0Ev);
+namespace cognac {
+PspP2pMatchingRoom::~PspP2pMatchingRoom()
+{
+    Py_DECREF(dict);
+}
+}
 
 namespace cognac {
 int PspP2pMatchingRoom::finishMatching()
