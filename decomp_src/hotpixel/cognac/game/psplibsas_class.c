@@ -86,8 +86,8 @@ private:
     int f38;
     int logLevel;
     Buffer bufs[2];
-    int voiceIds[32];
-    bool released[32];
+    volatile int voiceIds[32];
+    volatile bool released[32];
     float voiceVolumes[32];
 };
 }
@@ -162,7 +162,7 @@ void PspLibSas::setVoiceVolume(int group, int voice, float vol)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9findVoiceEi);
+namespace cognac { int PspLibSas::findVoice(int id) { for (int i = 0; i < 32; i++) if (voiceIds[i] == id) return i; return -1; } }
 
 namespace cognac {
 int PspLibSas::stopSound(int id)
@@ -176,9 +176,35 @@ int PspLibSas::stopSound(int id)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9stopVoiceEi);
+namespace cognac {
+void PspLibSas::stopVoice(int v)
+{
+    if (released[v])
+        return;
+    int r = sceSasSetKeyOff(v);
+    if (r != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E0930, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x198, fn_stopVoice, D_002E0600, r, v);
+    } else {
+        released[v] = true;
+        if (logLevel > 0)
+            zs::PspZslideLog::getInstance()->log(D_002E091C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E05B4, 0x1A0, fn_stopVoice, D_002E0598, v);
+    }
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas13stopAllSoundsEv);
+namespace cognac {
+int PspLibSas::stopAllSounds()
+{
+    sceKernelWaitSema(sema, 1, 0);
+    if (logLevel > 0)
+        zs::PspZslideLog::getInstance()->log(D_002E0970, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E05B4, 0x1AD, fn_stopAllSounds, D_002E0598);
+    for (int i = 0; i < 32; i++)
+        if (voiceIds[i] != -1)
+            stopVoice(i);
+    sceKernelSignalSema(sema, 1);
+    return 0;
+}
+}
 
 namespace cognac {
 int PspLibSas::setSoundMasterVolume(int group, float vol)
