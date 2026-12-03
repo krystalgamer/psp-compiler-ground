@@ -366,7 +366,80 @@ int I3dPk3dPrim__SetTransform(int p, float *m) {
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dPrim__DrawTriStrip);
+static inline unsigned int GeW_(unsigned int cmd, unsigned int v)
+{
+	return (cmd << 24) | v;
+}
+static inline unsigned int *GePrim_(unsigned int *p, unsigned int prim, unsigned int vtype, unsigned int addr, unsigned int n)
+{
+	if (vtype) { *p = GeW_(0x12, vtype); p++; }
+	*p = GeW_(0x10, __builtin_allegrex_ext(addr, 8, 20));
+	p++;
+	*p = GeW_(0x01, __builtin_allegrex_ext(addr, 0, 24));
+	p++;
+	*p = GeW_(0x04, (prim << 16) | n);
+	p++;
+	return p;
+}
+static inline unsigned int *GeCmd_(unsigned int *p, unsigned int cmd, unsigned int v)
+{
+	*p++ = (cmd << 24) | v;
+	return p;
+}
+unsigned int *CreateArray(unsigned int *p, unsigned int *addr, unsigned int start, unsigned int n, void *pos, void *nrm, void *col, void *uv);
+unsigned int *I3dDrawArrayWithScissor_PSP(unsigned int *p, float *m, int prim, unsigned int vtype, unsigned int n, int idx, unsigned int addr);
+unsigned int *I3dPk3dPrim__DrawTriStrip(unsigned int *p, unsigned int n, void *pos, void *nrm, void *col, void *uv, unsigned char *flags, unsigned char scissor, float *m)
+{
+	unsigned int vt, vt2, vtype;
+	unsigned int addr;
+	unsigned int i = 0, cnt = 0, start;
+	vt = nrm ? 0x60 : 0;
+	vt2 = uv ? vt | 3 : vt;
+	vtype = col ? vt2 | 0x19C : vt2 | 0x180;
+	p = GeCmd_(p, 0x17, nrm != NULL);
+	p = GeCmd_(p, 0x1E, uv != NULL);
+	p = GeCmd_(p, 0x1D, 0);
+	if (uv) {
+		p[0] = 0x483F8000;
+		p[1] = 0x493F8000;
+		p[2] = 0x4A000000;
+		p[3] = 0x4B000000;
+		p += 4;
+	}
+	if (flags == NULL) {
+		p = CreateArray(p, &addr, 0, n, pos, nrm, col, uv);
+		if (scissor)
+			p = I3dDrawArrayWithScissor_PSP(p, m, 4, vtype, n, 0, addr);
+		else
+			p = GePrim_(p, 4, vtype, addr, n);
+	} else {
+		unsigned int cmd = 0x12000000 | vtype;
+		for (;;) {
+			start = i;
+			while (i < n) {
+				if (cnt >= 3 && flags[i] != 0) break;
+				i++;
+				cnt++;
+			}
+			if (cnt >= 3) {
+				unsigned int a;
+				p = CreateArray(p, &a, start, cnt, pos, nrm, col, uv);
+				if (scissor)
+					p = I3dDrawArrayWithScissor_PSP(p, m, 4, vtype, cnt, 0, a);
+				else
+					p = GePrim_(p, 4, vtype, a, cnt);
+			}
+			if (i < n) {
+				while (flags[++i] != 0 && i < n)
+					;
+			}
+			if (i == n) break;
+			i -= 2;
+			cnt = 0;
+		}
+	}
+	return p;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dPk3dPrim__DrawTriStripQ_PSP);
 
