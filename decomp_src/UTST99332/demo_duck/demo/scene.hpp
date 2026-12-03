@@ -821,11 +821,16 @@ SGL_LINKONCE_END
 #ifdef SCENE_GRAPH_TEMPLATE_DEFS
 namespace scene {
 /* the unit defines the assert strings scene_graph_h_err/_name_expr/_file/_sp/_empty (labels) and
-   inline scene::scene_pf_getMappedNode(T *) returning the instance's __PRETTY_FUNCTION__ label */
+   inline scene::scene_pf_getMappedNode(T *) returning the instance's __PRETTY_FUNCTION__ label,
+   or GRAPH_H_S(id, s) / GRAPH_H_PF(T) (literals, __PRETTY_FUNCTION__) */
+#ifndef GRAPH_H_S
+#define GRAPH_H_S(id, s) scene_graph_h_##id
+#define GRAPH_H_PF(T) scene_pf_getMappedNode((T *)0)
+#endif
 template<class T> common::handle<T> Graph::getMappedNode(const std::string &_Name)
 {
-    SCENE_ASSERT(_Name != scene_graph_h_empty, scene_graph_h_err, scene_graph_h_name_expr, scene_graph_h_file,
-                 scene_pf_getMappedNode((T *)0), 91, scene_graph_h_sp);
+    SCENE_ASSERT(_Name != scene_graph_h_empty, scene_graph_h_err, GRAPH_H_S(name_expr, "_Name != \"\""),
+                 GRAPH_H_S(file, "../lib/scene/Graph.h"), GRAPH_H_PF(T), 91, scene_graph_h_sp);
     std::string n = translatedName(_Name.c_str());
     {
         NodeMap::iterator i = _mapU.find(n.c_str());

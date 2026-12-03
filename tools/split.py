@@ -101,6 +101,21 @@ def fix_unsupported(asm_dir: Path, reloc_roms=frozenset()):
             path.write_text("".join(lines))
 
 
+def push_migrated_rodata(asm_dir: Path):
+    """A function's migrated rodata in a .pushsection/.popsection pair: the
+    code then goes to the section the includer chose (e.g. a C++ unit's
+    INCLUDE_ASM_LINKONCE .gnu.linkonce.t section), not always to .text."""
+    for path in (asm_dir / "nonmatchings").rglob("*.s"):
+        lines = path.read_text().splitlines(keepends=True)
+        secs = [i for i, l in enumerate(lines) if l.startswith(".section ")]
+        if len(secs) < 2 or lines[secs[-1]].strip() != ".section .text" \
+                or not all(lines[i].startswith(".section .rodata") for i in secs[:-1]):
+            continue
+        lines[secs[0]] = ".pushsection " + lines[secs[0]][len(".section "):]
+        lines[secs[-1]] = ".popsection\n"
+        path.write_text("".join(lines))
+
+
 def fix_ld_script(ld_path: Path, config_path: Path):
     """Link PRX segment 1 relative to its own base.
 
@@ -374,5 +389,6 @@ if __name__ == "__main__":
                 relocs.update(int(x, 16) for x in roms.read_text().split())
             fix_unsupported(options.opts.asm_path, relocs)
             cst_pools(Path(options.opts.asm_path), Path(sys.argv[-1]))
+            push_migrated_rodata(Path(options.opts.asm_path))
             fix_ld_script(options.opts.ld_script_path, Path(sys.argv[-1]))
             prune_undefined_syms(options.opts.asm_path, options.opts.undefined_syms_auto_path)

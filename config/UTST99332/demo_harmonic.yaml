@@ -386,7 +386,7 @@ segments:
       - { start: 0x159838, type: prxpad, order: .rodata }
       - [0x159840, .rodata, crt0]
       - [0x159850, rodata, asm/rodata_1597D0]
-      - [0x15A1D8, .rodata, CityApp]
+      - [0x159C48, .rodata, CityApp]
       - [0x15A204, rodata, asm/rodata_15A184]
       - [0x15C5F0, .rodata, main_objs/app3d_Callbacks]
       - [0x15C60C, rodata, asm/rodata_15C58C]

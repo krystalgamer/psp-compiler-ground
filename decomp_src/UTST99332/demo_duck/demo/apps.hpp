@@ -91,7 +91,7 @@ SGL_LINKONCE_END
 /* demo_harmonic's application */
 class CityApp : public app3d::Callbacks {
 public:
-    enum ControledObject { };
+    enum ControledObject { LIGHT_SOURCE, CAMERA, DEPTHBLUR, ZRANGE, AUTO };
     class Car;
     CityApp();
     virtual ~CityApp();

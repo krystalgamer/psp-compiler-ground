@@ -71,6 +71,9 @@ extern const char TES_H_VALID_TEXT[] __asm__("D_00159A0C");
 extern const char TES_H_FILE[] __asm__("D_00159A24");
 extern const char TES_H_SEP[] __asm__("D_00159884");
 extern const char TES_H_GETENV_FN[] __asm__("_ZZNK2sh10TestEnvSet6getEnvENS0_7EnvEnumEE19__PRETTY_FUNCTION__");
+/* Graph.h's getMappedNode<T> assert strings in this object's .rodata */
+#define GRAPH_H_S(id, s) s
+#define GRAPH_H_PF(T) __PRETTY_FUNCTION__
 #include "main.hpp"
 /* inline (KeyFrameSequence.h, i.e. before CityApp.cpp's functions; interp_KeyFrameSequence.o holds its copy) */
 inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
@@ -334,17 +337,9 @@ namespace common {
 
 /* Graph.h's asserts (getMappedNode<T>, newNode<T>) */
 extern const char scene_graph_h_err[] __asm__("D_00159954");        /* " *** error " */
-extern const char scene_graph_h_name_expr[] __asm__("D_0015A0D0");  /* "_Name != \"\"" */
-extern const char scene_graph_h_file[] __asm__("D_0015A0DC");       /* "../lib/scene/Graph.h" */
 extern const char scene_graph_h_sp[] __asm__("D_00159884");         /* " " */
 extern const char scene_graph_h_empty[] __asm__("D_00159808");      /* "" */
 extern const char scene_graph_h_us[] __asm__("D_0015A06C");         /* "_" */
-extern const char gmn_Texture_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_7TextureEEEN6common6handleIT_EERKSsE19__PRETTY_FUNCTION___15A070");
-extern const char gmn_Transform_name[] __asm__("_ZZN5scene5Graph13getMappedNodeINS_9TransformEEEN6common6handleIT_EERKSsE19__PRETTY_FUNCTION___15A0F4");
-namespace scene {
-inline const char *scene_pf_getMappedNode(Texture *) { return gmn_Texture_name; }
-inline const char *scene_pf_getMappedNode(Transform *) { return gmn_Transform_name; }
-}
 
 /* the strings stay in the module's .rodata (asm) */
 extern const char D_00159984[];     /* "load test env\n" */
@@ -620,7 +615,6 @@ void sceGuDrawSprite(int, int, int, int, int, int, int);
 }
 float znearfunc(float);
 extern int draw_timer __asm__("_ZZN7CityApp4drawEvE5timer");
-extern void *const D_00159BC8[];
 extern "C" const float D_0015B688, D_0015B68C, D_0015B690, D_0015B694, D_0015B698;
 void CityApp::draw()
 {
@@ -645,24 +639,22 @@ void CityApp::draw()
     else
         sceGuDisable(8);
     all_modes_idle();
-    {
-        /* STAND-IN: the switch dispatches through the module's jump table (CityApp's .rodata stays asm) */
-        static void *const cases[] __attribute__((section(".discard.jtbl"))) = {&&c0, &&c1, &&c2, &&done, &&c4};
-        if ((unsigned int)_control >= 5)
-            goto done;
-        goto *D_00159BC8[_control];
-    c0:
+    switch (_control) {
+    case LIGHT_SOURCE:
         light_source_idle();
-        goto done;
-    c1:
+        break;
+    case CAMERA:
         camera_idle();
-        goto done;
-    c2:
+        break;
+    case DEPTHBLUR:
         depthblur_idle();
-        goto done;
-    c4:
+        break;
+    case ZRANGE:
+        zrange_idle();
+        break;
+    case AUTO:
         auto_idle();
-    done:;
+        break;
     }
     glPushAttrib(0x2040);
     draw_scene_graph();
@@ -709,6 +701,63 @@ void CityApp::draw()
 }
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _Z8run_cityv);
+/* run_city's strings that the out-of-line Env::getArgs (C++) and other objects' asm also reference stay
+   asm-owned rodata (spimdisasm migrates only the singly-referenced ones into run_city's .s): emitted at
+   run_city's turn, like its own */
+#undef INCLUDE_RODATA
+#ifdef DEFER_ASM_IN
+#define INCLUDE_RODATA(FOLDER, NAME) DEFER_ASM_IN("", FOLDER, NAME)
+#else
+#define INCLUDE_RODATA(FOLDER, NAME)
+#endif
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159BE8);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159BF0);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159BF8);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159C04);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159C3C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159C44);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159CD4);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159CE0);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D18);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D1C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D38);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D44);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D64);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D78);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159D84);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159DB8);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159DC0);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159DE8);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159DF4);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E20);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E2C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E58);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E5C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E7C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E88);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159E8C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159EC0);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159ED0);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159ED8);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159EEC);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159EF4);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F08);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F10);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F24);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F2C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F3C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F4C);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F58);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F84);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159F90);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159FD8);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_00159FE0);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_0015A018);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_0015A020);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_0015A044);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_0015A048);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_0015A058);
+INCLUDE_RODATA("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", D_0015A05C);
 
 extern "C" int main(void)
 {
