@@ -405,7 +405,7 @@ segments:
       - [0x160DC0, .rodata, main_objs/CubeMap_Face_Texture]
       - [0x160F60, .rodata, main_objs/glutils_Material]
       - [0x160FD4, .rodata, main_objs/interp_Path]
-      - [0x160FF0, rodata, asm/rodata_160F70]
+      - [0x161008, rodata, asm/rodata_160F88]
       - [0x1626E8, .rodata, main_objs/glutils_Picking]
       - [0x162704, rodata, asm/rodata_162684]
       - [0x162768, .rodata, main_objs/glutils_PickingBase]

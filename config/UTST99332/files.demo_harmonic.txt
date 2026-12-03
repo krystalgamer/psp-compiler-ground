@@ -557,8 +557,9 @@ rodata 0x162768 main_objs/glutils_PositioningInterface
 rodata 0x162794 -
 bss 0x18AEE4 main_objs/glutils_PositioningInterface
 bss 0x18AFA8 main_objs/glutils_Query
+# interp_Path: static init's pool, then the float pools up to the KeyFrameSequenceBase<float>/<quaternion>() instances'
 rodata 0x160F54 main_objs/interp_Path
-rodata 0x160F70 -
+rodata 0x160F88 -
 bss 0x18AD9C main_objs/interp_Path
 # glutils_Picking: C++ static initializer; .rodata: its float pool; .bss: the header statics
 bss 0x18AE60 main_objs/glutils_Picking
