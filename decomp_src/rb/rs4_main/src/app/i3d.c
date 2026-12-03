@@ -1732,7 +1732,7 @@ int i3dDrawImg(char *tex, char *mat, float *prm)
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", _i3dDrawNum);
 
 extern unsigned char D_000FD42C, D_000FD448;
-int _i3dDrawNum(int, int, int, int, int, int);
+int _i3dDrawNum();
 int i3dDrawScore(int a, int b, int c, int mode, float val)
 {
 	int v = 0;
