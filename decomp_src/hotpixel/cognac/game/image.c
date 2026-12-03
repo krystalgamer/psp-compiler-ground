@@ -55,6 +55,19 @@ extern "C" char *image_scale_kwlist[] __asm__("_ZZ11image_scalePN6cognac5ImageEP
 extern "C" char *image_setPosition_kwlist[] __asm__("_ZZ17image_setPositionPN6cognac5ImageEP7_objectS3_E6kwlist");
 struct RwImage;
 struct RwTexture;
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+extern const char D_0030A374[], D_00309F54[], D_00309F24[];
+extern const char fn_image_setUrl[] __asm__("_ZZ12image_setUrlPN6cognac5ImageEP7_objectPvE8__func__");
+}
 namespace cognac {
 struct RwRGBA {
     unsigned char r, g, b, a;
@@ -328,7 +341,11 @@ _object *image_getUrl(Image *i, void *)
     return PyString_FromString(i->url);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z12image_setUrlPN6cognac5ImageEP7_objectPv);
+int image_setUrl(Image *im, _object *v, void *closure)
+{
+    zs::PspZslideLog::getInstance()->log(D_0030A374, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00309F54, 0x31A, fn_image_setUrl, D_00309F24);
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_setColorPN6cognac5ImageEP7_objectPv);
 
