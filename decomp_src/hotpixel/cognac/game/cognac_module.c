@@ -227,12 +227,14 @@ public:
     InputManager();
     virtual ~InputManager();
     bool getKeyState(long);
+    void setKeyStateOverride(_object *);
     char pad[0xAC - 4];
 };
 class CognacInput : public zs::util::Singleton<CognacInput> {
 public:
     CognacInput();
     virtual ~CognacInput();
+    virtual void getAnalogAxes(float &, float &);
     void setUseAnalogForDigital(bool);
     void dispatchMessages();
     int pad[2];
@@ -1111,7 +1113,12 @@ _object *cognac_breakpoint(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_getAnalogAxesP7_object);
+_object *cognac_getAnalogAxes(_object *)
+{
+    float x, y = 0;
+    CognacInput::getInstance()->getAnalogAxes(x, y);
+    return Py_BuildValue(D_0030D440, x, y);
+}
 
 _object *cognac_setAnalogForDigital(_object *, _object *v)
 {
