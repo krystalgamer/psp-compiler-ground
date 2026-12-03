@@ -103,6 +103,8 @@ rodata 0x307E90 Python/getcompiler
 rodata 0x307EB8 asm/text_19A258
 rodata 0x30ADE8 game/renderware
 rodata 0x30AE0C asm/text_19A258
+rodata 0x313744 game/particles
+rodata 0x313764 asm/text_19A258
 cst4 0x30ADE8-0x30AE0C game/renderware
 rodata 0x367560 libgu
 rodata 0x3679DC fpu

@@ -763,6 +763,8 @@ segments:
       - [0x307FB8, rodata, asm/rodata_307EB8]
       - [0x30AEE8, .rodata, game/renderware]
       - [0x30AF0C, rodata, asm/rodata_30AE0C]
+      - [0x313844, .rodata, game/particles]
+      - [0x313864, rodata, asm/rodata_313764]
       - [0x367660, .rodata, libgu]
       - [0x367ADC, .rodata, fpu]
       - [0x367AFC, .rodata, triangle]

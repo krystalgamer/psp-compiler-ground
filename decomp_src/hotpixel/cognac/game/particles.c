@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <vector>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -69,7 +70,8 @@ public:
     float rotation2D;
     unsigned char useGrid;
     char pad7d[0x84 - 0x7d];
-    void *lifeTimes, *deathTimes, *initialPositions, *initialColors;
+    std::vector<float> *lifeTimes, *deathTimes;
+    void *initialPositions, *initialColors;
     int activeCount, maxCount;
     char pad9c[0xA8 - 0x9c];
     int properties;
@@ -84,6 +86,7 @@ public:
     static _object *particles_particle_graphic_position(Particles *, _object *);
     static _object *particles_particle_graphic_pos(Particles *, _object *);
     static _object *particles_particle_color(Particles *, _object *);
+    void initParticle(int, float);
     static _object *particles_get_x(Particles *);
     static _object *particles_get_y(Particles *);
     static _object *particles_get_z(Particles *);
@@ -152,6 +155,8 @@ extern const char D_003133F0[], D_003133F8[];
 }
 namespace cognac { extern PyTypeObject cognac_vector3d_type; }
 extern "C" { extern const char D_00313400[], D_00313420[], D_00313834[]; }
+namespace cognac { float frame_getLastFrameTime(); }
+extern "C" { extern const char D_00313834[]; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _Z41__static_initialization_and_destruction_0ii_1CFF60);
@@ -472,7 +477,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles12addParticlesEi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles12initParticleEif);
+namespace cognac {
+void Particles::initParticle(int i, float v)
+{
+    lifeTimes->at(i) = v;
+    deathTimes->at(i) = frame_getLastFrameTime() + v;
+}
+}
 
 namespace cognac {
 _object *Particles::particles_remove_particle(Particles *p, _object *a)
