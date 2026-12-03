@@ -1215,7 +1215,9 @@ struct Vertex {
     Vertex();
     float _p0[3];
     VectorRGB _sh;                      /* 0x0C */
-    float _p3C[(0x6C - 0x3C) / 4];
+    float _p[4];                        /* 0x3C */
+    float _n[4];                        /* 0x4C */
+    float _c[4];                        /* 0x5C */
 };
 class VerticesVector {
 public:
@@ -1223,7 +1225,9 @@ public:
     bool load(std::string);
     void save(std::string);
     std::vector<Vertex> _v;
-    int _fC, _f10, _f14, _f18, _f1C, _f20, _f24, _f28;
+    unsigned int _fC, _f10;
+    float _f14;
+    unsigned int _f18, _f1C, _f20, _f24, _f28;
 };
 /* evaluates a VectorRGB (sh_Env) */
 class FunctionEvaluator : public SphericalRGBFn {
