@@ -124,7 +124,36 @@ void sgl::Frustum::setFov(float fov)
     *this = Frustum(_fC, _f10, _f14, _f18, fov, _f1C, _f20, _f38);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7Frustum10intersect1ERNS_2BVENS0_9PlaneEnumE);
+namespace {
+/* STAND-IN: Frustum plane record (0x4C bytes at _f40 + 0x4C * i) */
+struct FPlane { int pi, ni; float _p[8]; math::vector_xyzw n; float _p2[4]; float d; };
+}
+int sgl::Frustum::intersect1(BV &bv, PlaneEnum e)
+{
+    FPlane &pl = ((FPlane *)&_f40[0])[e];
+    BV::PlaneCache &c = bv._pc[e];
+    if (bv._type == 1) {
+        math::vector_xyzw v = pl.n * bv._m84;
+        FindBestAlignedDiagonal(v, (Box::Vertex &)c.pi, (Box::Vertex &)c.ni);
+    } else if (bv._type == 0) {
+        c.pi = pl.pi;
+        c.ni = pl.ni;
+    }
+    c.dp = 0;
+    c.dn = 0;
+    bv._flags = 0;
+    int r = 2;
+    c.dp = dot(pl.n, bv._c[c.pi]) + pl.d;
+    if (!(c.dp > 0)) {
+        c.dn = dot(pl.n, bv._c[c.ni]) + pl.d;
+        if (c.dn >= 0) {
+            r = 1;
+            bv._flags |= 1 << e;
+        } else
+            return 0;
+    }
+    return r;
+}
 
 void sgl::FindBestAlignedDiagonal(math::vector_xyzw n, Box::Vertex &a, Box::Vertex &b)
 {

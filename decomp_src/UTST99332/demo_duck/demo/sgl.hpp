@@ -1093,7 +1093,9 @@ public:
     float _h[3];            /* 0xC4: half extents */
     char _pD0[0xE4 - 0xD0];
     bool _started;          /* 0xE4 */
-    char _pE5[0x14C - 0xE5];
+    char _pE5[3];
+    unsigned char _flags;           /* 0xE8: bit per frustum plane (Frustum::intersect1) */
+    struct PlaneCache { int pi, ni; float dp, dn; } _pc[6];  /* 0xEC: per-plane p/n vertex indices and distances */
 };
 class BV;
 class Frustum : public common::shared_object_base {
@@ -1101,6 +1103,8 @@ public:
     Frustum();
     Frustum(float, float, float, float, float, float, float, float);
     virtual ~Frustum();
+    enum PlaneEnum { };
+    int intersect1(BV &, PlaneEnum);
     bool intersect(BV &);
     void print() const;
     void setFov(float);
