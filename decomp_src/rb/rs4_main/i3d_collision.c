@@ -69,7 +69,67 @@ int I3cCapsule_IntersectTriA(void *a, void *b, void *c, void *d, void *e, unsign
     return I3cIntersectSub_RadiusPrim(a, b, c, d, e, f, g, 2);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3cIntersect_ScanAABB_Node);
+typedef struct SAS_ { char pad[0x14]; int (*cb)(); } SAS_;
+typedef struct SAC_ {
+	int x0;
+	char *q;
+	SAS_ *s;
+	int xC;
+	int (*f10)();
+	int (*f14)();
+} SAC_;
+extern const float D_00109B14;
+void I3dVecSubA(float *, const float *, const float *);
+int I3cIntersect_ScanAABB_Node(SAC_ *ctx, unsigned char *node, void *a2, float *org, float *scale, unsigned char flag)
+{
+	float c[4] __attribute__((aligned(16)));
+	float h[4] __attribute__((aligned(16)));
+	float d[4] __attribute__((aligned(16)));
+	float k = D_00109B14;
+	float sx = scale[0] * k, sy = scale[1] * k, sz = scale[2] * k;
+	int res, r, i, n;
+	unsigned int flags;
+	SAS_ *s;
+	unsigned char *base;
+	{
+		float b2 = (signed char)node[2], b3 = (signed char)node[3], b4 = (signed char)node[4];
+		float b5 = node[5], b6 = node[6], b7 = node[7];
+		c[0] = org[0] + sx * b2;
+		c[1] = org[1] + sy * b3;
+		c[2] = org[2] + sz * b4;
+		h[0] = sx * b5;
+		h[1] = sy * b6;
+		h[2] = sz * b7;
+	}
+	c[3] = 0;
+	h[3] = 0;
+	I3dVecSubA(d, (float *)ctx->q, c);
+	res = ctx->f10(d, ctx->q + 0x10, h) != 0;
+	if (!res) return res;
+	s = ctx->s;
+	flags = *(unsigned short *)node;
+	if (s->cb != 0) {
+		if (s->cb(s, node, c, h, ctx->xC) == 0) return -1;
+	}
+	base = *(unsigned char **)(node + 8);
+	if (flags & 0x8000) {
+		n = flags & 0x7FFF;
+		for (i = 0; i < n; i++) {
+			r = ctx->f14(ctx->q, base + i * 8, a2, s, ctx->xC, flag, ctx->x0);
+			if (r < 0) { res = -1; break; }
+			res += r;
+		}
+	} else {
+		n = flags;
+		for (i = 0; i < n; i++) {
+			r = I3cIntersect_ScanAABB_Node(ctx, base + i * 12, a2, c, h, flag);
+			if (r < 0) { res = -1; break; }
+			res += r;
+		}
+	}
+	return res;
+}
+const float D_00109B14 = 1.0f / 127.0f;
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3cIntersect_Main);
 
