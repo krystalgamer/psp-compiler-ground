@@ -22,7 +22,7 @@ extern const char D_002E091C[], D_002E0930[], D_002E0970[], D_002E0598[];
 extern const char fn_stopVoice[] __asm__("_ZZN6cognac9PspLibSas9stopVoiceEiE8__func__");
 extern const char fn_stopAllSounds[] __asm__("_ZZN6cognac9PspLibSas13stopAllSoundsEvE8__func__");
 extern const char D_002E05B4[], D_002E0600[], D_002E08E8[];
-extern const float D_002E0A60, D_002E0A64, D_002E0A5C;
+extern const float D_002E0A68, D_002E0A60, D_002E0A64, D_002E0A5C;
 extern const char D_002E0838[];
 extern const char fn_setVoicePitch[] __asm__("_ZZN6cognac9PspLibSas13setVoicePitchEifE8__func__");
 int sceSasSetPitch(int, int);
@@ -38,12 +38,15 @@ public:
     int findVoice(int);
     int stopSound(int);
     int setVoicePitch(int, float);
+    int setSoundMasterVolume(int, float);
     void stopVoice(int);
     int stopAllSounds();
 private:
     char pad0[0x20];
     int sema;
-    char pad24[0x10];
+    char pad24[0x8];
+    int *groupCount;
+    int *groupBase;
     float *masterVolumes;
     char pad38[4];
     int logLevel;
@@ -139,7 +142,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas13stopAllSoundsEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas20setSoundMasterVolumeEif);
+namespace cognac {
+int PspLibSas::setSoundMasterVolume(int group, float vol)
+{
+    sceKernelWaitSema(sema, 1, 0);
+    masterVolumes[group] = vol;
+    int voice = groupBase[group];
+    for (int i = 0; i < groupCount[group]; i++, voice++) {
+        int v = (int)(voiceVolumes[voice] * masterVolumes[group] * D_002E0A68);
+        int r = sceSasSetVolume(voice, v, v, 0, 0);
+        if (r != 0)
+            zs::PspZslideLog::getInstance()->log(D_002E08E8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x163, fn_applyVoiceVolume, D_002E0600, r);
+    }
+    return sceKernelSignalSema(sema, 1);
+}
+}
 
 namespace cognac {
 float PspLibSas::getSoundMasterVolume(int i)
