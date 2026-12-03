@@ -125,7 +125,64 @@ int i3dTerm(void) {
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCDE0);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dAsmImg);
+typedef struct { int w[0xA0 / 4]; } I3dPictureBuf;
+int I3dPicture__Construct(void *);
+int I3dPicture__SetupFromGim_PSP(void *, void *, int, int);
+int sceGimPictureGetChunkCount(void *, int);
+int strncmp(const char *, const char *, unsigned int);
+
+extern unsigned char D_000FCE10, D_000FCE1C, D_000FCE28, D_000FCE30;
+int i3dAsmImg(char *r, char *buf)
+{
+	int *img;
+	char *pic;
+	char *gim;
+	char *pic2, *end, *g2;
+
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCDE0, "i3dAsmImg");
+	if (*(unsigned char *)(r + 0x19) != 2)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x69, "i3dAsmImg", &D_000FCDF4);
+	img = (int *)(((int)buf + 0xF) & ~0xF);
+	*(int **)(r + 0x10) = img;
+	pic = (char *)img + 0x10;
+	__asm__("" : "+r"(img)); /* STAND-IN: hides img + 16 from CSE so pic + 0x140 / + 0xA0 stay pic-relative */
+	buf = pic + 0x140;
+	if (I3dPicture__Construct(pic))
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x74, "i3dAsmImg", &D_000FCDB0);
+	pic2 = pic + 0xA0;
+	if (I3dPicture__Construct(pic2))
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x77, "i3dAsmImg", &D_000FCDB0);
+	gim = *(char **)r;
+	if (strncmp(gim, (char *)&D_000FCE10, 0xB) == 0) {
+		if (I3dPicture__SetupFromGim_PSP(pic, *(char **)r + *(int *)(gim + 0xC), *(int *)(r + 4) - *(int *)(gim + 0xC), 0))
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x81, "i3dAsmImg", &D_000FCDB0);
+		img[0] = (int)(gim + 0x10);
+	} else {
+		if (I3dPicture__SetupFromGim_PSP(pic, *(char **)r, *(int *)(r + 4), 0))
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0x8A, "i3dAsmImg", &D_000FCDB0);
+		img[0] = (int)resArg(r, 0);
+	}
+	img[1] = (int)pic;
+	img[2] = 0;
+	img[3] = 0;
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCE1C, img[0]);
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCE28, I3dPicture__Get_wPixel(pic, 0));
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCE30, I3dPicture__Get_hPixel(pic, 0));
+	g2 = *(char **)r;
+	if (sceGimPictureGetChunkCount(g2, 0) >= 2) {
+		if (I3dPicture__SetupFromGim_PSP(pic2, g2, *(int *)(r + 4), 1))
+			consPrintf(&D_000FCC8C, &D_000FCCA8, 0xAA, "i3dAsmImg", &D_000FCDB0);
+	} else {
+		*(I3dPictureBuf *)pic2 = *(I3dPictureBuf *)pic;
+	}
+	if (sceKernelGetGPI() & 1)
+		consPrintf(&D_000FCE38);
+	return (int)buf;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCDF4);
 
