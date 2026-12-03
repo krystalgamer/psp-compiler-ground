@@ -43,8 +43,9 @@ struct Particles;
 }
 extern "C" {
 extern _object *D_003F9B2C;
-extern const char D_0030EF08[], D_0030EF58[];
+extern const char D_0030EF08[], D_0030EF58[], D_0030EF0C[], D_0030EF28[];
 }
+#define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
 namespace cognac {
 struct Particles { char pad[0x34]; float size; };
 struct ParticlesStrategySpriteRevert { _object o; float f08, f0c; };
@@ -78,7 +79,21 @@ _object *particles_strategy_sprite_revert_get_frame(ParticlesStrategySpriteRever
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_sprite_revert_type", _ZN6cognac42particles_strategy_sprite_revert_set_frameEPNS_29ParticlesStrategySpriteRevertEP7_objectPv);
+namespace cognac {
+int particles_strategy_sprite_revert_set_frame(ParticlesStrategySpriteRevert *s, _object *v, void *closure)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030EF0C);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0030EF28);
+        return -1;
+    }
+    s->f0c = s->f08 = PyFloat_AsDouble(v);
+    return 0;
+}
+}
 
 namespace cognac {
 _object *particles_strategy_sprite_revert_reactivated(ParticlesStrategySpriteRevert *s, _object *p)
