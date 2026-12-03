@@ -4,7 +4,25 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+int sceNetAdhocMatchingTerm();
+int sceNetAdhocMatchingStop(int);
+int sceNetAdhocMatchingDelete(int);
+extern const char D_002EA8B0[], D_002EA8E4[], D_002EA93C[], D_002EAA44[], D_002EAA7C[];
+extern const char fn_finishMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom14finishMatchingEvE8__func__");
+extern const char fn_stopMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom12stopMatchingEvE8__func__");
+}
 struct SceNetEtherAddr { unsigned short s[3]; };
+extern "C" int memcmp(const void *, const void *, unsigned);
 namespace cognac {
 class PspP2pMatchingRoom {
 public:
@@ -13,8 +31,14 @@ public:
     SceNetEtherAddr *getPlayerAddr();
     char *getPlayerName();
     void resetPeer();
+    int finishMatching();
+    int stopMatching();
+    bool hasPeer();
+    bool isPeer(SceNetEtherAddr *);
 private:
-    char pad0[0x21];
+    char pad0[4];
+    int matchingId;
+    char pad8[0x21 - 8];
     char playerName[0x1FC - 0x21];
     SceNetEtherAddr playerAddr;
     SceNetEtherAddr peerAddr;
@@ -35,11 +59,36 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoomD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom14finishMatchingEv);
+namespace cognac {
+int PspP2pMatchingRoom::finishMatching()
+{
+    int r = sceNetAdhocMatchingTerm();
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EA8B0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x2E, fn_finishMatching, D_002EA93C, r);
+        return -1;
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom13startMatchingEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom12stopMatchingEv);
+namespace cognac {
+int PspP2pMatchingRoom::stopMatching()
+{
+    int r = sceNetAdhocMatchingStop(matchingId);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAA7C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x6D, fn_stopMatching, D_002EA93C, r);
+        return -1;
+    }
+    r = sceNetAdhocMatchingDelete(matchingId);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAA44, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x73, fn_stopMatching, D_002EA93C, r);
+        return -1;
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10handlerP2pEiiP15SceNetEtherAddriPv);
 
@@ -68,9 +117,24 @@ void PspP2pMatchingRoom::resetPeer()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7hasPeerEv);
+namespace cognac {
+bool PspP2pMatchingRoom::hasPeer()
+{
+    const unsigned char *p = (const unsigned char *)&peerAddr;
+    for (unsigned i = 0; i < 6; i++, p++) {
+        if (*p)
+            return true;
+    }
+    return false;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom6isPeerEP15SceNetEtherAddr);
+namespace cognac {
+bool PspP2pMatchingRoom::isPeer(SceNetEtherAddr *a)
+{
+    return a && memcmp(a, &peerAddr, 6) == 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7addPeerEPcRNS_8PeerDataE);
 
