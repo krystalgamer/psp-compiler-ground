@@ -858,7 +858,134 @@ void sgl::MeshBuilder::cone(float r, float h, int slices, int stacks)
     end();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZN3sgl11MeshBuilder3boxEfffb);
+void sgl::MeshBuilder::box(float w, float h, float d, bool tex)
+{
+    float x = w * 0.5f;
+    float y = h * 0.5f;
+    float z = d * 0.5f;
+    Position p[8] = { Position(-x, -y, -z, 1), Position(x, -y, -z, 1), Position(x, y, -z, 1), Position(-x, y, -z, 1),
+                      Position(-x, -y, z, 1), Position(x, -y, z, 1), Position(x, y, z, 1), Position(-x, y, z, 1) };
+    TexCoord t[8] = { TexCoord(0, 0), TexCoord(1, 0), TexCoord(1, 1), TexCoord(0, 1) };
+    Normal n[6] = { Normal(1, 0, 0), Normal(-1, 0, 0), Normal(0, 1, 0), Normal(0, -1, 0), Normal(0, 0, 1), Normal(0, 0, -1) };
+    begin(BeginMode(1));
+    if (_colorG.valid)
+        color(_colorG.value);
+    normal(n[3]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[4]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[1]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[4]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[1]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[5]);
+    normal(n[0]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[1]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[6]);
+    normal(n[1]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[4]);
+    normal(n[2]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[6]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[6]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[7]);
+    normal(n[4]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[4]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[7]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[5]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[6]);
+    normal(n[5]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[0]);
+    vertex(p[3]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[3]);
+    vertex(p[0]);
+    if (tex)
+        texcoord(t[1]);
+    vertex(p[2]);
+    if (tex)
+        texcoord(t[2]);
+    vertex(p[1]);
+    end();
+}
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_MeshBuilder_extruded_var_extruded_var", _ZN3sgl11MeshBuilder4gridEjjffffb);
 

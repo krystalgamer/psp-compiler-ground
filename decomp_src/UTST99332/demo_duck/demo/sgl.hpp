@@ -479,6 +479,7 @@ public:
     void print_positions();
     void print_vertices();
     void print_triangles();
+    void save(const char *, std::string, bool, float);
     template<class V, class T> void setAt(unsigned int, V &, T);
     const std::vector<Triangle> &getTriangles() const;
     const std::vector<Edge> &getEdges() const;
@@ -772,6 +773,7 @@ public:
     void splineFlipS(bool);
     void splineFlipT(bool);
     void sphere(float, int, int, float, float);
+    void box(float, float, float, bool);
     void cylinder(float, float, int, int);
     void cone(float, float, int, int);
     void grid(unsigned int, unsigned int, float, float, float, float, bool);
