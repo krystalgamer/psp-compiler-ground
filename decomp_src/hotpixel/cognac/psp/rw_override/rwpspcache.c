@@ -291,7 +291,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z14PspCameraClearPvS_i);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z19PspRasterShowRasterPvS_i);
+void _rwPspGfxTaskManagerSwitchTask(int);
+extern "C++" int PspRasterShowRaster(void *, void *, int t)
+{
+    _rwPspGfxTaskManagerSwitchTask(t);
+    return 1;
+}
 
 extern "C++" int PspHintRenderFront2Back(void *, void *, int) { return 1; }
 

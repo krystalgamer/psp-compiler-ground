@@ -267,7 +267,13 @@ void RwPspDLLightMode(int m)
     PUT(INS(0x5E000000, m, 0, 1));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthRange);
+void _rxDLDepthRangeWithOffset(int, int, int);
+void RwPspDLDepthRange(int a, int b)
+{
+    g.zMin = a;
+    g.zMax = b;
+    _rxDLDepthRangeWithOffset(a, b, g.zOffset);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthOffset);
 
@@ -301,13 +307,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLInit);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTerm);
+extern int D_0042A004, D_00429ED4;
+int sceKernelDeleteEventFlag(int);
+int sceGeUnsetCallback(int);
+void RwPspDLTerm(void)
+{
+    sceKernelDeleteEventFlag(D_0042A004);
+    sceGeUnsetCallback(D_00429ED4);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _rxDLDepthRangeWithOffset);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z22_RwPspDLCallbackSignaliPvPKv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z22_RwPspDLCallbackFinishiPvPKv);
+struct DLCallbackArg { int w0; void (*cb)(int); };
+extern "C++" void _RwPspDLCallbackFinish(int id, void *arg, const void *)
+{
+    DLCallbackArg *a = (DLCallbackArg *)arg;
+    if (a->cb != 0)
+        a->cb(id & 0xFFFF);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z28_RwPspDLResetGlobalVariablesv);
 
