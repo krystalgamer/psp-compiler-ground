@@ -63,6 +63,7 @@ segments:
       - [0x3D08, asm, asm/text_3C08]
       - [0x5898, c, psp/rw_override/rtpng/zlib/crc32]
       - [0x5AF4, asm, asm/text_59F4]
+      - [0xAE5C, c, psp/rw_override/rwpspcache]
       - [0xDCF4, c, psp/rw_override/rtpng/png/png]
       - [0xE890, c, psp/rw_override/rtpng/zlib/zutil]
       - [0xE9B4, c, psp/rw_override/rtpng/zlib/compress]

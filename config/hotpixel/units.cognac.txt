@@ -3,6 +3,7 @@ crt0                                         1.12.1.internal crt0.c
 psp/rw_override/rtpng/zlib/uncompr           1.9.2           psp/rw_override/rtpng/zlib/uncompr.c
 psp/rw_override/rtpng/png/pnggccrd           1.9.2           psp/rw_override/rtpng/png/pnggccrd.c
 psp/rw_override/rtpng/zlib/crc32             1.9.2           psp/rw_override/rtpng/zlib/crc32.c
+psp/rw_override/rwpspcache                   1.9.2           psp/rw_override/rwpspcache.c
 psp/rw_override/rtpng/png/png                1.9.2           psp/rw_override/rtpng/png/png.c
 psp/rw_override/rtpng/zlib/zutil             1.9.2           psp/rw_override/rtpng/zlib/zutil.c
 psp/rw_override/rtpng/zlib/compress          1.9.2           psp/rw_override/rtpng/zlib/compress.c
