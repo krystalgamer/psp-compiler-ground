@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 
@@ -55,11 +56,12 @@ PspEventFlag::PspEventFlag(const std::string &n) : name(n), evid(-1)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlagD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlagD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlagD0Ev);
+namespace cognac {
+PspEventFlag::~PspEventFlag()
+{
+    release();
+}
+}
 
 namespace cognac {
 void PspEventFlag::create()
