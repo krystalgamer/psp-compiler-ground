@@ -59,7 +59,15 @@ void particles_strategy_sprite_revert_dealloc(ParticlesStrategySpriteRevert *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_sprite_revert_type", _ZN6cognac37particles_strategy_sprite_revert_initEPNS_29ParticlesStrategySpriteRevertEP7_objectS3_);
+namespace cognac {
+int particles_strategy_sprite_revert_init(ParticlesStrategySpriteRevert *s, _object *args, _object *kw)
+{
+    s->f08 = 0;
+    PyArg_ParseTupleAndKeywords(args, kw, D_0030EF08, kwlist_particles_strategy_sprite_revert_type, &s->f08);
+    s->f0c = s->f08;
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_sprite_revert_type", _ZN6cognac48particles_strategy_sprite_revert_visit_particlesEPNS_29ParticlesStrategySpriteRevertEP7_object);
 
