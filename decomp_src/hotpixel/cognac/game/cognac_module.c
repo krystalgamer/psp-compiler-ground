@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
 
 struct _object;
 struct RwV3d;
@@ -170,6 +171,7 @@ class CacheFacade : public zs::util::Singleton<CacheFacade> {
 public:
     virtual ~CacheFacade();
     void sync();
+    int unload(const std::string &);
 };
 class PowerLocker {
 public:
@@ -238,7 +240,6 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::InputManager);
 ZS_SINGLETON_INSTANCE(cognac::CognacInput);
-#include <string>
 struct ScePspDateTime { unsigned short year, month, day, hour, minute, second, microsecond; };
 extern "C" {
 void srand(unsigned);
@@ -287,6 +288,28 @@ extern const float D_0030E890, D_0030E894;
 extern _object *memoryStickInsertionCallback;
 namespace cognac {
 void setMusicVolume(float, float);
+}
+struct SceIoDirent {
+    char stat[0x58];
+    char d_name[256];
+    void *priv;
+};
+extern "C" {
+int sceIoDopen(const char *);
+int sceIoDread(int, SceIoDirent *);
+int sceIoDclose(int);
+_object *PyList_New(int);
+extern PyTypeObject PyString_Type;
+int PyList_Append(_object *, _object *);
+_object *PyObject_Call(_object *, _object *, _object *);
+extern _object *PyExc_IOError, *PyExc_MemoryError;
+extern const char D_0030D1A4[], D_0030D680[], D_0030D684[], D_0030D6A4[], D_0030D6D0[], D_0030DAB4[], D_0030DB3C[], D_0030E830[], D_0030E834[];
+extern char *kw_listDir[] __asm__("_ZZ14cognac_listDirP7_objectS0_S0_E6kwlist");
+extern char *kw_listFat[] __asm__("_ZZ14cognac_listFatP7_objectS0_S0_E6kwlist");
+int PyErr_Format(_object *, const char *, ...);
+}
+namespace cognac {
+void unloadRwFont(const char *);
 }
 using namespace cognac;
 
@@ -773,7 +796,30 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_writeToMSP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z14cognac_listDirP7_objectS0_S0_);
+_object *cognac_listDir(_object *, _object *a, _object *k)
+{
+    _object *list = PyList_New(0);
+    char *path = 0;
+    int unused = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D680, kw_listDir, &path, &unused))
+        return 0;
+    int fd = sceIoDopen(path);
+    if (fd < 0) {
+        PyErr_Format(PyExc_IOError, D_0030D6A4, path);
+        return 0;
+    }
+    SceIoDirent d;
+    while (sceIoDread(fd, &d) > 0) {
+        _object *s = PyString_FromString(d.d_name);
+        PyList_Append(list, s);
+        Py_XDECREF(s);
+    }
+    if (sceIoDclose(fd) < 0) {
+        PyErr_Format(PyExc_IOError, D_0030D684, path);
+        return 0;
+    }
+    return list;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z14cognac_listFatP7_objectS0_S0_);
 
@@ -890,13 +936,41 @@ _object *cognac_endProfilerSection(_object* p0, _object* p1, _object* p2)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_loadFatFileP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_unloadFatFileP7_objectS0_);
+_object *cognac_unloadFatFile(_object *, _object *name)
+{
+    std::string s;
+    if (_PyExt_GetObjType(name) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(name), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    if (CacheFacade::getInstance()->unload(std::string(PyString_AsString(name))) == 0) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_loadToCacheP7_objectS0_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_loadToCacheSyncP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_unloadFromCacheP7_objectS0_);
+_object *cognac_unloadFromCache(_object *, _object *name)
+{
+    std::string s;
+    if (_PyExt_GetObjType(name) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(name), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    if (CacheFacade::getInstance()->unload(std::string(PyString_AsString(name))) == 0) {
+        Py_INCREF(Py_None);
+        return Py_None;
+    }
+    s = D_0030DAB4;
+    s += PyString_AsString(name);
+    PyErr_SetString(PyExc_IOError, s.c_str());
+    return 0;
+}
 
 _object *cognac_cacheSync(_object *)
 {
@@ -1056,7 +1130,17 @@ _object *cognac_cloneParticles(_object *p0, _object *p1)
     return p->clone();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_unloadFontP7_objectS0_);
+_object *cognac_unloadFont(_object *, _object *name)
+{
+    std::string s;
+    if (_PyExt_GetObjType(name) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(name), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030DB3C);
+        return 0;
+    }
+    unloadRwFont(PyString_AsString(name));
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_clearFontCache(_object* p0)
 {
@@ -1233,7 +1317,22 @@ _object *cognac_crawlCStack(_object* p0)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", initcognac);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z35cognac_memoryStickInsertionCallbackb);
+bool cognac_memoryStickInsertionCallback(bool inserted)
+{
+    if (!memoryStickInsertionCallback)
+        return true;
+    _object *args = Py_BuildValue(D_0030E830, inserted);
+    if (!args) {
+        PyErr_SetString(PyExc_MemoryError, D_0030E834);
+        return false;
+    }
+    _object *res = PyObject_Call(memoryStickInsertionCallback, args, 0);
+    Py_DECREF(args);
+    if (!res)
+        return false;
+    Py_DECREF(res);
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", __tcf_0_1B62A4);
 
