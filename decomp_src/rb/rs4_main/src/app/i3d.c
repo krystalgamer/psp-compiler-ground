@@ -1758,18 +1758,57 @@ int i3dDrawScore(int a, int b, int c, int mode, float val)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD46C);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD478);
+
+extern unsigned char D_000FD46C;
+typedef struct { float v[4]; } DtV4;
+typedef struct { DtV4 r[3]; } DtPrm;
+typedef struct { float m[16]; } DtMtx;
+int i3dDrawTime(char *obj, DtMtx *mtx, DtPrm *prm, int mode, float val)
+{
+	int v = 0;
+	DtPrm p0 = *prm;
+	DtPrm p1 = *prm;
+	DtMtx m0, m1;
+	float out[4];
+	char *res;
+	char *img;
+	float w;
+
+	switch (mode) {
+	default:
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0xA9A, &D_000FD46C, &D_000FD42C);
+		break;
+	case 0:
+	case 1:
+		v = val;
+		break;
+	case 3:
+		v = val * 10.0f;
+		p1.r[0].v[0] *= 0.5f;
+		break;
+	case 2:
+	case 4:
+		v = val * 100.0f;
+		p1.r[0].v[0] *= 0.5f;
+		break;
+	}
+	res = *(char **)obj;
+	img = (char *)resGetDatLocal(*(unsigned char *)(obj + 0x18) & 0xF, *(int *)(res + 0x58));
+	w = (float)*(int *)(res + 0x5C) * p0.r[0].v[0];
+	m0 = *mtx;
+	m0.m[12] -= w * p0.r[2].v[0];
+	m1 = m0;
+	m1.m[12] += w;
+	_i3dDrawNum((int)obj, (int)&m1, (int)&p1, mode, v, (int)out);
+	m0.m[12] -= out[0] * p1.r[2].v[0];
+	i3dDrawImg(img, (char *)&m0, (float *)&p0);
+	return 1;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD48C);
-
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4A4);
-
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4B8);
-
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4C4);
-
-
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawTime);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", _i3dDrawTexCut);
 
