@@ -455,9 +455,8 @@ bss 0x18B0B4 -
 rodata 0x168684 main_objs/scene_Node
 rodata 0x1687C4 -
 bss 0x18C230 main_objs/scene_Node
-# sgl_Mesh_3: C++ static initializer; .rodata: its float pool (save()'s strings stay in the blob: splat doesn't give the first one, "  ", to save()'s .s here); .bss: the header statics
+# sgl_Mesh_3: C++ static initializer + save(); .rodata: its float pool and save()'s strings; .bss: the header statics
 rodata 0x16BE00 main_objs/sgl_Mesh_3
-rodata 0x16BE1C -
 bss 0x18D3B0 main_objs/sgl_Mesh_3
 # sgl_Mesh_4: .bss of the C++ static initializer (header statics)
 bss 0x18D4B4 main_objs/sgl_Mesh_4
