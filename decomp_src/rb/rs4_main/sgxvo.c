@@ -131,7 +131,42 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxvo", FindVoNormal);
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxvo", FindVoGroup);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxvo", sgxVoAllocDevice);
+typedef struct { int id; unsigned char flag; char pad; short pri; int grp; int xC; int (*cb)(int, int, int); int arg; int dev; int slot; long long play; long long unit; } VoA_;
+int FindVoNormal(void *, int);
+int FindVoGroup(void *, int, int, int, int);
+int sgxVoAllocDevice(int dev, int cat, int pri, int grp, int x, int y)
+{
+	VoRange_ *c = &((VoWorkR_ *)&gWork_11FF60)->cat[dev][cat];
+	int id, old, n;
+	VoA_ *v;
+	unsigned char f;
+	if (pri < 0) grp = 0;
+	if (grp == 0) id = FindVoNormal(c, pri);
+	else id = FindVoGroup(c, pri, grp, x, y);
+	if (id < 0) return -1;
+	v = (VoA_ *)((VoWorkS *)&gWork_11FF60)->slots + id;
+	n = v->id + 1;
+	if (c->end < n) n = c->start;
+	c->cur = n;
+	f = v->flag;
+	if ((f & 1) && v->cb != 0) {
+		if (grp) old = FindVoNormal(c, pri);
+		else old = -1;
+		v->cb(v->id, v->arg, old >= 0);
+		if (old >= 0) v = (VoA_ *)((VoWorkS *)&gWork_11FF60)->slots + old;
+		f = v->flag;
+	}
+	v->flag = f | 1;
+	v->play = 0;
+	v->unit = 0;
+	v->pri = pri;
+	v->grp = grp;
+	v->dev = dev;
+	v->xC = 0;
+	v->cb = 0;
+	v->arg = 0;
+	return v->id;
+}
 
 void sgxVoSetTakenCallback(int v, void *cb, void *arg)
 {
