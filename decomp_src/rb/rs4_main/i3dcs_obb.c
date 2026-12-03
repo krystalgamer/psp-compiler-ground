@@ -104,6 +104,14 @@ int I3dcs_IsIntersectRayOBBA(const float *org, const float *dir, const float *ex
 void I3dVecScaleA(float *, const float *, float);
 extern const float D_00109BD4;
 void I3dVecAddA(float *, const float *, const float *);
+static inline void iVecAbs(float *d, const float *s)
+{
+	__asm__ volatile(
+		"lv.q C010.q,0(%1)\n"
+		"vabs.q C000.q,C010.q\n"
+		"sv.q C000.q,0(%0)\n"
+		: : "r"(d), "r"(s) : "memory");
+}
 int I3dcs_IsIntersectSegOBBA(const float *s, const float *d, const float *ext, const float *obb)
 {
 	float mid[4] __attribute__((aligned(16)));
@@ -117,16 +125,8 @@ int I3dcs_IsIntersectSegOBBA(const float *s, const float *d, const float *ext, c
 	I3dVecSubA(v, mid, obb + 12);
 	I3dcsSub_ProjectVectorXYZA(ph, obb, h);
 	I3dcsSub_ProjectVectorXYZA(po, obb, v);
-	__asm__ volatile(
-		"lv.q C010.q,0(%0)\n"
-		"vabs.q C000.q,C010.q\n"
-		"sv.q C000.q,0(%1)\n" /* STAND-IN: ph passed twice (extra reference) so the allocator gives obb s3 and ph s2 like the original */
-		: : "r"(ph), "r"(ph) : "memory");
-	__asm__ volatile(
-		"lv.q C010.q,0(%0)\n"
-		"vabs.q C000.q,C010.q\n"
-		"sv.q C000.q,0(%0)\n"
-		: : "r"(po) : "memory");
+	iVecAbs(ph, ph);
+	iVecAbs(po, po);
 	{ float a0 = ph[0], e0 = ext[0], p1 = po[1], p0 = po[0], p2 = po[2], e1 = ext[1], e2 = ext[2], a1 = ph[1], a2 = ph[2];
 	if (e0 + a0 < p0 || e1 + a1 < p1 || e2 + a2 < p2) return 0; }
 	I3dVecCrossA(cr, h, v);
