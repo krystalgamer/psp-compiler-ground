@@ -53,9 +53,29 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _Z41__static_initialization_and_destruction_0ii_1BAB60);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac35particles_strategy_boundaries_clearEPNS_27ParticlesStrategyBoundariesE);
+namespace cognac {
+int particles_strategy_boundaries_clear(ParticlesStrategyBoundaries *s)
+{
+    _object *tmp = s->cb;
+    if (tmp) {
+        s->cb = 0;
+        Py_DECREF(tmp);
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac38particles_strategy_boundaries_traverseEPNS_27ParticlesStrategyBoundariesEPFiP7_objectPvES4_);
+namespace cognac {
+int particles_strategy_boundaries_traverse(ParticlesStrategyBoundaries *s, int (*visit)(_object *, void *), void *arg)
+{
+    if (s->cb) {
+        int err = visit(s->cb, arg);
+        if (err)
+            return err;
+    }
+    return 0;
+}
+}
 
 namespace cognac {
 void particles_strategy_boundaries_dealloc(ParticlesStrategyBoundaries *s)
