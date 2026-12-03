@@ -63,11 +63,13 @@ struct Label {
     float width, height;
     float w1c, w20;
     float x, y, z;
-    char pad30[2];
+    unsigned char f30, f31;
     RwRGBA color;
     RwRGBA backColor;
-    char pad3a[2];
+    unsigned char f3a, f3b;
     float bx0, by0, bx1, by1;
+    void *path;
+    unsigned char f50;
 };
 
 extern PyTypeObject cognac_color_type;
@@ -87,6 +89,41 @@ char *PyString_AsString(_object *);
 float Rt2dFontGetStringWidth(void *, const char *, float);
 }
 void *getRwFont(const char *);
+RwTexture *TextureFilterMode(RwTexture *, void *);
+struct RwFontX {
+    char pad[0x10];
+    int uniAdj;
+};
+struct RwCameraL {
+    char pad[0x80];
+    float layerDepth;
+};
+namespace cognac {
+struct Renderware {
+    char pad0[0x14];
+    RwCameraL *camera;
+    char pad18[0xC];
+    float vwScale;
+    static Renderware *getInstance();
+};
+extern int labelInstancesCount;
+}
+extern "C" {
+void Rt2dPathDestroy(void *);
+void Rt2dBrushDestroy(void *);
+int Rt2dFontIsUnicode(void *);
+float Rt2dFontGetHeight(void *);
+void *Rt2dFontTexDictionaryGet();
+void RwTexDictionaryForAllTextures(void *, RwTexture *(*)(RwTexture *, void *), void *);
+void Rt2dDeviceSetFlat(float);
+void *Rt2dBrushCreate();
+void *Rt2dPathCreate();
+void Rt2dDeviceSetLayerDepth(float);
+extern const char D_0030F3A4[], D_0030F464[], D_0030F46C[];
+extern const float D_0030F690, D_0030F694, D_0030F698;
+}
+extern const cognac::RwRGBA label_init_white __asm__("_ZZ10label_initPN6cognac5LabelEP7_objectS3_E5white");
+extern const cognac::RwRGBA label_init_transparent __asm__("_ZZ10label_initPN6cognac5LabelEP7_objectS3_E11transparent");
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z41__static_initialization_and_destruction_0ii_1B7C84);
@@ -95,11 +132,46 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _ZN6cognac12unloa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _ZN6cognac16clearRwFontCacheEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z13label_deallocPN6cognac5LabelE);
+void label_dealloc(Label *l)
+{
+    if (l->path)
+        Rt2dPathDestroy(l->path);
+    if (l->brush)
+        Rt2dBrushDestroy(l->brush);
+    if (l->text)
+        delete l->text;
+    l->o.ob_type->tp_free(l);
+    labelInstancesCount--;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z9label_newP11_typeobjectP7_objectS2_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z10label_initPN6cognac5LabelEP7_objectS3_);
+int label_init(Label *l, _object *a, _object *)
+{
+    l->fontName = D_0030F464;
+    if (!PyArg_ParseTuple(a, D_0030F46C, &l->fontName))
+        return -1;
+    RwFontX *font = (RwFontX *)getRwFont(l->fontName);
+    if (!font)
+        return -1;
+    if (Rt2dFontIsUnicode(font))
+        font->uniAdj -= 2;
+    l->width = 0;
+    l->w1c = 0;
+    float h = Rt2dFontGetHeight(font);
+    l->height = h;
+    l->w20 = h * D_0030F690;
+    RwTexDictionaryForAllTextures(Rt2dFontTexDictionaryGet(), TextureFilterMode, (void *)2);
+    Rt2dDeviceSetFlat(D_0030F694);
+    l->brush = Rt2dBrushCreate();
+    Rt2dBrushSetRGBA(l->brush, &l->color, &l->color, &l->color, &l->color);
+    l->path = Rt2dPathCreate();
+    Rt2dDeviceSetLayerDepth(Renderware::getInstance()->camera->layerDepth * D_0030F698);
+    l->z = Renderware::getInstance()->vwScale;
+    l->color = label_init_white;
+    l->backColor = label_init_transparent;
+    return 0;
+}
 
 _object *label_move(Label *l, _object *a, _object *k)
 {
