@@ -1337,6 +1337,15 @@ the exact matches and lists the module code that nothing covers
     newer 0x700000A1 relocation format and no sections.  They were not
     analysed.
 
+- **Open (1.9.2, rs4_main game code): CSE folding of pointer offsets.**
+  Where `p == base + c`, our cse rewrites `p + c2` as `base + (c + c2)`;
+  in `i3dReleaseImg`, `partCusConvExt` and `i3dAsmImg` the original keeps
+  `p + c2`.  Hiding the base from cse reproduces it (a dead reassignment of
+  the base, or an empty `asm("" : "+r"(p))` STAND-IN), but no natural form
+  has been found.  Could be a source shape (the pointer from a call or a
+  different expression) or a cse difference.  Confidence it is the
+  compiler: low.
+
 ## Upstream base: 1.8.x is gcc 3.3.3, 1.9.2/1.11.0 are 3.3.6
 
 The 1.9.2 psp patch set was rebuilt on FSF 3.3.3, 3.3.4 and 3.3.5
