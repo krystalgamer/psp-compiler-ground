@@ -590,7 +590,7 @@ rodata 0x1771E0 -
 bss 0x191E70 main_objs/textures_Texture_2
 bss 0x191EF4 -
 rodata 0x1751FC main_objs/sh_VerticesVector
-rodata 0x175218 -
+rodata 0x17521C -
 bss 0x191B38 main_objs/sh_VerticesVector
 bss 0x191C3C -
 rodata 0x173E90 main_objs/sh_SphericalRGBFn

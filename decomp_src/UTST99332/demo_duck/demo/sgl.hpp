@@ -1212,12 +1212,41 @@ public:
 namespace sh {
 /* 0x6C bytes of floats, bitwise-copied (vector<sh::Vertex> instances in sh_PRT) */
 struct Vertex {
+    /* groups of the original initializer (stores in address order); ctors only in the unit that inlines Vertex() */
+#ifdef SH_VERTEX_CTOR_INLINE
+    struct G3 {
+        G3() { f[0] = 1; f[1] = 0; f[2] = 1; }
+        float f[3];
+        float &operator[](int i) { return f[i]; }
+    };
+    struct G4 {
+        G4() { f[0] = 0; f[1] = 0; f[2] = 0; f[3] = 0; }
+        float f[4];
+        float &operator[](int i) { return f[i]; }
+    };
+    struct G4w {
+        G4w() { f[0] = 0; f[1] = 0; f[2] = 0; f[3] = 1; }
+        float f[4];
+        float &operator[](int i) { return f[i]; }
+    };
+    Vertex() {}
+#else
+    struct G3 {
+        float f[3];
+        float &operator[](int i) { return f[i]; }
+    };
+    struct G4 {
+        float f[4];
+        float &operator[](int i) { return f[i]; }
+    };
+    typedef G4 G4w;
     Vertex();
-    float _p0[3];
+#endif
+    G3 _p0;
     VectorRGB _sh;                      /* 0x0C */
-    float _p[4];                        /* 0x3C */
-    float _n[4];                        /* 0x4C */
-    float _c[4];                        /* 0x5C */
+    G4w _p;                             /* 0x3C */
+    G4 _n;                              /* 0x4C */
+    G4 _c;                              /* 0x5C */
 };
 class VerticesVector {
 public:
