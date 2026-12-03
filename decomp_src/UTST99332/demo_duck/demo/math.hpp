@@ -410,7 +410,12 @@ public:
 };
 template<> class KeyFrameSequence<math::quaternion> : public KeyFrameSequenceBase<math::quaternion> {
 public:
+/* INTERP_KFSQ_CTOR_LATE: the unit defines it (interp_Path, pool order) */
+#ifdef INTERP_KFSQ_CTOR_LATE
+    KeyFrameSequence();
+#else
     KeyFrameSequence() {}
+#endif
     virtual ~KeyFrameSequence();
     virtual void dump(const char *) const;
     virtual void calc_tangent(int);

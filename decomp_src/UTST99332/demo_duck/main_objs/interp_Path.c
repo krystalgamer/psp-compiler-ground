@@ -6,6 +6,8 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_INTERP
 #define INTERP_LINKONCE_VKFS
+/* KeyFrameSequence<quaternion>() defined at the end */
+#define INTERP_KFSQ_CTOR_LATE
 #include "../main.hpp"
 #include <fstream>
 
@@ -233,9 +235,6 @@ extern const char D_00163AC0[];     /* "! _keys.back().isClosingKey()" */
 extern const char D_00163B60[];     /* "_keys.empty() || _keys.size() > 1" */
 extern const char D_00163B84[];     /* "_keys.back().isClosingKey()" */
 extern const char D_00163C94[];     /* "_Index >= 0 && _Index < (int) _keys.size()" */
-extern const float D_00163A1C;      /* 0.2f: KeyFrameSequenceBase<float>() */
-extern const float D_00163A20;      /* 1.0f: KeyFrameSequenceBase<quaternion>() */
-extern const float D_00163A24;      /* 0.2f */
 extern const char PF_setClose_f[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIfE8setCloseEbE19__PRETTY_FUNCTION___163A78");
 extern const char PF_setCloseDt_f[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIfE10setCloseDtEfE19__PRETTY_FUNCTION___163B14");
 extern const char PF_setClose_q[] __asm__("_ZZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE8setCloseEbE19__PRETTY_FUNCTION___163BA0");
@@ -359,7 +358,7 @@ template<> struct kfs_data<float> {
     static const char *setTangentType() { return PF_setTangentType_f; }
     static const char *getTangentType() { return PF_getTangentType_f; }
     static float default_value() { return 0; }
-    static float close_dt() { return D_00163A1C; }
+    static float close_dt() { return 0.2f; }
     static const char *setClose() { return PF_setClose_f; }
     static const char *setCloseDt() { return PF_setCloseDt_f; }
     static const char *setKeyValue() { return PF_setKeyValue_f; }
@@ -389,8 +388,8 @@ template<> struct kfs_data<math::quaternion> {
     static const char *isClosingKey() { return PF_isClosingKey_q; }
     static const char *setTangentType() { return PF_setTangentType_q; }
     static const char *getTangentType() { return PF_getTangentType_q; }
-    static math::quaternion default_value() { return math::quaternion(0, 0, 0, D_00163A20); }
-    static float close_dt() { return D_00163A24; }
+    static math::quaternion default_value() { return math::quaternion(0, 0, 0, 1.0f); }
+    static float close_dt() { return 0.2f; }
     static const char *setClose() { return PF_setClose_q; }
     static const char *setCloseDt() { return PF_setCloseDt_q; }
     static const char *setKeyValue() { return PF_setKeyValue_q; }
@@ -957,6 +956,10 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
 /* Uses every instance this object holds, from a non-template function in a discarded section: the instances are then
    implicit instantiations, as in the original (an explicit instantiation would change how cc1plus inlines the library
    code they instantiate, e.g. __default_alloc_template<true,0>::allocate) */
+/* STAND-IN: queues KeyFrameSequenceBase<float>() before <quaternion>() */
+struct interp_Path_kfsb_f : interp::KeyFrameSequenceBase<float> {
+    interp_Path_kfsb_f() {}
+};
 void interp_Path_instances() __attribute__((section(".discard.instances")));
 void interp_Path_instances()
 {
@@ -1072,13 +1075,16 @@ void interp_Path_instances()
 template<> size_t interp::KeyFrameSequenceBase<math::quaternion>::insert(float, math::quaternion);
 template<> interp::KeyFrame<math::quaternion>::KeyFrame();
 template<> interp::KeyFrame<math::quaternion>::KeyFrame(float, math::quaternion, bool);
+template<class T> interp::KeyFrameSequenceBase<T>::KeyFrameSequenceBase()
+    : _default(kfs_data<T>::default_value()), _keys(), _closed(false), _closeDt(kfs_data<T>::close_dt()), _loop(false),
+      _relative(true)
+{
+    invalidate_cached_key_interval();
+}
+
 /* END template bodies */
 
 /* the object's template instances (.gnu.linkonce.t), explicitly instantiated in the original's order */
-INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp20KeyFrameSequenceBaseIfEC2Ev, 41)
-
-INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEEC2Ev, 59)
-
 INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp16KeyFrameSequenceIfE8evaluateEf, 44)
 
 template void std::__destroy_aux<interp::KeyFrame<float> *>(interp::KeyFrame<float> *, interp::KeyFrame<float> *, __false_type);
@@ -1106,8 +1112,6 @@ template void interp::KeyFrameSequence<float>::typed_fix();
 
 INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEE17find_key_intervalEf, 76)
 
-extern const float D_00163A10;      /* 1.0f: deleteLastRecord's identity rotation */
-extern const float D_00163A14;      /* 1.0f: finishRecording's closing dt */
 
 interp::Path::Path() : _count(0), _recording(false)
 {
@@ -1141,14 +1145,14 @@ void interp::Path::addRecord(math::Frame f)
 std::pair<bool, math::Frame> interp::Path::deleteLastRecord()
 {
     if (_count == 0)
-        return std::make_pair(false, math::Frame(math::vector_xyz(0, 0, 0), math::quaternion(0, 0, 0, D_00163A10)));
+        return std::make_pair(false, math::Frame(math::vector_xyz(0, 0, 0), math::quaternion(0, 0, 0, 1.0f)));
     _x.remove(_count - 1);
     _y.remove(_count - 1);
     _z.remove(_count - 1);
     _rot.remove(_count - 1);
     _count--;
     if (_count == 0)
-        return std::make_pair(false, math::Frame(math::vector_xyz(0, 0, 0), math::quaternion(0, 0, 0, D_00163A10)));
+        return std::make_pair(false, math::Frame(math::vector_xyz(0, 0, 0), math::quaternion(0, 0, 0, 1.0f)));
     return std::make_pair(true, evaluate(_count - 1));
 }
 
@@ -1161,7 +1165,7 @@ void interp::Path::finishRecording()
     _y.setClose(true);
     _z.setClose(true);
     _rot.setClose(true);
-    const float dt = D_00163A14;
+    const float dt = 1.0f;
     _x.setCloseDt(dt);
     _y.setCloseDt(dt);
     _z.setCloseDt(dt);
@@ -1211,4 +1215,10 @@ math::Frame interp::Path::evaluate(float t)
 int interp::Path::size() const
 {
     return _count;
+}
+
+/* STAND-IN (INTERP_KFSQ_CTOR_LATE): defined last so that KeyFrameSequenceBase<quaternion>() is queued after
+   <float>() (their .rodata pools) */
+inline interp::KeyFrameSequence<math::quaternion>::KeyFrameSequence()
+{
 }
