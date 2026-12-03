@@ -268,6 +268,51 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x6A92C psp/rw_override/rtpng/png/pngset         1.9.2 psp/rw_override/rtpng/png/pngset.c
 0x6C4F4 psp/rw_override/rtpng/zlib/trees         1.9.2 psp/rw_override/rtpng/zlib/trees.c
 0x6E6F0 -
+# cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
+0x1B7128 game/particles_strategy_sprite_revert_type 1.9.2 game/particles_strategy_sprite_revert_type.c
+0x1B757C game/camera_type 1.9.2 game/camera_type.c
+0x1B7C84 -
+0x1B9D70 game/particles_strategy_random_type 1.9.2 game/particles_strategy_random_type.c
+0x1BA074 game/point_type 1.9.2 game/point_type.c
+0x1BA264 game/particles_strategy_central_force_type 1.9.2 game/particles_strategy_central_force_type.c
+0x1BA5C4 game/particles_strategy_lifetime_type 1.9.2 game/particles_strategy_lifetime_type.c
+0x1BAB60 game/particles_strategy_boundaries_type 1.9.2 game/particles_strategy_boundaries_type.c
+0x1BB220 -
+0x1BC2B0 game/starship_type 1.9.2 game/starship_type.c
+0x1BC8EC game/particles_strategy_color_anim_type 1.9.2 game/particles_strategy_color_anim_type.c
+0x1BD7D4 -
+0x1BD920 game/svgcurve_type 1.9.2 game/svgcurve_type.c
+0x1BF1AC -
+0x1BF368 game/vector3d_type 1.9.2 game/vector3d_type.c
+0x1C01E4 game/color_type 1.9.2 game/color_type.c
+0x1C052C game/particles_strategy_friction_type 1.9.2 game/particles_strategy_friction_type.c
+0x1C080C -
+0x1C8D1C game/particles_strategy_simple_scroll_type 1.9.2 game/particles_strategy_simple_scroll_type.c
+0x1C9198 game/particles_strategy_central_gravity_type 1.9.2 game/particles_strategy_central_gravity_type.c
+0x1C92D0 game/particles_strategy_emitter_type 1.9.2 game/particles_strategy_emitter_type.c
+0x1C9784 game/particles_strategy_pulse_type 1.9.2 game/particles_strategy_pulse_type.c
+0x1C9A6C game/particles_strategy_black_hole_type 1.9.2 game/particles_strategy_black_hole_type.c
+0x1CA048 game/agobject_type 1.9.2 game/agobject_type.c
+0x1CA6BC -
+0x1D5D80 game/particles_strategy_central_spring_type 1.9.2 game/particles_strategy_central_spring_type.c
+0x1D5EAC game/particles_strategy_curve_anim_type 1.9.2 game/particles_strategy_curve_anim_type.c
+0x1D66DC game/particles_strategy_sprite_spring_type 1.9.2 game/particles_strategy_sprite_spring_type.c
+0x1D6988 -
+0x1DF188 game/particles_strategy_curved_scroll_type 1.9.2 game/particles_strategy_curved_scroll_type.c
+0x1DF4F8 -
+0x1E082C game/particles_strategy_fadein_type 1.9.2 game/particles_strategy_fadein_type.c
+0x1E0C4C -
+0x1E2FD0 game/particles_strategy_constant_force_type 1.9.2 game/particles_strategy_constant_force_type.c
+0x1E3280 game/svgpathloader_type 1.9.2 game/svgpathloader_type.c
+0x1E3734 game/particles_strategy_breakout_type 1.9.2 game/particles_strategy_breakout_type.c
+0x1E3B68 game/particles_strategy_fadeout_type 1.9.2 game/particles_strategy_fadeout_type.c
+0x1E3F8C game/playerbeam_type 1.9.2 game/playerbeam_type.c
+0x1E4344 game/sound_type 1.9.2 game/sound_type.c
+0x1E4654 game/asteroidgame_type 1.9.2 game/asteroidgame_type.c
+0x1E4F2C game/particles_strategy_bound_central_force_type 1.9.2 game/particles_strategy_bound_central_force_type.c
+0x1E52FC game/graphicdisturber_type 1.9.2 game/graphicdisturber_type.c
+0x1E5ADC game/particles_strategy_size_type 1.9.2 game/particles_strategy_size_type.c
+0x1E5CEC -
 # their .rodata (located by the compiled objects) and .bss (each object's std::__ioinit)
 rodata 0x2DF140 psp/rw_override/rtpng/zlib/uncompr
 rodata 0x2DF148 asm/text_4F0

@@ -1,0 +1,15 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _Z41__static_initialization_and_destruction_0ii_1E082C);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _ZN6cognac30particles_strategy_fadein_initEPNS_23ParticlesStrategyFadeInEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _ZN6cognac41particles_strategy_fadein_visit_particlesEPNS_23ParticlesStrategyFadeInEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _ZN6cognac37particles_strategy_fadein_reactivatedEPNS_23ParticlesStrategyFadeInEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _ZN6cognac44finish_cognac_particles_strategy_fadein_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _GLOBAL__I__ZN6cognac37cognac_particles_strategy_fadein_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_fadein_type", _GLOBAL__D__ZN6cognac37cognac_particles_strategy_fadein_typeE);

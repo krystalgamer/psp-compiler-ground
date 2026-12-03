@@ -1,0 +1,17 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _Z41__static_initialization_and_destruction_0ii_1BC8EC);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac34particles_strategy_color_anim_initEPNS_26ParticlesStrategyColorAnimEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac37particles_strategy_color_anim_deallocEPNS_26ParticlesStrategyColorAnimE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac45particles_strategy_color_anim_visit_particlesEPNS_26ParticlesStrategyColorAnimEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac41particles_strategy_color_anim_reactivatedEPNS_26ParticlesStrategyColorAnimEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac48finish_cognac_particles_strategy_color_anim_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _GLOBAL__I__ZN6cognac41cognac_particles_strategy_color_anim_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _GLOBAL__D__ZN6cognac41cognac_particles_strategy_color_anim_typeE);

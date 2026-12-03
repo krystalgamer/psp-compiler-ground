@@ -1,0 +1,13 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_spring_type", _Z41__static_initialization_and_destruction_0ii_1D5D80);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_spring_type", _ZN6cognac21force_linear_distanceEf);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_spring_type", _ZN6cognac38particles_strategy_central_spring_initEPNS_29ParticlesStrategyCentralForceEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_spring_type", _ZN6cognac52finish_cognac_particles_strategy_central_spring_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_spring_type", _GLOBAL__I__ZN6cognac45cognac_particles_strategy_central_spring_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_spring_type", _GLOBAL__D__ZN6cognac45cognac_particles_strategy_central_spring_typeE);

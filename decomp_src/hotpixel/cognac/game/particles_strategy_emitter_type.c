@@ -1,0 +1,17 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _Z41__static_initialization_and_destruction_0ii_1C92D0);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac34particles_strategy_emitter_deallocEPNS_24ParticlesStrategyEmitterE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac31particles_strategy_emitter_initEPNS_24ParticlesStrategyEmitterEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac42particles_strategy_emitter_visit_particlesEPNS_24ParticlesStrategyEmitterEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac38particles_strategy_emitter_reactivatedEPNS_24ParticlesStrategyEmitterEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _ZN6cognac45finish_cognac_particles_strategy_emitter_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _GLOBAL__I__ZN6cognac38cognac_particles_strategy_emitter_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_emitter_type", _GLOBAL__D__ZN6cognac38cognac_particles_strategy_emitter_typeE);

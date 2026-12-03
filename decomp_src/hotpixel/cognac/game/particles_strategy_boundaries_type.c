@@ -1,0 +1,23 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _Z41__static_initialization_and_destruction_0ii_1BAB60);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac35particles_strategy_boundaries_clearEPNS_27ParticlesStrategyBoundariesE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac38particles_strategy_boundaries_traverseEPNS_27ParticlesStrategyBoundariesEPFiP7_objectPvES4_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac37particles_strategy_boundaries_deallocEPNS_27ParticlesStrategyBoundariesE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac34particles_strategy_boundaries_initEPNS_27ParticlesStrategyBoundariesEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac45particles_strategy_boundaries_visit_particlesEPNS_27ParticlesStrategyBoundariesEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac48particles_strategy_boundaries_boundariesCallbackEPNS_27ParticlesStrategyBoundariesEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac41particles_strategy_boundaries_reactivatedEPNS_27ParticlesStrategyBoundariesEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac48finish_cognac_particles_strategy_boundaries_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _GLOBAL__I__ZN6cognac41cognac_particles_strategy_boundaries_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _GLOBAL__D__ZN6cognac41cognac_particles_strategy_boundaries_typeE);

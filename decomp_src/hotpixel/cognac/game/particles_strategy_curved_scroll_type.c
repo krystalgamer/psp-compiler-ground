@@ -1,0 +1,13 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _Z41__static_initialization_and_destruction_0ii_1DF188);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _ZN6cognac4initEPNS_29ParticlesStrategyCurvedScrollEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _ZN6cognac14visitParticlesEPNS_29ParticlesStrategyCurvedScrollEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _ZN6cognac51finish_cognac_particles_strategy_curved_scroll_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _GLOBAL__I__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curved_scroll_type", _GLOBAL__D__ZN6cognac44cognac_particles_strategy_curved_scroll_typeE);

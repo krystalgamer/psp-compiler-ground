@@ -1,0 +1,19 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _Z41__static_initialization_and_destruction_0ii_1D5EAC);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac17curveanim_deallocEPNS_26ParticlesStrategyCurveAnimE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac14curveanim_initEPNS_26ParticlesStrategyCurveAnimEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac22curveanim_setcurvepathEPNS_26ParticlesStrategyCurveAnimEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac22curveanim_getcurvepathEPNS_26ParticlesStrategyCurveAnimE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac24curveanim_visitParticlesEPNS_26ParticlesStrategyCurveAnimEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac48finish_cognac_particles_strategy_curve_anim_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _GLOBAL__I__ZN6cognac41cognac_particles_strategy_curve_anim_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _GLOBAL__D__ZN6cognac41cognac_particles_strategy_curve_anim_typeE);

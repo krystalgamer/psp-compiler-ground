@@ -1,0 +1,19 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _Z41__static_initialization_and_destruction_0ii_1C9A6C);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac38particles_strategy_black_hole_traverseEPNS_26ParticlesStrategyBlackHoleEPFiP7_objectPvES4_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac35particles_strategy_black_hole_clearEPNS_26ParticlesStrategyBlackHoleE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac37particles_strategy_black_hole_deallocEPNS_26ParticlesStrategyBlackHoleE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac45particles_strategy_black_hole_visit_particlesEPNS_26ParticlesStrategyBlackHoleEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac48finish_cognac_particles_strategy_black_hole_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE);

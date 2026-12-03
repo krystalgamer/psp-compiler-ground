@@ -1,0 +1,13 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _Z41__static_initialization_and_destruction_0ii_1C9198);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _ZN6cognac21force_inv_sq_distanceEf);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _ZN6cognac39particles_strategy_central_gravity_initEPNS_29ParticlesStrategyCentralForceEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _ZN6cognac53finish_cognac_particles_strategy_central_gravity_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _GLOBAL__I__ZN6cognac46cognac_particles_strategy_central_gravity_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_gravity_type", _GLOBAL__D__ZN6cognac46cognac_particles_strategy_central_gravity_typeE);

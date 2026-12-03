@@ -1,0 +1,21 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _Z41__static_initialization_and_destruction_0ii_1BA5C4);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac36particles_strategy_lifetime_traverseEPNS_25ParticlesStrategyLifeTimeEPFiP7_objectPvES4_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac33particles_strategy_lifetime_clearEPNS_25ParticlesStrategyLifeTimeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac35particles_strategy_lifetime_deallocEPNS_25ParticlesStrategyLifeTimeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac32particles_strategy_lifetime_initEPNS_25ParticlesStrategyLifeTimeEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac43particles_strategy_lifetime_visit_particlesEPNS_25ParticlesStrategyLifeTimeEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac39particles_strategy_lifetime_reactivatedEPNS_25ParticlesStrategyLifeTimeEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac46finish_cognac_particles_strategy_lifetime_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _GLOBAL__I__ZN6cognac39cognac_particles_strategy_lifetime_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _GLOBAL__D__ZN6cognac39cognac_particles_strategy_lifetime_typeE);

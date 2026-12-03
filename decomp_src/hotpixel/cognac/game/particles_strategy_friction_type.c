@@ -1,0 +1,17 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _Z41__static_initialization_and_destruction_0ii_1C052C);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _ZN6cognac35particles_strategy_friction_deallocEPNS_25ParticlesStrategyFrictionE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _ZN6cognac32particles_strategy_friction_initEPNS_25ParticlesStrategyFrictionEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _ZN6cognac43particles_strategy_friction_visit_particlesEPNS_25ParticlesStrategyFrictionEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _ZN6cognac39particles_strategy_friction_reactivatedEPNS_25ParticlesStrategyFrictionEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _ZN6cognac46finish_cognac_particles_strategy_friction_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _GLOBAL__I__ZN6cognac39cognac_particles_strategy_friction_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_friction_type", _GLOBAL__D__ZN6cognac39cognac_particles_strategy_friction_typeE);

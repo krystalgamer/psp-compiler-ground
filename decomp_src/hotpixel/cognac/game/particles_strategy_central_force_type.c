@@ -1,0 +1,19 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _Z41__static_initialization_and_destruction_0ii_1BA264);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac40particles_strategy_central_force_deallocEPNS_29ParticlesStrategyCentralForceE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac37particles_strategy_central_force_initEPNS_29ParticlesStrategyCentralForceEP7_objectS3_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac48particles_strategy_central_force_visit_particlesEPNS_29ParticlesStrategyCentralForceEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac44particles_strategy_central_force_reactivatedEPNS_29ParticlesStrategyCentralForceEP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac51finish_cognac_particles_strategy_central_force_typeEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac18force_inv_distanceEf_1BA574);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _GLOBAL__I__ZN6cognac44cognac_particles_strategy_central_force_typeE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _GLOBAL__D__ZN6cognac44cognac_particles_strategy_central_force_typeE);
