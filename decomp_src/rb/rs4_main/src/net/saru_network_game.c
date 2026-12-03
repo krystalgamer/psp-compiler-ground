@@ -1,7 +1,5 @@
 /* lang: c++ */
 /* cflags: -Os -fno-strength-reduce -fno-merge-constants -fno-exceptions */
-/* #pragma interface: the vtables, typeinfo and implicit destructors stay in the module's asm */
-#pragma interface "rodata"
 #include "common.h"
 
 struct SceNetEtherAddr {
@@ -64,19 +62,16 @@ int memcmp(const void *, const void *, unsigned long);
 void consPrintf(const char *fmt, ...);
 int NetGetLocalTime(int *t);
 int sceDisplayWaitVblankStart(void);
-extern const char D_00107B00[];
-extern const char D_00107B2C[];
-extern const char D_00107B48[];
-extern const char D_00107B60[];
-extern const char D_00107B8C[];
-extern const char D_00107BB0[];
-extern const char D_00107BD8[];
-extern const char D_00107BFC[];
-extern const char D_00107C24[];
-extern const char D_00107C40[];
-extern const char D_00107C6C[];
-extern const char D_00107C90[];
-extern const char D_00107CB8[];
+}
+
+
+extern "C" void _memFree(void *p, const char *file, int line);
+
+namespace Ys {
+class Object {
+public:
+	static void operator delete(void *p) { _memFree(p, "src/ys/ys_object.h", 25); }
+};
 }
 
 namespace Net {
@@ -120,7 +115,7 @@ public:
 };
 }
 
-class Game {
+class Game : public Ys::Object {
 public:
 	Param::GameStartup *param_p;
 	int f8;
@@ -236,7 +231,7 @@ int Game::Startup()
 	int r = Net::Game::Startup();
 	if (!r)
 		return 0;
-	consPrintf(D_00107B00);
+	consPrintf("saru network : waiting adversary clients..\n");
 	Net::Network *net = Net::Network::_instance_p;
 	int t0, t1;
 	NetGetLocalTime(&t0);
@@ -247,17 +242,17 @@ int Game::Startup()
 		net->Update();
 		NetGetLocalTime(&t1);
 		if (t1 - t0 >= timeout) {
-			consPrintf(D_00107B2C);
+			consPrintf("saru network : timeout.\n");
 			error = 1;
 			return 0;
 		}
 		if (net->fail) {
-			consPrintf(D_00107B48);
+			consPrintf("saru network : error.\n");
 			error = 1;
 			return 0;
 		}
 	}
-	consPrintf(D_00107B60);
+	consPrintf("saru network : adversary clients joined.\n");
 	return r;
 }
 }
@@ -276,7 +271,7 @@ void Game::gCallback_LocalConnect(NetTypeConnectCallbackData *d)
 
 void Game::Callback_LocalConnect(NetTypeConnectCallbackData *d)
 {
-	consPrintf(D_00107B8C, d->f0);
+	consPrintf("saru network : local connect - %p\n", d->f0);
 }
 
 void Game::gCallback_LocalDisconnect(NetTypeConnectCallbackData *d)
@@ -286,7 +281,7 @@ void Game::gCallback_LocalDisconnect(NetTypeConnectCallbackData *d)
 
 void Game::Callback_LocalDisconnect(NetTypeConnectCallbackData *d)
 {
-	consPrintf(D_00107BB0, d->f0);
+	consPrintf("saru network : local disconnect - %p\n", d->f0);
 	error = 1;
 }
 
@@ -297,7 +292,7 @@ void Game::gCallback_RemoteClientConnect(NetTypeClientConnectCallbackData *d)
 
 void Game::Callback_RemoteClientConnect(NetTypeClientConnectCallbackData *d)
 {
-	consPrintf(D_00107BD8, d->f4);
+	consPrintf("saru network : remote connect - %d\n", d->f4);
 	Set_Player(player + 1);
 }
 
@@ -308,7 +303,7 @@ void Game::gCallback_RemoteClientDisconnect(NetTypeClientConnectCallbackData *d)
 
 void Game::Callback_RemoteClientDisconnect(NetTypeClientConnectCallbackData *d)
 {
-	consPrintf(D_00107BFC, d->f4);
+	consPrintf("saru network : remote disconnect - %d\n", d->f4);
 	Set_Player(player - 1);
 	error = 1;
 }
@@ -320,7 +315,7 @@ void Game::gCallback_LocalJoin(NetCompletionData *d)
 
 void Game::Callback_LocalJoin(NetCompletionData *d)
 {
-	consPrintf(D_00107C24);
+	consPrintf("saru network : local join.\n");
 }
 
 void Game::gCallback_RemoteClientEvent(NetRemoteClientEventData *d)
@@ -330,7 +325,7 @@ void Game::gCallback_RemoteClientEvent(NetRemoteClientEventData *d)
 
 void Game::Callback_RemoteClientEvent(NetRemoteClientEventData *d)
 {
-	consPrintf(D_00107C40, d->f8, d->f0);
+	consPrintf("saru network : remote event - %d(ev %d)\n", d->f8, d->f0);
 }
 
 void Game::gCallback_P2PHostChange(NetPeerToPeerHostChangeData *d)
@@ -340,7 +335,7 @@ void Game::gCallback_P2PHostChange(NetPeerToPeerHostChangeData *d)
 
 void Game::Callback_P2PHostChange(NetPeerToPeerHostChangeData *d)
 {
-	consPrintf(D_00107C6C);
+	consPrintf("saru network : p2p host change.\n");
 	Net::Network::_instance_p->fail = 1;
 }
 
@@ -351,7 +346,7 @@ void Game::gCallback_SessionMasterChange(NetSMChangeData *d)
 
 void Game::Callback_SessionMasterChange(NetSMChangeData *d)
 {
-	consPrintf(D_00107C90);
+	consPrintf("saru network : session master change.\n");
 }
 
 }
@@ -359,7 +354,7 @@ void Game::Callback_SessionMasterChange(NetSMChangeData *d)
 namespace SaruNet {
 int Game::FindServerCallback(const NetLANFindCallbackDataArgs &a, NetAddress &out)
 {
-	consPrintf(D_00107CB8);
+	consPrintf("saru network : find callback.\n");
 	if (a.status != 0)
 		return 0;
 	SceNetEtherAddr *my = &ResidentData::Get_Instance_p()->address;
@@ -376,5 +371,3 @@ namespace SaruNet {
 }
 
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_game", _ZN7SaruNet4GameD1Ev); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_network_game", _ZN7SaruNet4GameD0Ev); }

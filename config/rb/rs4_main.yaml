@@ -643,6 +643,7 @@ segments:
       - [0x1079DC, .rodata, src/net/saru_netlib_controller_set_task]
       - [0x107A74, .rodata, src/net/saru_netlib_host]
       - [0x107B68, .rodata, src/net/saru_network]
+      - [0x107BC0, .rodata, src/net/saru_network_game]
       - [0x107E0C, .rodata, src/net/saru_network_lobby]
       - [0x107E98, .rodata, src/net/saru_network_lobby_builder]
       - [0x108020, .rodata, src/net/saru_network_lobby_menu]
