@@ -8,6 +8,7 @@ extern "C" {
 void sceKernelDcacheWritebackAll(void);
 int sceGuCheckList(void);
 int sceGuFinish(void);
+void sceGuStart(int, void *, int);
 }
 
 namespace common {
@@ -53,7 +54,15 @@ public:
     char *_buf;                 /* 0x4 */
     unsigned int _capacity;     /* 0x8 */
     unsigned int _size;         /* 0xC */
-    char _p10[4];
+    unsigned int _f10;
+    DisplayList() : _buf_mem(0), _buf(0), _capacity(0), _size(0), _f10(0) {}
+    void start(int t)
+    {
+        DL_ASSERT(!_wflag, wflag, "!_wflag", 0xAF);
+        sceGuStart(t, _buf, _capacity);
+        _wflag = true;
+        _size = 0;
+    }
     char _name[32];             /* 0x14 */
 };
 }

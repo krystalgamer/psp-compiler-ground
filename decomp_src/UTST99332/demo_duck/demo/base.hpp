@@ -23,6 +23,7 @@ struct VramBuffer {
 class Vram {
 public:
     Vram();
+    void init(PixelFormat);
     void copyImageBegin(bool);
     void copyImageSrcPf(PixelFormat);
     void copyImageDstPf(PixelFormat);
