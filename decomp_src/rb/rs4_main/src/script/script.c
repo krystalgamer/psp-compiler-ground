@@ -282,79 +282,1178 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001002A8)
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001002BC);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptSequence);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100530);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100540);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100560);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100580);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001005E0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100634);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100688);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001006DC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100730);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100784);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001007D8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_0010082C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100880);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001008D4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100928);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_0010097C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_001009D0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100A24);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100A78);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100ACC);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100B20);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100B74);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100BC8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100C1C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100C70);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100CC4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100D18);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100D6C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100DC0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100E14);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100E68);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100EC0);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100F14);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100F68);
+typedef struct {
+	unsigned int f0 : 5;
+	unsigned int kind : 5;
+	signed int val : 10;
+	signed int idx : 10;
+	unsigned int f30 : 2;
+} SqVar;
+typedef struct {
+	unsigned int op : 8;
+	unsigned int cmp : 8;
+	unsigned int flt0 : 1;
+	unsigned int flt1 : 1;
+	unsigned int flt2 : 1;
+	unsigned int f19 : 13;
+	union { float f; SqVar v; int w; } a[3];
+} SqCmd;
+extern int D_00119D8C;
+int ScriptChkSpace(char *s, ScrTok *tok, int *a, int *b, float *f);
+#define CUR_CODE (*(SqCmd **)(s + 0x2C))
+int ScriptSequence(char *s, ScrTok *tok, int *ret, int n)
+{
+	int *str;
+	int r;
+	int chk;
+	if (s == NULL)
+		consPrintf(&D_001000F4, &D_001000E0, 0x47C, "ScriptSequence", &D_001001E8);
+	str = tok->str;
+	r = 1;
+	chk = 0;
+	if (tok->pos == 0) {
+		if (*(int *)(s + 0x24) == 1)
+			*(int *)(s + 0x30) += 1;
+		else
+			CUR_CODE++;
+		CUR_CODE[-1].op = n;
+		CUR_CODE[-1].cmp = 0;
+		CUR_CODE[-1].flt0 = 0;
+		CUR_CODE[-1].flt1 = 0;
+		CUR_CODE[-1].flt2 = 0;
+		CUR_CODE->op = 13;
+		switch (CUR_CODE[-1].op) {
+		default:
+			if (tok[1].pos == 0) {
+				ScriptCompileError("Error !! : The operand is insufficient.", tok, 0x497);
+				r = 0;
+			}
+			break;
+		case 5:
+			CUR_CODE[-1].a[2].v.kind = 4;
+			CUR_CODE[-1].a[2].v.val = -1;
+			CUR_CODE[-1].a[2].v.idx = -1;
+			break;
+		case 13: case 14:
+			break;
+		}
+		D_00119D8C = 0;
+	} else if (*(int *)(s + 0x24) != 1) {
+		switch (CUR_CODE[-1].op) {
+		case 0:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x4BB);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(2, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : operation is abnormal.", tok, 0x4C3);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : destination is abnormal.", tok, 0x4D1);
+					r = 0;
+					break;
+				case 0 ... 1: case 16 ... 19:
+					CUR_CODE[-1].a[0].v.kind = k;
+					r = ScriptEntryVariable(s, 0, tok);
+					break;
+				}
+				D_00119D8C = 2;
+				chk = 1;
+				break;
+			}
+			case 2:
+				if (tok[1].pos == 0) {
+					CUR_CODE[-1].a[1] = CUR_CODE[-1].a[0];
+					r = ScriptEntryVariable(s, 1, tok - 1);
+				} else {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : source is abnormal.", tok, 0x4F0);
+						r = 0;
+						break;
+					case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 16: case 17: case 18: case 19:
+						CUR_CODE[-1].a[1].v.kind = k;
+						r = ScriptEntryVariable(s, 1, tok);
+						break;
+					case 20:
+						CUR_CODE[-1].flt1 = 1;
+						CUR_CODE[-1].a[1].f = f;
+						break;
+					}
+					D_00119D8C = 3;
+					chk = 1;
+					break;
+				}
+			case 3: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : target is abnormal.", tok, 0x518);
+					r = 0;
+					break;
+				case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				case 20:
+					CUR_CODE[-1].flt2 = 1;
+					CUR_CODE[-1].a[2].f = f;
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 1:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x541);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(3, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : compare is abnormal.", tok, 0x549);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : destination is abnormal.", tok, 0x557);
+					r = 0;
+					break;
+				case 0 ... 1: case 16 ... 19:
+					CUR_CODE[-1].a[0].v.kind = k;
+					r = ScriptEntryVariable(s, 0, tok);
+					break;
+				}
+				D_00119D8C = 2;
+				chk = 1;
+				break;
+			}
+			case 2:
+				if (tok[1].pos == 0) {
+					CUR_CODE[-1].a[1] = CUR_CODE[-1].a[0];
+					r = ScriptEntryVariable(s, 1, tok - 1);
+				} else {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : source is abnormal.", tok, 0x576);
+						r = 0;
+						break;
+					case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 16: case 17: case 18: case 19:
+						CUR_CODE[-1].a[1].v.kind = k;
+						r = ScriptEntryVariable(s, 1, tok);
+						break;
+					case 20:
+						CUR_CODE[-1].flt1 = 1;
+						CUR_CODE[-1].a[1].f = f;
+						break;
+					}
+					D_00119D8C = 3;
+					chk = 1;
+					break;
+				}
+			case 3: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : target is abnormal.", tok, 0x59E);
+					r = 0;
+					break;
+				case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				case 20:
+					CUR_CODE[-1].flt2 = 1;
+					CUR_CODE[-1].a[2].f = f;
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 2:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x5C7);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(4, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : period is abnormal.", tok, 0x5CF);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				int k = ScriptWordSearchUCS4(5, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : Button is abnormal.", tok, 0x5DC);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp |= k * 2;
+				}
+				D_00119D8C = 2;
+				chk = 1;
+				break;
+			}
+			case 2: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : destination is abnormal.", tok, 0x5EA);
+					r = 0;
+					break;
+				case 0 ... 1: case 16 ... 19:
+					CUR_CODE[-1].a[0].v.kind = k;
+					r = ScriptEntryVariable(s, 0, tok);
+					break;
+				}
+				D_00119D8C = 3;
+				chk = 1;
+				break;
+			}
+			case 3: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : target is abnormal.", tok, 0x602);
+					r = 0;
+					break;
+				case 0: case 1: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				case 20:
+					CUR_CODE[-1].flt2 = 1;
+					CUR_CODE[-1].a[2].f = f;
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 3:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x621);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : destination is abnormal.", tok, 0x62A);
+					r = 0;
+					break;
+				case 0 ... 1: case 16 ... 19:
+					CUR_CODE[-1].a[0].v.kind = k;
+					r = ScriptEntryVariable(s, 0, tok);
+					break;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1:
+				if (tok[1].pos == 0) {
+					CUR_CODE[-1].a[1].v.kind = 4;
+					CUR_CODE[-1].a[1].v.val = -1;
+					CUR_CODE[-1].a[1].v.idx = -1;
+				} else {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : actor is abnormal.", tok, 0x64B);
+						r = 0;
+						break;
+					case -1:
+						k = 4;
+					case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+						CUR_CODE[-1].a[1].v.kind = k;
+						r = ScriptEntryVariable(s, 1, tok);
+						break;
+					}
+					D_00119D8C = 2;
+					chk = 1;
+					break;
+				}
+			case 2: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : actor is abnormal.", tok, 0x66B);
+					r = 0;
+					break;
+				case -1:
+					k = 4;
+				case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 4:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x68B);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : actor is abnormal.", tok, 0x695);
+					r = 0;
+					break;
+				case -1:
+					k = 4;
+				case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[1].v.kind = k;
+					r = ScriptEntryVariable(s, 1, tok);
+					break;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : role is abnormal.", tok, 0x6B4);
+					r = 0;
+					break;
+				case -1:
+					k = 5;
+				case 0: case 1: case 5: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 5:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x6D4);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : operand is abnormal.", tok, 0x6DD);
+					r = 0;
+					break;
+				case -1:
+					k = 4;
+				case 0: case 1: case 4: case 5: case 14: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 6:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x6FF);
+				r = 0;
+				break;
+			case 0:
+				if (tok[1].pos == 0) {
+					CUR_CODE[-1].a[2].v.kind = 4;
+					CUR_CODE[-1].a[2].v.val = -1;
+					CUR_CODE[-1].a[2].v.idx = -1;
+				} else {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : operand is abnormal.", tok, 0x70F);
+						r = 0;
+						break;
+					case -1:
+						k = 4;
+					case 0: case 1: case 4: case 5: case 14: case 16: case 17: case 18: case 19:
+						CUR_CODE[-1].a[2].v.kind = k;
+						r = ScriptEntryVariable(s, 2, tok);
+						break;
+					}
+					D_00119D8C = 1;
+					chk = 1;
+					break;
+				}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : phase is abnormal.", tok, 0x731);
+					r = 0;
+					break;
+				case -1:
+					k = 3;
+				case 0: case 1: case 3: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[1].v.kind = k;
+					r = ScriptEntryVariable(s, 1, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 7:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x751);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k, t;
+				k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				t = 0;
+				if (ScriptEnumOperand((int)s, (ScrOpnd *)tok) < 4) {
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : actor is abnormal.", tok, 0x75D);
+						r = 0;
+						break;
+					case -1: case 0: case 1: case 6: case 16: case 17: case 18: case 19:
+						t = 1;
+						break;
+					case 4:
+						CUR_CODE[-1].a[0].v.kind = k;
+						r = ScriptEntryVariable(s, 0, tok);
+						break;
+					}
+				} else {
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : actor is abnormal.", tok, 0x776);
+						r = 0;
+						break;
+					case -1:
+						k = 4;
+					case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+						CUR_CODE[-1].a[0].v.kind = k;
+						r = ScriptEntryVariable(s, 0, tok);
+						break;
+					}
+				}
+				if (t == 1) {
+					chk = 1;
+					CUR_CODE[-1].a[0].v.kind = 4;
+					CUR_CODE[-1].a[0].v.val = -1;
+					CUR_CODE[-1].a[0].v.idx = -1;
+				} else {
+					D_00119D8C = 1;
+					chk = 1;
+					break;
+				}
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : attach is abnormal.", tok, 0x79E);
+					r = 0;
+					break;
+				case -1:
+					k = 6;
+				case 0: case 1: case 6: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				D_00119D8C = 2;
+				chk = 1;
+				break;
+			}
+			case 2: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : actor is abnormal.", tok, 0x7BD);
+					r = 0;
+					break;
+				case -1:
+					k = 4;
+				case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[1].v.kind = k;
+					r = ScriptEntryVariable(s, 1, tok);
+					break;
+				}
+				D_00119D8C = 3;
+				chk = 1;
+				break;
+			}
+			case 3: {
+				int k = ScriptWordSearchUCS4(10, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : switch is abnormal.", tok, 0x7DA);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				break;
+			}
+			}
+			break;
+		case 8:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x7EA);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : actor is abnormal.", tok, 0x7F4);
+					r = 0;
+					break;
+				case -1:
+					k = 4;
+				case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 9:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x814);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : schedule is abnormal.", tok, 0x81E);
+					r = 0;
+					break;
+				case -1:
+					k = 8;
+				case 0: case 1: case 8: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 10:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x83E);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(7, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : switch is abnormal.", tok, 0x846);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : event is abnormal.", tok, 0x855);
+					r = 0;
+					break;
+				case -1:
+					k = 7;
+				case 0: case 1: case 7: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		case 12:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x87C);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(13, str);
+				if (k < 0) {
+					ScriptCompileError("Error !! : system is abnormal.", tok, 0x884);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1:
+				switch (CUR_CODE[-1].cmp) {
+				default:
+					ScriptCompileError("Error !! : system is abnormal.", tok, 0x890);
+					r = 0;
+					break;
+				case 0 ... 6: {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : operand is abnormal.", tok, 0x8A0);
+						r = 0;
+						break;
+					case 0 ... 1: case 16 ... 19:
+						CUR_CODE[-1].a[0].v.kind = k;
+						r = ScriptEntryVariable(s, 0, tok);
+						break;
+					}
+					break;
+				}
+				case 7 ... 16: {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : operand is abnormal.", tok, 0x8C0);
+						r = 0;
+						break;
+					case 0: case 1: case 16: case 17: case 18: case 19:
+						CUR_CODE[-1].a[0].v.kind = k;
+						r = ScriptEntryVariable(s, 0, tok);
+						break;
+					case 20:
+						CUR_CODE[-1].flt0 = 1;
+						CUR_CODE[-1].a[0].f = f;
+						break;
+					}
+					break;
+				}
+				}
+				break;
+			}
+			break;
+		case 13:
+			ScriptCompileError("Error !! : -", tok, 0x8DF);
+			r = 0;
+			break;
+		case 14:
+			ScriptCompileError("Error !! : -", tok, 0x8E6);
+			r = 0;
+			break;
+		case 15:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x8F0);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : schedule is abnormal.", tok, 0x8FA);
+					r = 0;
+					break;
+				case -1:
+					k = 8;
+				case 0: case 1: case 8: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				}
+				if (tok[1].pos > 0) {
+					D_00119D8C = 1;
+					chk = 1;
+				}
+				break;
+			}
+			case 1:
+				if (ScriptWordSearchUCS4(11, str) != 0) {
+					ScriptCompileError("Error !! : -", tok, 0x91C);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = 1;
+				}
+				break;
+			}
+			break;
+		case 16:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x930);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(8, str);
+				if (k < 0 || k >= 2) {
+					ScriptCompileError("Error !! : -", tok, 0x939);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				float f;
+				int t = 0;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : actor is abnormal.", tok, 0x94D);
+					r = 0;
+					break;
+				case 4:
+					CUR_CODE[-1].a[1].v.kind = k;
+					r = ScriptEntryVariable(s, 1, tok);
+					break;
+				case -1: case 0: case 1: case 9: case 16: case 17: case 18: case 19:
+					t = 1;
+					break;
+				}
+				if (t == 1) {
+					CUR_CODE[-1].a[1].v.kind = 4;
+					CUR_CODE[-1].a[1].v.val = -1;
+					CUR_CODE[-1].a[1].v.idx = -1;
+				} else {
+					D_00119D8C = 2;
+					chk = 1;
+					break;
+				}
+			}
+			case 2: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : sound is abnormal.", tok, 0x975);
+					r = 0;
+					break;
+				case -1:
+					k = 9;
+				case 0: case 1: case 9: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					if (tok[1].pos > 0) {
+						D_00119D8C = 3;
+						chk = 1;
+					}
+					break;
+				}
+				break;
+			}
+			case 3:
+				if (ScriptWordSearchUCS4(11, str) != 0) {
+					ScriptCompileError("Error !! : -", tok, 0x997);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp += 2;
+				}
+				break;
+			}
+			break;
+		case 17:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0x9AB);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int t = 0;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : actor is abnormal.", tok, 0x9B6);
+					r = 0;
+					break;
+				case 4:
+					CUR_CODE[-1].a[1].v.kind = k;
+					r = ScriptEntryVariable(s, 1, tok);
+					break;
+				case -1: case 0: case 1: case 10: case 16: case 17: case 18: case 19:
+					t = 1;
+					break;
+				}
+				if (t == 1) {
+					CUR_CODE[-1].a[1].v.kind = 4;
+					CUR_CODE[-1].a[1].v.val = -1;
+					CUR_CODE[-1].a[1].v.idx = -1;
+				} else {
+					D_00119D8C = 1;
+					chk = 1;
+					break;
+				}
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : effect is abnormal.", tok, 0x9DE);
+					r = 0;
+					break;
+				case -1:
+					k = 10;
+				case 0: case 1: case 10: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					if (tok[1].pos > 0) {
+						D_00119D8C = 2;
+						chk = 1;
+					}
+					break;
+				}
+				break;
+			}
+			case 2:
+				if (ScriptWordSearchUCS4(11, str) != 0) {
+					ScriptCompileError("Error !! : -", tok, 0xA00);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = 1;
+				}
+				break;
+			}
+			break;
+		case 18:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0xA14);
+				r = 0;
+				break;
+			case 0: {
+				int t = 0;
+				if (tok[1].pos > 0) {
+					if (ScriptWordSearchUCS4(9, tok[1].str) < 0) {
+						float f;
+						int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+						switch (k) {
+						default:
+							ScriptCompileError("Error !! : actor is abnormal.", tok, 0xA24);
+							r = 0;
+							break;
+						case -1:
+							k = 4;
+						case 0: case 1: case 4: case 16: case 17: case 18: case 19:
+							CUR_CODE[-1].a[1].v.kind = k;
+							r = ScriptEntryVariable(s, 1, tok);
+							break;
+						}
+					} else {
+						t = 1;
+					}
+				} else {
+					t = 1;
+				}
+				if (t == 1) {
+					CUR_CODE[-1].a[1].v.kind = 4;
+					CUR_CODE[-1].a[1].v.val = -1;
+					CUR_CODE[-1].a[1].v.idx = -1;
+				} else {
+					D_00119D8C = 1;
+					chk = 1;
+					break;
+				}
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : -", tok, 0xA55);
+					r = 0;
+					break;
+				case -1:
+					k = 11;
+				case 0: case 1: case 11: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					D_00119D8C = 2;
+					break;
+				case 20:
+					CUR_CODE[-1].flt2 = 1;
+					CUR_CODE[-1].a[2].f = f;
+					D_00119D8C = 2;
+					break;
+				}
+				break;
+			}
+			case 2: {
+				int k = ScriptWordSearchUCS4(9, str);
+				if (k < 0 || k >= 2) {
+					ScriptCompileError("Error !! : -", tok, 0xA78);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = k;
+				}
+				if (tok[1].pos > 0) {
+					D_00119D8C = 3;
+					chk = 1;
+				}
+				break;
+			}
+			case 3:
+				if (ScriptWordSearchUCS4(11, str) != 0) {
+					ScriptCompileError("Error !! : -", tok, 0xA8F);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp += 2;
+				}
+				break;
+			}
+			break;
+		case 19:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0xAA3);
+				r = 0;
+				break;
+			case 0: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : -", tok, 0xAAD);
+					r = 0;
+					break;
+				case -1:
+					k = 12;
+				case 0: case 1: case 12: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[1].v.kind = k;
+					r = ScriptEntryVariable(s, 1, tok);
+					break;
+				}
+				D_00119D8C = 1;
+				chk = 1;
+				break;
+			}
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					ScriptCompileError("Error !! : -", tok, 0xACB);
+					r = 0;
+					break;
+				case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				case 20:
+					CUR_CODE[-1].flt2 = 1;
+					CUR_CODE[-1].a[2].f = f;
+					break;
+				}
+				if (tok[1].pos > 0) {
+					D_00119D8C = 2;
+					chk = 1;
+				}
+				break;
+			}
+			case 2:
+				if (ScriptWordSearchUCS4(11, str) != 0) {
+					ScriptCompileError("Error !! : -", tok, 0xAF5);
+					r = 0;
+				} else {
+					CUR_CODE[-1].cmp = 1;
+				}
+				break;
+			}
+			break;
+		case 20:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0xB09);
+				r = 0;
+				break;
+			case 0: {
+				int k = ScriptWordSearchUCS4(12, str);
+				if (k < 0) {
+					CUR_CODE[-1].cmp = 3;
+					CUR_CODE[-1].a[2].v.kind = 13;
+					r = ScriptEntryVariable(s, 4, tok);
+				} else {
+					if (k < 0 || k >= 2) {
+						ScriptCompileError("Error !! : -", tok, 0xB1C);
+						r = 0;
+					} else {
+						CUR_CODE[-1].cmp = k;
+					}
+					D_00119D8C = 1;
+					chk = 1;
+				}
+				break;
+			}
+			case 1: {
+				switch (CUR_CODE[-1].cmp) {
+				default: case 2:
+					ScriptCompileError("Error !! : -", tok, 0xB30);
+					r = 0;
+					break;
+				case 0: case 1: {
+					float f;
+					int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+					switch (k) {
+					default:
+						ScriptCompileError("Error !! : -", tok, 0xB3A);
+						r = 0;
+						break;
+					case 0 ... 1: case 16 ... 19:
+						CUR_CODE[-1].a[1].v.kind = k;
+						r = ScriptEntryVariable(s, 1, tok);
+						break;
+					}
+					D_00119D8C = 2;
+					chk = 1;
+					break;
+				}
+				}
+				break;
+			}
+			case 2:
+				CUR_CODE[-1].a[2].v.kind = 13;
+				r = ScriptEntryVariable(s, 4, tok);
+				break;
+			}
+			break;
+		case 22: case 23:
+			switch (D_00119D8C) {
+			default:
+				ScriptCompileError("Error !! : Invalid strings", tok, 0xB67);
+				r = 0;
+				break;
+			case 0:
+				CUR_CODE[-1].a[0].w = 0;
+			case 1: {
+				float f;
+				int k = ScriptChkSpace(s, tok, NULL, NULL, &f);
+				switch (k) {
+				default:
+					switch (D_00119D8C) {
+					case 0: {
+						char *a = textUCS4toASCII(str);
+						if (a != NULL) {
+							char *p = a;
+							char *d = (char *)&CUR_CODE[-1].a[0];
+							int m = strlen(a);
+							if (m > 3) m = 3;
+							while (m != 0) {
+								*d++ = *p++;
+								m--;
+							}
+							_memFree(a, &D_001000E0, 0xB7F);
+						}
+						D_00119D8C = 1;
+						chk = 1;
+						break;
+					}
+					case 1:
+						ScriptCompileError("Error !! : -", tok, 0xB87);
+						r = 0;
+						break;
+					}
+					break;
+				case 0: case 1: case 16: case 17: case 18: case 19:
+					CUR_CODE[-1].a[2].v.kind = k;
+					r = ScriptEntryVariable(s, 2, tok);
+					break;
+				case 20:
+					CUR_CODE[-1].flt2 = 1;
+					CUR_CODE[-1].a[2].f = f;
+					break;
+				}
+				break;
+			}
+			}
+			break;
+		}
+		if (chk == 1 && tok[1].pos == 0 && r == 1) {
+			ScriptCompileError("Error !! : The operand is insufficient.", tok, 0xBA5);
+			r = 0;
+		}
+	}
+	if (ret != NULL)
+		*ret = r;
+	return 1;
+}
+#undef CUR_CODE
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", D_00100FBC);
 
-extern unsigned char D_00100530, D_00100FBC;
+extern unsigned char D_00100FBC;
 int ScriptEntryName(char *s, unsigned int type, ScrTok *tok, int val);
 int ScriptSequence(char *s, ScrTok *tok, int *ret, int n);
 int ScriptEntryVariable(char *s, int type, ScrTok *tok);
@@ -384,7 +1483,7 @@ int ScriptSchedule(char *s, ScrTok *tok, int *state)
 				if (*str == '*') {
 					if (*(int *)(s + 0x24) == 1) {
 						if (st != 2) {
-							ScriptCompileError((char *)&D_00100530, tok, 0xBCE);
+							ScriptCompileError("Error !! : -", tok, 0xBCE);
 							ret = 0;
 						} else if (!ScriptEntryName(s, 13, tok, *(int *)(s + 0x30))) {
 							ret = 0;
@@ -424,7 +1523,7 @@ int ScriptSchedule(char *s, ScrTok *tok, int *state)
 						(*(SchEnt **)(s + 0x38))[-1].code = *(char **)(s + 0x2C);
 						switch (k) {
 						default:
-							ScriptCompileError((char *)&D_00100530, tok, 0xC07);
+							ScriptCompileError("Error !! : -", tok, 0xC07);
 							ret = 0;
 							break;
 						case 20:
@@ -488,7 +1587,7 @@ int ScriptSchedule(char *s, ScrTok *tok, int *state)
 	return ret;
 }
 
-extern unsigned char D_00100530, D_00100FBC;
+extern unsigned char D_00100FBC;
 int ScriptEntryName(char *s, unsigned int type, ScrTok *tok, int val);
 int ScriptSequence(char *s, ScrTok *tok, int *ret, int n);
 int ScriptEvent(char *s, ScrTok *tok, int *state)
@@ -507,7 +1606,7 @@ int ScriptEvent(char *s, ScrTok *tok, int *state)
 				if (*str == '*') {
 					if (*(int *)(s + 0x24) == 1) {
 						if (st != 2) {
-							ScriptCompileError((char *)&D_00100530, tok, 0xC7D);
+							ScriptCompileError("Error !! : -", tok, 0xC7D);
 							ret = 0;
 						} else if (!ScriptEntryName(s, 13, tok, *(int *)(s + 0x30))) {
 							ret = 0;
@@ -542,7 +1641,7 @@ int ScriptEvent(char *s, ScrTok *tok, int *state)
 						*(int *)(s + 0x30) += 1;
 						switch (k) {
 						default:
-							ScriptCompileError((char *)&D_00100530, tok, 0xCB1);
+							ScriptCompileError("Error !! : -", tok, 0xCB1);
 							ret = 0;
 							break;
 						case 0:
@@ -553,7 +1652,7 @@ int ScriptEvent(char *s, ScrTok *tok, int *state)
 						*(int *)(s + 0x2C) += 16;
 						switch (k) {
 						default:
-							ScriptCompileError((char *)&D_00100530, tok, 0xCC1);
+							ScriptCompileError("Error !! : -", tok, 0xCC1);
 							ret = 0;
 							break;
 						case 0:
@@ -643,7 +1742,7 @@ int ScriptRole(char *s, ScrTok *tok, int *state)
 						*(int *)(s + 0x30) += 1;
 						switch (st) {
 						default:
-							ScriptCompileError((char *)&D_00100530, tok, 0xD44);
+							ScriptCompileError("Error !! : -", tok, 0xD44);
 							ret = 0;
 							break;
 						case 1:
@@ -654,7 +1753,7 @@ int ScriptRole(char *s, ScrTok *tok, int *state)
 						*(int *)(s + 0x2C) += 16;
 						switch (st) {
 						default:
-							ScriptCompileError((char *)&D_00100530, tok, 0xD54);
+							ScriptCompileError("Error !! : -", tok, 0xD54);
 							ret = 0;
 							break;
 						case 1:
@@ -682,7 +1781,7 @@ int ScriptRole(char *s, ScrTok *tok, int *state)
 				case '*':
 					if (*(int *)(s + 0x24) == 1) {
 						if (st != 2) {
-							ScriptCompileError((char *)&D_00100530, tok, 0xD7A);
+							ScriptCompileError("Error !! : -", tok, 0xD7A);
 							ret = 0;
 						} else if (!ScriptEntryName(s, 13, tok, *(int *)(s + 0x30))) {
 							ret = 0;
@@ -778,7 +1877,7 @@ int ScriptCompile(char *s, char *l)
 	case 3:
 		switch (tok->pos) {
 		default:
-			ScriptCompileError((char *)&D_00100530, tok, 0xE18);
+			ScriptCompileError("Error !! : -", tok, 0xE18);
 			ret = 0;
 			break;
 		case 0:
@@ -795,7 +1894,7 @@ int ScriptCompile(char *s, char *l)
 			default:
 				switch (**(int **)tok) {
 				default:
-						ScriptCompileError((char *)&D_00100530, tok, 0xE2D);
+						ScriptCompileError("Error !! : -", tok, 0xE2D);
 						ret = 0;
 					break;
 				case '@':
@@ -823,7 +1922,7 @@ int ScriptCompile(char *s, char *l)
 	case 4:
 		switch (tok->pos) {
 		default:
-			ScriptCompileError((char *)&D_00100530, tok, 0xE4D);
+			ScriptCompileError("Error !! : -", tok, 0xE4D);
 			ret = 0;
 			break;
 		case 0:
@@ -840,7 +1939,7 @@ int ScriptCompile(char *s, char *l)
 			default:
 				switch (**(int **)tok) {
 				default:
-						ScriptCompileError((char *)&D_00100530, tok, 0xE62);
+						ScriptCompileError("Error !! : -", tok, 0xE62);
 						ret = 0;
 					break;
 				case '@':
