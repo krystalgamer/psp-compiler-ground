@@ -434,7 +434,81 @@ int SesqReadBcd(void *arg0, int arg1) {
     return var_s1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/sgxseq", SesqReadData);
+int rand(void);
+int SesqReadData(char *s, int def)
+{
+	int c = (*(SeqReadFn *)(s + 0x28))(s);
+	int type = c & 0xF0;
+	int n = c & 0xF;
+	int r;
+	if (type >= 0xA0) return def;
+	r = 0;
+	(*(SeqReadFn *)(s + 0x30))(s);
+	switch (type) {
+	case 0x00:
+	case 0x10:
+		r = SesqReadBcd(s, n);
+		if (type == 0x10) r = -r;
+		break;
+	case 0x20: {
+		int a = SesqReadData(s, 0);
+		int b = SesqReadData(s, 0);
+		int k = SesqReadData(s, 0);
+		if (b < a) {
+			int t = a;
+			a = b;
+			b = t;
+		}
+		r = a;
+		if (a == b) break;
+		if (k >= 2) r = a + rand() % ((b - a) / k + 1) * k;
+		else r = a + rand() % (b - a + 1);
+		break;
+	}
+	case 0x30:
+		r = sgxSndGetSysReg(SesqReadBcd(s, n));
+		break;
+	case 0x40:
+		r = SesqGetReg(s, SesqReadBcd(s, n));
+		break;
+	case 0x50: {
+		int cnt = SesqReadBcd(s, n);
+		int total, i, x, acc;
+		if (cnt <= 0) return def;
+		{
+			int *val = __builtin_alloca(cnt * sizeof(int));
+			int *wt = __builtin_alloca(cnt * sizeof(int));
+			total = 0;
+			for (i = 0; i < cnt; i++) {
+				int w;
+				val[i] = SesqReadData(s, 0);
+				w = SesqReadData(s, 0);
+				wt[i] = w < 0 ? -w : w;
+				total += wt[i];
+			}
+			if (total <= 0) {
+				for (i = 0; i < cnt; i++) wt[i] = 1;
+				total = cnt;
+			}
+			x = rand() % total;
+			for (i = 0, acc = 0; i < cnt; i++) {
+				if (wt[i] > 0) {
+					if (x >= acc && x < acc + wt[i]) {
+						r = val[i];
+						break;
+					}
+					acc += wt[i];
+				}
+			}
+		}
+		break;
+	}
+	default:
+		SGX_ERR(0x420, "unknown data type (%X)\n", c);
+		break;
+	}
+	return r;
+}
 
 #ifndef NULL
 #define NULL ((void *)0)
