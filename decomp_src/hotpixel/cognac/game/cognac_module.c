@@ -97,7 +97,20 @@ extern char *kw_setLivesInfinite[] __asm__("_ZZ23cognac_setLivesInfiniteP7_objec
 extern char *kw_unlockEverything[] __asm__("_ZZ23cognac_unlockEverythingP7_objectS0_S0_E6kwlist");
 extern char *kw_setVideoVolume[] __asm__("_ZZ21cognac_setVideoVolumeP7_objectS0_S0_E6kwlist");
 }
-namespace cognac { void setVideoVolume(float); }
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern const char D_0030D478[], D_0030D228[], D_0030D49C[];
+extern char *kw_setMusicMasterVolume[] __asm__("_ZZ27cognac_setMusicMasterVolumeP7_objectS0_S0_E6kwlist");
+extern const char smmv_func[] __asm__("_ZZ27cognac_setMusicMasterVolumeP7_objectS0_S0_E8__func__");
+extern const float D_0030E898;
+namespace cognac { void setVideoVolume(float); bool setMusicMasterVolume(float); }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -303,7 +316,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac21cognac_getRebootStateEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z27cognac_setMusicMasterVolumeP7_objectS0_S0_);
+_object *cognac_setMusicMasterVolume(_object *p0, _object *p1, _object *p2)
+{
+    float v = D_0030E898;
+    if (!PyArg_ParseTupleAndKeywords(p1, p2, D_0030D418, kw_setMusicMasterVolume, &v)) {
+        zs::PspZslideLog::getInstance()->log(D_0030D478, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x353, smmv_func, D_0030D49C);
+        return 0;
+    }
+    setMusicMasterVolume(v);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_getMusicMasterVolume(_object *p0, _object *p1)
 {
