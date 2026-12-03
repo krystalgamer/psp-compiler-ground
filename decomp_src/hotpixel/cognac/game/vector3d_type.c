@@ -68,7 +68,17 @@ _object *vector3d_normalize(Vector3d *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z17vector3d_rotate2DPN6cognac8Vector3dEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z14vector3d_scalePN6cognac8Vector3dEP7_object);
+_object *vector3d_scale(Vector3d *a, _object *o)
+{
+    if (!PyFloat_Check(o))
+        PyErr_Format(PyExc_TypeError, D_003105C0);
+    float f = PyFloat_AsDouble(o);
+    a->v.x *= f;
+    a->v.y *= f;
+    a->v.z *= f;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *vector3d_norm(Vector3d *a)
 {

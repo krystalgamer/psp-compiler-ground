@@ -45,11 +45,29 @@ extern "C" {
 extern const char D_0030F84C[];
 }
 namespace cognac { struct Point { _object o; float x, y; }; }
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+extern const char D_0030F85C[], D_0030F864[], D_0030F8AC[];
+extern const char fn_point_print[] __asm__("_ZZ11point_printPN6cognac5PointEE8__func__");
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/point_type", _Z10point_initPN6cognac5PointEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/point_type", _Z11point_printPN6cognac5PointE);
+_object *point_print(Point *p)
+{
+    zs::PspZslideLog::getInstance()->log(D_0030F85C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030F864, 0x1A, fn_point_print, D_0030F8AC, (double)p->x, (double)p->y);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 int point_compare(_object *a, _object *b)
 {
