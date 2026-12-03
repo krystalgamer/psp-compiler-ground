@@ -123,8 +123,14 @@ class NetworkTask;
 class _Class_Player : public Net::ObjectClass {
 public:
 	static int _class_id;
+	virtual int Get_ClassID() const;
+	virtual int Set_ClassID(int id);
 };
 class Class_Player : public _Class_Player {
+public:
+	virtual int Get_Size() const;
+	virtual const char *Get_Name() const;
+	virtual void *Get_RemoteCreateCallback_p() const;
 };
 
 class NetworkPlayer;
@@ -154,6 +160,7 @@ public:
 
 class NetworkPlayer : public SaruNet::Object {
 public:
+	virtual ~NetworkPlayer();
 	NetworkPlayer *Init();
 	static int Register() { Class_Player c; return Net::Object::Register(c); }
 };

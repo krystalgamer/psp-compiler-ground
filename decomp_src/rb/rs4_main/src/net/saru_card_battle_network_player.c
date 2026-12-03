@@ -1,7 +1,5 @@
 /* lang: c++ */
 /* cflags: -Os -fno-strength-reduce -fno-merge-constants -fno-exceptions */
-/* #pragma interface: the vtables, typeinfo and implicit destructors stay in the module's asm */
-#pragma interface "rodata"
 #include "common.h"
 
 struct NetTypeBroadcastSchedule {
@@ -53,6 +51,7 @@ public:
 namespace SaruNet {
 class ObjectClass : public Net::ObjectClass {
 public:
+	virtual void Register_Field();
 	virtual void Register_Field(NetTypeBroadcastSchedule &s);
 };
 
@@ -200,20 +199,3 @@ void NetworkPlayer::gCallback_RemoteCreate(int cls, int idx)
 }
 
 
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZN7SaruNet6ObjectD0Ev); }
-extern "C" { INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZN7SaruNet6ObjectD1Ev); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTVN7SaruNet10CardBattle13NetworkPlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", D_00107528); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTVN7SaruNet10CardBattle12Class_PlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", D_00107540); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTVN7SaruNet10CardBattle13_Class_PlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTVN7SaruNet6ObjectE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", D_00107590); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTIN7SaruNet6ObjectE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTIN7SaruNet10CardBattle13_Class_PlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTIN7SaruNet10CardBattle12Class_PlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTIN7SaruNet10CardBattle13NetworkPlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTSN7SaruNet10CardBattle13NetworkPlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTSN7SaruNet10CardBattle12Class_PlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTSN7SaruNet10CardBattle13_Class_PlayerE); }
-extern "C" { INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/net/saru_card_battle_network_player", _ZTSN7SaruNet6ObjectE); }
