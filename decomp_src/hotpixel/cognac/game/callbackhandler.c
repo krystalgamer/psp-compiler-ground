@@ -6,7 +6,29 @@
 
 #include <list>
 #include <string>
-extern "C" const char D_002E2388[];
+extern "C" {
+extern const char D_002E2388[];
+int sceKernelRegisterExitCallback(int);
+int sceKernelDeleteCallback(int);
+int sceUmdRegisterUMDCallBack(int);
+int scePowerRegisterCallback(int, int);
+int sceIoDevctl(const char *, int, void *, int, void *, int);
+extern const char D_002E23E0[], D_002E2478[], D_002E2788[], D_002E281C[], D_002E2824[], D_002E2434[], D_002E2844[];
+extern const char D_002E28FC[], D_002E2904[], D_002E2928[], D_002E295C[], D_002E2960[], D_002E2980[], D_002E2880[], D_002E288C[], D_002E2894[], D_002E28BC[];
+extern const char fn_regExit[] __asm__("_ZZN6cognac15CallbackHandler20registerExitCallbackEvE8__func__");
+extern const char fn_regUmd[] __asm__("_ZZN6cognac15CallbackHandler19registerUmdCallbackEvE8__func__");
+extern const char fn_regPower[] __asm__("_ZZN6cognac15CallbackHandler21registerPowerCallbackEvE8__func__");
+extern const char fn_regMS[] __asm__("_ZZN6cognac15CallbackHandler18registerMSCallbackEvE8__func__");
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 namespace zs {
 namespace util {
 template <class T>
@@ -41,10 +63,19 @@ public:
     void waitPowerResume();
     void removePowerObserver(PspPowerObserver *);
     void addPowerObserver(PspPowerObserver *);
+    static int exitFunction(int, int, void *);
+    static int msFunction(int, int, void *);
+    static int powerFunction(int, int, void *);
+    static int umdFunction(int, int, void *);
+    void createCallback(const char *, int (*)(int, int, void *), int &);
+    void registerExitCallback();
+    void registerMSCallback();
+    void registerPowerCallback();
+    void registerUmdCallback();
     static volatile bool _memoryStickInserted;
 private:
     bool reboot;
-    char pad8[0x10];
+    int exitCb, msCb, powerCb, umdCb;
     std::list<PspPowerObserver *> powerObservers;
     PspEventFlag powerEvent;
     int f28;
@@ -103,13 +134,57 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler14createCallbackEPKcPFiiiPvERi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler20registerExitCallbackEv);
+namespace cognac {
+void CallbackHandler::registerExitCallback()
+{
+    createCallback(D_002E281C, exitFunction, exitCb);
+    if (sceKernelRegisterExitCallback(exitCb) == 0x80020001) {
+        zs::PspZslideLog::getInstance()->log(D_002E2844, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 340, fn_regExit, D_002E2788);
+        *(int *)0 = 0x42;
+    } else
+        zs::PspZslideLog::getInstance()->log(D_002E2824, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E23E0, 344, fn_regExit, D_002E2434);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler18registerMSCallbackEv);
+namespace cognac {
+void CallbackHandler::registerMSCallback()
+{
+    createCallback(D_002E2880, msFunction, msCb);
+    int arg = msCb;
+    if (sceIoDevctl(D_002E288C, 0x2415821, &arg, 4, 0, 0) < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E2894, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 356, fn_regMS, D_002E2478);
+        sceKernelDeleteCallback(msCb);
+        zs::PspZslideLog::getInstance()->log(D_002E28BC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 358, fn_regMS, D_002E2788);
+        *(int *)0 = 0x42;
+    }
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler21registerPowerCallbackEv);
+namespace cognac {
+void CallbackHandler::registerPowerCallback()
+{
+    createCallback(D_002E28FC, powerFunction, powerCb);
+    if (scePowerRegisterCallback(-1, powerCb) < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E2904, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 370, fn_regPower, D_002E2478);
+        sceKernelDeleteCallback(powerCb);
+        zs::PspZslideLog::getInstance()->log(D_002E2928, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 372, fn_regPower, D_002E2788);
+        *(int *)0 = 0x42;
+    }
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler19registerUmdCallbackEv);
+namespace cognac {
+void CallbackHandler::registerUmdCallback()
+{
+    createCallback(D_002E295C, umdFunction, umdCb);
+    if (sceUmdRegisterUMDCallBack(umdCb) < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E2960, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 384, fn_regUmd, D_002E2478);
+        sceKernelDeleteCallback(umdCb);
+        zs::PspZslideLog::getInstance()->log(D_002E2980, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 386, fn_regUmd, D_002E2788);
+        *(int *)0 = 0x42;
+    }
+}
+}
 
 namespace cognac {
 void CallbackHandler::addPowerObserver(PspPowerObserver *o)
