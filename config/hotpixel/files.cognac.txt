@@ -268,6 +268,9 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x6A92C psp/rw_override/rtpng/png/pngset         1.9.2 psp/rw_override/rtpng/png/pngset.c
 0x6C4F4 psp/rw_override/rtpng/zlib/trees         1.9.2 psp/rw_override/rtpng/zlib/trees.c
 0x6E6F0 -
+# RenderWare 3 toolkit (Rt2d, plain C: no static constructors)
+0x1EEF88 rw/rt2dbrush 1.9.2 rw/rt2dbrush.c
+0x1F0138 -
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
 0x1B7128 game/particles_strategy_sprite_revert_type 1.9.2 game/particles_strategy_sprite_revert_type.c
 0x1B757C game/camera_type 1.9.2 game/camera_type.c
