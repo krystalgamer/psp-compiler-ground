@@ -958,6 +958,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42C284, name: psp/rw_override/rtpng/png/pngset }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C288, name: psp/rw_override/rtpng/zlib/trees }
       - { start: 0x3FEB70, type: bss, vram: 0x42C28C, name: bss_42C28C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F2D0, name: game/lock }
+      - { start: 0x3FEB70, type: bss, vram: 0x42F2D4, name: bss_42F2D4 }
       - { start: 0x3FEB70, type: .bss, vram: 0x4360C0, name: gcc-3.3.6/libstdc__-v3/src/io-inst }
       - { start: 0x3FEB70, type: .bss, vram: 0x4360C4, name: gcc-3.3.6/libstdc__-v3/src/ios }
       - { start: 0x3FEB70, type: .bss, vram: 0x4360CC, name: gcc-3.3.6/libstdc__-v3/src/locale }
