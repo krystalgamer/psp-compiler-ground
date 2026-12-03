@@ -18,10 +18,47 @@ int DvdUmdRetryRead(int, void *, int);
 int DvdUmdReadNoRetry(int, void *, int);
 int DvdUmdIoTerm(void);
 }
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+extern int dvd_umdAssignFlag;
+extern const char D_002E97BC[], D_002E9830[], D_002E9840[], D_002E980C[], D_002E989C[], D_002E9878[];
+int sceUmdActivate(int, const char *);
+int sceUmdDeactivate(int, const char *);
+int DvdUmdIoInit(void);
+extern const char sf_assign_func[] __asm__("_ZZ13strFileAssignE8__func__");
+extern const char sf_unassign_func[] __asm__("_ZZ15strFileUnassignE8__func__");
+}
+#define ZLOG(fmt, line, func, ...) zs::PspZslideLog::getInstance()->log(fmt, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E97BC, line, func, D_002E9830, __VA_ARGS__)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", _Z41__static_initialization_and_destruction_0ii_5C7B0);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", strFileAssign);
+extern "C" {
+int strFileAssign(const char *path)
+{
+    if (memcmp(path, D_002E97B4, 6) == 0 && !dvd_umdAssignFlag) {
+        dvd_umdAssignFlag = 1;
+        int r = sceUmdActivate(1, D_002E97B4);
+        if (r < 0) {
+            ZLOG(D_002E9840, 0x38, sf_assign_func, r);
+            return -1;
+        }
+        r = DvdUmdIoInit();
+        if (r < 0) {
+            ZLOG(D_002E980C, 0x3D, sf_assign_func, r);
+            return 0;
+        }
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", strFileUnassign);
 

@@ -1,20 +1,60 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+extern "C" {
+extern int _TaskManagerOpened, rwDefaultSizeDL;
+extern void *_rpPspDrawSyncFunction;
+extern int D_0042C190, D_0042C194;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _Z41__static_initialization_and_destruction_0ii_5CF64);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", RwPspGfxTaskManagerSetBufferSize);
+extern "C" {
+int RwPspGfxTaskManagerSetBufferSize(int size)
+{
+    int ret = 0;
+    if (_TaskManagerOpened != 1) {
+        rwDefaultSizeDL = size;
+        ret = 1;
+    }
+    return ret;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", RwPspGfxTaskManagerSetDrawSyncCallBack);
+extern "C" {
+void RwPspGfxTaskManagerSetDrawSyncCallBack(void *cb)
+{
+    _rpPspDrawSyncFunction = cb;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskManagerOpen);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskManagerSwitchTask);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskGetTotalFrames);
+extern "C" {
+int _rwPspGfxTaskGetTotalFrames(void)
+{
+    return D_0042C190;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", RwPspGfxTaskManagerSetWriteBack);
+extern "C" {
+void RwPspGfxTaskManagerSetWriteBack(int v)
+{
+    D_0042C194 = v;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", RwPspGfxTaskManagerGetWriteBack);
+extern "C" {
+int RwPspGfxTaskManagerGetWriteBack(void)
+{
+    return D_0042C194;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskManagerClose);
 
