@@ -5,15 +5,38 @@
 #include "common.h"
 
 struct _object;
+extern "C" {
+unsigned strlen(const char *);
+int sprintf(char *, const char *, ...);
+int sceNetAdhocGameModeDeleteMaster();
+int sceNetAdhocGameModeDeleteReplica(int);
+extern const char D_002E8788[], D_002E878C[], D_002E884C[], D_002E8AAC[], D_002E8AE8[], D_002E8B34[], D_002E8B4C[], D_002E8B50[];
+extern const char fn_clearData[] __asm__("_ZZN6cognac14PspP2pGameMode9clearDataEvE8__func__");
+extern const char fn_setGroupName[] __asm__("_ZZN6cognac14PspP2pGameMode12setGroupNameEPcE8__func__");
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 namespace cognac {
 class PspP2pGameMode {
 public:
     _object *getPeerDict();
     _object *getPlayerDict();
+    void clearData();
+    void setGroupName(char *);
 private:
-    char pad0[0x18];
+    char pad0[4];
+    char groupName[0x14];
     _object *playerDict;
     _object *peerDict;
+    char pad20[0x20];
+    int replicaId;
 };
 }
 using namespace cognac;
@@ -56,7 +79,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cogn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode8initDataEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode9clearDataEv);
+namespace cognac {
+void PspP2pGameMode::clearData()
+{
+    int r = sceNetAdhocGameModeDeleteMaster();
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E8AE8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xF8, fn_clearData, D_002E884C, r);
+    r = sceNetAdhocGameModeDeleteReplica(replicaId);
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E8AAC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xFF, fn_clearData, D_002E884C, r);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode12setGroupNameEPc);
 
