@@ -35,7 +35,7 @@ public:
     RwV3d *getCameraDefaultPos();
     RwV3d *getCameraPos();
     float getScreenAspectRatio();
-    void initGraphicService();
+    bool initGraphicService();
     bool initImageFormats();
     void addTemporaryRef(_object *);
     void clearTemporaryRefs();
@@ -46,6 +46,7 @@ public:
     void destroyCamera(RwCamera *);
     void initDefaultCameraGeometry(RwCamera *);
     void initDefaultCamera();
+    void grabScreen(char *, int *);
     void init();
     void shutdown();
     void setCameraPos(const RwV3d *);
@@ -108,6 +109,38 @@ public:
 };
 }
 ZS_SINGLETON_INSTANCE2(cognac::RenderwareFXManager, cognac::RenderwareFXManagerCreationPolicy);
+struct RwEngineOpenParams {
+    void *displayID;
+};
+struct RwGlobals {
+    char pad0[0x20];
+    int (*renderStateSet)(int, int);
+};
+extern "C" {
+int RwEngineInit(void *, int, int);
+int RpWorldPluginAttach();
+int RpPTankPluginAttach();
+int RwEngineOpen(RwEngineOpenParams *);
+int RwEngineStart();
+void *RwRasterCreate(int, int, int, int);
+void Rt2dOpen(void *);
+void Rt2dAnimOpen();
+void Rt2dDeviceSetMetric(float, float, float, float);
+void Rt2dDeviceSetCamera(void *);
+extern RwGlobals *RwEngineInstance;
+}
+struct ImageDims { int w, h, d; };
+struct RwRasterX { char pad[0xC]; int width, height; };
+struct RwImageX;
+extern "C" {
+RwImageX *RwImageCreate(int, int, int);
+void RwImageAllocatePixels(RwImageX *);
+void RwImageSetFromRaster(RwImageX *, RwRasterX *);
+void RwImageWrite(RwImageX *, const char *);
+void RwImageFreePixels(RwImageX *);
+void RwImageDestroy(RwImageX *);
+extern const ImageDims D_0030AE90;
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z41__static_initialization_and_destruction_0ii_1ACBD0);
@@ -149,7 +182,32 @@ Renderware::~Renderware() {}
 
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware18initGraphicServiceEv);
+namespace cognac {
+bool Renderware::initGraphicService()
+{
+    if (!RwEngineInit(0, 0, 0x400))
+        return false;
+    RpWorldPluginAttach();
+    RpPTankPluginAttach();
+    RwEngineOpenParams params;
+    params.displayID = p18;
+    if (!RwEngineOpen(&params))
+        return false;
+    RwEngineStart();
+    p40 = 0;
+    initDefaultCamera();
+    colorRaster = RwRasterCreate(width, height, f0c, 2);
+    depthRaster = RwRasterCreate(width, height, f0c, 1);
+    createCamera(camera);
+    Rt2dOpen(camera);
+    Rt2dAnimOpen();
+    Rt2dDeviceSetMetric(0, 0, (float)width, (float)height);
+    RwEngineInstance->renderStateSet(8, 1);
+    RwEngineInstance->renderStateSet(6, 1);
+    Rt2dDeviceSetCamera(camera);
+    return true;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware14printDebugInfoE11RwDebugTypePKc);
 
@@ -275,7 +333,32 @@ void Renderware::enableLogs(bool b) { logs = b; }
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware10grabScreenEPcPi);
+namespace cognac {
+void Renderware::grabScreen(char *path, int *out)
+{
+    RwImageX *img = 0;
+    RwRasterX *r = (RwRasterX *)camera->frameBuffer;
+    ImageDims d = D_0030AE90;
+    if (r) {
+        d.w = r->width;
+        d.h = r->height;
+        d.d = 32;
+        img = RwImageCreate(d.w, d.h, d.d);
+        if (img) {
+            RwImageAllocatePixels(img);
+            RwImageSetFromRaster(img, r);
+        }
+    }
+    RwImageWrite(img, path);
+    RwImageFreePixels(img);
+    RwImageDestroy(img);
+    if (out) {
+        out[0] = d.w;
+        out[1] = d.h;
+        out[2] = d.d;
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z13rawImageWriteP7RwImagePKc);
 
