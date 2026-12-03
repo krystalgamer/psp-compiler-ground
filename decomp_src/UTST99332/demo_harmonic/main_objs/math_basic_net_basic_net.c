@@ -10,7 +10,7 @@
 __asm__(".globl _GLOBAL__I__ZN4math9basic_netC2Ev");
 #include "../../demo_duck/gl.hpp"
 
-/* the object's .gnu.linkonce.t sections in the original's order (basic_net's inline destructor clones are asm) */
+/* the object's .gnu.linkonce.t sections in the original's order */
 DEMO_LINKONCE_ORDER(
     DEMO_LINKONCE(_ZN6common9t_array2dIN4math11vector_xyzwEEC2Ev)
     DEMO_LINKONCE(_ZN6common9t_array2dIN4math11vector_xyzwEEC2Ejj)
@@ -46,6 +46,13 @@ DEMO_LINKONCE_ORDER(
 );
 
 extern "C" void glVertex3fv(const GLfloat *);
+
+/* implicit in the original (the weak D1/D0 emitted with the vtable) */
+SGL_LINKONCE_BEGIN
+inline math::basic_net::~basic_net()
+{
+}
+SGL_LINKONCE_END
 
 math::basic_net::basic_net()
 {
@@ -108,9 +115,3 @@ void math::basic_net::draw_w() const
     }
 }
 
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/math_basic_net_basic_net", _ZN4math9basic_netD1Ev, _ZN4math9basic_netD1Ev)
-
-CONT_INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/math_basic_net_basic_net", _ZN4math9basic_netD0Ev, _ZN4math9basic_netD0Ev)
-
-/* used only by basic_net's destructor clones (asm) */
-template common::t_array2d<math::vector_xyzw>::~t_array2d();

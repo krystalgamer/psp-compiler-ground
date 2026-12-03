@@ -132,6 +132,7 @@ class basic_net : public common::t_array2d<vector_xyzw> {
 public:
     basic_net();
     basic_net(unsigned int nx, unsigned int ny);
+    ~basic_net();
     void draw() const;
     void draw_w() const;
 };
