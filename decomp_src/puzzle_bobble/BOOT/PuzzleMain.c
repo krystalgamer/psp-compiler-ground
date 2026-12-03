@@ -495,22 +495,24 @@ INCLUDE_RODATA("tmp/asm/puzzle_bobble/BOOT/nonmatchings/PuzzleMain", bgmsort);
 const BCPOS BallCollisionPosition[] = { -2, -5, 2, -5, -5, -2, 6, -2, -5, 2, 6, 2, -2, 5, 2, 5 };
 
 #ifdef NON_MATCHING
-/* One instruction short: logic complete, but the original keeps x = bubx[i] + 80 in a
- * saved register and subtracts 56 in each branch, where ours keeps bubx[i] and folds
- * the offsets to +24 (every statement order tried). */
+/* Near-miss diff18 (tmp/pb8): x/y/color updated in place (x += 80 ... x - 56 stays unfolded); only the 1.0f/(float)t pseudo order (f21/f22) differs. */
 int DrawSpriteZoom(int no, int color, float z, float x, float y, float w, float h, float u, float v, float cx, float cy, float sx, float sy, float rot);
 void DoBubCrush(void)
 {
-	int i, t, x, y, col, color, f;
+	int i, t, x, y, col, color, f, u, v, q;
 	float s;
 
 	for (i = 0; i < 1024; i++) {
 		if (bubcnt[i] == 0)
 			continue;
 		t = 16 - bubcnt[i];
-		color = ((int)(bubcnt[i] * 0.0625f * 255.0f) << 24) | 0xFFFFFF;
-		x = bubx[i] + 80;
-		y = buby[i] - 32;
+		color = (int)(bubcnt[i] * 0.0625f * 255.0f);
+		color <<= 24;
+		color |= 0xFFFFFF;
+		x = bubx[i];
+		y = buby[i];
+		x += 80;
+		y -= 32;
 		s = t * 0.25f + 1.0f;
 		DrawSpriteZoom(bubcol[i] + 49, color, 0, x, y, 16.0f, 16.0f, 0, 0, 8.0f, 8.0f, s, s, 0);
 		col = bubcol[i];
@@ -520,7 +522,11 @@ void DoBubCrush(void)
 			DrawSpriteZoom(46, color, 1.0f, x - 56, y - 56, 128.0f, 128.0f, 0, 0, 64.0f, 64.0f, s, s, t * 0.3f * 3.14f * 0.0625f);
 		} else {
 			f = t * 6 / 16;
-			SpriteDrawEz(47, 0, -1, x - 56, y - 56, 128.0f, 128.0f, f % 4 * 128, f / 4 * 128);
+			v = f % 4;
+			u = f / 4;
+			v *= 128;
+			u *= 128;
+			SpriteDrawEz(47, 0, -1, x - 56, y - 56, 128.0f, 128.0f, v, u);
 		}
 		bubcnt[i]--;
 	}
@@ -1728,10 +1734,7 @@ int CheckBallRainbow(PZL_STAT *st)
 }
 
 #ifdef NON_MATCHING
-/* Two instructions short: the original guards the whole-map colour scan with `cnt < 0x22E`
- * (slti on the candidate count, which is 0 there) and returns through the cnt register
- * (s0) on every path.  Same loop structure otherwise; one variable i is reused for
- * every loop and for the queue entry, as in the original. */
+/* Near-miss (tmp/pb8): right shape, +8 bytes: orig delay-slot-fills the cnt<0x22E guard with the loop preheader's s1=557 (preheader order s1,a2,a1) and uses a0 for the lbu of st->next. */
 int CheckNext(PZL_STAT *st)
 {
 	int queue[596];
@@ -1785,6 +1788,7 @@ int CheckNext(PZL_STAT *st)
 				return cnt;
 		}
 	}
+	if (cnt < 0x22E)
 	for (i = 0; i < 0x22E; i++) {
 		c = st->mp.map[i];
 		if (c >= 1 && c <= 8)
@@ -1795,19 +1799,20 @@ int CheckNext(PZL_STAT *st)
 			cand[cnt++] = i;
 	}
 	if (cnt != 0)
-		return cand[rand() % cnt];
-	if (st->next < 8)
-		return st->next + 1;
-	return 1;
+		cnt = cand[rand() % cnt];
+	else if (st->next < 8)
+		cnt = st->next + 1;
+	else
+		cnt = 1;
+	return cnt;
 }
 #else
 INCLUDE_ASM("tmp/asm/puzzle_bobble/BOOT/nonmatchings/PuzzleMain", CheckNext);
 #endif
 
 #ifdef NON_MATCHING
-/* One instruction long, logic complete (groups hanging from the ceiling (12), the
- * falling balls become ent[] entries, chain colours go to CheckChain); register
- * allocation of st and the loop counters differs. */
+/* diff 227 (tmp/pb8): size matches once DrawBubble is prototyped (float arg); s0-s3 assignment differs (orig st=s3, i=s2). */
+void DrawBubble(float scale, int x, int y, int col, int frame);
 void TermChain(PZL_STAT *st);
 void CheckBallDrop(PZL_STAT *st)
 {

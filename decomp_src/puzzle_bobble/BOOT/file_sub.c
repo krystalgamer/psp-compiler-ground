@@ -90,7 +90,7 @@ int load_file(const char *name, void **buf, int *size)
 const unsigned char last_bin[16] = "n v0.9.0";
 
 #ifdef NON_MATCHING
-/* Close: the original keeps &PakBuf in a register across both loops. */
+/* Close (diff 10, tmp/pb8): &PakBuf kept in a local pointer (buf = PakBuf before start); only buf/start s2/s3 swapped plus PakData tail. */
 int LoadPak(void)
 {
 	SceUID fd;
@@ -98,6 +98,7 @@ int LoadPak(void)
 	unsigned int i, j;
 	unsigned int start;
 	int ret;
+	unsigned char *buf;
 
 	fd = sceIoOpen("disc0:/PSP_GAME/USRDIR/data.pak", SCE_O_RDONLY, 0644);
 	if (fd < 0)
@@ -107,10 +108,11 @@ int LoadPak(void)
 		return 0;
 	if (sceIoLseek(fd, 0, SCE_SEEK_SET) < 0)
 		return 0;
+	buf = PakBuf;
 	start = size - 16;
 	for (i = start; i < size; i++)
 		PakBuf[i] = 0;
-	ret = sceIoRead(fd, PakBuf, size);
+	ret = sceIoRead(fd, buf, size);
 	if (ret != size || ret < 0) {
 		sceIoClose(fd);
 		return 0;
@@ -124,7 +126,7 @@ int LoadPak(void)
 	sceIoClose(fd);
 	PakFileMax = *(int *)PakBuf;
 	PakFileSize = (int *)PakBuf + 1;
-	PakData = (char *)((int *)PakBuf + PakFileMax + 1);
+	PakData = (char *)((int *)buf + PakFileMax + 1);
 	return 1;
 }
 #else
