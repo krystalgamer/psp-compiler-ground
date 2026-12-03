@@ -354,9 +354,9 @@ inline void common::CmdLine::defArg(std::string names, unsigned int n, const cha
 SGL_LINKONCE_END
 
 /* asm (near-misses: defArg inlines push_back, _M_insert_aux calls ~Option; see tmp/cxx/drafts/main/) */
-/* asm (near-miss: cc1plus's frame is 16 bytes smaller) */
+/* STAND-IN: its only caller (vector<Option>::_M_insert_aux) is asm; the explicit instantiation emits it */
 typedef std::vector<common::CmdLine::Option>::iterator OptionIt;
-extern template OptionIt std::__uninitialized_copy_aux<OptionIt, OptionIt>(OptionIt, OptionIt, OptionIt, __false_type);
+template OptionIt std::__uninitialized_copy_aux<OptionIt, OptionIt>(OptionIt, OptionIt, OptionIt, __false_type);
 /* asm (near-miss: one branch delay slot filled differently near the end) */
 extern template common::handle<scene::Switch> scene::Graph::newNode<scene::Switch>(std::string, bool);
 /* out-of-line copies of inline library members (address taken in a discarded section) */
@@ -452,7 +452,5 @@ SGL_LINKONCE_END
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestAppC1EN2sh4Args6CommonE);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN7TestApp4turnEf);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6common7CmdLine6OptionESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main", _ZN5scene5Graph7newNodeINS_6SwitchEEEN6common6handleIT_EESsb);

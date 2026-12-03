@@ -1679,9 +1679,10 @@ void CityApp_interp_instances()
     std::__uninitialized_fill_n_aux(VKq::iterator(), 0u, *(const KFq *)0, __false_type());
 }
 
-/* asm (near-miss: cc1plus's frame is 16 bytes smaller) */
+/* STAND-IN: an explicit instantiation; the implicit one (from _M_insert_aux<Option>, pass 2) has a 16-byte smaller
+   frame */
 typedef std::vector<common::CmdLine::Option>::iterator OptionIt;
-extern template OptionIt std::__uninitialized_copy_aux<OptionIt, OptionIt>(OptionIt, OptionIt, OptionIt, __false_type);
+template OptionIt std::__uninitialized_copy_aux<OptionIt, OptionIt>(OptionIt, OptionIt, OptionIt, __false_type);
 /* asm (near-miss: one branch delay slot filled differently near the end) */
 extern template common::handle<scene::Transform> scene::Graph::newNode<scene::Transform>(std::string, bool);
 
@@ -1748,8 +1749,6 @@ extern "C" void CityApp_instance_refs(common::handle<scene::Node> &n, common::ha
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZNSt6vectorIN6common6handleIN7CityApp3CarEEESaIS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6common7CmdLine6OptionESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
 
 CITYAPP_COMDAT_BEGIN
 inline void glutils::AnimableTrackball::set(math::Frame f)
