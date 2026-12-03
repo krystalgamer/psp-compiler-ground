@@ -49,6 +49,8 @@ extern const char D_0030F7A8[], D_0030F7BC[];
 namespace cognac {
 struct Particles { char pad[0x34]; float size; };
 struct ParticlesStrategyRandom { _object o; float f08, f0c, f10; };
+extern "C" const char D_0030F7B0[];
+extern "C" _object *Py_BuildValue(const char *, ...);
 }
 extern "C" char *kwlist_particles_strategy_random_type [] __asm__("_ZZN6cognac30particles_strategy_random_initEPNS_23ParticlesStrategyRandomEP7_objectS3_E6kwlist");
 using namespace cognac;
@@ -65,7 +67,12 @@ int particles_strategy_random_init(ParticlesStrategyRandom *s, _object *args, _o
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_random_type", _ZN6cognac41particles_strategy_random_visit_particlesEPNS_23ParticlesStrategyRandomEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_random_type", _ZN6cognac34particles_strategy_random_get_biasEPNS_23ParticlesStrategyRandomEPv);
+namespace cognac {
+_object *particles_strategy_random_get_bias(ParticlesStrategyRandom *s, void *closure)
+{
+    return Py_BuildValue(D_0030F7B0, (double)s->f08, (double)s->f0c, (double)s->f10);
+}
+}
 
 namespace cognac {
 int particles_strategy_random_set_bias(ParticlesStrategyRandom *s, _object *args, void *)
