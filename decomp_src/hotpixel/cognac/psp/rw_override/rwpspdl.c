@@ -3,6 +3,7 @@
 /* RenderWare PSP display list (RwPspDL*: GE command packets written through g_pspGfx.list); the C entry points are extern "C" */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct GfxT {
     int w00, w04, w08;
@@ -28,8 +29,6 @@ static inline unsigned fbits(float f)
     x.f = f;
     return x.u;
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z41__static_initialization_and_destruction_0ii_29068);
 
 void RwPspDLBlendEquation(int a, int b, int c)
 {
@@ -316,7 +315,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z11
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z19__ScissorTestEnablei);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _GLOBAL__I_g_pspGfx);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _GLOBAL__D_g_pspGfx);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_29068\n_Z41__static_initialization_and_destruction_0ii_29068 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_g_pspGfx\n_GLOBAL__I_g_pspGfx = _GLOBAL__I_RwPspDLBlendEquation\n"
+            ".globl _GLOBAL__D_g_pspGfx\n_GLOBAL__D_g_pspGfx = _GLOBAL__D_RwPspDLBlendEquation\n");
 }

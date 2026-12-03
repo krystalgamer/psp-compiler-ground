@@ -400,7 +400,8 @@ bss 0x428F5C -
 bss 0x429EA8 psp/rw_override/rtpng/zlib/adler32
 bss 0x429EAC psp/rw_override/rtpng/zlib/inftrees
 bss 0x429EB0 psp/rw_override/rtpng/zlib/infcodes
-bss 0x429EB4 -
+bss 0x429EB4 psp/rw_override/rwpspdl
+bss 0x429EB8 -
 bss 0x42A434 psp/rw_override/rtpng/png/pngwio
 bss 0x42A438 -
 bss 0x42AC70 psp/rw_override/rtpng/zlib/inflate
