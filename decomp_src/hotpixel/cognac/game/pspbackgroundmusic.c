@@ -38,11 +38,16 @@ ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
 namespace cognac {
 class PspEventFlag {
 public:
+    PspEventFlag(const std::string &);
+    virtual ~PspEventFlag();
+    void create();
     void waitEvent(int);
-    char pad[8];
+    std::string name;
+    int evid;
 };
 class PspBackgroundMusicController {
 public:
+    PspBackgroundMusicController();
     void endOfThreadCallback();
     void getMusicMasterVolume(float &);
     bool isPlaying();
@@ -58,22 +63,22 @@ public:
     void stopUMDMusic();
     void resumeUMDMusic();
 private:
-    char pad0[0xC];
+    int h0, f4, f8;
     int volL, volR;
-    char pad14[0x1C - 0x14];
+    int f14, f18;
     bool initialized;
-    char pad1d;
+    bool f1d;
     bool playing;
     bool b1f;
     float masterVolume;
     int volL2, volR2;
     float savedL, savedR;
     PspEventFlag endEvent;
-    char pad3c[4];
     std::string url;
+    bool f44;
 };
 }
-extern "C" { extern const float D_002DFCE4, D_002DFCEC; }
+extern "C" { extern const float D_002DFCE4, D_002DFCEC, D_002DFCD8; extern const char D_002DF980[]; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _Z41__static_initialization_and_destruction_0ii_59F4);
