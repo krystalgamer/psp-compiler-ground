@@ -159,7 +159,14 @@ def fix_ld_script(ld_path: Path, config_path: Path):
     text = cxx_linkonce(text, cfg)
     # PRX parts are packed at their real file offsets (gaps are prxpad).
     text = re.sub(r"^\s*__romPos = ALIGN\(__romPos, \d+\);\n", "", text, flags=re.M)
-    ld_path.write_text(rodata_order(text, ld_path.stem))
+    # `cst4 LO-HI UNIT` + `rodata LO UNIT` (a C++ unit whose .rodata is only
+    # partly C++): its .rodata.cst4 gets the second place of its own
+    subs = [(sub[0] - seg["start"] + seg["vram"], sub[2]) for seg in cfg["segments"]
+            if isinstance(seg, dict) and seg.get("type") == "code"
+            for sub in seg.get("subsegments", []) if isinstance(sub, list) and len(sub) > 2 and sub[1] == ".rodata"]
+    apart = {u: k for k, lo, hi, u in cst_ranges(config_path)
+             if sum(n == u for _, n in subs) > 1 and (lo, u) in subs}
+    ld_path.write_text(rodata_order(text, ld_path.stem, apart))
 
 
 def cxx_linkonce(text, cfg):
@@ -217,7 +224,7 @@ def cxx_linkonce(text, cfg):
     return text
 
 
-def rodata_order(text, module):
+def rodata_order(text, module, apart={}):
     """cc1 puts double/float constants in .rodata.cst8/.rodata.cst4 and Sony
     links *(.rodata .rodata.*), i.e. in each object's own section order.  The
     release assemblers have .rodata first; the 1.6.1.internal toolchain's
@@ -231,9 +238,16 @@ def rodata_order(text, module):
     sys.path.insert(0, str(Path(__file__).parent))
     import compiler
 
+    seen = set()
+
     def rep(m):
         obj, extra = m[1], m[2]
         u = re.search(r"decomp_src/([^/]+)/" + re.escape(module) + r"/(.+)\.c\.o$", obj)
+        if u and u[2] in apart:
+            if obj in seen:
+                return f"{obj}(.rodata.{apart[u[2]]});"
+            seen.add(obj)
+            return f"{obj}(.rodata{extra});"
         # a C++ object's strings, constants and vtables/typeinfo (extra) in
         # object-file order: rs4_main has string-first and vtable-first
         # objects, and floats between strings and vtables
@@ -291,6 +305,44 @@ def _two_pool_migration(ranges):
         finally:
             rodataSection.symbolList = full
         return list(funcs.values()) + orphans
+    spimdisasm.mips.FunctionRodataEntry.getAllEntriesFromSections = staticmethod(entries)
+
+
+def _split_rodata_siblings():
+    """A C unit with two .rodata subsegments (`cst4 LO-HI UNIT` + `rodata LO
+    UNIT`: its .rodata.cst4 placed apart): splat pairs the unit with its last
+    one only; give the function/rodata pairing the symbols of both."""
+    from splat.segtypes.common.c import CommonSegC
+    split = CommonSegC.split
+    pair = spimdisasm.mips.FunctionRodataEntry.getAllEntriesFromSections
+    extra = {}
+
+    def entries(textSection, rodataSection):
+        more = extra.get(id(rodataSection), [])
+        if not more:
+            return pair(textSection, rodataSection)
+        Entry = spimdisasm.mips.FunctionRodataEntry
+        funcs, orphans = {}, []
+        for sec in [rodataSection] + more:
+            for e in pair(textSection, sec):
+                if e.function is None:
+                    orphans.append(e)
+                elif e.function.vram in funcs:
+                    funcs[e.function.vram].rodataSyms += e.rodataSyms
+                    funcs[e.function.vram].lateRodataSyms += e.lateRodataSyms
+                else:
+                    funcs[e.function.vram] = Entry(e.function, list(e.rodataSyms), list(e.lateRodataSyms))
+        return list(funcs.values()) + orphans
+
+    def split_c(self, rom_bytes):
+        subs = getattr(self.parent, "subsegments", []) if self.parent is not None else []
+        mine = [x for x in subs if x.name == self.name and x.type == ".rodata" and getattr(x, "spim_section", None) is not None]
+        if len(mine) > 1 and self.siblings.get(".rodata") in mine:
+            # the first one pairs as before, the others' symbols are added to it
+            self.siblings[".rodata"] = mine[0]
+            extra[id(mine[0].spim_section.get_section())] = [x.spim_section.get_section() for x in mine[1:]]
+        return split(self, rom_bytes)
+    CommonSegC.split = split_c
     spimdisasm.mips.FunctionRodataEntry.getAllEntriesFromSections = staticmethod(entries)
 
 
@@ -378,6 +430,7 @@ splat.platforms.psp.init = _psp_init
 
 if __name__ == "__main__":
     _two_pool_migration(cst_ranges(Path(sys.argv[-1])))
+    _split_rodata_siblings()
     sys.argv[1:1] = ["split"]
     try:
         splat_main()

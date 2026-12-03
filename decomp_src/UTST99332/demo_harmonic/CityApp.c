@@ -1,10 +1,7 @@
 /* lang: c++ */
-/* cflags: -O3 -fno-exceptions */
+/* cflags: -O3 -fno-exceptions -fmerge-constants */
 #undef __EXCEPTIONS
 #include "cxx/defer_asm.h"
-/* Identity()'s 1.0f stays in the module's .rodata (asm) */
-extern const float D_0015B668;
-#define MATH_IDENTITY_ONE D_0015B668
 /* Frame()'s 1.0f (AnimableTrackball::get) stays in the module's .rodata (asm) */
 extern const float D_0015B6B0;
 #define MATH_QUAT_ONE D_0015B6B0
@@ -344,7 +341,6 @@ extern const char scene_graph_h_us[] __asm__("D_0015A06C");         /* "_" */
 /* the strings stay in the module's .rodata (asm) */
 extern const char D_00159984[];     /* "load test env\n" */
 extern const char D_00159994[];     /* "apply env change\n" */
-extern const float D_0015B664;      /* 20 */
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _Z41__static_initialization_and_destruction_0ii_3E8);
 
@@ -433,8 +429,6 @@ void CityApp::camera_idle()
         getCamera()->track();
 }
 
-extern "C" const float D_0015B638, D_0015B63C, D_0015B640, D_0015B644, D_0015B648, D_0015B64C, D_0015B650, D_0015B654,
-    D_0015B658, D_0015B65C, D_0015B660;
 /* STAND-IN: HasPathInterface::evaluate() inlined (set() still called virtually); base.hpp defines it out of class */
 template<class P, class T> static inline void ai_evaluate(interp::HasPathInterface<P, T> &h, float t)
 {
@@ -448,30 +442,31 @@ static inline void ai_set(const sh::VectorRGB &v, sh::VectorRGB &d)
 }
 void CityApp::auto_idle()
 {
-    float dt = D_0015B638;
+    float dt = 0.00027777778f;
     _anim_time += dt;
     if (psp::pad().down(4))
-        _anim_time += dt * D_0015B63C;
+        _anim_time += dt * 4.0f;
     if (psp::pad().down(7))
-        _anim_time -= dt * D_0015B640;
-    float range = D_0015B644;
+        _anim_time -= dt * 5.0f;
+    float range = 1.0f;
     _anim_time = math::wrap(_anim_time, 0, range);
     for (std::vector<common::handle<Car> >::iterator i = _cars.begin(); i != _cars.end(); ++i) {
         Car *c = i->operator->();
-        c->_angle += D_0015B648;
-        c->_angle = math::wrap(c->_angle, 0, D_0015B644);
+        c->_angle += 0.002f;
+        c->_angle = math::wrap(c->_angle, 0, 1.0f);
+        const float h = 0.02f; /* before the switch: its .rodata.cst4 entry precedes the cases' */
         switch (c->_kind) {
         case 0:
-            c->_transform->setTranslation(math::vector_xyz(D_0015B650, D_0015B654, c->_angle * D_0015B658 + D_0015B65C));
+            c->_transform->setTranslation(math::vector_xyz(-17.0f, 1.43f, c->_angle * 90.0f + -45.0f));
             break;
         case 1:
-            c->_transform->setTranslation(math::vector_xyz(D_0015B660, D_0015B654, c->_angle * D_0015B658 + D_0015B65C));
+            c->_transform->setTranslation(math::vector_xyz(17.0f, 1.43f, c->_angle * 90.0f + -45.0f));
             break;
         case 2:
-            c->_transform->setTranslation(math::vector_xyz(c->_angle * D_0015B658 + D_0015B65C, D_0015B64C, D_0015B650));
+            c->_transform->setTranslation(math::vector_xyz(c->_angle * 90.0f + -45.0f, h, -17.0f));
             break;
         case 3:
-            c->_transform->setTranslation(math::vector_xyz(c->_angle * D_0015B658 + D_0015B65C, D_0015B64C, D_0015B660));
+            c->_transform->setTranslation(math::vector_xyz(c->_angle * 90.0f + -45.0f, h, 17.0f));
             break;
         }
     }
@@ -489,8 +484,8 @@ void CityApp::auto_idle()
 void CityApp::light_source_idle()
 {
     _light_trackball.mode((math::Trackball::Mode)1);
-    float dx = (psp::pad().down(3) - psp::pad().down(2)) * D_0015B664;
-    float dy = (psp::pad().down(0) - psp::pad().down(1)) * D_0015B664;
+    float dx = (psp::pad().down(3) - psp::pad().down(2)) * 20.0f;
+    float dy = (psp::pad().down(0) - psp::pad().down(1)) * 20.0f;
     _light_trackball.track(dx, dy, false, true, getCamera()->getTransform());
 }
 
@@ -527,7 +522,34 @@ void CityApp::draw_scene_graph()
     glPopAttrib();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityApp22real_demo_lightcontrolEv);
+void CityApp::real_demo_lightcontrol()
+{
+    /* static unsigned int i; (stays in the module's .bss) */
+    extern unsigned int i __asm__("_ZZN7CityApp22real_demo_lightcontrolEvE1i");
+    float z = fabsf(getCamera()->getTransformInverse().r[3].z);
+    _light_trackball2.mode((math::Trackball::Mode)1);
+    if (z < 60.0f) {
+        float dx = (psp::pad().down(3) - psp::pad().down(2)) * 20.0f;
+        float dy = (psp::pad().down(0) - psp::pad().down(1)) * 20.0f;
+        _light_trackball2.track(dx, dy, false, true, getCamera()->getTransform());
+    }
+    if (!(psp::pad().down(3) || psp::pad().down(2) || psp::pad().down(0) || psp::pad().down(1)) || 60.0f <= z)
+        i++;
+    else
+        i = 0;
+    int t0 = 150, t1 = 500;
+    if (i > t0) {
+        if (i > t1)
+            _light_trackball2 = math::Trackball(math::matrix::Identity());
+        else {
+            math::quaternion a(_light_trackball2.getTransform());
+            math::quaternion b(math::matrix::Identity());
+            math::quaternion::Shortest(a, b);
+            math::quaternion q = math::quaternion::Slerp(a, b, (float)(i - t0) / (float)(t1 - t0));
+            _light_trackball2 = math::Trackball(q.toMatrix());
+        }
+    }
+}
 
 void CityApp::depthblur_idle()
 {
@@ -615,7 +637,6 @@ void sceGuDrawSprite(int, int, int, int, int, int, int);
 }
 float znearfunc(float);
 extern int draw_timer __asm__("_ZZN7CityApp4drawEvE5timer");
-extern "C" const float D_0015B688, D_0015B68C, D_0015B690, D_0015B694, D_0015B698;
 void CityApp::draw()
 {
     _fEE0 = false;
@@ -624,7 +645,7 @@ void CityApp::draw()
     sceGumMatrixMode(0);
     sceGumLoadIdentity();
     float zn = _znear, zf = _zfar;
-    sceGumPerspective(D_0015B688, D_0015B68C, zn, zf);
+    sceGumPerspective(0.7853982f, 1.7647059f, zn, zf);
     sceGumSetCurMatrix();
     sceGumMatrixMode(2);
     sceGumLoadIdentity();
@@ -666,14 +687,14 @@ void CityApp::draw()
         DepthBlurSetMode(current_depthmode = current_depthmode == 4 ? 0 : 4);
     draw_timer = (draw_timer + 1) % 1800;
     if (draw_timer > 1500) {
-        float a = (draw_timer - 1500) / D_0015B690;
-        float b = (1800 - draw_timer) / D_0015B690;
-        if (a > D_0015B694)
-            a = D_0015B694;
+        float a = (draw_timer - 1500) / 60.0f;
+        float b = (1800 - draw_timer) / 60.0f;
+        if (a > 1.0f)
+            a = 1.0f;
         if (a < 0)
             a = 0;
-        if (b > D_0015B694)
-            b = D_0015B694;
+        if (b > 1.0f)
+            b = 1.0f;
         if (b < 0)
             b = 0;
         a *= b;
@@ -681,7 +702,7 @@ void CityApp::draw()
         sceGuEnable(9);
         sceGuEnable(4);
         glBlendFunc(0x302, 0x303);
-        sceGuColor((int)(a * D_0015B698) << 24 | 0xFFFFFF);
+        sceGuColor((int)(a * 255.0f) << 24 | 0xFFFFFF);
         sceGuSpriteMode(_tex1628.width(), _tex1628.height(), _tex1628.width(), _tex1628.height());
         sceGuDisable(1);
         sceGuDrawSprite(474 - _tex1628.width(), 268 - _tex1628.height(), 0, 0, 0, 0, 0);

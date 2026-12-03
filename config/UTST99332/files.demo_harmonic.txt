@@ -55,6 +55,11 @@ rodata 0x1597D0 -
 # basic_string<char *>::_S_construct's logic_error message (the instance is C++)
 rodata 0x159BC8 CityApp
 rodata 0x15A184 -
+# CityApp.cpp: its .rodata.cst4 float pools up to the template instances' (pass-1 functions; linked apart from its
+# .rodata, the asm data in between stands for the rest of the object's .rodata)
+cst4 0x15B608-0x15B6B0 CityApp
+rodata 0x15B608 CityApp
+rodata 0x15B6B0 -
 rodata 0x1749A0 menu
 # kernel_bridge (Sony's newlib glue, C): its "UserSbrk"
 rodata 0x177FB4 kernel_bridge

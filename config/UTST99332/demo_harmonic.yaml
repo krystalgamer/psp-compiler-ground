@@ -388,6 +388,8 @@ segments:
       - [0x159850, rodata, asm/rodata_1597D0]
       - [0x159C48, .rodata, CityApp]
       - [0x15A204, rodata, asm/rodata_15A184]
+      - [0x15B688, .rodata, CityApp]
+      - [0x15B730, rodata, asm/rodata_15B6B0]
       - [0x15C5F0, .rodata, main_objs/app3d_Callbacks]
       - [0x15C60C, rodata, asm/rodata_15C58C]
       - [0x15E548, .rodata, main_objs/common_StateMachine_VirtualState]
