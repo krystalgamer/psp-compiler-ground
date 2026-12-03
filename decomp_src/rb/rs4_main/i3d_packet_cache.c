@@ -237,7 +237,74 @@ unsigned int *I3dPkSendFogStatus(unsigned int *p, char *ls)
 	return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_cache", I3dPkSendLightStatus);
+float I3dVecLengthXYZ(const float *);
+void I3dVecScale(float *, const float *, float);
+void I3dVecNeg(float *, const float *);
+unsigned int I3dColPackA8B8G8R8(const float *);
+unsigned int *I3dGuLight_PSP(unsigned int *p, int light, int type, int components, const float *pos);
+unsigned int *I3dGuLightSpot_PSP(unsigned int *p, int light, const float *dir, float exponent, float cutoff);
+typedef struct { int pad[4]; int ndir; char *dir; int npt; char *pt; int nspot; char *spot; } I3dLightSt_;
+unsigned int *I3dPkSendLightStatus(unsigned int *p, char *rs)
+{
+	I3dLightSt_ *ls = *(I3dLightSt_ **)(rs + 0x82C);
+	int n = 0;
+	int i, cnt;
+	if (ls != NULL) {
+		cnt = ls->ndir;
+		for (i = 0; i < cnt; i++) {
+			float *e = (float *)(ls->dir + i * 32);
+			unsigned int c = I3dColPackA8B8G8R8(e + 4);
+			p[0] = I3D_INS((n * 3 + 0x90) << 24, c, 0, 24);
+			p[1] = I3D_INS((n * 3 + 0x91) << 24, c, 0, 24);
+			p[2] = ((n + 0x18) << 24) | 1;
+			p += 3;
+			p = I3dGuLight_PSP(p, n, 0, 6, (float *)(ls->dir + i * 32));
+			if (++n == 4) return p;
+		}
+		cnt = ls->npt;
+		for (i = 0; i < cnt; i++) {
+			float v[4];
+			float *col = (float *)(ls->pt + i * 32 + 0x10);
+			float s = 1.0f / I3dVecLengthXYZ(col);
+			unsigned int c;
+			I3dVecScale(v, col, s);
+			c = I3dColPackA8B8G8R8(v);
+			p[0] = I3D_INS((n * 3 + 0x90) << 24, c, 0, 24);
+			p[1] = I3D_INS((n * 3 + 0x91) << 24, c, 0, 24);
+			p[2] = ((n + 0x18) << 24) | 1;
+			p += 3;
+			p = I3dGuLight_PSP(p, n, 1, 6, (float *)(ls->pt + i * 32));
+			p[0] = (n * 3 + 0x7B) << 24;
+			p[1] = ((n * 3 + 0x7C) << 24) | (*(unsigned int *)&s >> 8);
+			p[2] = (n * 3 + 0x7D) << 24;
+			p += 3;
+			if (++n == 4) return p;
+		}
+		cnt = ls->nspot;
+		for (i = 0; i < cnt; i++) {
+			float v[4];
+			float *col = (float *)(ls->spot + i * 64 + 0x20);
+			float s = 1.0f / I3dVecLengthXYZ(col);
+			unsigned int c;
+			I3dVecScale(v, col, s);
+			c = I3dColPackA8B8G8R8(v);
+			I3dVecNeg(v, (float *)(ls->spot + i * 64 + 0x10));
+			p[0] = I3D_INS((n * 3 + 0x90) << 24, c, 0, 24);
+			p[1] = I3D_INS((n * 3 + 0x91) << 24, c, 0, 24);
+			p[2] = ((n + 0x18) << 24) | 1;
+			p += 3;
+			p = I3dGuLight_PSP(p, n, 2, 6, (float *)(ls->spot + i * 64));
+			p = I3dGuLightSpot_PSP(p, n, v, ((float *)(ls->spot + i * 64))[13] * ((float *)(ls->spot + i * 64))[13], ((float *)(ls->spot + i * 64))[12]);
+			p[0] = (n * 3 + 0x7B) << 24;
+			p[1] = ((n * 3 + 0x7C) << 24) | (*(unsigned int *)&s >> 8);
+			p[2] = (n * 3 + 0x7D) << 24;
+			p += 3;
+			if (++n == 4) return p;
+		}
+	}
+	for (; n < 4; n++) *p++ = (n + 0x18) << 24;
+	return p;
+}
 
 unsigned int I3dColPackA8B8G8R8_u_(void *c) __asm__("I3dColPackA8B8G8R8");
 unsigned int *I3dPkSendAmbientLight(unsigned int *p, char *ls)
