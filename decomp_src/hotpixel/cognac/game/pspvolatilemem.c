@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 
@@ -27,14 +28,23 @@ public:
 };
 }
 namespace cognac {
+class PspPowerObserver;
 class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
 public:
     CallbackHandler();
     virtual ~CallbackHandler();
     void waitPowerResume();
+    void addPowerObserver(PspPowerObserver *);
+    void removePowerObserver(PspPowerObserver *);
     char pad[0x2C - 4];
 };
-class PspVolatileMemManager : public zs::util::Singleton<PspVolatileMemManager> {
+class PspPowerObserver {
+public:
+    virtual void onStandBy();
+    virtual void onSuspend();
+    virtual void onResume();
+};
+class PspVolatileMemManager : public zs::util::Singleton<PspVolatileMemManager>, public PspPowerObserver {
 public:
     struct AllocatedBlock {
         void *ptr;
@@ -56,10 +66,9 @@ public:
     unsigned getFreeSize() const;
     std::vector<AllocatedBlock>::iterator findAllocatedBlock(void *);
     void callCancelCallbacks();
-    void onStandBy();
-    void onSuspend();
+    virtual void onSuspend();
+    virtual void onStandBy();
 private:
-    void *observerVptr;
     volatile int lockCount;
     bool verbose;
     void *memPtr;
@@ -107,15 +116,22 @@ void releasePspVolatileMemory(void *p)
     PspVolatileMemManager::getInstance()->release(p);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManagerC2Ev);
+namespace cognac {
+PspVolatileMemManager::PspVolatileMemManager()
+    : lockCount(0), verbose(false), memPtr(0), memSize(0), freeSize(0), curPtr(0)
+{
+    CallbackHandler::getInstance()->addPowerObserver(this);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManagerC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManagerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManagerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvolatilemem", _ZN6cognac21PspVolatileMemManagerD0Ev);
+namespace cognac {
+PspVolatileMemManager::~PspVolatileMemManager()
+{
+    if (lockCount != 0)
+        doUnlock();
+    CallbackHandler::getInstance()->removePowerObserver(this);
+}
+}
 
 namespace cognac {
 void PspVolatileMemManager::lock(void (*fn)(void *), void *arg)
