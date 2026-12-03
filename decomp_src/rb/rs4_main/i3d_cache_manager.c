@@ -268,7 +268,7 @@ void *I3dCacheManager__ChangeContinuousBlockToGarbage(void *arg0, void *arg1, in
 #define NULL ((void *)0)
 #endif
 
-void I3dCacheManager__ChangeMarkedBlockToGarbage(int arg0, int arg1) {
+int I3dCacheManager__ChangeMarkedBlockToGarbage(int arg0, int arg1) {
     int var_s3;
     void *temp_s0;
     void *temp_s1;
@@ -285,7 +285,7 @@ void I3dCacheManager__ChangeMarkedBlockToGarbage(int arg0, int arg1) {
             var_v1 = temp_s0;
         } while (temp_s0 != temp_s1);
     }
-    I3dCacheManager__CreateNewMemBlockAsGarbage(arg0, var_s3, arg1);
+    return I3dCacheManager__CreateNewMemBlockAsGarbage(arg0, var_s3, arg1);
 }
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_cache_manager", I3dCacheManager__GarbageCollect);
