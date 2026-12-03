@@ -1,30 +1,146 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
+
+struct _object;
+struct PyTypeObject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0xA0 - 0x1C]; void (*tp_free)(void *); };
+struct _object { int ob_refcnt; PyTypeObject *ob_type; };
+extern "C" {
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+_object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+int PyErr_SetString(_object *, const char *);
+extern PyTypeObject PyFloat_Type, PyInt_Type;
+_object *_PyObject_New(PyTypeObject *);
+int PyObject_IsInstance(_object *, PyTypeObject *);
+extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
+extern _object _Py_TrueStruct, _Py_ZeroStruct;
+int PyCallable_Check(_object *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+int PyArg_ParseTuple(_object *, const char *, ...);
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+PyTypeObject *_PyExt_GetObjType(_object *);
+int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
+extern _object _Py_NoneStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) ((o)->ob_refcnt++)
+#define Py_DECREF(o) do { if (--(o)->ob_refcnt == 0) _PyExt_GetObjType(o)->tp_dealloc(o); } while (0)
+namespace cognac {
+extern PyTypeObject cognac_particles_type;
+struct V3 { float x, y, z; };
+struct Particles;
+}
+#define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
+struct RwV3d { float x, y, z; };
+extern "C" {
+float RwV3dLength(const RwV3d *);
+float RwV3dNormalize(RwV3d *, const RwV3d *);
+extern const char D_003105E4[], D_00310610[], D_00310648[], D_00310534[], D_003105C0[];
+}
+namespace cognac {
+extern PyTypeObject cognac_vector3d_type;
+struct Vector3d { _object o; RwV3d v; };
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z41__static_initialization_and_destruction_0ii_1BF368);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z13vector3d_initPN6cognac8Vector3dEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z18vector3d_normalizePN6cognac8Vector3dE);
+_object *vector3d_normalize(Vector3d *a)
+{
+    if (RwV3dNormalize(&a->v, &a->v) == 0) {
+        PyErr_Format(PyExc_ValueError, D_00310534);
+        return 0;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z17vector3d_rotate2DPN6cognac8Vector3dEP7_object);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z14vector3d_scalePN6cognac8Vector3dEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z13vector3d_normPN6cognac8Vector3dE);
+_object *vector3d_norm(Vector3d *a)
+{
+    return PyFloat_FromDouble(RwV3dLength(&a->v));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z20vector3d_dot_productPN6cognac8Vector3dEP7_object);
+_object *vector3d_dot_product(Vector3d *a, _object *o)
+{
+    if (o->ob_type != &cognac_vector3d_type) {
+        PyErr_Format(PyExc_TypeError, D_003105E4);
+        return 0;
+    }
+    Vector3d *b = (Vector3d *)o;
+    return PyFloat_FromDouble(a->v.x * b->v.x + a->v.y * b->v.y + a->v.z * b->v.z);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z16vector3d_comparePN6cognac8Vector3dEP7_object);
+int vector3d_compare(Vector3d *a, _object *o)
+{
+    if (o->ob_type != &cognac_vector3d_type) {
+        PyErr_Format(PyExc_TypeError, D_003105E4);
+        return -1;
+    }
+    Vector3d *b = (Vector3d *)o;
+    if (a->v.x != b->v.x || a->v.y != b->v.y || a->v.z != b->v.z)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_addPN6cognac8Vector3dEP7_object);
+_object *vector3d_add(Vector3d *a, _object *o)
+{
+    if (!PyObject_IsInstance(o, &cognac_vector3d_type)) {
+        PyErr_SetString(PyExc_TypeError, D_003105E4);
+        return 0;
+    }
+    Vector3d *b = (Vector3d *)o;
+    Vector3d *r = (Vector3d *)_PyObject_New(&cognac_vector3d_type);
+    r->v.x = a->v.x + b->v.x;
+    r->v.y = a->v.y + b->v.y;
+    r->v.z = a->v.z + b->v.z;
+    return (_object *)r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_subPN6cognac8Vector3dEP7_object);
+_object *vector3d_sub(Vector3d *a, _object *o)
+{
+    if (!PyObject_IsInstance(o, &cognac_vector3d_type)) {
+        PyErr_SetString(PyExc_TypeError, D_003105E4);
+        return 0;
+    }
+    Vector3d *b = (Vector3d *)o;
+    Vector3d *r = (Vector3d *)_PyObject_New(&cognac_vector3d_type);
+    r->v.x = a->v.x - b->v.x;
+    r->v.y = a->v.y - b->v.y;
+    r->v.z = a->v.z - b->v.z;
+    return (_object *)r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_mulPN6cognac8Vector3dEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_negPN6cognac8Vector3dE);
+_object *vector3d_neg(Vector3d *a)
+{
+    Vector3d *r = (Vector3d *)_PyObject_New(&cognac_vector3d_type);
+    r->v.x = -a->v.x;
+    r->v.y = -a->v.y;
+    r->v.z = -a->v.z;
+    return (_object *)r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z16vector3d_is_nullPN6cognac8Vector3dE);
+_object *vector3d_is_null(Vector3d *a)
+{
+    if (a->v.x == 0 && a->v.y == 0 && a->v.z == 0) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_strPN6cognac8Vector3dE);
 
