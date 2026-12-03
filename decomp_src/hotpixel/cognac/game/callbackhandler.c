@@ -15,6 +15,9 @@ int scePowerRegisterCallback(int, int);
 int sceIoDevctl(const char *, int, void *, int, void *, int);
 extern const char D_002E23E0[], D_002E2478[], D_002E2788[], D_002E281C[], D_002E2824[], D_002E2434[], D_002E2844[];
 extern const char D_002E28FC[], D_002E2904[], D_002E2928[], D_002E295C[], D_002E2960[], D_002E2980[], D_002E2880[], D_002E288C[], D_002E2894[], D_002E28BC[];
+extern const char D_002E2728[], D_002E274C[], D_002E27A0[], D_002E27D0[];
+int sceKernelCreateCallback(const char *, int (*)(int, int, void *), void *);
+extern const char fn_createCb[] __asm__("_ZZN6cognac15CallbackHandler14createCallbackEPKcPFiiiPvERiE8__func__");
 extern const char fn_regExit[] __asm__("_ZZN6cognac15CallbackHandler20registerExitCallbackEvE8__func__");
 extern const char fn_regUmd[] __asm__("_ZZN6cognac15CallbackHandler19registerUmdCallbackEvE8__func__");
 extern const char fn_regPower[] __asm__("_ZZN6cognac15CallbackHandler21registerPowerCallbackEvE8__func__");
@@ -67,7 +70,8 @@ public:
     static int msFunction(int, int, void *);
     static int powerFunction(int, int, void *);
     static int umdFunction(int, int, void *);
-    void createCallback(const char *, int (*)(int, int, void *), int &);
+    /* STAND-IN: noinline replaces the original call-order that kept it out of line */
+    void createCallback(const char *, int (*)(int, int, void *), int &) __attribute__((noinline));
     void registerExitCallback();
     void registerMSCallback();
     void registerPowerCallback();
@@ -132,7 +136,28 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler18callbackThreadMainEjPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler14createCallbackEPKcPFiiiPvERi);
+namespace cognac {
+void CallbackHandler::createCallback(const char *name, int (*fn)(int, int, void *), int &id)
+{
+    id = sceKernelCreateCallback(name, fn, this);
+    switch (id) {
+    case 0x80020190:
+        zs::PspZslideLog::getInstance()->log(D_002E27A0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 310, fn_createCb, D_002E2788, name);
+        *(int *)0 = 0x42;
+        break;
+    case 0x80020064:
+        zs::PspZslideLog::getInstance()->log(D_002E274C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 315, fn_createCb, D_002E2788, name);
+        *(int *)0 = 0x42;
+        break;
+    case 0x800200D3:
+        zs::PspZslideLog::getInstance()->log(D_002E27D0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 320, fn_createCb, D_002E2788, name);
+        *(int *)0 = 0x42;
+        break;
+    default:
+        zs::PspZslideLog::getInstance()->log(D_002E2728, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E23E0, 325, fn_createCb, D_002E2434, name, id);
+    }
+}
+}
 
 namespace cognac {
 void CallbackHandler::registerExitCallback()
