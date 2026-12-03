@@ -21,11 +21,21 @@ glutils::PositioningInterface::PositioningInterface()
 {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterfaceD2Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterfaceD1Ev);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZN7glutils20PositioningInterfaceD0Ev);
+template<class T> inline interp::KeyFrameSequenceBase<T>::~KeyFrameSequenceBase()
+{
+}
+template<class T> inline interp::KeyFrameSequence<T>::~KeyFrameSequence()
+{
+}
+template<class T> inline interp::KeyFrameSequenceA<T>::~KeyFrameSequenceA()
+{
+}
+inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
+{
+}
+glutils::PositioningInterface::~PositioningInterface()
+{
+}
 
 const math::matrix &glutils::PositioningInterface::get_transform() const
 {
@@ -141,5 +151,3 @@ DEMO_LINKONCE_ORDER(
 /* the object's weak tail (linkonce copies), still asm */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterfaceD1Ev);
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/glutils_PositioningInterface", _ZThn8_N7glutils20PositioningInterfaceD0Ev);
