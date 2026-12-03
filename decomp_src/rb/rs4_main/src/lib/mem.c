@@ -179,7 +179,90 @@ void *_memAllocZeroMBL(unsigned int arg0) {
     return temp_v0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/lib/mem", _memDiag);
+extern char D_000FACEC[], D_000FAD7C[];
+int _memDiag(int Disp)
+{
+	int Code = 0;
+	MemNd *Np, *Bp, *Nx;
+	int Cnt, Sum;
+
+	if (Disp)
+		consPrintf(D_000FACEC, "_memDiag");
+	if (pRoot == 0)
+		return 0;
+	Np = (MemNd *)pFree;
+	Bp = NULL;
+	if (Disp)
+		consPrintf("Free ----------\n");
+	Cnt = 0;
+	Sum = 0;
+	for (; Np; Cnt++) {
+		Sum += Np->Size;
+		if (Disp)
+			consPrintf("%4d : 0x%08x : More 0x%08x : Less 0x%08x : Size 0x%08x : %s %d\n", Cnt, Np, Np->More, Np->Next, Np->Size, &Np->f20, Np->f18);
+		if (Np->Next != Bp)
+			return 0;
+		if (Np->Alloc)
+			return 0;
+		Bp = Np;
+		Np = Np->More;
+	}
+	if (Disp)
+		consPrintf("%4d : 0x%08x\n", Cnt, Sum);
+	Np = (MemNd *)pAlloc;
+	Bp = NULL;
+	if (Disp)
+		consPrintf("Alloc ---------\n");
+	Cnt = 0;
+	Sum = 0;
+	for (; Np; Cnt++) {
+		Sum += Np->Size;
+		if (Disp)
+			consPrintf("%4d : 0x%08x : More 0x%08x : Less 0x%08x : Size 0x%08x : %s %d\n", Cnt, Np, Np->More, Np->Next, Np->Size, &Np->f20, Np->f18);
+		if (Np->Next != Bp)
+			return 0;
+		if (Np->Alloc != 1)
+			return 0;
+		Bp = Np;
+		if (!Np->Free) {
+			Code ^= (int)Np;
+			Code += (int)Np;
+			Code ^= Np->Size;
+			Code += Np->Size;
+			Code++;
+		}
+		Np = Np->More;
+	}
+	if (Disp)
+		consPrintf("%4d : 0x%08x\n", Cnt, Sum);
+	Np = (MemNd *)pRoot;
+	Bp = NULL;
+	if (Disp)
+		consPrintf("Root ----------\n");
+	Cnt = 0;
+	Sum = 0;
+	for (; Np; Cnt++) {
+		Sum += Np->Size;
+		if (Disp)
+			consPrintf("%4d : 0x%08x : Next 0x%08x : Back 0x%08x : Size 0x%08x : %s : %s %d\n", Cnt, Np, Np->f0, Np->f4, Np->Size, Np->Alloc == 1 ? "Alloc" : "Free ", &Np->f20, Np->f18);
+		Nx = (MemNd *)Np->f0;
+		if (Nx) {
+			if (Np >= Nx)
+				return 0;
+		}
+		if ((MemNd *)Np->f4 != Bp)
+			return 0;
+		Bp = Np;
+		Np = Nx;
+	}
+	if (Disp) {
+		consPrintf("%4d : 0x%08x : 0x%08x\n", Cnt, Sum, Sum + Cnt * 64);
+		consPrintf("Code : 0x%08x\n", Code);
+		consPrintf("End -----------\n");
+		consPrintf(D_000FAD7C);
+	}
+	return Code;
+}
 
 int memDiag(int Chk)
 {
