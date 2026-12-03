@@ -11,7 +11,7 @@ struct GfxT {
     unsigned *listStart, *list;
     int w48, w4c, w50, w54, w58;
     int scissorOn, scissorX, scissorY, scissorR, scissorB;
-    int zMin, zMax, zOffset, clearColor, clearStencil, clearDepth, w88, texFuncA, texFuncB, w94, w98;
+    int zMin, zMax, zOffset, clearColor, clearStencil, clearDepth, w88, texFuncA, texFuncB, mapA, mapB;
     int stackDepth;
     unsigned *stack[(0x120 - 0xA0) / 4];
 };
@@ -22,6 +22,12 @@ void _Z11__SetStatusii(int, int);
 #define INS(d, v, p, n) __builtin_allegrex_ins(d, v, p, n)
 #define EXT(v, p, n) __builtin_allegrex_ext(v, p, n)
 #define g g_pspGfx
+static inline unsigned fbits(float f)
+{
+    union { float f; unsigned u; } x;
+    x.f = f;
+    return x.u;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z41__static_initialization_and_destruction_0ii_29068);
 
@@ -119,7 +125,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexMapMode);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexProjMapMode);
+void RwPspDLTexProjMapMode(int a)
+{
+    int m = a & 3;
+    PUT(INS(INS(0xC0000000, m, 8, 2), g.mapB, 0, 2));
+    g.mapA = m;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexFunc);
 
@@ -142,15 +153,27 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLGetMemory);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetAC);
+void RwPspDLSetAC(int c)
+{
+    PUT(INS(0x5C000000, c, 0, 24));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetAA);
+void RwPspDLSetAA(int a)
+{
+    PUT(INS(0x5D000000, a & 0xFF, 0, 8));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLCallList);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexWrap);
+void RwPspDLTexWrap(int u, int v)
+{
+    PUT(INS(INS(0xC7000000, v, 8, 1), u, 0, 1));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexFilter);
+void RwPspDLTexFilter(int a, int b)
+{
+    PUT(b << 8 | a | 0xC6000000);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexImage);
 
@@ -158,9 +181,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexMode);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexFlush);
+void RwPspDLTexFlush(void)
+{
+    PUT(0xCB000000);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexSync);
+void RwPspDLTexSync(void)
+{
+    PUT(0xCC000000);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawArray);
 
@@ -219,13 +248,25 @@ void RwPspDLClearStencil(int s)
     g.clearStencil = s & 0xFF;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLStencilFunc);
+void RwPspDLStencilFunc(int a, int b, int c)
+{
+    PUT(c << 16 | b << 8 | a | 0xDC000000);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLStencilOp);
+void RwPspDLStencilOp(int a, int b, int c)
+{
+    PUT(c << 16 | b << 8 | a | 0xDD000000);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLShadeModel);
+void RwPspDLShadeModel(int m)
+{
+    PUT(INS(0x50000000, m, 0, 1));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLightMode);
+void RwPspDLLightMode(int m)
+{
+    PUT(INS(0x5E000000, m, 0, 1));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthRange);
 
@@ -242,9 +283,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetDither);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLogicalOp);
+void RwPspDLLogicalOp(int op)
+{
+    PUT((op & 0xF) | 0xE6000000);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLMorphWeight);
+void RwPspDLMorphWeight(int n, float w)
+{
+    PUT(0xFF000000);
+    PUT((n + 0x2C) << 24 | fbits(w) >> 8);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBeginObject);
 
