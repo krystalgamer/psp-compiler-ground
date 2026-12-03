@@ -275,7 +275,11 @@ void RwPspDLDepthRange(int a, int b)
     _rxDLDepthRangeWithOffset(a, b, g.zOffset);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthOffset);
+void RwPspDLDepthOffset(int o)
+{
+    g.zOffset = o;
+    _rxDLDepthRangeWithOffset(g.zMin, g.zMax, o);
+}
 
 void RwPspDLDepthMask(int m)
 {
