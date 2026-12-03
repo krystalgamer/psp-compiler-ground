@@ -141,7 +141,53 @@ int I3rRoot__CopyLocalBasicTransformA(int *root, Mat44 *dst)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_gim_control", I3rRoot__ConvertLocalToModelA);
+typedef struct { short *node; int p[3]; } HEnt_;
+static inline void MatCopy_(Mat44 *d, Mat44 *s)
+{
+	__asm__ volatile(
+		"lv.q C000.q,0(%1)\n"
+		"lv.q C010.q,16(%1)\n"
+		"lv.q C020.q,32(%1)\n"
+		"lv.q C030.q,48(%1)\n"
+		"sv.q C000.q,0(%0)\n"
+		"sv.q C010.q,16(%0)\n"
+		"sv.q C020.q,32(%0)\n"
+		"sv.q C030.q,48(%0)\n"
+		: : "r"(d), "r"(s) : "memory");
+}
+static inline void MatMul_(Mat44 *d, Mat44 *a, Mat44 *b)
+{
+	__asm__ volatile(
+		"lv.q C100.q,0(%1)\n"
+		"lv.q C110.q,16(%1)\n"
+		"lv.q C120.q,32(%1)\n"
+		"lv.q C130.q,48(%1)\n"
+		"lv.q C200.q,0(%2)\n"
+		"lv.q C210.q,16(%2)\n"
+		"lv.q C220.q,32(%2)\n"
+		"lv.q C230.q,48(%2)\n"
+		"vmmul.q M000.q,M100.q,M200.q\n"
+		"sv.q C000.q,0(%0)\n"
+		"sv.q C010.q,16(%0)\n"
+		"sv.q C020.q,32(%0)\n"
+		"sv.q C030.q,48(%0)\n"
+		: : "r"(d), "r"(a), "r"(b) : "memory");
+}
+int I3rRoot__ConvertLocalToModelA(int *root, Mat44 *out, Mat44 *local)
+{
+	unsigned int i, n;
+	int *r = root + 4;
+
+	n = *(unsigned int *)(r[2] + 0x34) << 8 >> 8;
+	for (i = 0; i < n; i++) {
+		HEnt_ *e = &(*(HEnt_ **)(r[2] + 0x38))[i];
+		short *node = e->node;
+		int parent = node[0];
+		if (parent >= 0) MatMul_(&out[i], &out[parent], &local[i]);
+		else MatCopy_(&out[i], &local[i]);
+	}
+	return 0;
+}
 
 extern const float D_001090B8;
 typedef struct { float c[4]; } Sphere;
