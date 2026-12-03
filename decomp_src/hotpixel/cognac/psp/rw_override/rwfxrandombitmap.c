@@ -1,6 +1,18 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _Z41__static_initialization_and_destruction_0ii_2B298);
+#include <iostream>
+extern "C" const char D_002E4820[];
+namespace cognac {
+struct BitmapPaths {
+    BitmapPaths(const char *p) : path(p), n(0) {}
+    const char *path;
+    int n;
+};
+BitmapPaths gs_availableBitmaps(D_002E4820);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapC2Ef);
 
@@ -18,6 +30,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitm
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmap7processEPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _GLOBAL__I__ZN6cognac27PspRenderwareFXRandomBitmapC2Ef);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _GLOBAL__D__ZN6cognac27PspRenderwareFXRandomBitmapC2Ef);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_2B298\n_Z41__static_initialization_and_destruction_0ii_2B298 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl D_0042A410\nD_0042A410 = _ZN6cognac19gs_availableBitmapsE + 4\n"
+            ".globl _GLOBAL__I__ZN6cognac27PspRenderwareFXRandomBitmapC2Ef\n_GLOBAL__I__ZN6cognac27PspRenderwareFXRandomBitmapC2Ef = _GLOBAL__I__ZN6cognac19gs_availableBitmapsE\n"
+            ".globl _GLOBAL__D__ZN6cognac27PspRenderwareFXRandomBitmapC2Ef\n_GLOBAL__D__ZN6cognac27PspRenderwareFXRandomBitmapC2Ef = _GLOBAL__D__ZN6cognac19gs_availableBitmapsE\n");
+}

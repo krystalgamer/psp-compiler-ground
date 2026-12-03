@@ -940,6 +940,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x429EB0, name: psp/rw_override/rtpng/zlib/infcodes }
       - { start: 0x3FEB70, type: .bss, vram: 0x429EB4, name: psp/rw_override/rwpspdl }
       - { start: 0x3FEB70, type: bss, vram: 0x429EB8, name: bss_429EB8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A408, name: psp/rw_override/rwfxrandombitmap }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A414, name: psp/pspvideo_dispbuf }
       - { start: 0x3FEB70, type: bss, vram: 0x42A418, name: bss_42A418 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A428, name: psp/rw_override/rtpng/zlib/infblock }
