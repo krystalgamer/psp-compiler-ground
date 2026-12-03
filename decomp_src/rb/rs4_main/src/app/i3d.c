@@ -1338,20 +1338,6 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD434);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD448);
 
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD458);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD46C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD478);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD48C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4A4);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4B8);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4C4);
-
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4F0);
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4F4);
@@ -1572,7 +1558,7 @@ void *I3dPk3dSprite__Term(void *);
 void I3dRenderStage__ClosePacket(int, void *);
 
 /* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
-__asm__(".section .rodata\n.align 2\n.globl D_000FD510\nD_000FD510: .float 1\n.previous");
+__asm__(".section .rodata.cst4,\"aM\",@progbits,4\n.align 2\n.globl D_000FD510\nD_000FD510: .float 1\n.previous");
 extern const float D_000FD510;
 extern unsigned char D_000FD3E4;
 
@@ -1647,7 +1633,7 @@ int i3dDrawSprtN(char *tex, char *mat, float *prm, char *arr, int n)
 
 
 /* the 1.0f constant sits in .rodata between the strings, not in .rodata.cst4 */
-__asm__(".section .rodata\n.align 2\n.globl D_000FD514\nD_000FD514: .float 1\n.previous");
+__asm__(".section .rodata.cst4,\"aM\",@progbits,4\n.align 2\n.globl D_000FD514\nD_000FD514: .float 1\n.previous");
 extern float D_000FD514;
 
 int i3dDrawSprtR(char *tex, char *mat, char *prm)
@@ -1691,7 +1677,7 @@ int i3dDrawSprtR(char *tex, char *mat, char *prm)
 }
 
 /* the float constants sit in .rodata between the strings, not in .rodata.cst4 */
-__asm__(".section .rodata\n.align 2\n.globl D_000FD518\nD_000FD518: .float 480\n.globl D_000FD51C\nD_000FD51C: .float 272\n.previous");
+__asm__(".section .rodata.cst4,\"aM\",@progbits,4\n.align 2\n.globl D_000FD518\nD_000FD518: .float 480\n.globl D_000FD51C\nD_000FD51C: .float 272\n.previous");
 extern const float D_000FD518, D_000FD51C;
 typedef struct { float x, y, z, w; } I3dV4;
 void *I3dPk2dPrim_DrawSpriteFTU(void *, I3dV4 *, I3dV4 *, I3dV4 *, I3dV4 *, void *);
@@ -1745,7 +1731,43 @@ int i3dDrawImg(char *tex, char *mat, float *prm)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", _i3dDrawNum);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawScore);
+extern unsigned char D_000FD42C, D_000FD448;
+int _i3dDrawNum(int, int, int, int, int, int);
+int i3dDrawScore(int a, int b, int c, int mode, float val)
+{
+	int v = 0;
+	switch (mode) {
+	default:
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0xA74, &D_000FD448, &D_000FD42C);
+		break;
+	case 0:
+	case 1:
+		v = val;
+		break;
+	case 3:
+		v = val * 10.0f;
+		break;
+	case 2:
+	case 4:
+		v = val * 100.0f;
+		break;
+	}
+	_i3dDrawNum(a, b, c, mode, v, 0);
+	return 1;
+}
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD46C);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD478);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD48C);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4A4);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4B8);
+
+INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD4C4);
+
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dDrawTime);
 
@@ -1792,15 +1814,3 @@ int I3dGetNodeMatPtr(void *arg0, int arg1) {
     }
     return M2C_FIELD(arg0, int *, 8) + (arg1 << 6);
 }
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD540);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD548);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD550);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD558);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD55C);
-
-INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FD564);
