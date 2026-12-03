@@ -22,7 +22,10 @@ extern const char D_002E091C[], D_002E0930[], D_002E0970[], D_002E0598[];
 extern const char fn_stopVoice[] __asm__("_ZZN6cognac9PspLibSas9stopVoiceEiE8__func__");
 extern const char fn_stopAllSounds[] __asm__("_ZZN6cognac9PspLibSas13stopAllSoundsEvE8__func__");
 extern const char D_002E05B4[], D_002E0600[], D_002E08E8[];
-extern const float D_002E0A60, D_002E0A64;
+extern const float D_002E0A60, D_002E0A64, D_002E0A5C;
+extern const char D_002E0838[];
+extern const char fn_setVoicePitch[] __asm__("_ZZN6cognac9PspLibSas13setVoicePitchEifE8__func__");
+int sceSasSetPitch(int, int);
 extern const char fn_applyVoiceVolume[] __asm__("_ZZN6cognac9PspLibSas16applyVoiceVolumeEiiE8__func__");
 }
 namespace cognac {
@@ -34,6 +37,7 @@ public:
     void setVoiceVolume(int, int, float);
     int findVoice(int);
     int stopSound(int);
+    int setVoicePitch(int, float);
     void stopVoice(int);
     int stopAllSounds();
 private:
@@ -78,7 +82,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9playSoundERKNS_5SoundEibff);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas13setVoicePitchEif);
+namespace cognac {
+template <class T> inline const T &mn(const T &a, const T &b) { if (b < a) return b; return a; }
+template <class T> inline const T &mx(const T &a, const T &b) { if (a < b) return b; return a; }
+int PspLibSas::setVoicePitch(int voice, float pitch)
+{
+    int p = (int)(pitch * D_002E0A5C);
+    p = mn(0x4000, p);
+    p = mx(1, p);
+    int vi = findVoice(voice);
+    int r = sceSasSetPitch(vi, p);
+    if (r != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E0838, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x155, fn_setVoicePitch, D_002E0600, r, voice, (double)pitch, p);
+        return -1;
+    }
+    return 0;
+}
+}
 
 namespace cognac {
 void PspLibSas::applyVoiceVolume(int group, int voice)
