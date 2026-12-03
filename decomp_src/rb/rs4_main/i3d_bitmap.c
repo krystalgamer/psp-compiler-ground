@@ -59,7 +59,111 @@ void RemapOnStack(void (*fn)(int, int, int, void *), int a, int b, int c)
 	fn(a, b, c, buf);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_bitmap", I3dPicture__SetupFromTim2Sub_PSP);
+/* the middleware's volatile asm helpers (scheduling barriers like I3D_INS in i3d_sorter.c etc.): the orig keeps
+   the TBW store ahead of both clz and the TMODE/TBP ins in source order */
+#define I3D_CLZ(x) ({ unsigned int _r; __asm__ volatile ("clz %0, %1" : "=r"(_r) : "r"(x)); _r; })
+#define I3D_INS(v, x, p, s) ({ unsigned int _r = (v); __asm__ volatile ("ins %0, %1, " #p ", " #s : "+r"(_r) : "r"(x)); _r; })
+void I3dPicture__FlushCache(void);
+int I3dCheckTim2FileHeader(unsigned char *);
+unsigned char *I3dGetTim2PictureHeader(void *, int);
+unsigned int I3dTim2PictureHeader__GetMipMapPictureSize(unsigned char *, int, void *, void *);
+unsigned char *I3dTim2PictureHeader__Get_pPictureImage(unsigned char *, int);
+int I3dLzc(int);
+extern const unsigned char D_001090AC[];
+typedef struct { unsigned char r, g, b, a; } I3dRgba_;
+static inline unsigned int TMode_(unsigned int mx, unsigned int mc)
+{
+	return I3D_INS(I3D_INS(0xC2000001, mc, 8, 1), mx, 16, 3);
+}
+int I3dPicture__SetupFromTim2Sub_PSP(void *pic_, void *tim_, void *idx, unsigned char d, void *buf)
+{
+	unsigned char *pic = pic_, *tim = tim_;
+	unsigned int *g = (unsigned int *)(pic + 0x1C);
+	unsigned char *h;
+	unsigned int levels, i, psm, size, fmt;
+	unsigned int w0, h0;
+	int w, hh;
+	unsigned int tsize, tbw, mg, mn;
+
+	I3dPicture__FlushCache();
+	if (!I3dCheckTim2FileHeader(tim)) return 3;
+	h = I3dGetTim2PictureHeader(tim, (int)idx);
+	levels = h[0x11];
+	if (levels >= 8) levels = 7;
+	I3dTim2PictureHeader__GetMipMapPictureSize(h, 0, &w0, &h0);
+	*(short *)(pic + 0x88) = w0;
+	*(short *)(pic + 0x8A) = h0;
+	fmt = h[0x13];
+	if (fmt == 1) psm = 1;
+	else if (fmt == 2) return 3;
+	else if (fmt == 3) psm = 3;
+	else if (fmt == 4) psm = 4;
+	else if (fmt == 5) psm = 5;
+	else psm = 0;
+	g[0] = TMode_(levels - 1, 0);
+	g[1] = 0xC3000000 | psm;
+	g[2] = 0xCB000000;
+	g += 3;
+	i = 0;
+	if (levels != 0) {
+		tsize = 0xB8000000;
+		tbw = 0xA8000000;
+		do {
+			unsigned int tw, th, bw, img;
+			w = 0;
+			hh = 0;
+			size = I3dTim2PictureHeader__GetMipMapPictureSize(h, i, &w, &hh);
+			if (!(h[0x10] & 1) && h[0x13] == 3) {
+				I3dRgba_ *p = (I3dRgba_ *)I3dTim2PictureHeader__Get_pPictureImage(h, i);
+				int k, n = w * hh;
+				for (k = 0; k < n; k++) {
+					int a = p[k].a * 255 / 128;
+					p[k].a = a < 255 ? a : 255;
+				}
+			}
+			if ((size / hh >= 17 || hh >= 9) && !(h[0x10] & 4)) {
+				unsigned char *p = I3dTim2PictureHeader__Get_pPictureImage(h, i);
+				unsigned int q = size / hh >> 2;
+				if (q < 256) {
+					if (buf == NULL) RemapOnStack((void (*)(int, int, int, void *))RemapOnMemoryFull, (int)p, hh, q);
+					else RemapOnMemoryFull((int *)p, hh, q, buf);
+				} else {
+					if (buf == NULL) RemapOnStack((void (*)(int, int, int, void *))RemapOnMemoryHalf, (int)p, hh, q);
+					else RemapOnMemoryHalf((int *)p, hh, q, buf);
+				}
+			}
+			tw = 1 << (31 - I3dLzc(w - 1));
+			th = 1 << (31 - I3dLzc(hh - 1));
+			bw = w;
+			img = (unsigned int)I3dTim2PictureHeader__Get_pPictureImage(h, i);
+			g[0] = I3D_INS((i + 0xA0) << 24, img, 0, 24);
+			g[1] = tbw | (__builtin_allegrex_ext(img, 8, 20) & 0xFF0000) | bw;
+			g[2] = tsize | ((31 - I3D_CLZ(tw)) | ((31 - I3D_CLZ(th)) << 8));
+			tbw += 0x01000000;
+			i++;
+			g += 3;
+			tsize += 0x01000000;
+		} while (i < levels);
+	}
+	g[0] = 0xCB000000;
+	*(int *)(pic + 0x80) = g + 1 - (unsigned int *)(pic + 0x1C);
+	tim[4] = 0x82;
+	h[0x10] |= 5;
+	pic[0x8E] = 1;
+	pic[0x8C] = 1;
+	*(unsigned char **)(pic + 0x18) = h;
+	pic[0x8D] = 0;
+	mg = (*(unsigned long long *)(h + 0x20) >> 5) & 1;
+	pic[0x91] = D_001090AC[mg];
+	mn = (*(unsigned long long *)(h + 0x20) >> 6) & 7;
+	*(int *)(pic + 0x14) = 1;
+	pic[0x90] = D_001090AC[mn];
+	pic[0x95] = 0;
+	*(int *)(pic + 0x98) = 0;
+	*(int *)(pic + 0x9C) = 0;
+	pic[0x94] = levels;
+	return 0;
+}
 
 int I3dPicture__SetupFromTim2Sub_PSP(void *, void *, void *, unsigned char, void *);
 int I3dPicture__SetupFromTim2(void *a, void *b, void *c, unsigned char d)
