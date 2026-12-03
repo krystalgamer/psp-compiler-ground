@@ -872,7 +872,23 @@ unsigned int *I3dPkDefaultTermTag(unsigned int *p)
 	return p;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", I3dRender__SetTexBuff_PSP);
+typedef struct { char cm0[0x70]; char cm1[0x94]; int base; unsigned int size; int fbase; int fsize; } I3dTexBuf;
+int I3dCacheManager__SetBaseAddress(void *, int);
+void I3dCacheManager__SetTotalMemSize(void *, int);
+int I3dRender__SetTexBuff_PSP(I3dTexBuf *r, int base, unsigned int size)
+{
+    unsigned int n = (size >> 4) + 1;
+    size -= n;
+    r->base = base;
+    r->size = size;
+    r->fbase = (base + size) * 8;
+    r->fsize = n * 8;
+    I3dCacheManager__SetBaseAddress(r->cm0, base);
+    I3dCacheManager__SetTotalMemSize(r->cm0, r->size);
+    I3dCacheManager__SetBaseAddress(r->cm1, r->fbase);
+    I3dCacheManager__SetTotalMemSize(r->cm1, r->fsize);
+    return 0;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/i3d_packet_util", D_00109200);
 

@@ -405,9 +405,9 @@ int I3dCacheManager__CreateOriginGarbage(char *cm)
 #define NULL ((void *)0)
 #endif
 
-void I3dCacheManager__SetBaseAddress(int *arg0, int arg1) {
+int I3dCacheManager__SetBaseAddress(int *arg0, int arg1) {
     *arg0 = arg1;
-    I3dCacheManager__PurgeAllCache((char *)arg0);
+    return I3dCacheManager__PurgeAllCache((char *)arg0);
 }
 
 #ifndef NULL
