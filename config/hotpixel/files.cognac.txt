@@ -277,7 +277,8 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x5D51C -
 # python bindings of Image
 0x1A40D0 game/image 1.9.2 game/image.c
-0x1A5CB4 -
+0x1A5CB4 game/buffer 1.9.2 game/buffer.c
+0x1A6244 -
 # the cognac python module (cognac_* functions)
 0x1AD8C0 game/cognac_module 1.9.2 game/cognac_module.c
 0x1B6358 -
