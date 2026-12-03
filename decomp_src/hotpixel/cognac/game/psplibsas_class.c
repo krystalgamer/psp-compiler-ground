@@ -1,8 +1,10 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
 
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -28,9 +30,40 @@ extern const char fn_setVoicePitch[] __asm__("_ZZN6cognac9PspLibSas13setVoicePit
 int sceSasSetPitch(int, int);
 extern const char fn_applyVoiceVolume[] __asm__("_ZZN6cognac9PspLibSas16applyVoiceVolumeEiiE8__func__");
 }
-namespace cognac {
-class PspLibSas {
+class Buffer {
 public:
+    Buffer();
+    virtual ~Buffer();
+private:
+    void *data;
+    unsigned size;
+    bool owned;
+};
+namespace cognac {
+class SoundEngine;
+struct SoundEngineCreationPolicy {
+    static SoundEngine *createInstance();
+};
+class SoundEngine : public zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy> {
+public:
+    virtual ~SoundEngine() {}
+    virtual void v2();
+    virtual void v3();
+    virtual int playSound(void *, int, bool, float, float);
+    virtual int setVoicePitch(int, float);
+    virtual int stopSound(int);
+    virtual int stopAllSounds();
+    virtual void setMasterVolume(int, float);
+    virtual float getMasterVolume(int);
+    virtual void setLogLevel(int);
+};
+extern int staticVoiceGroupPositions[];
+extern int staticVoiceGroupSizes[];
+extern float staticVoiceGroupMasterVolumes[];
+class PspLibSas : public SoundEngine {
+public:
+    PspLibSas();
+    virtual ~PspLibSas();
     void setLogLevel(int);
     float getSoundMasterVolume(int);
     void applyVoiceVolume(int, int);
@@ -41,16 +74,18 @@ public:
     int setSoundMasterVolume(int, float);
     void stopVoice(int);
     int stopAllSounds();
+    void shutdown();
 private:
-    char pad0[0x20];
+    int f4, f8, fC, f10, f14, f18, f1c;
     int sema;
-    char pad24[0x8];
+    bool f24;
+    int f28;
     int *groupCount;
     int *groupBase;
     float *masterVolumes;
-    char pad38[4];
+    int f38;
     int logLevel;
-    char pad40[0x20];
+    Buffer bufs[2];
     int voiceIds[32];
     bool released[32];
     float voiceVolumes[32];
@@ -60,15 +95,18 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _Z41__static_initialization_and_destruction_0ii_91CC);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSasC2Ev);
+namespace cognac {
+PspLibSas::PspLibSas() : f4(0), f8(0), fC(0x100), f10(0), f14(0), f18(0), f1c(0), sema(-1), f24(false), f28(2), groupCount(staticVoiceGroupSizes), groupBase(staticVoiceGroupPositions), masterVolumes(staticVoiceGroupMasterVolumes), f38(20000), logLevel(0)
+{
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSasC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSasD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSasD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSasD0Ev);
+namespace cognac {
+PspLibSas::~PspLibSas()
+{
+    shutdown();
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas4initEv);
 
@@ -173,6 +211,3 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN2zs4util9SingletonIN6cognac15PspLibWaveAudioENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN2zs4util9SingletonIN6cognac11SoundEngineENS2_25SoundEngineCreationPolicyEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN2zs4util9SingletonIN6cognac11SoundEngineENS2_25SoundEngineCreationPolicyEED0Ev);
