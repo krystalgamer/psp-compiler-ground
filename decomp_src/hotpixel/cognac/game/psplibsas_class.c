@@ -4,16 +4,35 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+int sceSasSetVolume(int, int, int, int, int);
+extern const char D_002E05B4[], D_002E0600[], D_002E08E8[];
+extern const float D_002E0A60, D_002E0A64;
+extern const char fn_applyVoiceVolume[] __asm__("_ZZN6cognac9PspLibSas16applyVoiceVolumeEiiE8__func__");
+}
 namespace cognac {
 class PspLibSas {
 public:
     void setLogLevel(int);
     float getSoundMasterVolume(int);
+    void applyVoiceVolume(int, int);
+    void setVoiceVolume(int, int, float);
 private:
     char pad0[0x34];
     float *masterVolumes;
     char pad38[4];
     int logLevel;
+    char pad40[0xC0];
+    float voiceVolumes[32];
 };
 }
 using namespace cognac;
@@ -47,9 +66,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas13setVoicePitchEif);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas16applyVoiceVolumeEii);
+namespace cognac {
+void PspLibSas::applyVoiceVolume(int group, int voice)
+{
+    int v = (int)(voiceVolumes[voice] * masterVolumes[group] * D_002E0A60);
+    int r = sceSasSetVolume(voice, v, v, 0, 0);
+    if (r != 0)
+        zs::PspZslideLog::getInstance()->log(D_002E08E8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x163, fn_applyVoiceVolume, D_002E0600, r);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas14setVoiceVolumeEiif);
+namespace cognac {
+void PspLibSas::setVoiceVolume(int group, int voice, float vol)
+{
+    voiceVolumes[voice] = vol;
+    int v = (int)(vol * masterVolumes[group] * D_002E0A64);
+    int r = sceSasSetVolume(voice, v, v, 0, 0);
+    if (r != 0)
+        zs::PspZslideLog::getInstance()->log(D_002E08E8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x163, fn_applyVoiceVolume, D_002E0600, r);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas9findVoiceEi);
 
