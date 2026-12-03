@@ -6,6 +6,7 @@
 
 #include <string>
 #include <list>
+#include "zs_singleton.h"
 class Buffer { public: unsigned getSize() const; };
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -18,13 +19,26 @@ public:
 }
 extern "C" {
 extern const char D_0030AB0C[], D_0030AB58[], D_0030ABA0[], D_0030ABD0[];
+extern const char D_0030AB74[];
+extern const char fn_setBuffer[] __asm__("_ZZN6cognac11CacheObject9setBufferEP6BufferE8__func__");
 extern const char fn_lock[] __asm__("_ZZN6cognac11CacheObject4lockEvE8__func__");
 extern const char fn_unlock[] __asm__("_ZZN6cognac11CacheObject6unlockEvE8__func__");
 }
 namespace cognac {
+class CacheObject;
+class Cache : public zs::util::Singleton<Cache> {
+public:
+    Cache();
+    virtual ~Cache();
+    void addObject(CacheObject *);
+    char pad[0x18 - 4];
+};
 class CacheObject {
 public:
+    CacheObject(const std::string &);
+    static CacheObject *create(const std::string &);
     virtual ~CacheObject();
+    virtual void onSetBuffer();
     bool isLocked();
     int getLockCount();
     bool hasBeenLocked();
@@ -34,6 +48,7 @@ public:
     bool hasParent();
     unsigned getSubObjectsCount();
     void addSubObject(CacheObject *);
+    int setBuffer(Buffer *);
     Buffer *lock();
     int unlock();
 private:
@@ -46,15 +61,23 @@ private:
     std::list<CacheObject *> subObjects;
 };
 }
+ZS_SINGLETON_INSTANCE(cognac::Cache);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _Z41__static_initialization_and_destruction_0ii_1AB38C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject6createERKSs);
+namespace cognac {
+CacheObject *CacheObject::create(const std::string &u)
+{
+    return new CacheObject(u);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectC2ERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectC1ERKSs);
+namespace cognac {
+CacheObject::CacheObject(const std::string &u) : loaded(false), lockCount(0), everLocked(false), buffer(0), url(u), parent(0)
+{
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectD2Ev);
 
@@ -62,7 +85,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObjectD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject9setBufferEP6Buffer);
+namespace cognac {
+int CacheObject::setBuffer(Buffer *b)
+{
+    if (buffer != 0) {
+        zs::PspZslideLog::getInstance()->log(D_0030AB74, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030AB0C, 0x41, fn_setBuffer, D_0030AB58, url.c_str());
+        return 0x12D;
+    }
+    buffer = b;
+    loaded = true;
+    onSetBuffer();
+    return 0;
+}
+}
 
 namespace cognac {
 Buffer *CacheObject::lock()
@@ -137,7 +172,12 @@ bool CacheObject::isLoaded()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject11onSetBufferEv);
+namespace cognac {
+void CacheObject::onSetBuffer()
+{
+    Cache::getInstance()->addObject(this);
+}
+}
 
 namespace cognac {
 bool CacheObject::hasParent()
