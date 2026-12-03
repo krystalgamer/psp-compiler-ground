@@ -138,12 +138,17 @@ public:
     void getLoadBuffer(char **, int &, int &, int &);
     char pad[0x56E0 - 4];
 };
+struct UtilityHelper {
+    enum ErrorCode { ERR_0 = 0 };
+};
 class MessageDialogManager : public zs::util::Singleton<MessageDialogManager> {
 public:
     MessageDialogManager();
     virtual ~MessageDialogManager();
     int update();
     int getLastDialogAnswer();
+    void start(const char *, int, int);
+    void start(UtilityHelper::ErrorCode, int);
     char pad[0x24C - 4];
 };
 class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
@@ -270,6 +275,19 @@ namespace cognac {
 extern int imageInstancesCount, particlesInstancesCount, labelInstancesCount;
 void debugPrintf(const char *, ...);
 }
+extern "C" {
+int PyString_Size(_object *);
+char *PyString_AsString(_object *);
+extern const char D_0030D0B4[], D_0030D43C[], D_0030DA08[], D_0030DA14[];
+extern char *kw_mduStartWithString[] __asm__("_ZZ25cognac_mduStartWithStringP7_objectS0_S0_E6kwlist");
+extern char *kw_mduStartWithErrorCode[] __asm__("_ZZ28cognac_mduStartWithErrorCodeP7_objectS0_S0_E6kwlist");
+extern char *kw_setMusicVolume[] __asm__("_ZZ21cognac_setMusicVolumeP7_objectS0_S0_E6kwlist");
+extern const float D_0030E890, D_0030E894;
+}
+extern _object *memoryStickInsertionCallback;
+namespace cognac {
+void setMusicVolume(float, float);
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
@@ -387,7 +405,25 @@ _object *cognac_incrementFrame(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z38cognac_setMemoryStickInsertionCallbackP7_objectS0_);
+_object *cognac_setMemoryStickInsertionCallback(_object *, _object *cb)
+{
+    if (cb != Py_None) {
+        if (!PyCallable_Check(cb)) {
+            PyErr_SetString(PyExc_TypeError, D_0030D0B4);
+            return 0;
+        }
+        _object *old = memoryStickInsertionCallback;
+        memoryStickInsertionCallback = cb;
+        Py_INCREF(cb);
+        Py_XDECREF(old);
+    } else {
+        _object *old = memoryStickInsertionCallback;
+        memoryStickInsertionCallback = 0;
+        Py_XDECREF(old);
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_getLastFrameDuration(_object* p0, _object* p1)
 {
@@ -565,7 +601,18 @@ _object *cognac_getVideoVolume(_object* p0)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_playMusicP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_setMusicVolumeP7_objectS0_S0_);
+_object *cognac_setMusicVolume(_object *, _object *a, _object *k)
+{
+    float left = D_0030E890;
+    float right = D_0030E894;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D43C, kw_setMusicVolume, &left, &right))
+        return 0;
+    if (right == D_0030E894)
+        right = left;
+    setMusicVolume(left, right);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_getMusicVolume(_object *, _object *)
 {
@@ -764,9 +811,27 @@ _object *cognac_mduUpdate(_object *)
     return PyInt_FromLong(MessageDialogManager::getInstance()->update());
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z28cognac_mduStartWithErrorCodeP7_objectS0_S0_);
+_object *cognac_mduStartWithErrorCode(_object *, _object *a, _object *k)
+{
+    int code = 0;
+    int flags = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030DA08, kw_mduStartWithErrorCode, &code, &flags))
+        return 0;
+    MessageDialogManager::getInstance()->start((UtilityHelper::ErrorCode)code, flags);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_mduStartWithStringP7_objectS0_S0_);
+_object *cognac_mduStartWithString(_object *, _object *a, _object *k)
+{
+    _object *str = 0;
+    int flags = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030DA14, kw_mduStartWithString, &str, &flags))
+        return 0;
+    MessageDialogManager::getInstance()->start(PyString_AsString(str), PyString_Size(str), flags);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_mduGetLastDialogAnswer(_object *)
 {
