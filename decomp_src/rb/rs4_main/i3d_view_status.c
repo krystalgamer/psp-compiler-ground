@@ -134,7 +134,69 @@ void SetOrthoClipMatrices(const float *mn, const float *mx, const float *cmn, co
 }
 const float D_001094CC = 1.0f / 4096.0f;
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_view_status", I3dViewStatus__ObbClipTestA);
+extern float g_avecI3dObbProt[8][4];
+int I3dViewStatus__ObbClipTestA(void *vs, float *m)
+{
+	float v[4] __attribute__((aligned(16)));
+	unsigned int mask = 0x3F, i, j, acc;
+	int r;
+
+	__asm__ volatile(
+		"lv.q C100.q,0(%0)\n"
+		"lv.q C110.q,16(%0)\n"
+		"lv.q C120.q,32(%0)\n"
+		"lv.q C130.q,48(%0)\n"
+		"lv.q C200.q,0(%1)\n"
+		"lv.q C210.q,16(%1)\n"
+		"lv.q C220.q,32(%1)\n"
+		"lv.q C230.q,48(%1)\n"
+		"vmmul.q M300.q,M100.q,M200.q\n"
+		: : "r"((char *)vs + 0x280), "r"(m) : "memory");
+	for (i = 0; i < 8; i++) {
+		__asm__ volatile(
+			"lv.q C100.q,0(%1)\n"
+			"vtfm4.q C000.q,E300.q,C100.q\n"
+			"sv.q C000.q,0(%0)\n"
+			: : "r"(v), "r"(g_avecI3dObbProt[i]) : "memory");
+		{ unsigned int f = 0;
+		if (v[3] < v[0]) f = 1;
+		if (v[0] < -v[3]) f |= 2;
+		if (v[3] < v[1]) f |= 4;
+		if (v[1] < -v[3]) f |= 8;
+		if (v[3] < v[2]) f |= 0x10;
+		if (v[2] < -v[3]) f |= 0x20;
+		mask &= f; }
+		if (mask == 0) goto in;
+	}
+	r = 0;
+	goto end;
+in:
+	acc = 0;
+	__asm__ volatile(
+		"lv.q C100.q,0(%0)\n"
+		"lv.q C110.q,16(%0)\n"
+		"lv.q C120.q,32(%0)\n"
+		"lv.q C130.q,48(%0)\n"
+		"vmmul.q M300.q,M100.q,M200.q\n"
+		: : "r"((char *)vs + 0x1C0) : "memory");
+	for (j = 0; j < 8; j++) {
+		__asm__ volatile(
+			"lv.q C200.q,0(%1)\n"
+			"vtfm4.q C000.q,E300.q,C200.q\n"
+			"vabs.q C000.q,C000.q\n"
+			"sv.q C000.q,0(%0)\n"
+			: : "r"(v), "r"(g_avecI3dObbProt[j]) : "memory");
+		{ unsigned int f = 0;
+		if (v[3] < v[0]) f = 1;
+		if (v[3] < v[1]) f |= 2;
+		if (v[3] < v[2]) f |= 4;
+		acc |= f; }
+	}
+	r = 1;
+	if (acc) r = 2;
+end:
+	return r;
+}
 
 typedef struct { int p0; float (*mats)[16]; int p1; unsigned short p2; unsigned short num; } I3dSkinMesh;
 int I3dViewStatus__ObbClipTestA(void *, float *);
