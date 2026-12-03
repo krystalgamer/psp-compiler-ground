@@ -317,7 +317,49 @@ int _partEzEnvelope(float *out, float a, float b, float c, float d, float w)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/particle", partCusConvExt);
+int *resGetDatSect(int, int, int);
+int resCmpExt(void *, const char *);
+void cusSetInst(int);
+char *partCusConvExt(char *p, int cus)
+{
+	int *d;
+	char *base;
+	char *q;
+
+	d = resGetDatSect(g_nInst, 2, cus);
+	if (resCmpExt(d, "cus") != 0)
+		return p;
+	q = (char *)(((int)p + 0x1B) & ~15);
+	cusSetInst(g_nInst);
+	base = p;
+	if (_PartCusConvEmit((float *)q, cus) == 1) {
+		d[4] = (int)p;
+		p = q + 0x50;
+		*(char **)base = q;
+		q = 0; /* dead: kills CSE's p == q + 0x50, so p += 0x30 stays p-relative */
+		if (_PartCusConvEnv((float *)p, cus) == 1) {
+			((char **)base)[1] = p;
+			p += 0x30;
+		} else {
+			((char **)base)[1] = NULL;
+		}
+		if (_PartCusConvPart2D(p, cus) == 1) {
+			((char **)base)[2] = p;
+			p = (char *)(((int)p + 0x8F) & ~15);
+		} else {
+			((char **)base)[2] = NULL;
+		}
+		if (((char **)base)[2] == NULL) {
+			if (_PartCusConvPart3D(p, cus) == 1) {
+				((char **)base)[2] = p;
+				p = (char *)(((int)p + 0xAF) & ~15);
+			} else {
+				((char **)base)[2] = NULL;
+			}
+		}
+	}
+	return p;
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/particle", partInitEnvCntx);
 
