@@ -282,6 +282,11 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 # the cognac python module (cognac_* functions)
 0x1AD8C0 game/cognac_module 1.9.2 game/cognac_module.c
 0x1B6358 -
+# cognac::CacheObject, PspUmdManager
+0x1AB38C game/cacheobject 1.9.2 game/cacheobject.c
+0x1AC4A0 -
+0x5DF80 game/pspumdmanager 1.9.2 game/pspumdmanager.c
+0x5EAAC -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm

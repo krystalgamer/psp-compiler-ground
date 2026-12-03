@@ -31,6 +31,7 @@ psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtp
 psp/rw_override/rtpng/png/pngwrite           1.9.2           psp/rw_override/rtpng/png/pngwrite.c
 game/strfile                                 1.9.2           game/strfile.c
 game/rwgfxtask                               1.9.2           game/rwgfxtask.c
+game/pspumdmanager                           1.9.2           game/pspumdmanager.c
 game/pspsemaphore                            1.9.2           game/pspsemaphore.c
 psp/rw_override/rtpng/png/pngmem             1.9.2           psp/rw_override/rtpng/png/pngmem.c
 psp/rw_override/rtpng/zlib/inffast           1.9.2           psp/rw_override/rtpng/zlib/inffast.c
@@ -144,6 +145,7 @@ Objects/setobject                            1.9.2           Objects/setobject.c
 Python/getcompiler                           1.9.2           Python/getcompiler.c
 game/image                                   1.9.2           game/image.c
 game/buffer                                  1.9.2           game/buffer.c
+game/cacheobject                             1.9.2           game/cacheobject.c
 game/cognac_module                           1.9.2           game/cognac_module.c
 game/particles_strategy_sprite_revert_type   1.9.2           game/particles_strategy_sprite_revert_type.c
 game/camera_type                             1.9.2           game/camera_type.c
