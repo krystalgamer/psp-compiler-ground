@@ -334,9 +334,9 @@ char *partCusConvExt(char *p, int cus)
 	base = p;
 	if (_PartCusConvEmit((float *)q, cus) == 1) {
 		d[4] = (int)p;
-		p = q + 0x50;
+		p = q;
+		p += 0x50;
 		*(char **)base = q;
-		q = 0; /* dead: kills CSE's p == q + 0x50, so p += 0x30 stays p-relative */
 		if (_PartCusConvEnv((float *)p, cus) == 1) {
 			((char **)base)[1] = p;
 			p += 0x30;

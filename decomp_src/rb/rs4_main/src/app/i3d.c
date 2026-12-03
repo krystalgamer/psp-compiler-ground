@@ -425,8 +425,8 @@ int i3dReleaseImg(void *arg0)
 		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x221, "i3dReleaseImg", &D_000FCDF4);
 	}
 	b = (M2C_FIELD(arg0, int *, 0x10) + 15) & ~15;
-	p = (char *)b + 16;
-	b = 0; /* kills CSE's p == b + 16, so p + 0xA0 is not refolded to b + 0xB0 */
+	b += 16;
+	p = (char *)b;
 	if (I3dPicture__Destruct(p) != 0) {
 		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x229, "i3dReleaseImg", &D_000FCDB0);
 	}
