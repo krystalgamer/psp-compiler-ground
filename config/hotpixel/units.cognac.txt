@@ -157,6 +157,7 @@ game/particles_strategy_emitter_type         1.9.2           game/particles_stra
 game/particles_strategy_pulse_type           1.9.2           game/particles_strategy_pulse_type.c
 game/particles_strategy_black_hole_type      1.9.2           game/particles_strategy_black_hole_type.c
 game/agobject_type                           1.9.2           game/agobject_type.c
+game/particles                               1.9.2           game/particles.c
 game/particles_strategy_central_spring_type  1.9.2           game/particles_strategy_central_spring_type.c
 game/particles_strategy_curve_anim_type      1.9.2           game/particles_strategy_curve_anim_type.c
 game/particles_strategy_sprite_spring_type   1.9.2           game/particles_strategy_sprite_spring_type.c

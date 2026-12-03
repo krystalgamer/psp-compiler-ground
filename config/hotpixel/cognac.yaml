@@ -240,6 +240,8 @@ segments:
       - [0x1C9B6C, c, game/particles_strategy_black_hole_type]
       - [0x1CA148, c, game/agobject_type]
       - [0x1CA7BC, asm, asm/text_1CA6BC]
+      - [0x1D0060, c, game/particles]
+      - [0x1D5754, asm, asm/text_1D5654]
       - [0x1D5E80, c, game/particles_strategy_central_spring_type]
       - [0x1D5FAC, c, game/particles_strategy_curve_anim_type]
       - [0x1D67DC, c, game/particles_strategy_sprite_spring_type]
