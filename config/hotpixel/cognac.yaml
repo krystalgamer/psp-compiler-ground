@@ -234,6 +234,8 @@ segments:
       - [0x1A41D0, c, game/image]
       - [0x1A5DB4, c, game/buffer]
       - [0x1A6344, asm, asm/text_1A6244]
+      - [0x1A9E8C, c, game/lock]
+      - [0x1AA020, asm, asm/text_1A9F20]
       - [0x1AB48C, c, game/cacheobject]
       - [0x1AC5A0, asm, asm/text_1AC4A0]
       - [0x1ACCD0, c, game/renderware]

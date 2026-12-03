@@ -152,6 +152,7 @@ Objects/setobject                            1.9.2           Objects/setobject.c
 Python/getcompiler                           1.9.2           Python/getcompiler.c
 game/image                                   1.9.2           game/image.c
 game/buffer                                  1.9.2           game/buffer.c
+game/lock                                    1.9.2           game/lock.c
 game/cacheobject                             1.9.2           game/cacheobject.c
 game/renderware                              1.9.2           game/renderware.c
 game/cognac_module                           1.9.2           game/cognac_module.c

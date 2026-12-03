@@ -299,6 +299,9 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 0x3BD5C -
 0x55384 game/pspp2pgamemode 1.9.2 game/pspp2pgamemode.c
 0x570DC -
+# cognac::Lock (RAII)
+0x1A9D8C game/lock 1.9.2 game/lock.c
+0x1A9F20 -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
