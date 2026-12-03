@@ -32,7 +32,17 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-extern "C" { extern const char D_002E64C0[], D_002E64E4[], D_002E6510[], D_002E653C[], D_002E6804[], D_002E6424[], D_002E6300[], D_002E6330[], D_002E6384[], D_002E63A8[]; extern const char fn_disconnect[] __asm__("_ZZN6cognac13PspP2pNetwork10disconnectEvE8__func__"); extern const char fn_notifyObserver[] __asm__("_ZZN6cognac13PspP2pNetwork14notifyObserverEPcE8__func__"); extern const char fn_setMatchingRoom[] __asm__("_ZZN6cognac13PspP2pNetwork20setMatchingRoomStateEjE8__func__"); extern const char fn_setGameMode[] __asm__("_ZZN6cognac13PspP2pNetwork16setGameModeStateEjE8__func__"); }
+extern "C" { extern const char D_002E6578[], D_002E63EC[], D_002E64C0[], D_002E64E4[], D_002E6510[], D_002E653C[], D_002E6804[], D_002E6424[], D_002E6300[], D_002E6330[], D_002E6384[], D_002E63A8[]; extern const char fn_finish[] __asm__("_ZZN6cognac13PspP2pNetwork6finishEvE8__func__"); extern const char fn_disconnect[] __asm__("_ZZN6cognac13PspP2pNetwork10disconnectEvE8__func__"); extern const char fn_notifyObserver[] __asm__("_ZZN6cognac13PspP2pNetwork14notifyObserverEPcE8__func__"); extern const char fn_setMatchingRoom[] __asm__("_ZZN6cognac13PspP2pNetwork20setMatchingRoomStateEjE8__func__"); extern const char fn_setGameMode[] __asm__("_ZZN6cognac13PspP2pNetwork16setGameModeStateEjE8__func__"); }
+namespace cognac {
+class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
+public:
+    PspModulesManager();
+    virtual ~PspModulesManager();
+    bool netUnload();
+    int pad[4];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
 namespace cognac {
 class PspPowerObserver {
 public:
@@ -58,6 +68,7 @@ public:
     void removeObserver(_object *);
     bool notifyObserver(char *);
     void disconnect();
+    void finish();
     virtual ~PspP2pNetwork();
     virtual void onStandBy();
     virtual void onSuspend();
@@ -203,7 +214,16 @@ void PspP2pNetwork::disconnect()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork6finishEv);
+namespace cognac {
+void PspP2pNetwork::finish()
+{
+    disconnect();
+    if (!PspModulesManager::getInstance()->netUnload()) {
+        netModules = false;
+        zs::PspZslideLog::getInstance()->log(D_002E6578, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6330, 0xDE, fn_finish, D_002E63EC);
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork15adhocCtlHandlerEiiPv);
 
