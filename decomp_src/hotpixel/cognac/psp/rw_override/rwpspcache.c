@@ -4,6 +4,7 @@
    std::ios_base::Init); the C entry points are extern "C". */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 struct WrapBits { unsigned u:1, v:1, w:1, rest:29; };
 struct RwPspCacheT {
@@ -98,8 +99,6 @@ void RwPspDLBlendConstantA(int a);
 void RwPspDLBlendConstantB(int a);
 void RwPspDLStencilFunc(int a, int b, int c);
 void RwPspDLStencilOp(int a, int b, int c);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z41__static_initialization_and_destruction_0ii_AD5C);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspSetRenderState);
 
@@ -281,7 +280,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z25_rwPspClearScreenWithQuadi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _GLOBAL__I__rwPspCache);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _GLOBAL__D__rwPspCache);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_AD5C\n_Z41__static_initialization_and_destruction_0ii_AD5C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__rwPspCache\n_GLOBAL__I__rwPspCache = _GLOBAL__I__rwPspSetRenderState__asm\n"
+            ".globl _GLOBAL__D__rwPspCache\n_GLOBAL__D__rwPspCache = _GLOBAL__D__rwPspSetRenderState__asm\n");
 }

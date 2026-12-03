@@ -913,6 +913,8 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAB0, name: bss_3FEAB0 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD4, name: psp/rw_override/rtpng/zlib/crc32 }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAD8, name: bss_3FEAD8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FEB80, name: psp/rw_override/rwpspcache }
+      - { start: 0x3FEB70, type: bss, vram: 0x3FEB84, name: bss_3FEB84 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDC0, name: psp/rw_override/rtpng/png/png }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDC4, name: psp/rw_override/rtpng/zlib/zutil }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDC8, name: psp/rw_override/rtpng/zlib/compress }
