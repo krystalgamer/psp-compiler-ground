@@ -40,18 +40,42 @@ extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
 struct Particles;
 }
-namespace cognac { struct GraphicDisturber { _object o; void *fx; }; }
+namespace cognac {
+struct Fx {
+    virtual ~Fx();
+    virtual void unapplyFx();
+    virtual void applyFx();
+};
+struct GraphicDisturber { _object o; Fx *fx; };
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z41__static_initialization_and_destruction_0ii_1E52FC);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z21graphicdisturber_initPN6cognac16GraphicDisturberEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z22graphicdisturber_applyPN6cognac16GraphicDisturberE);
+_object *graphicdisturber_apply(GraphicDisturber *s)
+{
+    if (s->fx)
+        s->fx->applyFx();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z24graphicdisturber_unapplyPN6cognac16GraphicDisturberE);
+_object *graphicdisturber_unapply(GraphicDisturber *s)
+{
+    if (s->fx)
+        s->fx->unapplyFx();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/graphicdisturber_type", _Z24graphicdisturber_deallocPN6cognac16GraphicDisturberE);
+void graphicdisturber_dealloc(GraphicDisturber *s)
+{
+    graphicdisturber_unapply(s);
+    delete s->fx;
+    s->o.ob_type->tp_free(s);
+}
 
 _object *graphicdisturber_new(_typeobject *type, _object *args, _object *kw)
 {
