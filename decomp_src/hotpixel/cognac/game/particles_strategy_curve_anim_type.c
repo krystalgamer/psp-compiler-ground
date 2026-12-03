@@ -43,13 +43,21 @@ struct Particles;
 extern "C" {
 extern _object *D_003FC088;
 extern const char D_00313BD0[];
+extern const float D_00313BDC;
 }
-namespace cognac { struct ParticlesStrategyCurveAnim { _object o; _object *path; }; }
+namespace cognac { struct ParticlesStrategyCurveAnim { _object o; _object *path; _object *f0c; int f10; float f14; int f18; bool b1c; }; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _Z41__static_initialization_and_destruction_0ii_1D5EAC);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac17curveanim_deallocEPNS_26ParticlesStrategyCurveAnimE);
+namespace cognac {
+void curveanim_dealloc(ParticlesStrategyCurveAnim *s)
+{
+    Py_DECREF(s->path);
+    Py_DECREF(s->f0c);
+    s->o.ob_type->tp_free(s);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac14curveanim_initEPNS_26ParticlesStrategyCurveAnimEP7_objectS3_);
 
