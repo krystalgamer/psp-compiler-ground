@@ -413,6 +413,10 @@ template<class T> inline interp::KeyFrameSequenceA<T>::~KeyFrameSequenceA()
 {
 }
 
+inline interp::KeyFrameSequence<math::quaternion>::~KeyFrameSequence()
+{
+}
+
 template<class T> bool interp::KeyFrame<T>::isClosingKey() const
 {
     return _closing;
@@ -947,7 +951,7 @@ template<class T> T interp::KeyFrameSequenceA<T>::op_identity() const
     return 0;
 }
 
-/* The vector operator=s only the asm Path::load uses (implicit instantiations, from a non-template function in a
+/* The vector operator=s and the D2 only the asm Path::load uses (implicit instantiations, from a non-template function in a
    discarded section). Mentioning more instances here would queue them before the ones C++ code needs and change the
    order of the instances' float pools. */
 /* STAND-IN: queues KeyFrameSequenceBase<float>() before <quaternion>() */
@@ -959,6 +963,8 @@ void interp_Path_instances()
 {
     *(VKf *)0 = *(const VKf *)0;
     *(VKq *)0 = *(const VKq *)0;
+    /* ~Path calls KeyFrameSequenceBase<quaternion>'s D2 (the -O3 budget), as the asm Path::load does */
+    interp::Path p;
 }
 
 /* still asm */
@@ -989,7 +995,6 @@ template<class T> T interp::KeyFrameSequence<T>::evaluate(float t)
 template void std::__destroy_aux<interp::KeyFrame<float> *>(interp::KeyFrame<float> *, interp::KeyFrame<float> *, __false_type);
 
 
-INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp20KeyFrameSequenceBaseIN4math10quaternionEED2Ev, 59)
 
 
 INST_INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/interp_Path", _ZN6interp20KeyFrameSequenceBaseIfE17find_key_intervalEf, 58)
