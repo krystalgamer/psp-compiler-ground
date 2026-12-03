@@ -111,13 +111,82 @@ extern char *kw_setMusicMasterVolume[] __asm__("_ZZ27cognac_setMusicMasterVolume
 extern const char smmv_func[] __asm__("_ZZ27cognac_setMusicMasterVolumeP7_objectS0_S0_E8__func__");
 extern const float D_0030E898;
 namespace cognac { void setVideoVolume(float); bool setMusicMasterVolume(float); }
+extern "C" { extern PyTypeObject PyBool_Type; extern const char D_0030DC10[]; }
+#include "zs_singleton.h"
+namespace cognac {
+class MemStickManager : public zs::util::Singleton<MemStickManager> {
+public:
+    MemStickManager();
+    virtual ~MemStickManager();
+    bool isMemoryStickInserted();
+    bool isMemoryStickNew();
+    void setMemoryStickNew(bool);
+    int pad[2];
+};
+class SaveDataManager : public zs::util::Singleton<SaveDataManager> {
+public:
+    SaveDataManager();
+    virtual ~SaveDataManager();
+    int update();
+    char pad[0x56E0 - 4];
+};
+class MessageDialogManager : public zs::util::Singleton<MessageDialogManager> {
+public:
+    MessageDialogManager();
+    virtual ~MessageDialogManager();
+    int update();
+    int getLastDialogAnswer();
+    char pad[0x24C - 4];
+};
+class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
+public:
+    CallbackHandler();
+    virtual ~CallbackHandler();
+    bool needsReboot() const;
+    void resetMemoryStickInserted();
+    char pad[0x2C - 4];
+};
+class Cache : public zs::util::Singleton<Cache> {
+public:
+    Cache();
+    virtual ~Cache();
+    void log();
+    char pad[0x18 - 4];
+};
+class CacheFacade : public zs::util::Singleton<CacheFacade> {
+public:
+    virtual ~CacheFacade();
+    void sync();
+};
+class PowerLocker {
+public:
+    PowerLocker();
+    ~PowerLocker();
+    char pad[16];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::MemStickManager);
+ZS_SINGLETON_INSTANCE(cognac::SaveDataManager);
+ZS_SINGLETON_INSTANCE(cognac::MessageDialogManager);
+ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+ZS_SINGLETON_INSTANCE(cognac::Cache);
+ZS_SINGLETON_INSTANCE(cognac::CacheFacade);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_setKeyStateOverrideP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z19cognac_destroyCacheP7_object);
+_object *cognac_destroyCache(_object *)
+{
+    if (Cache::instance_) {
+        delete Cache::instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(Cache::destroyInstance);
+    }
+    Cache::instance_ = 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_getKeyStateP7_objectS0_);
 
@@ -314,7 +383,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_getMusicVolumeP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _ZN6cognac21cognac_getRebootStateEP7_object);
+namespace cognac {
+_object *cognac_getRebootState(_object *)
+{
+    return PyBool_FromLong(CallbackHandler::getInstance()->needsReboot());
+}
+}
 
 _object *cognac_setMusicMasterVolume(_object *p0, _object *p1, _object *p2)
 {
@@ -422,17 +496,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_SDU_GetErrorCodeP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_SDU_UpdateP7_object);
+_object *cognac_SDU_Update(_object *)
+{
+    return PyInt_FromLong(SaveDataManager::getInstance()->update());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_SDU_setLanguageP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_mduUpdateP7_object);
+_object *cognac_mduUpdate(_object *)
+{
+    return PyInt_FromLong(MessageDialogManager::getInstance()->update());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z28cognac_mduStartWithErrorCodeP7_objectS0_S0_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z25cognac_mduStartWithStringP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z29cognac_mduGetLastDialogAnswerP7_object);
+_object *cognac_mduGetLastDialogAnswer(_object *)
+{
+    return PyInt_FromLong(MessageDialogManager::getInstance()->getLastDialogAnswer());
+}
 
 _object *cognac_printHelp(_object* p0, _object* p1)
 {
@@ -469,7 +552,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_unloadFromCacheP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_cacheSyncP7_object);
+_object *cognac_cacheSync(_object *)
+{
+    PowerLocker locker;
+    CacheFacade::getInstance()->sync();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_cacheEnableJobStats(_object *p0, _object *p1)
 {
@@ -480,7 +569,12 @@ _object *cognac_cacheEnableJobStats(_object *p0, _object *p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_cachePrintP7_object);
+_object *cognac_cachePrint(_object *)
+{
+    Cache::getInstance()->log();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_debugPrintOpenFiles(_object* p0, _object* p1)
 {
@@ -619,13 +713,33 @@ _object *cognac_printPythonArenaStats(_object* p0)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z15cognac_syncDrawP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z28cognac_isMemoryStickInsertedP7_object);
+_object *cognac_isMemoryStickInserted(_object *)
+{
+    return PyBool_FromLong(MemStickManager::getInstance()->isMemoryStickInserted());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z31cognac_resetMemoryStickInsertedP7_object);
+_object *cognac_resetMemoryStickInserted(_object *)
+{
+    CallbackHandler::getInstance()->resetMemoryStickInserted();
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_isMemoryStickNewP7_object);
+_object *cognac_isMemoryStickNew(_object *)
+{
+    return PyBool_FromLong(MemStickManager::getInstance()->isMemoryStickNew());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z24cognac_setMemoryStickNewP7_objectS0_);
+_object *cognac_setMemoryStickNew(_object *, _object *v)
+{
+    if (_PyExt_GetObjType(v) != &PyBool_Type) {
+        PyErr_SetString(PyExc_TypeError, D_0030DC10);
+        return 0;
+    }
+    MemStickManager::getInstance()->setMemoryStickNew(PyInt_AsLong(v) != 0);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 extern "C" {
 void _ZN6cognac38cognac_printPythonFreeBlocksStatusImplEv(void) {
