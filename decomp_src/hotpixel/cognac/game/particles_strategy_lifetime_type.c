@@ -47,7 +47,8 @@ extern const char D_0030FAAC[], D_0030FAD4[];
 }
 namespace cognac {
 struct Particles { char pad[0x34]; float size; };
-struct ParticlesStrategyLifeTime { _object o; float f08, f0c; _object *cb; };
+struct ParticlesStrategyLifeTime { _object o; float f08, f0c; _object *cb; bool b14; };
+extern "C" const float D_0030FAE0;
 }
 extern "C" char *kwlist_particles_strategy_lifetime_type [] __asm__("_ZZN6cognac32particles_strategy_lifetime_initEPNS_25ParticlesStrategyLifeTimeEP7_objectS3_E6kwlist");
 using namespace cognac;
@@ -84,7 +85,20 @@ void particles_strategy_lifetime_dealloc(ParticlesStrategyLifeTime *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac32particles_strategy_lifetime_initEPNS_25ParticlesStrategyLifeTimeEP7_objectS3_);
+namespace cognac {
+int particles_strategy_lifetime_init(ParticlesStrategyLifeTime *s, _object *args, _object *kw)
+{
+    s->f08 = D_0030FAE0;
+    s->f0c = 0;
+    s->cb = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030FAAC, kwlist_particles_strategy_lifetime_type, &s->f08, &s->f0c, &s->cb))
+        return -1;
+    if (s->cb)
+        Py_INCREF(s->cb);
+    s->b14 = true;
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_lifetime_type", _ZN6cognac43particles_strategy_lifetime_visit_particlesEPNS_25ParticlesStrategyLifeTimeEP7_object);
 

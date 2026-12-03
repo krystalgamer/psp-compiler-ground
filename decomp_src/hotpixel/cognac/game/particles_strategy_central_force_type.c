@@ -46,7 +46,9 @@ extern _object *D_003FA344;
 extern const char D_0030F9AC[];
 extern const float D_0030F9B8;
 }
-namespace cognac { struct ParticlesStrategyCentralForce { _object o; }; }
+namespace cognac { struct ParticlesStrategyCentralForce { _object o; float f08, f0c, f10, f14; float (*force)(float); }; }
+extern "C" const char D_0030F9A4[];
+extern "C" char *kwlist_central_force [] __asm__("_ZZN6cognac37particles_strategy_central_force_initEPNS_29ParticlesStrategyCentralForceEP7_objectS3_E6kwlist");
 using namespace cognac;
 
 namespace cognac {
@@ -56,7 +58,19 @@ void particles_strategy_central_force_dealloc(ParticlesStrategyCentralForce *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac37particles_strategy_central_force_initEPNS_29ParticlesStrategyCentralForceEP7_objectS3_);
+namespace cognac {
+float force_inv_distance(float d) __asm__("_ZN6cognac18force_inv_distanceEf_1BA574");
+int particles_strategy_central_force_init(ParticlesStrategyCentralForce *s, _object *args, _object *kw)
+{
+    s->f08 = 0;
+    s->f0c = 0;
+    s->f10 = 0;
+    s->f14 = 0;
+    PyArg_ParseTupleAndKeywords(args, kw, D_0030F9A4, kwlist_central_force, &s->f08, &s->f0c, &s->f10, &s->f14, 0, 0, 0);
+    s->force = force_inv_distance;
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_central_force_type", _ZN6cognac48particles_strategy_central_force_visit_particlesEPNS_29ParticlesStrategyCentralForceEP7_object);
 
