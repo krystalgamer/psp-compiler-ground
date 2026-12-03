@@ -55,6 +55,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10
 extern "C" {
 void _ZN6cognac10Renderware19dummyPrintDebugInfoE11RwDebugTypePKc(void) {
 }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware29terminateRenderwareFilesystemEv);
 
@@ -68,12 +69,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware25initDefaultCameraGeometryEP8RwCamera);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware13isInitializedEv);
+namespace cognac {
+bool Renderware::isInitialized()
+{
+    return isInitializedFlag;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware20getScreenAspectRatioEv);
+namespace cognac {
+float Renderware::getScreenAspectRatio()
+{
+    return (float)width / (float)height;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware6doInitEv);
 
+extern "C" {
 void _ZN6cognac10Renderware10doShutdownEv(void) {
 }
 }
