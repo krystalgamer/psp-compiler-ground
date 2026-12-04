@@ -4,7 +4,21 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "zs_singleton.h"
+#include <algorithm>
 extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" int sceUtilityMsgDialogInitStart(void *);
+extern "C" const char D_002E33F0[], D_002E3428[], D_002E3480[];
+extern "C" const char fn_mdStart[] __asm__("_ZZN6cognac20MessageDialogManager5startEPKciiE8__func__");
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 namespace cognac {
 class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
 public:
@@ -21,6 +35,8 @@ public:
     bool flag;
     char pad[0x248 - 8];
     int state;
+    int start(const char *, int, int);
+    void setCommonParams(int);
 };
 }
 using namespace cognac;
@@ -39,7 +55,19 @@ MessageDialogManager::~MessageDialogManager()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager5startENS_13UtilityHelper9ErrorCodeEi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager5startEPKcii);
+int MessageDialogManager::start(const char *msg, int n, int type)
+{
+    flag = false;
+    setCommonParams(type);
+    *(int *)((char *)this + 0x3C) = 1;
+    memcpy((char *)this + 0x44, msg, std::min(n, 0x1FF));
+    int r = sceUtilityMsgDialogInitStart((char *)this + 8);
+    if (r != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E33F0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E3428, 0x3B, fn_mdStart, D_002E3480, r);
+        return -1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager15setCommonParamsEi);
 
