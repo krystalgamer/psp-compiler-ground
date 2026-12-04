@@ -70,7 +70,7 @@ public:
     void resumeUMDMusic();
 private:
     int h0, f4, f8;
-    int volL, volR;
+    volatile int volL, volR;
     int f14, f18;
     bool initialized;
     bool f1d;
@@ -241,7 +241,27 @@ void PspBackgroundMusicController::resumeUMDMusic()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController6toggleEv);
+namespace cognac {
+void PspBackgroundMusicController::toggle()
+{
+    if (!initialized) {
+        zs::PspZslideLog::getInstance()->log(D_002DFBBC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DF9F8, 0x117, fn_toggle, D_002DFA54);
+        return;
+    }
+    b1f = !b1f;
+    if (b1f) {
+        volL2 = volL;
+        volR2 = volR;
+        volL = 0;
+        volR = 0;
+    } else {
+        volL = volL2;
+        volR = volR2;
+    }
+    if (PspUmdManager::getInstance()->getDataSource() == 1 && !startsWith(url, std::string(D_002DFB0C)))
+        DvdUmdIoTerm();
+}
+}
 
 namespace cognac {
 bool PspBackgroundMusicController::isPlaying()
