@@ -199,6 +199,9 @@ public:
     void sync();
     enum OwnershipMode { OWN_0 = 0, OWN_1 = 1, OWN_2 = 2 };
     int unload(const std::string &);
+    int loadFat(const std::string &);
+    int load(const std::string &);
+    int loadSync(const std::string &);
     void addObjectFromBuffer(const std::string &, void *, unsigned, bool, OwnershipMode);
 };
 class PowerLocker {
@@ -1265,7 +1268,24 @@ _object *cognac_endProfilerSection(_object* p0, _object* p1, _object* p2)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_loadFatFileP7_objectS0_);
+extern "C" const char D_0030DA4C[], D_0030D270[];
+extern const char fn_loadFatFile[] __asm__("_ZZ18cognac_loadFatFileP7_objectS0_E8__func__");
+_object *cognac_loadFatFile(_object *, _object *name)
+{
+    PowerLocker locker;
+    std::string s;
+    if (_PyExt_GetObjType(name) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(name), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    if (CacheFacade::getInstance()->loadFat(std::string(PyString_AsString(name))) != 0) {
+        zs::PspZslideLog::getInstance()->log(D_0030DA4C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030D228, 0x6D0, fn_loadFatFile, D_0030D270, PyString_AsString(name));
+        Py_INCREF(&_Py_ZeroStruct);
+        return &_Py_ZeroStruct;
+    }
+    Py_INCREF(&_Py_TrueStruct);
+    return &_Py_TrueStruct;
+}
 
 _object *cognac_unloadFatFile(_object *, _object *name)
 {
@@ -1282,9 +1302,42 @@ _object *cognac_unloadFatFile(_object *, _object *name)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_loadToCacheP7_objectS0_);
+extern "C" const char D_0030DA84[];
+_object *cognac_loadToCache(_object *, _object *name)
+{
+    PowerLocker locker;
+    std::string msg;
+    if (_PyExt_GetObjType(name) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(name), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    if (CacheFacade::getInstance()->load(std::string(PyString_AsString(name))) == 0) {
+        Py_INCREF(Py_None);
+        return Py_None;
+    }
+    msg = D_0030DA84;
+    msg += PyString_AsString(name);
+    PyErr_SetString(PyExc_IOError, msg.c_str());
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_loadToCacheSyncP7_objectS0_);
+_object *cognac_loadToCacheSync(_object *, _object *name)
+{
+    PowerLocker locker;
+    std::string msg;
+    if (_PyExt_GetObjType(name) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(name), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    if (CacheFacade::getInstance()->loadSync(std::string(PyString_AsString(name))) == 0) {
+        Py_INCREF(Py_None);
+        return Py_None;
+    }
+    msg = D_0030DA84;
+    msg += PyString_AsString(name);
+    PyErr_SetString(PyExc_IOError, msg.c_str());
+    return 0;
+}
 
 _object *cognac_unloadFromCache(_object *, _object *name)
 {
