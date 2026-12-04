@@ -13,7 +13,7 @@ typedef struct { int *str; int line; int pos; int len; } ScrTok;
 extern unsigned char D_001000E0, D_001000F4, D_00100164;
 void consPrintf(const char *, ...);
 void *_memAllocZero(int, void *, int);
-int _memFree();
+void _memFree();
 unsigned int strlen(const char *);
 int *textASCIItoUCS4(const char *);
 char *textUCS4toASCII(int *);
@@ -77,7 +77,17 @@ int ScriptTerm(void)
 	return 1;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/script/script", ScriptCompileError);
+void ScriptCompileError(char *msg, ScrTok *t, int code)
+{
+	char *s;
+	if (t != NULL) {
+		s = textUCS4toASCII(t->str);
+		consPrintf("%s : %s : Line %d : Pos %d : Code %d\n", msg, s, t->line, t->pos, code);
+		_memFree(s, &D_001000E0, 0x237);
+	} else {
+		consPrintf("%s : Code %d\n", msg, code);
+	}
+}
 
 static inline int _wcmp(int *s, int *u)
 {
