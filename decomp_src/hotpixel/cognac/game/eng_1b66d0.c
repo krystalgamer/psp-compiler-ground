@@ -10,20 +10,39 @@ extern "C" {
 extern _object _Py_NoneStruct;
 _object *PyObject_CallFunction(_object *, const char *, ...);
 extern const char D_0030EDF4[];
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+_object *PyInt_FromLong(long);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_TypeError;
+extern char *const kwInitRemove[2] __asm__("D_0030EC50");
+extern char *const kwInitScale[3] __asm__("D_0030EC40");
+extern char *const kwInitGrid[4] __asm__("D_0030ECC0");
+extern const char D_0030EC58[], D_0030EC4C[], D_0030ECD0[], D_0030ECD4[];
 }
 #define Py_None (&_Py_NoneStruct)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 #define RET_NONE do { Py_INCREF(Py_None); return Py_None; } while (0)
 namespace cognac {
+class Particles;
+class CollisionGrid {
+public:
+    int getCellCount(unsigned, unsigned);
+};
 class ParticlesCollider : public zs::util::Singleton<ParticlesCollider> {
 public:
     ParticlesCollider();
     virtual ~ParticlesCollider();
     void update();
     void removeAllCollidableParticles();
+    void removeCollidableParticles(Particles *);
+    void scaleCollidableParticles(Particles *, float);
+    CollisionGrid *getCollisionGrid(Particles *);
     char pad[0x10 - 4];
 };
 _object *collider_reset(_object *, _object *);
+_object *collider_removeParticles(_object *, _object *, _object *);
+_object *collider_scaleParticlesCollisionBox(_object *, _object *, _object *);
+_object *collider_getGridCellCount(_object *, _object *, _object *);
 _object *collider_update(_object *);
 _object *particlesCollisionCallback(unsigned, unsigned, _object *);
 }
@@ -35,9 +54,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _Z41__static
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _ZN6cognac21collider_addParticlesEP7_objectS1_S1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _ZN6cognac35collider_scaleParticlesCollisionBoxEP7_objectS1_S1_);
+_object *cognac::collider_scaleParticlesCollisionBox(_object *, _object *args, _object *kw)
+{
+    Particles *p = 0;
+    float scale = 0;
+    char *kwlist[3] = { kwInitScale[0], kwInitScale[1], kwInitScale[2] };
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030EC4C, kwlist, &p, &scale))
+        return 0;
+    ParticlesCollider::getInstance()->scaleCollidableParticles(p, scale);
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _ZN6cognac24collider_removeParticlesEP7_objectS1_S1_);
+_object *cognac::collider_removeParticles(_object *, _object *args, _object *kw)
+{
+    Particles *p = 0;
+    char *kwlist[2] = { kwInitRemove[0], kwInitRemove[1] };
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030EC58, kwlist, &p))
+        return 0;
+    ParticlesCollider::getInstance()->removeCollidableParticles(p);
+    RET_NONE;
+}
 
 _object *cognac::collider_update(_object *)
 {
@@ -47,7 +83,20 @@ _object *cognac::collider_update(_object *)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _ZN6cognac25collider_collideParticlesEP7_objectS1_S1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _ZN6cognac25collider_getGridCellCountEP7_objectS1_S1_);
+_object *cognac::collider_getGridCellCount(_object *, _object *args, _object *kw)
+{
+    Particles *p = 0;
+    unsigned w = 0, h = 0;
+    char *kwlist[4] = { kwInitGrid[0], kwInitGrid[1], kwInitGrid[2], kwInitGrid[3] };
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030ECD0, kwlist, &p, &w, &h))
+        return 0;
+    CollisionGrid *g = ParticlesCollider::getInstance()->getCollisionGrid(p);
+    if (!g) {
+        PyErr_Format(PyExc_TypeError, D_0030ECD4);
+        return 0;
+    }
+    return PyInt_FromLong(g->getCellCount(w, h));
+}
 
 _object *cognac::collider_reset(_object *, _object *)
 {
