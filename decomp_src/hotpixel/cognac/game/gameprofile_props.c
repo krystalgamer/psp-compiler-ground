@@ -30,6 +30,7 @@ template <> void serialize<const long long>(std::iostream &, const long long &);
 template <> void unserialize<long long>(std::istream &, long long &);
 template <> void serialize<unsigned>(std::iostream &, unsigned &);
 template <> void unserialize<unsigned>(std::istream &, unsigned &);
+extern void *hp_property_vtbl[] __asm__("_ZTVN6cognac8PropertyE");
 class Property {
 public:
     virtual ~Property();
@@ -217,41 +218,77 @@ public:
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac8PropertyD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_1(void *p) __asm__("_ZN6cognac8PropertyD1Ev");
+void hp_d1_1(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac8PropertyD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_2(void *p) __asm__("_ZN6cognac8PropertyD0Ev");
+void hp_d0_2(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21musicMasterVolumePropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_3(void *p) __asm__("_ZN6cognac11GameProfile21musicMasterVolumePropD0Ev");
+void hp_d0_3(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21musicMasterVolumePropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_4(void *p) __asm__("_ZN6cognac11GameProfile21musicMasterVolumePropD1Ev");
+void hp_d1_4(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21soundMasterVolumePropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_5(void *p) __asm__("_ZN6cognac11GameProfile21soundMasterVolumePropD0Ev");
+void hp_d0_5(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21soundMasterVolumePropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_6(void *p) __asm__("_ZN6cognac11GameProfile21soundMasterVolumePropD1Ev");
+void hp_d1_6(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11dollarsPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_7(void *p) __asm__("_ZN6cognac11GameProfile11dollarsPropD0Ev");
+void hp_d0_7(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11dollarsPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_8(void *p) __asm__("_ZN6cognac11GameProfile11dollarsPropD1Ev");
+void hp_d1_8(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile13dollarsPCPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_9(void *p) __asm__("_ZN6cognac11GameProfile13dollarsPCPropD0Ev");
+void hp_d0_9(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile13dollarsPCPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_10(void *p) __asm__("_ZN6cognac11GameProfile13dollarsPCPropD1Ev");
+void hp_d1_10(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile28hasBeenConnectedToPCToolPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_11(void *p) __asm__("_ZN6cognac11GameProfile28hasBeenConnectedToPCToolPropD0Ev");
+void hp_d0_11(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile28hasBeenConnectedToPCToolPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_12(void *p) __asm__("_ZN6cognac11GameProfile28hasBeenConnectedToPCToolPropD1Ev");
+void hp_d1_12(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18minCountPlayedPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_13(void *p) __asm__("_ZN6cognac11GameProfile18minCountPlayedPropD0Ev");
+void hp_d0_13(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18minCountPlayedPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_14(void *p) __asm__("_ZN6cognac11GameProfile18minCountPlayedPropD1Ev");
+void hp_d1_14(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18maxCountPlayedPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_15(void *p) __asm__("_ZN6cognac11GameProfile18maxCountPlayedPropD0Ev");
+void hp_d0_15(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18maxCountPlayedPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_16(void *p) __asm__("_ZN6cognac11GameProfile18maxCountPlayedPropD1Ev");
+void hp_d1_16(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12autoSavePropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_17(void *p) __asm__("_ZN6cognac11GameProfile12autoSavePropD0Ev");
+void hp_d0_17(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12autoSavePropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_18(void *p) __asm__("_ZN6cognac11GameProfile12autoSavePropD1Ev");
+void hp_d1_18(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12saveSlotPropD0Ev);
 
@@ -261,41 +298,77 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12languagePropD1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalPlayedTimePropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_19(void *p) __asm__("_ZN6cognac11GameProfile19totalPlayedTimePropD0Ev");
+void hp_d0_19(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalPlayedTimePropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_20(void *p) __asm__("_ZN6cognac11GameProfile19totalPlayedTimePropD1Ev");
+void hp_d1_20(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalPlayedTimePCPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_21(void *p) __asm__("_ZN6cognac11GameProfile21totalPlayedTimePCPropD0Ev");
+void hp_d0_21(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalPlayedTimePCPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_22(void *p) __asm__("_ZN6cognac11GameProfile21totalPlayedTimePCPropD1Ev");
+void hp_d1_22(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalGamePlayedPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_23(void *p) __asm__("_ZN6cognac11GameProfile19totalGamePlayedPropD0Ev");
+void hp_d0_23(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalGamePlayedPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_24(void *p) __asm__("_ZN6cognac11GameProfile19totalGamePlayedPropD1Ev");
+void hp_d1_24(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalGamePlayedPCPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_25(void *p) __asm__("_ZN6cognac11GameProfile21totalGamePlayedPCPropD0Ev");
+void hp_d0_25(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalGamePlayedPCPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_26(void *p) __asm__("_ZN6cognac11GameProfile21totalGamePlayedPCPropD1Ev");
+void hp_d1_26(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19silverStarCountPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_27(void *p) __asm__("_ZN6cognac11GameProfile19silverStarCountPropD0Ev");
+void hp_d0_27(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19silverStarCountPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_28(void *p) __asm__("_ZN6cognac11GameProfile19silverStarCountPropD1Ev");
+void hp_d1_28(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17goldStarCountPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_29(void *p) __asm__("_ZN6cognac11GameProfile17goldStarCountPropD0Ev");
+void hp_d0_29(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17goldStarCountPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_30(void *p) __asm__("_ZN6cognac11GameProfile17goldStarCountPropD1Ev");
+void hp_d1_30(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile23silverStarCountOnMSPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_31(void *p) __asm__("_ZN6cognac11GameProfile23silverStarCountOnMSPropD0Ev");
+void hp_d0_31(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile23silverStarCountOnMSPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_32(void *p) __asm__("_ZN6cognac11GameProfile23silverStarCountOnMSPropD1Ev");
+void hp_d1_32(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21goldStarCountOnMSPropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_33(void *p) __asm__("_ZN6cognac11GameProfile21goldStarCountOnMSPropD0Ev");
+void hp_d0_33(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21goldStarCountOnMSPropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_34(void *p) __asm__("_ZN6cognac11GameProfile21goldStarCountOnMSPropD1Ev");
+void hp_d1_34(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile16creationDatePropD0Ev);
+/* STAND-IN: inline virtual ~X(){} (deleting variant) */
+void hp_d0_35(void *p) __asm__("_ZN6cognac11GameProfile16creationDatePropD0Ev");
+void hp_d0_35(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile16creationDatePropD1Ev);
+/* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
+void hp_d1_36(void *p) __asm__("_ZN6cognac11GameProfile16creationDatePropD1Ev");
+void hp_d1_36(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterPropD0Ev);
 
