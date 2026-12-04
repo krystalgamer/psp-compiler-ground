@@ -1,12 +1,38 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
+struct Buffer;
+namespace cognac {
+class CacheObject {
+public:
+    CacheObject(const std::string &);
+    virtual ~CacheObject();
+    char pad[0x1c];
+};
+class FatCacheObject : public CacheObject {
+public:
+    FatCacheObject(const std::string &);
+    virtual ~FatCacheObject();
+    virtual void onSetBuffer();
+    static FatCacheObject *create(const std::string &);
+    Buffer *buf;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _Z41__static_initialization_and_destruction_0ii_1AA85C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObject6createERKSs);
+FatCacheObject *FatCacheObject::create(const std::string &url)
+{
+    return new FatCacheObject(url);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObjectC2ERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObjectC1ERKSs);
+FatCacheObject::FatCacheObject(const std::string &url) : CacheObject(url), buf(0)
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObjectD2Ev);
 
