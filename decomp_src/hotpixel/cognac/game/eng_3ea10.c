@@ -18,6 +18,7 @@ int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
 void logBriefMemoryInfo();
+void logMemory();
 int getHeapFragmentationPercent();
 int getProcessMemoryUsage();
 void debugPrintf(const char *, ...);
@@ -42,7 +43,15 @@ CogFile *cog_fopen(const char *, const char *) __asm__("fopen");
 int cog_fprintf(CogFile *, const char *, ...) __asm__("fprintf");
 int cog_fclose(CogFile *) __asm__("fclose");
 extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
-extern const char D_002E6BE0[];
+extern const char D_002E6BE0[], D_002E6AD4[], D_002E6BC0[], D_002E6BC8[];
+int snprintf(char *, unsigned, const char *, ...);
+int sceKernelTotalFreeMemSize();
+int sceKernelMaxFreeMemSize();
+int sceIoOpen(const char *, int, int);
+int sceIoWrite(int, const void *, unsigned);
+int sceIoClose(int);
+unsigned strlen(const char *);
+unsigned cog_fwrite(const void *, unsigned, unsigned, CogFile *) __asm__("fwrite");
 extern const char fn_logBriefMemoryInfo[] __asm__("_ZZN6cognac18logBriefMemoryInfoEvE8__func__");
 extern "C" int sce_newlib_heap_kb_size;
 extern const char fn_enableMemoryLog[] __asm__("_ZZN6cognac15enableMemoryLogEbE8__func__");
@@ -119,7 +128,22 @@ void cognac::initMemoryLog()
     cog_fclose(f);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9logMemoryEv);
+void cognac::logMemory()
+{
+    if (!memoryLogEnabled)
+        return;
+    char buf[0x1000];
+    struct mallinfo mi;
+    mi = mallinfo();
+    int pct = (int)((long long)mi.arena * 100 / (sce_newlib_heap_kb_size << 10));
+    snprintf(buf, 0xFFF, D_002E6AD4, sceKernelTotalFreeMemSize(), sceKernelMaxFreeMemSize(), pct, mi.arena, mi.ordblks, mi.uordblks, mi.fordblks, mi.keepcost);
+    int fd = sceIoOpen(D_002E6BC0, 3, 0);
+    sceIoWrite(fd, buf, strlen(buf));
+    sceIoClose(fd);
+    CogFile *f = cog_fopen(D_002E6A9C, D_002E6BC8);
+    cog_fwrite(buf, strlen(buf), 1, f);
+    cog_fclose(f);
+}
 
 void cognac::logBriefMemoryInfo()
 {
