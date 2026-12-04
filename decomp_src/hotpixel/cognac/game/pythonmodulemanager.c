@@ -4,10 +4,36 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <string>
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager3getERKSs);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager13getModuleAttrERKSsS2_);
+struct _object;
+extern "C" {
+_object *PyObject_GetAttrString(_object *, const char *);
+int PyErr_Format(_object *, const char *, ...);
+extern _object *PyExc_AttributeError;
+extern const char D_0030A770[];
+}
+namespace cognac {
+class PythonModuleManager {
+public:
+    _object *get(const std::string &);
+    _object *getModuleAttr(const std::string &, const std::string &);
+};
+_object *PythonModuleManager::getModuleAttr(const std::string &mod, const std::string &attr)
+{
+    _object *m = get(mod);
+    if (!m)
+        return 0;
+    _object *r = PyObject_GetAttrString(m, attr.c_str());
+    if (!r) {
+        PyErr_Format(PyExc_AttributeError, D_0030A770, attr.c_str(), mod.c_str());
+        return 0;
+    }
+    return r;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager8getClassERKSs);
 

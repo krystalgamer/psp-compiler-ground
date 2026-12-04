@@ -47,10 +47,11 @@ struct PeerData { const void *addr; char pad[0x158]; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" { extern const char D_002EAB3C[], D_002EAB50[], D_002EAB60[], D_002EAB7C[]; extern const char fn_connect[] __asm__("_ZZN6cognac18PspP2pMatchingRoom7connectEvE8__func__"); int sceNetAdhocctlConnect(const char *); }
 extern "C" { extern const char D_002EA960[], D_002EA994[], D_002EA9C8[], D_002EAA00[]; extern const char fn_startMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13startMatchingEvE8__func__"); int sceNetAdhocMatchingInit(int); int sceNetAdhocMatchingCreate(int, int, int, int, int, int, int, int, void *); int sceNetAdhocMatchingStart(int, int, int, int, int, int, int); int sceNetGetLocalEtherAddr(SceNetEtherAddr *); }
 extern "C" { extern const char D_002EACC4[], D_002EACEC[], D_002EAD24[], D_002EAD5C[]; extern const char fn_setMode[] __asm__("_ZZN6cognac18PspP2pMatchingRoom7setModeEbE8__func__"); int sceUtilityGetSystemParamString(int, char *, int); int sceNetAdhocMatchingSetHelloOpt(int, int, void *); }
 extern "C" { extern const char D_002EAE5C[], D_002EAE98[], D_002EAEB0[]; extern const char fn_refusePeer[] __asm__("_ZZN6cognac18PspP2pMatchingRoom10refusePeerEvE8__func__"); int sceNetAdhocMatchingCancelTarget(int, SceNetEtherAddr *); }
-namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); int getMatchingRoomState(); char pad[0x20]; }; }
+namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); int getMatchingRoomState(); void setMatchingRoomState(unsigned); bool checkNetModules(); bool notifyObserver(char *); static void resetEventFlag(); char pad[0x20]; }; }
 extern "C" { extern const char D_002EB064[], D_002EB08C[], D_002EAAE4[]; extern const char fn_debugPrintMap[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13debugPrintMapEvE8__func__"); }
 extern "C" { extern const char D_002EA898[], D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
 namespace cognac {
@@ -70,6 +71,7 @@ public:
     void debugPrintMap();
     int refusePeer();
     int startMatching();
+    int connect();
     static void handlerP2p(int, int, SceNetEtherAddr *, int, void *);
     void setMode(bool);
     bool removePeerByAddress(SceNetEtherAddr *);
