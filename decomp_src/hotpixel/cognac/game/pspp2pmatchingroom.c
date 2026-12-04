@@ -47,6 +47,7 @@ struct PeerData { const void *addr; char pad[0x158]; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" { extern const char D_002EA960[], D_002EA994[], D_002EA9C8[], D_002EAA00[]; extern const char fn_startMatching[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13startMatchingEvE8__func__"); int sceNetAdhocMatchingInit(int); int sceNetAdhocMatchingCreate(int, int, int, int, int, int, int, int, void *); int sceNetAdhocMatchingStart(int, int, int, int, int, int, int); int sceNetGetLocalEtherAddr(SceNetEtherAddr *); }
 extern "C" { extern const char D_002EACC4[], D_002EACEC[], D_002EAD24[], D_002EAD5C[]; extern const char fn_setMode[] __asm__("_ZZN6cognac18PspP2pMatchingRoom7setModeEbE8__func__"); int sceUtilityGetSystemParamString(int, char *, int); int sceNetAdhocMatchingSetHelloOpt(int, int, void *); }
 extern "C" { extern const char D_002EAE5C[], D_002EAE98[], D_002EAEB0[]; extern const char fn_refusePeer[] __asm__("_ZZN6cognac18PspP2pMatchingRoom10refusePeerEvE8__func__"); int sceNetAdhocMatchingCancelTarget(int, SceNetEtherAddr *); }
 namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); int getMatchingRoomState(); char pad[0x20]; }; }
@@ -68,6 +69,8 @@ public:
     bool isPeer(SceNetEtherAddr *);
     void debugPrintMap();
     int refusePeer();
+    int startMatching();
+    static void handlerP2p(int, int, SceNetEtherAddr *, int, void *);
     void setMode(bool);
     bool removePeerByAddress(SceNetEtherAddr *);
     const std::string *getPeerNameByAddress(SceNetEtherAddr *);
@@ -127,7 +130,34 @@ int PspP2pMatchingRoom::finishMatching()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom13startMatchingEv);
+namespace cognac {
+int PspP2pMatchingRoom::startMatching()
+{
+    int r = sceNetAdhocMatchingInit(0x8000);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAA00, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x39, fn_startMatching, D_002EA93C, r);
+        return -1;
+    }
+    r = sceNetAdhocMatchingCreate(3, 2, 1, 0x800, 0x4C4B40, 0x989680, 3, 0x7A120, (void *)handlerP2p);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EA9C8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x48, fn_startMatching, D_002EA93C, r);
+        return -1;
+    }
+    matchingId = r;
+    r = sceNetAdhocMatchingStart(matchingId, 0x10, 0x4C00, 0x10, 0, 0, 0);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EA994, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x57, fn_startMatching, D_002EA93C, r);
+        return -1;
+    }
+    r = sceNetGetLocalEtherAddr(&playerAddr);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EA960, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x5E, fn_startMatching, D_002EA93C, r);
+        return -1;
+    }
+    peers.clear();
+    return 0;
+}
+}
 
 namespace cognac {
 int PspP2pMatchingRoom::stopMatching()
