@@ -3,6 +3,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <vector>
 int original_main_argc;
 char **original_main_argv;
 class CognacParams {
@@ -32,7 +33,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", _Z11sta
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", main);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", __tcf_0_1268C);
+extern std::vector<char *> mainThreadArgs __asm__("_ZZ10mainThreadjPvE4args");
+extern "C" void tcf_mt(void) __asm__("__tcf_0_1268C");
+extern "C" void tcf_mt(void)
+{
+    mainThreadArgs.~vector();
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));

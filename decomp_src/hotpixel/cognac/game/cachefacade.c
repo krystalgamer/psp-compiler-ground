@@ -165,7 +165,20 @@ void CacheFacade::sync()
     Loader::getInstance()->sync();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefacade", __tcf_0_1A039C);
+extern std::string openBufferExtensions[3] __asm__("_ZZN6cognac11CacheFacade10openBufferERKSsPP6BufferE10extensions");
+extern "C" void tcf_ob(void) __asm__("__tcf_0_1A039C");
+extern "C" void tcf_ob(void)
+{
+    if (openBufferExtensions) {
+        std::string *p = openBufferExtensions + 3;
+        for (;;) {
+            if (p == openBufferExtensions)
+                break;
+            --p;
+            p->~basic_string();
+        }
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));

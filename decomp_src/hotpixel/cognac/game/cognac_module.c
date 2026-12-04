@@ -1769,7 +1769,12 @@ bool cognac_memoryStickInsertionCallback(bool inserted)
     return true;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", __tcf_0_1B62A4);
+extern std::string ldmExt __asm__("_ZZ27cognac_listDownloadedMusicsP7_objectE3ext");
+extern "C" void tcf_ldm(void) __asm__("__tcf_0_1B62A4");
+extern "C" void tcf_ldm(void)
+{
+    ldmExt.~basic_string();
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
