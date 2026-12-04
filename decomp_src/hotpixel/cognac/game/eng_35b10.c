@@ -6,7 +6,7 @@
 #include "zs_singleton.h"
 extern "C" const float D_002E5B68;
 namespace pspvideo {
-extern bool g_cancelVideoFlag;
+extern volatile bool g_cancelVideoFlag;
 }
 namespace cognac {
 class PspVolatileMemManager : public zs::util::Singleton<PspVolatileMemManager> {
@@ -16,6 +16,8 @@ public:
     void *alloc(unsigned);
     void release(void *);
     void *allocAligned(int, unsigned);
+    void lock(void (*)(void *), void *);
+    void unlock();
     char pad[0x2C];
 };
 class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
@@ -23,7 +25,16 @@ public:
     CallbackHandler();
     virtual ~CallbackHandler();
     bool needsReboot() const;
+    void waitPowerResume();
     char pad[0x28];
+};
+class PspUmdManager : public zs::util::Singleton<PspUmdManager> {
+public:
+    enum DriveState { DS_0 = 0 };
+    PspUmdManager();
+    virtual ~PspUmdManager();
+    int waitForDriveState(DriveState) const;
+    char pad[0xC];
 };
 void *mallocForVideo(unsigned);
 void freeForVideo(void *);
@@ -33,6 +44,8 @@ ZS_SINGLETON_INSTANCE(cognac::PspVolatileMemManager);
 template <> void zs::util::Singleton<cognac::PspVolatileMemManager>::destroyInstance();
 ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
 template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance();
+ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
+template <> void zs::util::Singleton<cognac::PspUmdManager>::destroyInstance();
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -62,6 +75,8 @@ extern float videoVolume;
 float pspGetVideoVolume();
 void pspSetVideoVolume(float);
 void videoCancelCallback(void *);
+void doPlayVideo(const char *, bool);
+void pspPlayFullscreenVideo(const char *, bool);
 }
 
 void cognac::pspSetVideoVolume(float v)
@@ -94,7 +109,17 @@ void cognac::freeForVideo(void *p)
     PspVolatileMemManager::getInstance()->release(p);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac22pspPlayFullscreenVideoEPKcb);
+void cognac::pspPlayFullscreenVideo(const char *path, bool flag)
+{
+    pspvideo::g_cancelVideoFlag = false;
+    PspVolatileMemManager::getInstance()->lock(videoCancelCallback, 0);
+    doPlayVideo(path, flag);
+    PspVolatileMemManager::getInstance()->unlock();
+    if (pspvideo::g_cancelVideoFlag) {
+        CallbackHandler::getInstance()->waitPowerResume();
+        PspUmdManager::getInstance()->waitForDriveState((PspUmdManager::DriveState)3);
+    }
+}
 
 void cognac::videoCancelCallback(void *)
 {
