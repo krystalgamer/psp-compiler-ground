@@ -4,6 +4,7 @@
 #include "common.h"
 #include <iostream>
 #include "zs_singleton.h"
+#include <map>
 extern "C" {
 int sceUtilityLoadModule(int);
 int sceUtilityUnloadModule(int);
@@ -29,7 +30,7 @@ public:
     virtual ~PspModulesManager();
     int netLoad();
     int netUnload();
-    int pad[3];
+    std::map<int, int> modules;
     int netRefCount;
 };
 }
@@ -50,17 +51,16 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::PspP2pMatchingRoom);
 template <> void zs::util::Singleton<cognac::PspP2pMatchingRoom>::destroyInstance();
+extern template class zs::util::Singleton<cognac::PspModulesManager>;
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerC1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerD0Ev);
+PspModulesManager::~PspModulesManager()
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager6avLoadENS0_10AVModuleIDE);
 
