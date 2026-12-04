@@ -3,6 +3,8 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <exception>
+#include <string>
+#include <algorithm>
 #include "zs_singleton.h"
 extern "C" {
 int sceIoClose(int);
@@ -236,7 +238,15 @@ template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance()
     instance_ = 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZSt9transformIN9__gnu_cxx17__normal_iteratorIPcSsEES3_PFiiEET0_T_S7_S6_T1_);
+typedef __gnu_cxx::__normal_iterator<char *, std::string> StrIter;
+namespace std {
+template <> StrIter transform<StrIter, StrIter, int (*)(int)>(StrIter first, StrIter last, StrIter result, int (*op)(int))
+{
+    for (; first != last; ++first, ++result)
+        *result = op(*first);
+    return result;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZStplIcSt11char_traitsIcESaIcEESbIT_T0_T1_ERKS6_S8_);
 
