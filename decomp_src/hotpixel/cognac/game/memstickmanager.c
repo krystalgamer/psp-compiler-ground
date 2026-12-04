@@ -248,8 +248,13 @@ template <> StrIter transform<StrIter, StrIter, int (*)(int)>(StrIter first, Str
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZStplIcSt11char_traitsIcESaIcEESbIT_T0_T1_ERKS6_S8_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", func_0000157C);
+namespace std {
+template <> string operator+<char, char_traits<char>, allocator<char> >(const string &lhs, const string &rhs)
+{
+    string str(lhs);
+    str.append(rhs);
+    return str;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZNSt4listISsSaISsEE6insertESt14_List_iteratorISsRSsPSsERKSs);
