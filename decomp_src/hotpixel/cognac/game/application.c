@@ -72,7 +72,7 @@ public:
     _object *dict;
     _object *o14, *o18;
     bool flag1C; char pad1d[7]; void *bindings, *savedBindings;
-    static _object *mediaBankClass; static int instanceCount;
+    static _object *mediaBankClass; static bool gcCollectAfterSubAppEnd; static int instanceCount;
     int doUpdate();
     int updateSubApps();
 };
@@ -190,7 +190,56 @@ _object *application_mainStop(Application *a)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application13updateSubAppsEv);
+extern "C" { extern const char D_0030813C[], D_00308194[], D_0030881C[], D_00308820[], D_00308824[]; long PyInt_AsLong(_object *); }
+#define CHECKED_CALL(obj, name, fmt) do { _object *_r = PyObject_CallMethod(obj, name, fmt); if (!_r) return -1; Py_DECREF(_r); } while (0)
+int Application::updateSubApps()
+{
+    _object *r;
+    if (!currentSubApplication) {
+        if (!fakeCurrentFrame())
+            return -1;
+        if (!flag1C)
+            CHECKED_CALL((_object *)this, D_00307FFC, D_00308818);
+        currentSubApplication = nextSubApplication;
+        nextSubApplication = 0;
+        CHECKED_CALL(currentSubApplication, D_00307F04, D_00308818);
+        CHECKED_CALL(currentSubApplication, D_00307F94, D_00308818);
+        if (!fakeCurrentFrame())
+            return -1;
+        flag1C = false;
+    }
+    CHECKED_CALL((_object *)this, D_0030813C, D_00308818);
+    int done = ((Application *)currentSubApplication)->doUpdate();
+    if (done < 0)
+        return -1;
+    r = PyObject_CallMethod((_object *)this, D_00308194, D_0030881C, done == 0);
+    if (!r)
+        return -1;
+    long v = PyInt_AsLong(r);
+    Py_DECREF(r);
+    if (done == 0) {
+        if (!deleteCurrentSubApplication())
+            return -1;
+        if (gcCollectAfterSubAppEnd) {
+            _object *mod = PyImport_ImportModule(D_00308820);
+            if (!mod)
+                return -1;
+            _object *f = PyObject_GetAttrString(mod, D_00308824);
+            Py_DECREF(mod);
+            if (!f)
+                return -1;
+            r = PyObject_CallFunction(f, D_00308818);
+            Py_DECREF(f);
+            if (!r)
+                return -1;
+            Py_DECREF(r);
+        }
+        flag1C = true;
+    }
+    if (v == 0)
+        CHECKED_CALL((_object *)this, D_00307F94, D_00308818);
+    return v;
+}
 
 bool Application::deleteCurrentSubApplication()
 {
