@@ -150,6 +150,7 @@ public:
     int update();
     bool hasReturnedError();
     bool hasReturnedValue();
+    void getInfo(std::string &, std::string &, std::string &);
     bool hasReturnedUserIdList();
     void getUserIdList(std::list<std::string> &, std::list<tm> &);
     bool hasReturnedFileList();
@@ -196,7 +197,9 @@ class CacheFacade : public zs::util::Singleton<CacheFacade> {
 public:
     virtual ~CacheFacade();
     void sync();
+    enum OwnershipMode { OWN_0 = 0, OWN_1 = 1, OWN_2 = 2 };
     int unload(const std::string &);
+    void addObjectFromBuffer(const std::string &, void *, unsigned, bool, OwnershipMode);
 };
 class PowerLocker {
 public:
@@ -1096,7 +1099,18 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z15cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_SDU_GetBufferP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_SduGetInfoP7_object);
+extern "C" const char D_0030D918[];
+_object *cognac_SduGetInfo(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedValue()) {
+        std::string a, b, c;
+        SaveDataManager::getInstance()->getInfo(a, b, c);
+        return Py_BuildValue(D_0030D918, a.c_str(), b.c_str(), c.c_str());
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z30cognac_SDU_CopyBufferToFatFileP7_object);
 
