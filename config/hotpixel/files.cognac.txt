@@ -307,7 +307,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 # cognac::CacheObject, PspUmdManager
 0x1AB38C game/cacheobject 1.9.2 game/cacheobject.c
 0x5DF80 game/pspumdmanager 1.9.2 game/pspumdmanager.c
-0x5EAAC -
+0x5EAAC game/pspumdmanager_tail 1.9.2 game/pspumdmanager_tail.c
 # P2P network classes
 0x39554 game/pspp2pnetwork 1.9.2 game/pspp2pnetwork.c
 0x3BD5C -
@@ -318,7 +318,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x3CA1C -
 0x3CDAC game/pspp2pnetwork_tail5 1.9.2 game/pspp2pnetwork_tail5.c
 0x55384 game/pspp2pgamemode 1.9.2 game/pspp2pgamemode.c
-0x570DC -
+0x570DC game/pspp2pgamemode_tail 1.9.2 game/pspp2pgamemode_tail.c
 # cognac::Lock (RAII)
 0x1A9D8C game/lock 1.9.2 game/lock.c
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
@@ -335,9 +335,9 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x1BAB60 game/particles_strategy_boundaries_type 1.9.2 game/particles_strategy_boundaries_type.c
 0x1BC2B0 game/starship_type 1.9.2 game/starship_type.c
 0x1BC8EC game/particles_strategy_color_anim_type 1.9.2 game/particles_strategy_color_anim_type.c
-0x1BD7D4 -
+0x1BD7D4 game/color_tail 1.9.2 game/color_tail.c
 0x1BD920 game/svgcurve_type 1.9.2 game/svgcurve_type.c
-0x1BF1AC -
+0x1BF1AC game/svgcurve_tail 1.9.2 game/svgcurve_tail.c
 0x1BF368 game/vector3d_type 1.9.2 game/vector3d_type.c
 0x1C01E4 game/color_type 1.9.2 game/color_type.c
 0x1C052C game/particles_strategy_friction_type 1.9.2 game/particles_strategy_friction_type.c
@@ -547,7 +547,7 @@ bss 0x4360E0 -
 0x131AC game/psprenderwarefxnegative_tail   1.9.2 game/psprenderwarefxnegative_tail.c
 0x1320C game/p2pnetwork_init                1.9.2 game/p2pnetwork_init.c
 0x144A0 game/p2pnetwork_init_tail           1.9.2 game/p2pnetwork_init_tail.c
-0x14720 -
+0x14720 game/pspp2pmatchingroom_tail4 1.9.2 game/pspp2pmatchingroom_tail4.c
 0x16AF4 game/createplaymodeflag             1.9.2 game/createplaymodeflag.c
 0x17584 game/psprenderwarefxscale           1.9.2 game/psprenderwarefxscale.c
 0x17AFC game/psprenderwarefxscale_tail      1.9.2 game/psprenderwarefxscale_tail.c
@@ -587,6 +587,7 @@ bss 0x4360E0 -
 0x3FDD8 game/libcbridge                     1.9.2 game/libcbridge.c
 0x4313C game/libcbridge_tail                1.9.2 game/libcbridge_tail.c
 0x436DC -
+0x43764 game/libcbridge_tail2 1.9.2 game/libcbridge_tail2.c
 0x49994 game/badaligntest                   1.9.2 game/badaligntest.c
 0x54410 -
 0x54570 game/badaligntest_tail 1.9.2 game/badaligntest_tail.c
@@ -623,7 +624,7 @@ bss 0x4360E0 -
 0x19EBA8 game/application_tail3 1.9.2 game/application_tail3.c
 0x19EF5C game/memcpy_19ef5c                  1.9.2 game/memcpy_19ef5c.c
 0x19F568 game/cachefacade                    1.9.2 game/cachefacade.c
-0x1A047C -
+0x1A047C game/cacheobject_tail 1.9.2 game/cacheobject_tail.c
 0x1A0484 game/cache                          1.9.2 game/cache.c
 0x1A21F0 game/cache_tail                     1.9.2 game/cache_tail.c
 0x1A26C4 game/cache_tail2                    1.9.2 game/cache_tail2.c
@@ -653,7 +654,7 @@ bss 0x4360E0 -
 0x1B70D4 game/eng_1b66d0_tail                1.9.2 game/eng_1b66d0_tail.c
 0x1BB220 game/collisiongrid                  1.9.2 game/collisiongrid.c
 0x1BBD18 game/collisiongrid_tail             1.9.2 game/collisiongrid_tail.c
-0x1BC28C -
+0x1BC28C game/collisiongrid_tail2 1.9.2 game/collisiongrid_tail2.c
 0x1CA6BC game/leaklogger                     1.9.2 game/leaklogger.c
 0x1CDA80 game/leaklogger_tail                1.9.2 game/leaklogger_tail.c
 0x1CE10C game/leaklogger_tail2 1.9.2 game/leaklogger_tail2.c

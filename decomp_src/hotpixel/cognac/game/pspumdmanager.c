@@ -62,6 +62,7 @@ extern const char fn_init[] __asm__("_ZZN6cognac13PspUmdManager4initEvE8__func__
 extern const char fn_initUmd[] __asm__("_ZZN6cognac13PspUmdManager7initUmdEvE8__func__");
 extern const char fn_wait[] __asm__("_ZZNK6cognac13PspUmdManager17waitForDriveStateENS0_10DriveStateEE8__func__");
 }
+extern template class zs::util::Singleton<cognac::PspUmdManager>;
 using namespace cognac;
 
 namespace cognac {

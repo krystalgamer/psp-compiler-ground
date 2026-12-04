@@ -40,6 +40,7 @@ game/psprenderwarefxnegative                 1.9.2           game/psprenderwaref
 game/psprenderwarefxnegative_tail            1.9.2           game/psprenderwarefxnegative_tail.c
 game/p2pnetwork_init                         1.9.2           game/p2pnetwork_init.c
 game/p2pnetwork_init_tail                    1.9.2           game/p2pnetwork_init_tail.c
+game/pspp2pmatchingroom_tail4                1.9.2           game/pspp2pmatchingroom_tail4.c
 game/callbackhandler                         1.9.2           game/callbackhandler.c
 game/callbackhandler_tail                    1.9.2           game/callbackhandler_tail.c
 game/callbackhandler_tail2                   1.9.2           game/callbackhandler_tail2.c
@@ -107,6 +108,7 @@ game/eng_3ea10                               1.9.2           game/eng_3ea10.c
 game/eng_3fad8                               1.9.2           game/eng_3fad8.c
 game/libcbridge                              1.9.2           game/libcbridge.c
 game/libcbridge_tail                         1.9.2           game/libcbridge_tail.c
+game/libcbridge_tail2                        1.9.2           game/libcbridge_tail2.c
 psp/rw_override/rtpng/png/pngpread           1.9.2           psp/rw_override/rtpng/png/pngpread.c
 psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtpng/png/pngrutil.c
 game/badaligntest                            1.9.2           game/badaligntest.c
@@ -115,6 +117,7 @@ game/badaligntest_tail2                      1.9.2           game/badaligntest_t
 game/psprenderwarefxrotation                 1.9.2           game/psprenderwarefxrotation.c
 game/psprenderwarefxrotation_tail            1.9.2           game/psprenderwarefxrotation_tail.c
 game/pspp2pgamemode                          1.9.2           game/pspp2pgamemode.c
+game/pspp2pgamemode_tail                     1.9.2           game/pspp2pgamemode_tail.c
 game/psplibwave                              1.9.2           game/psplibwave.c
 game/setswapbuffercallback                   1.9.2           game/setswapbuffercallback.c
 game/eng_57f1c                               1.9.2           game/eng_57f1c.c
@@ -124,6 +127,7 @@ game/rwgfxtask                               1.9.2           game/rwgfxtask.c
 game/pspmutex                                1.9.2           game/pspmutex.c
 game/pspmutex_tail                           1.9.2           game/pspmutex_tail.c
 game/pspumdmanager                           1.9.2           game/pspumdmanager.c
+game/pspumdmanager_tail                      1.9.2           game/pspumdmanager_tail.c
 game/psprenderwarefxmirror                   1.9.2           game/psprenderwarefxmirror.c
 game/psprenderwarefxmirror_tail              1.9.2           game/psprenderwarefxmirror_tail.c
 game/ultodp_5ee90                            1.9.2           game/ultodp_5ee90.c
@@ -260,6 +264,7 @@ game/application_tail2                       1.9.2           game/application_ta
 game/application_tail3                       1.9.2           game/application_tail3.c
 game/memcpy_19ef5c                           1.9.2           game/memcpy_19ef5c.c
 game/cachefacade                             1.9.2           game/cachefacade.c
+game/cacheobject_tail                        1.9.2           game/cacheobject_tail.c
 game/cache                                   1.9.2           game/cache.c
 game/cache_tail                              1.9.2           game/cache_tail.c
 game/cache_tail2                             1.9.2           game/cache_tail2.c
@@ -305,9 +310,12 @@ game/particles_strategy_lifetime_type        1.9.2           game/particles_stra
 game/particles_strategy_boundaries_type      1.9.2           game/particles_strategy_boundaries_type.c
 game/collisiongrid                           1.9.2           game/collisiongrid.c
 game/collisiongrid_tail                      1.9.2           game/collisiongrid_tail.c
+game/collisiongrid_tail2                     1.9.2           game/collisiongrid_tail2.c
 game/starship_type                           1.9.2           game/starship_type.c
 game/particles_strategy_color_anim_type      1.9.2           game/particles_strategy_color_anim_type.c
+game/color_tail                              1.9.2           game/color_tail.c
 game/svgcurve_type                           1.9.2           game/svgcurve_type.c
+game/svgcurve_tail                           1.9.2           game/svgcurve_tail.c
 game/vector3d_type                           1.9.2           game/vector3d_type.c
 game/color_type                              1.9.2           game/color_type.c
 game/particles_strategy_friction_type        1.9.2           game/particles_strategy_friction_type.c
