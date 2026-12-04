@@ -111,6 +111,8 @@ typedef std::pair<const long, cognac::InputManager::KeyState> KeyPair;
 typedef std::_Rb_tree<long, KeyPair, std::_Select1st<KeyPair>, std::less<long>, std::allocator<KeyPair> > KeyTree;
 typedef std::list<_object *> ObjList;
 template <> void ObjTree::_M_erase(_Link_type);
+template <> ObjTree::const_iterator ObjTree::find(const long &) const;
+template <> KeyTree::const_iterator KeyTree::find(const long &) const;
 template <> ObjTree::iterator ObjTree::lower_bound(const long &);
 template <> ObjTree::iterator ObjTree::insert_unique(ObjTree::iterator, const ObjPair &);
 template <> std::pair<ObjTree::iterator, bool> ObjTree::insert_unique(const ObjPair &);
@@ -174,7 +176,18 @@ template <> void ObjTree::clear()
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application_tail", _ZNKSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE4findERS1_);
+template <> ObjTree::const_iterator ObjTree::find(const long &__k) const
+{
+    _Link_type __y = _M_header;
+    _Link_type __x = _M_root();
+    while (__x != 0)
+        if (!_M_key_compare(_S_key(__x), __k))
+            __y = __x, __x = _S_left(__x);
+        else
+            __x = _S_right(__x);
+    const_iterator __j = const_iterator(__y);
+    return (__j == end() || _M_key_compare(__k, _S_key(__j._M_node))) ? end() : __j;
+}
 
 template <> ObjTree::iterator ObjTree::lower_bound(const long &__k)
 {
@@ -378,4 +391,15 @@ template <> std::pair<StateTree::iterator, bool> StateTree::insert_unique(const 
     return std::pair<iterator, bool>(__j, false);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application_tail", _ZNKSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE4findERS1_);
+template <> KeyTree::const_iterator KeyTree::find(const long &__k) const
+{
+    _Link_type __y = _M_header;
+    _Link_type __x = _M_root();
+    while (__x != 0)
+        if (!_M_key_compare(_S_key(__x), __k))
+            __y = __x, __x = _S_left(__x);
+        else
+            __x = _S_right(__x);
+    const_iterator __j = const_iterator(__y);
+    return (__j == end() || _M_key_compare(__k, _S_key(__j._M_node))) ? end() : __j;
+}
