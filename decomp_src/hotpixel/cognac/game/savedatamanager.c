@@ -9,10 +9,21 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
+extern const char D_002E5138[], D_002E4F04[];
+extern const char fn_show_freeSize[] __asm__("_ZZN6cognac15SaveDataManager13show_freeSizeEvE8__func__");
 extern const char D_002E4FDC[], D_002E5030[], D_002E5024[], D_002E5034[], D_002E4F58[];
 extern char _icon0[], _icon1[], _pic1[], _snd0[], _icon_new[];
 extern char D_00003E3C[], D_0002A000[], D_0000F54F[], D_000032FB[];
 extern char PspVagD1[] __asm__("_ZN6cognac6PspVagD1Ev");
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 namespace cognac {
 struct FreeInfo {
     int a, b, size;
@@ -43,6 +54,7 @@ public:
     void getFreeSize(int &, std::string &);
     void getUserDirNameList();
     void set_newdata_item();
+    void show_freeSize();
     void set_VisualsAndSounds();
     void set_titleAndUserId(char *) __attribute__((noinline)); /* STAND-IN: original does not inline it into set_param_list_files */
     void set_param_list_files(char *);
@@ -239,7 +251,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager16show_userId_listEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager13show_freeSizeEv);
+void SaveDataManager::show_freeSize()
+{
+    if (state == 8)
+        zs::PspZslideLog::getInstance()->log(D_002E5138, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x24A, fn_show_freeSize, D_002E4F58, freeInfo->name);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20show_systemFileParamEv);
 
