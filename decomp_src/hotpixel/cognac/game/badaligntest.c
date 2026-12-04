@@ -8,8 +8,11 @@
 #include "zs_singleton.h"
 extern "C" {
 void *malloc(unsigned);
+extern const char D_002E8068[], D_002E8084[], D_002E80A0[], D_002E80B4[];
+int tgIoOpen(const char *, int, int);
 extern const char D_002E8178[], D_002E8180[], D_002E818C[], D_002E7FB4[], D_002E8004[], D_002E8030[], D_002E8040[], D_002E80C8[], D_002E80E0[], D_002E8108[], D_002E8140[];
 }
+extern "C" const char im_doOpen_func[] __asm__("_ZZN19InteractiveMenuImpl18doOpenSomeFileDescEvE8__func__");
 extern "C" const char im_doMalloc_func[] __asm__("_ZZN19InteractiveMenuImpl8doMallocEvE8__func__");
 extern "C" const char im_doInc_func[] __asm__("_ZZN19InteractiveMenuImpl14doIncVerbosityEvE8__func__");
 extern "C" const char im_doDec_func[] __asm__("_ZZN19InteractiveMenuImpl14doDecVerbosityEvE8__func__");
@@ -76,6 +79,7 @@ public:
     void doTestStat();
     void doListFileDesc();
     void doCloseFileDesc();
+    void doOpenSomeFileDesc();
     void doReloadModules();
     void doPythonRegression();
     void doCppTests();
@@ -138,7 +142,15 @@ void InteractiveMenuImpl::doCloseFileDesc()
     debugCloseAllOpenFiles();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl18doOpenSomeFileDescEv);
+void InteractiveMenuImpl::doOpenSomeFileDesc()
+{
+    const char *path = D_002E8068;
+    int fd = tgIoOpen(path, 1, 0);
+    if (fd < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E80A0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E7FB4, 0xDB, im_doOpen_func, D_002E80B4, path);
+    else
+        zs::PspZslideLog::getInstance()->log(D_002E8084, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0xDF, im_doOpen_func, D_002E8004, path, fd);
+}
 
 void InteractiveMenuImpl::doReloadModules()
 {
