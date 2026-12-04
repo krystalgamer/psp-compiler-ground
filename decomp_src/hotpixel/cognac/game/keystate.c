@@ -60,9 +60,9 @@ public:
 ZS_SINGLETON_INSTANCE(cognac::CognacInput);
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager8KeyStateC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager8KeyStateC1Ev);
+InputManager::KeyState::KeyState() : pressed(0), b1(0), wentDown(0), wentUp(0), autorepeat(0), time(0)
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNK6cognac12InputManager12isKeyInStateElNS0_5StateE);
 
