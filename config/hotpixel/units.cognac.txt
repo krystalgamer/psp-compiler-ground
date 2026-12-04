@@ -58,6 +58,9 @@ game/messagedialogmanager                    1.9.2           game/messagedialogm
 game/messagedialogmanager_tail               1.9.2           game/messagedialogmanager_tail.c
 psp/rw_override/rtpng/zlib/deflate           1.9.2           psp/rw_override/rtpng/zlib/deflate.c
 game/pspvolatilemem                          1.9.2           game/pspvolatilemem.c
+game/pspvolatilemem_tail                     1.9.2           game/pspvolatilemem_tail.c
+game/pspvolatilemem_tail2                    1.9.2           game/pspvolatilemem_tail2.c
+game/pspvolatilemem_tail3                    1.9.2           game/pspvolatilemem_tail3.c
 game/psprenderwarefxblur                     1.9.2           game/psprenderwarefxblur.c
 game/psprenderwarefxblur_tail                1.9.2           game/psprenderwarefxblur_tail.c
 game/eng_274d0                               1.9.2           game/eng_274d0.c

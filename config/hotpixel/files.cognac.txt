@@ -261,6 +261,9 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x23130 psp/rw_override/rtpng/zlib/deflate       1.9.2 psp/rw_override/rtpng/zlib/deflate.c
 0x25050 game/pspvolatilemem 1.9.2 game/pspvolatilemem.c
 0x26608 -
+0x26640 game/pspvolatilemem_tail 1.9.2 game/pspvolatilemem_tail.c
+0x26A64 game/pspvolatilemem_tail2 1.9.2 game/pspvolatilemem_tail2.c
+0x26A9C game/pspvolatilemem_tail3 1.9.2 game/pspvolatilemem_tail3.c
 0x27C5C psp/rw_override/rtpng/zlib/adler32       1.9.2 psp/rw_override/rtpng/zlib/adler32.c
 0x27E9C psp/rw_override/rtpng/zlib/inftrees      1.9.2 psp/rw_override/rtpng/zlib/inftrees.c
 0x287B0 psp/rw_override/rtpng/zlib/infcodes      1.9.2 psp/rw_override/rtpng/zlib/infcodes.c

@@ -88,6 +88,7 @@ extern const char fn_alloc[] __asm__("_ZZN6cognac21PspVolatileMemManager5allocEj
 extern const char fn_allocAligned[] __asm__("_ZZN6cognac21PspVolatileMemManager12allocAlignedEijE8__func__");
 extern const char fn_release[] __asm__("_ZZN6cognac21PspVolatileMemManager7releaseEPvE8__func__");
 }
+extern template class zs::util::Singleton<cognac::PspVolatileMemManager>;
 using namespace cognac;
 
 void lockPspVolatileMemory()
