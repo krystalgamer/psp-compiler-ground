@@ -1,18 +1,64 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+extern "C" {
+int sceKernelCreateEventFlag(const char *, int, unsigned, void *);
+int sceKernelDeleteEventFlag(int);
+int sceKernelSetEventFlag(int, unsigned);
+int sceKernelClearEventFlag(int, unsigned);
+int sceKernelWaitEventFlag(int, unsigned, unsigned, unsigned *, unsigned *);
+extern const char D_002E2B78[], D_002E2BA4[], D_002E2BF4[], D_002E2C44[], D_002E2C70[];
+extern const char pm_set_func[] __asm__("_ZZ11setPlayModeE8__func__");
+extern const char pm_clear_func[] __asm__("_ZZ13clearPlayModeE8__func__");
+struct PlayArg {
+    int pad[5];
+    int endFlag;
+};
+extern PlayArg gPlayArg;
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z41__static_initialization_and_destruction_0ii_16AF4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", createPlayModeFlag);
+extern "C" int createPlayModeFlag(const char *name)
+{
+    return sceKernelCreateEventFlag(name, 0x200, 0, 0);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", deletePlayModeFlag);
+extern "C" int deletePlayModeFlag(int id)
+{
+    return sceKernelDeleteEventFlag(id);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", setPlayMode);
+extern "C" void setPlayMode(int id, unsigned bits)
+{
+    int r = sceKernelSetEventFlag(id, bits);
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E2B78, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E2BA4, 0x90, pm_set_func, D_002E2BF4, r);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", checkPlayMode);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", waitPlayMode);
+extern "C" int waitPlayMode(int id, unsigned bits)
+{
+    return sceKernelWaitEventFlag(id, bits, 1, 0, 0);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", clearPlayMode);
+extern "C" void clearPlayMode(int id, unsigned bits)
+{
+    int r = sceKernelClearEventFlag(id, ~bits);
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E2C44, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E2BA4, 0xB4, pm_clear_func, D_002E2C70, r);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", at3_bgm_play);
 

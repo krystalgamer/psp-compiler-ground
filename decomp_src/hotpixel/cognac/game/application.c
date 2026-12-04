@@ -1,10 +1,52 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+struct _object;
+struct _typeobject;
+struct _object { int ob_refcnt; _typeobject *ob_type; };
+extern "C" {
+extern _object _Py_NoneStruct, _Py_TrueStruct, _Py_ZeroStruct;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+namespace cognac {
+class Application {
+public:
+    int mainLoop();
+    bool updateInputs();
+    void disableBindings();
+    void restoreBindings();
+    bool setNextSubApplicationImpl(_object *);
+    bool deleteCurrentSubApplication();
+    void startLoopsProfiling();
+    void stopLoopsProfiling();
+    int pad[2];
+    _object *currentSubApplication;
+    _object *nextSubApplication;
+};
+}
+using namespace cognac;
+_object *application_mainStart(Application *);
+_object *application_mainStop(Application *);
+#define RET_NONE do { Py_INCREF(Py_None); return Py_None; } while (0)
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z31application_emptyNoArgsFunctionPN6cognac11ApplicationE);
+_object *application_emptyNoArgsFunction(Application *)
+{
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z18application_updatePN6cognac11ApplicationE);
+_object *application_update(Application *)
+{
+    Py_INCREF(&_Py_TrueStruct);
+    return &_Py_TrueStruct;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z26application_afterSubUpdatePN6cognac11ApplicationEP7_object);
+_object *application_afterSubUpdate(Application *, _object *)
+{
+    Py_INCREF(&_Py_TrueStruct);
+    return &_Py_TrueStruct;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z21application_mainStartPN6cognac11ApplicationE);
 
@@ -18,37 +60,97 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application16checkSpecialKeysEv);
 
-void _ZN6cognac11Application19startLoopsProfilingEv(void) {
+void Application::startLoopsProfiling()
+{
 }
 
-void _ZN6cognac11Application18stopLoopsProfilingEv(void) {
+void Application::stopLoopsProfiling()
+{
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application8mainLoopEv);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application19stopProfilerSessionERKSs);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z20application_mainLoopPN6cognac11ApplicationE);
+_object *application_mainLoop(Application *a)
+{
+    int r = a->mainLoop();
+    if (r < 0)
+        return 0;
+    if (r) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z16application_mainPN6cognac11ApplicationE);
+_object *application_main(Application *a)
+{
+    if (!application_mainStart(a))
+        return 0;
+    int r;
+    do {
+        r = a->mainLoop();
+    } while (r == 1);
+    if (r)
+        return 0;
+    if (!application_mainStop(a))
+        return 0;
+    RET_NONE;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application25setNextSubApplicationImplEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z33application_setNextSubApplicationPN6cognac11ApplicationEP7_object);
+_object *application_setNextSubApplication(Application *a, _object *o)
+{
+    if (!a->setNextSubApplicationImpl(o))
+        return 0;
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z33application_getNextSubApplicationPN6cognac11ApplicationE);
+_object *application_getNextSubApplication(Application *a)
+{
+    _object *o = a->nextSubApplication;
+    if (o) {
+        Py_INCREF(o);
+        return o;
+    }
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z36application_getCurrentSubApplicationPN6cognac11ApplicationE);
+_object *application_getCurrentSubApplication(Application *a)
+{
+    _object *o = a->currentSubApplication;
+    if (o) {
+        Py_INCREF(o);
+        return o;
+    }
+    RET_NONE;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z16application_bindPN6cognac11ApplicationEP7_objectS3_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z25application_clearBindingsPN6cognac11ApplicationEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z27application_disableBindingsPN6cognac11ApplicationE);
+_object *application_disableBindings(Application *a)
+{
+    a->disableBindings();
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z27application_restoreBindingsPN6cognac11ApplicationE);
+_object *application_restoreBindings(Application *a)
+{
+    a->restoreBindings();
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z24application_updateInputsPN6cognac11ApplicationE);
+_object *application_updateInputs(Application *a)
+{
+    if (!a->updateInputs())
+        return 0;
+    RET_NONE;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application12getMediaImplEP7_objectS2_);
 
@@ -88,7 +190,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac19application_deallocEPNS_11ApplicationE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z39application_deleteCurrentSubApplicationPN6cognac11ApplicationE);
+_object *application_deleteCurrentSubApplication(Application *a)
+{
+    if (!a->deleteCurrentSubApplication())
+        return 0;
+    RET_NONE;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _GLOBAL__I__ZN6cognac11Application14stringOsdClassE);
 
