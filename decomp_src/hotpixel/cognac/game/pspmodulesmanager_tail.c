@@ -15,7 +15,7 @@ void _Rb_tree_rotate_left(_Rb_tree_node_base *, _Rb_tree_node_base *&);
 void _Rb_tree_rotate_right(_Rb_tree_node_base *, _Rb_tree_node_base *&);
 void _Rb_tree_rebalance(_Rb_tree_node_base *, _Rb_tree_node_base *&);
 }
-/* the header's inline _M_decrement stays an out-of-line stub below */
+/* the header's inline _M_decrement is defined out of line below */
 extern void hp_decrement(std::_Rb_tree_base_iterator *) __asm__("_ZNSt22_Rb_tree_base_iterator12_M_decrementEv");
 typedef std::pair<const int, int> MapPair;
 typedef std::_Rb_tree<int, MapPair, std::_Select1st<MapPair>, std::less<int>, std::allocator<MapPair> > MapTree;
@@ -117,4 +117,23 @@ template <> std::pair<MapTree::iterator, bool> MapTree::insert_unique(const MapP
     return std::pair<iterator, bool>(__j, false);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager_tail", _ZNSt22_Rb_tree_base_iterator12_M_decrementEv);
+/* STAND-IN: std::_Rb_tree_base_iterator::_M_decrement (inline member of a non-template class: spelled as an asm-named function) */
+void hp_decrement(std::_Rb_tree_base_iterator *self)
+{
+    typedef std::_Rb_tree_node_base *_Base_ptr;
+    if (self->_M_node->_M_color == std::_M_red && self->_M_node->_M_parent->_M_parent == self->_M_node)
+        self->_M_node = self->_M_node->_M_right;
+    else if (self->_M_node->_M_left != 0) {
+        _Base_ptr __y = self->_M_node->_M_left;
+        while (__y->_M_right != 0)
+            __y = __y->_M_right;
+        self->_M_node = __y;
+    } else {
+        _Base_ptr __y = self->_M_node->_M_parent;
+        while (self->_M_node == __y->_M_left) {
+            self->_M_node = __y;
+            __y = __y->_M_parent;
+        }
+        self->_M_node = __y;
+    }
+}
