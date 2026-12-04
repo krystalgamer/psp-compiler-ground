@@ -5,6 +5,7 @@
 #include "common.h"
 #include <string>
 #include <exception>
+#include <list>
 
 struct _object;
 struct RwV3d;
@@ -149,6 +150,8 @@ public:
     int update();
     bool hasReturnedError();
     bool hasReturnedValue();
+    bool hasReturnedFileList();
+    void getFileList(std::list<std::string> &);
     void deleteLoadBuffer();
     int getErrorCode();
     void getLoadBuffer(char **, int &, int &, int &);
@@ -1095,7 +1098,24 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z30cognac_SDU_CopyBufferToFatFileP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_SDU_GetFileListP7_object);
+_object *cognac_SDU_GetFileList(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedFileList()) {
+        _object *list = PyList_New(0);
+        std::list<std::string> files;
+        SaveDataManager::getInstance()->getFileList(files);
+        std::list<std::string>::iterator it(0);
+        for (it = files.begin(); it != files.end(); ++it) {
+            _object *s = PyString_FromStringAndSize(it->c_str(), it->size());
+            PyList_Append(list, s);
+            Py_XDECREF(s);
+        }
+        return list;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z24cognac_SDU_GetUserIdListP7_object);
 
