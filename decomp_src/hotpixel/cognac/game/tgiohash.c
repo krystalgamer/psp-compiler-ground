@@ -30,6 +30,10 @@ int sprintf(char *, const char *, ...);
 extern const char D_002EC560[];
 extern char pBuffer[] __asm__("_ZZ18tgIoGetCachedNameAE7pBuffer");
 int tgIoSortCache(const void *, const void *);
+int sceIoOpen(const char *, int, int);
+int sceIoOpenAsync(const char *, int, int);
+extern char tgIoOpenBuffer[] __asm__("_ZZ8tgIoOpenE6buffer");
+extern char tgIoOpenAsyncBuffer[] __asm__("_ZZ13tgIoOpenAsyncE6buffer");
 }
 unsigned hash(unsigned char *, unsigned, unsigned);
 
@@ -139,7 +143,16 @@ extern "C" char *tgIoGetCachedNameA(const char *path)
     return pBuffer;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoOpen);
+extern "C" int tgIoOpen(const char *path, int flags, int mode)
+{
+    char *buf = tgIoOpenBuffer;
+    TgioCacheEntry *e = tgIoFindFile(path);
+    if (e) {
+        sprintf(buf, D_002EC560, e->p4, e->name);
+        return sceIoOpen(buf, flags, mode);
+    }
+    return sceIoOpen(path, flags, mode);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z10isPathFromSsSs);
 
@@ -155,7 +168,16 @@ extern "C" float tgIoGetStatDuration()
     return tgIoStatDuration;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoOpenAsync);
+extern "C" int tgIoOpenAsync(const char *path, int flags, int mode)
+{
+    char *buf = tgIoOpenAsyncBuffer;
+    TgioCacheEntry *e = tgIoFindFile(path);
+    if (e) {
+        sprintf(buf, D_002EC560, e->p4, e->name);
+        return sceIoOpenAsync(buf, flags, mode);
+    }
+    return sceIoOpenAsync(path, flags, mode);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z4hashPhjj);
 
