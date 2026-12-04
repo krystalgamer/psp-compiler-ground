@@ -7,6 +7,15 @@ int sceKernelSetEventFlag(int, unsigned);
 int sceKernelClearEventFlag(int, unsigned);
 int sceKernelWaitSema(int, int, unsigned *);
 int sceKernelSignalSema(int, int);
+int sceKernelDeleteSema(int);
+int sceKernelDeleteEventFlag(int);
+void *memcpy(void *, const void *, unsigned);
+int sceWaveAudioWriteBlocking(int, int, int, void *);
+extern const float D_002DF1F8;
+}
+namespace cognac {
+void freeForVideo(void *);
+float pspGetVideoVolume();
 }
 namespace pspvideo {
 struct t_soundBuffer {
@@ -17,6 +26,10 @@ struct t_soundBuffer {
     unsigned lastPts;
 };
 extern int soundframeCount, soundframeDelay;
+extern char *output_buf[2];
+extern int currentBuf __asm__("_ZZN8pspvideo16soundbuf_swapbufEPNS_13t_soundBufferEPcE10currentBuf");
+int soundbuf_delete(t_soundBuffer *);
+int soundbuf_output(t_soundBuffer *);
 extern unsigned soundIntervalSize;
 int soundbuf_reset(t_soundBuffer *);
 int soundbuf_setPts(t_soundBuffer *, unsigned);
@@ -46,7 +59,33 @@ int pspvideo::soundbuf_reset(t_soundBuffer *sb)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo15soundbuf_deleteEPNS_13t_soundBufferE);
+int pspvideo::soundbuf_delete(t_soundBuffer *sb)
+{
+    int i;
+    sceKernelDeleteSema(sb->sema);
+    sceKernelDeleteEventFlag(sb->evflag);
+    if (sb->bufs) {
+        for (i = 0; i < sb->cap; i++) {
+            if (sb->bufs[i]) {
+                cognac::freeForVideo(sb->bufs[i]);
+                sb->bufs[i] = 0;
+            }
+        }
+        cognac::freeForVideo(sb->bufs);
+        sb->bufs = 0;
+    }
+    if (sb->pts) {
+        cognac::freeForVideo(sb->pts);
+        sb->pts = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        if (output_buf[i]) {
+            cognac::freeForVideo(output_buf[i]);
+            output_buf[i] = 0;
+        }
+    }
+    return 0;
+}
 
 int pspvideo::soundbuf_getDrawbuf(t_soundBuffer *sb, char **out)
 {

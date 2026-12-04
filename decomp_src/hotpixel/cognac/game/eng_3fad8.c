@@ -2,17 +2,32 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+struct SceDummy;
+extern "C" {
+float sceDisplayGetFramePerSec(void);
+extern const float D_002E6DC8;
+}
 namespace cognac {
 void freeForVideo(void *);
+void *mallocForVideo(unsigned);
 }
 namespace pspvideo {
+struct t_displayBuffer;
+struct t_soundBuffer;
 struct t_avSyncControl {
-    int p0, p4;
+    t_displayBuffer *pDisp;
+    t_soundBuffer *pSound;
     unsigned *pts;
     int wr, rd, count, cap;
     unsigned lastPts;
 };
-extern unsigned videoIntervalSize;
+extern int videoIntervalSize;
+int soundbuf_getCurrentCount(t_soundBuffer *);
+int dispbuf_getCurrentCount(t_displayBuffer *);
+int soundbuf_getPts(t_soundBuffer *, unsigned *);
+int dispbuf_getPts(t_displayBuffer *, unsigned *);
+int avsync_create(t_avSyncControl *, t_displayBuffer *, t_soundBuffer *, int);
+int avsync_Compare(t_avSyncControl *);
 int avsync_reset(t_avSyncControl *);
 int avsync_delete(t_avSyncControl *);
 int avsync_video_setPts(t_avSyncControl *, unsigned);
@@ -22,7 +37,18 @@ using namespace pspvideo;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _Z41__static_initialization_and_destruction_0ii_3FAD8);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _ZN8pspvideo13avsync_createEPNS_15t_avSyncControlEPNS_15t_displayBufferEPNS_13t_soundBufferEi);
+int pspvideo::avsync_create(t_avSyncControl *c, t_displayBuffer *d, t_soundBuffer *s, int videoNum)
+{
+    c->pDisp = d;
+    c->pSound = s;
+    c->pts = 0;
+    c->pts = (unsigned *)cognac::mallocForVideo(videoNum * 4);
+    if (c->pts == 0)
+        return -1;
+    c->cap = videoNum;
+    videoIntervalSize = (int)(2.0f * (D_002E6DC8 / sceDisplayGetFramePerSec()));
+    return 0;
+}
 
 int pspvideo::avsync_reset(t_avSyncControl *c)
 {
@@ -61,7 +87,33 @@ int pspvideo::avsync_video_getPts(t_avSyncControl *c, unsigned *out)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _ZN8pspvideo14avsync_CompareEPNS_15t_avSyncControlE);
+int pspvideo::avsync_Compare(t_avSyncControl *c)
+{
+    int ret;
+    int ptsDiff;
+    unsigned soundPts, videoPts;
+    if (c->pSound == 0) {
+        ret = 1;
+        goto term;
+    }
+    if (soundbuf_getCurrentCount(c->pSound) == 0 || dispbuf_getCurrentCount(c->pDisp) == 0) {
+        ret = 1;
+        goto term;
+    }
+    soundbuf_getPts(c->pSound, &soundPts);
+    dispbuf_getPts(c->pDisp, &videoPts);
+    ptsDiff = soundPts - videoPts;
+    if (ptsDiff >= -(videoIntervalSize * 2) && ptsDiff <= videoIntervalSize * 2) {
+        ret = 1;
+    } else {
+        if (ptsDiff > videoIntervalSize * 2)
+            ret = 2;
+        else
+            ret = 3;
+    }
+term:
+    return ret;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _GLOBAL__I__ZN8pspvideo13avsync_createEPNS_15t_avSyncControlEPNS_15t_displayBufferEPNS_13t_soundBufferEi);
 
