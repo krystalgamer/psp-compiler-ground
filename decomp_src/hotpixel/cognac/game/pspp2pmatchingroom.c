@@ -10,6 +10,7 @@
 #include <queue>
 #include <map>
 #include <string>
+#include <algorithm>
 
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -41,7 +42,7 @@ extern "C" void *memset(void *, int, unsigned);
 }
 #define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
-struct PeerData { char pad[0x15C]; };
+struct PeerData { const void *addr; char pad[0x158]; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
@@ -60,6 +61,7 @@ public:
     int stopMatching();
     bool hasPeer();
     bool isPeer(SceNetEtherAddr *);
+    const std::string *getPeerNameByAddress(SceNetEtherAddr *);
     static std::queue<int> matchingEvent;
     void setPlaylistParams(int, int, char, int, float, std::vector<unsigned short> &);
 private:
@@ -184,7 +186,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom19removePeerByAddressEP15SceNetEtherAddr);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom20getPeerNameByAddressEP15SceNetEtherAddr);
+namespace cognac { struct AddrEq { SceNetEtherAddr *a; bool operator()(const std::pair<const std::string, PeerData> &p) const { return memcmp(p.second.addr, a, 6) == 0; } }; }
+const std::string *PspP2pMatchingRoom::getPeerNameByAddress(SceNetEtherAddr *a)
+{
+    if (!a)
+        return 0;
+    AddrEq eq; eq.a = a;
+    std::map<std::string, PeerData>::iterator it = std::find_if(peers.begin(), peers.end(), eq);
+    return it != peers.end() ? &it->first : 0;
+}
 
 namespace cognac {
 char *PspP2pMatchingRoom::getPeerName()
