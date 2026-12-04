@@ -49,14 +49,14 @@ struct V3 { float x, y, z; };
 struct Particles;
 }
 #define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
-struct RpAtomic;
+struct RpAtomic; struct RwTexture;
 enum RpPTankLockFlags { RPPTANKLOCKFLAG_DUMMY = 0 };
 extern "C" { extern int _rpPTankAtomicDataOffset; extern const char D_00313894[], D_003138A8[], D_003138C0[], D_003138D4[], D_003138E8[], D_00313904[], D_00313920[], D_0031393C[], D_0031394C[];
 extern const char D_00313960[], D_0031396C[], D_0031398C[], D_003135EC[], D_0031345C[], D_0031359C[], D_003135BC[], D_003136E0[], D_00313704[], D_003134AC[], D_003134CC[], D_003134FC[], D_0031351C[], D_0031354C[], D_0031356C[], D_00313478[], D_00313764[]; int RpPTankAtomicLock(RpAtomic *, void *, unsigned, RpPTankLockFlags); void RpPTankAtomicUnlock(RpAtomic *); }
 namespace cognac {
 struct RwV2d { float x, y; };
 struct PTankData { char pad0[0x40]; unsigned flags; char pad44[0xC0 - 0x44]; RwV2d constSize; };
-struct ParticlesProps { char pad0[8]; float mass; float maxSpeed; float *speeds; };
+struct ParticlesProps { virtual ~ParticlesProps(); char pad4[4]; float mass; float maxSpeed; float *speeds; };
 class Particles {
 public:
     _object o;
@@ -70,7 +70,7 @@ public:
     char pad38[8];
     void *positions;
     void *graphicPositions;
-    char pad48[0x50 - 0x48];
+    void *pad48_ptr; void *arr4c;
     void *colors;
     void *pulseDirections;
     float width, height;
@@ -82,11 +82,11 @@ public:
     void *initialPositions, *initialColors;
     int activeCount, maxCount;
     char pad9c[0xA8 - 0x9c];
-    int properties;
+    int properties; RwTexture *pixelTexture; char padb0[4]; _object *weakreflist; unsigned char ownsTexture;
     static _object *particles_new(_typeobject *, _object *, _object *);
     static _object *particles_repr(Particles *);
     static int particles_traverse(Particles *, int (*)(_object *, void *), void *);
-    static int particles_clear(Particles *);
+    static int particles_clear(Particles *); static void particles_dealloc(Particles *);
     static _object *particles_get_constant_size(Particles *);
     static _object *particles_translate_system(Particles *, _object *, _object *);
     static _object *particles_get_particle_speed(Particles *, _object *);
@@ -227,7 +227,50 @@ int Particles::particles_clear(Particles *p)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles5cloneEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles17particles_deallocEPS0_);
+extern "C" { void PyObject_ClearWeakRefs(_object *); int RwTextureDestroy(RwTexture *); int RpPTankAtomicDestroy(RpAtomic *); }
+namespace cognac {
+struct DE16 { float a, b, c, d; };
+struct DE4 { unsigned char a, b, c, d; };
+void Particles::particles_dealloc(Particles *p)
+{
+    /* STAND-IN: raw field types (void* fields deleted through char*; element types of the vectors unknown: 16-byte/4-byte PODs with a non-trivial-dtor loop) */
+    if (p->weakreflist)
+        PyObject_ClearWeakRefs((_object *)p);
+    particles_clear(p);
+    delete (char *)p->graphicPositions;
+    p->graphicPositions = 0;
+    delete (char *)p->pad48_ptr;
+    p->pad48_ptr = 0;
+    if (p->arr4c)
+        delete[] (char *)p->arr4c;
+    p->arr4c = 0;
+    delete (char *)p->colors;
+    p->colors = 0;
+    delete p->lifeTimes;
+    p->lifeTimes = 0;
+    delete p->deathTimes;
+    p->deathTimes = 0;
+    delete (std::vector<DE16> *)p->initialPositions;
+    p->initialPositions = 0;
+    delete (std::vector<DE4> *)p->initialColors;
+    p->initialColors = 0;
+    delete p->props;
+    p->props = 0;
+    delete (std::vector<DE16> *)p->pulseDirections;
+    p->pulseDirections = 0;
+    if (p->pixelTexture) {
+        if (!p->ownsTexture)
+            RwTextureDestroy(p->pixelTexture);
+        p->pixelTexture = 0;
+    }
+    if (p->atomic) {
+        RpPTankAtomicDestroy(p->atomic);
+        p->atomic = 0;
+    }
+    p->o.ob_type->tp_free(p);
+    particlesInstancesCount--;
+}
+}
 
 namespace cognac {
 _object *Particles::particles_new(_typeobject *type, _object *args, _object *kw)
