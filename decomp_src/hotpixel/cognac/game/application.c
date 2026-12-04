@@ -70,7 +70,7 @@ public:
     _object *currentSubApplication;
     _object *nextSubApplication;
     _object *dict;
-    char pad14[8];
+    _object *o14, *o18;
     bool flag1C; char pad1d[7]; void *bindings, *savedBindings;
     static _object *mediaBankClass; static int instanceCount;
     int doUpdate();
@@ -431,7 +431,31 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac20application_traverseEPNS_11ApplicationEPFiP7_objectPvES4_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac17application_clearEPNS_11ApplicationE);
+namespace cognac { int application_clear(Application *); }
+#define PY_CLEAR(op) do { if (op) { _object *_t = (_object *)(op); (op) = 0; Py_DECREF(_t); } } while (0)
+int cognac::application_clear(cognac::Application *a)
+{
+    PY_CLEAR(a->currentSubApplication);
+    PY_CLEAR(a->nextSubApplication);
+    PY_CLEAR(a->dict);
+    PY_CLEAR(a->o18);
+    PY_CLEAR(a->o14);
+    if (a->bindings) {
+        for (StateMap::iterator i = ((StateMap *)a->bindings)->begin(); i != ((StateMap *)a->bindings)->end(); ++i) {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                PY_CLEAR(j->second);
+        }
+    }
+    if (a->savedBindings) {
+        for (StateMap::iterator i = ((StateMap *)a->savedBindings)->begin(); i != ((StateMap *)a->savedBindings)->end(); ++i) {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                PY_CLEAR(j->second);
+        }
+    }
+    return 0;
+}
 
 _object *Application::getStringOsdInstance()
 {
@@ -534,7 +558,7 @@ public:
 }
 extern "C" const char D_00308C10[], D_00308C64[], D_00308C68[], D_00308C7C[];
 extern const char fn_application_dealloc[] __asm__("_ZZN6cognac19application_deallocEPNS_11ApplicationEE8__func__");
-namespace cognac { void application_clear(Application *); void application_dealloc(Application *); }
+namespace cognac { int application_clear(Application *); void application_dealloc(Application *); }
 void cognac::application_dealloc(cognac::Application *a)
 {
     application_clear(a);
