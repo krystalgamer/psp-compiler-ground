@@ -9,7 +9,8 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[];
+extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[], D_002E4EF0[];
+extern const char fn_getErrorCode[] __asm__("_ZZN6cognac15SaveDataManager12getErrorCodeEvE8__func__");
 extern const char fn_show_list_files_result[] __asm__("_ZZN6cognac15SaveDataManager22show_list_files_resultEvE8__func__");
 extern const char fn_show_userId_list[] __asm__("_ZZN6cognac15SaveDataManager16show_userId_listEvE8__func__");
 extern const char fn_show_systemFileParam[] __asm__("_ZZN6cognac15SaveDataManager20show_systemFileParamEvE8__func__");
@@ -27,6 +28,17 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
+namespace cognac {
+class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
+public:
+    UtilityHelper();
+    virtual ~UtilityHelper();
+    int sceToUtilityErrorCode(int);
+    char pad[0x10];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::UtilityHelper);
+template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance();
 namespace cognac {
 struct FileLists {
     int pad[3];
@@ -70,6 +82,7 @@ public:
     void show_freeSize();
     void show_systemFileParam();
     void show_userId_list();
+    int getErrorCode();
     void show_list_files_result();
     void set_VisualsAndSounds();
     void set_titleAndUserId(char *) __attribute__((noinline)); /* STAND-IN: original does not inline it into set_param_list_files */
@@ -166,7 +179,15 @@ void SaveDataManager::getFreeSize(int &size, std::string &name)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager7getInfoERSsS1_S1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager12getErrorCodeEv);
+int SaveDataManager::getErrorCode()
+{
+    int r = 0;
+    if (hasReturnedError()) {
+        zs::PspZslideLog::getInstance()->log(D_002E4EF0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x9C, fn_getErrorCode, D_002E4F58, errorCode);
+        r = UtilityHelper::getInstance()->sceToUtilityErrorCode(errorCode);
+    }
+    return r;
+}
 
 int SaveDataManager::AllocateLoadBuffer(int n)
 {
