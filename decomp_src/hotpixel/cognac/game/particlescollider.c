@@ -6,19 +6,33 @@
 #include <iostream>
 #include <map>
 #include "zs_singleton.h"
+struct _object;
+struct _typeobject {
+    char pad0[0x18];
+    void (*tp_dealloc)(_object *);
+};
+struct _object {
+    int ob_refcnt;
+    _typeobject *ob_type;
+};
+extern "C" _typeobject *_PyExt_GetObjType(_object *);
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
 class Particles {
 public:
     char pad[0x94];
     unsigned count;
 };
-struct CollisionGrid;
+struct CollisionGrid {
+    ~CollisionGrid();
+};
 class ParticlesCollider : public zs::util::Singleton<ParticlesCollider> {
 public:
     ParticlesCollider();
     virtual ~ParticlesCollider();
     struct CollidableParticles {
-        char pad[0x14];
+        _object *obj;
+        char pad[0x10];
         CollisionGrid *grid;
     };
     struct Rect {
@@ -43,7 +57,7 @@ public:
     typedef std::map<Particles *, CollidableParticles> CollidableMap;
     CollisionGrid *getCollisionGrid(Particles *);
     void update();
-    void removeAllCollidableParticles();
+    int removeAllCollidableParticles();
     void updateCollidableParticles(CollidableParticles *);
     CollidableMap collidables;
 };
@@ -69,7 +83,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25removeCollidableParticlesEPNS_9ParticlesE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider28removeAllCollidableParticlesEv);
+int ParticlesCollider::removeAllCollidableParticles()
+{
+    for (CollidableMap::iterator it = collidables.begin(); it != collidables.end(); ++it) {
+        if (it->second.grid)
+            delete it->second.grid;
+        Py_DECREF(it->second.obj);
+    }
+    collidables.clear();
+    return 0;
+}
 
 void ParticlesCollider::update()
 {
