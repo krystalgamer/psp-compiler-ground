@@ -33,7 +33,29 @@ void func_000028D0(void)
 	D_0000A098 = -1;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/pspnet/nonmatchings/callout", _sce_pspnet_callout_reset_usec);
+void _sce_pspnet_callout_reset_usec(struct callout *c, unsigned int usec, void (*func)(void *), void *arg)
+{
+	int s;
+
+	if (usec == 0)
+		usec = 1;
+	s = sceKernelCpuSuspendIntr();
+	if (c->c_flags & 2)
+		_sce_pspnet_callout_stop(c);
+	c->c_flags = 3;
+	c->c_arg = arg;
+	c->c_func = func;
+	c->c_time = usec;
+	c->c_fired.tqe_next = NULL;
+	c->c_fired.tqe_prev = NULL;
+	c->c_alarm = sceKernelSetAlarm(usec, func_00002D48, c);
+	c->c_pending.tqe_next = NULL;
+	c->c_pending.tqe_prev = D_0000AC10.tqh_last;
+	*D_0000AC10.tqh_last = c;
+	D_0000AC10.tqh_last = &c->c_pending.tqe_next;
+	sceKernelCpuResumeIntr(s);
+}
+
 
 void _sce_pspnet_callout_stop(struct callout *c)
 {

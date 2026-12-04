@@ -80,7 +80,7 @@ const char *__ctype_ptr(void);
 
 /* kernel imports */
 int sceKernelCpuSuspendIntr(void);
-void sceKernelCpuResumeIntr(int intr);
+int sceKernelCpuResumeIntr(int intr);
 SceUID sceKernelCreateThread(const char *name, void *entry, int prio, int stack, SceUInt attr, void *opt);
 int sceKernelDeleteThread(SceUID thid);
 int sceKernelStartThread(SceUID thid, SceSize arglen, void *argp);
