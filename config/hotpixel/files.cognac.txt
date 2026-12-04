@@ -581,7 +581,7 @@ bss 0x4360E0 -
 0x1E0EDC game/inputmanager_iskeypressed      1.9.2 game/inputmanager_iskeypressed.c
 0x1E2B10 game/_particles_strategy_interpolate_type 1.9.2 game/_particles_strategy_interpolate_type.c
 0x1E5CEC game/gamedata                       1.9.2 game/gamedata.c
-0x1EA7C4 -
+0x1EA7C4 game/gameprofile_props               1.9.2 game/gameprofile_props.c
 0x1ED1E8 game/physicprofile                  1.9.2 game/physicprofile.c
 0x1EE30C -
 0x1EEDFC game/eng_1eedfc                     1.9.2 game/eng_1eedfc.c

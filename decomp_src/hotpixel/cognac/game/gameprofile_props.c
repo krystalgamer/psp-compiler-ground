@@ -1,0 +1,595 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
+#include "common.h"
+#include <istream>
+#include <ostream>
+#include <string>
+namespace cognac {
+template <class T> void serialize(std::iostream &, T &);
+template <class T> void unserialize(std::istream &, T &);
+class Property {
+public:
+    virtual ~Property();
+    virtual int write(std::iostream &) const = 0;
+    virtual int read(std::istream &) = 0;
+};
+class GameProfile {
+public:
+    class musicMasterVolumeProp : public Property {
+    public:
+        virtual ~musicMasterVolumeProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        float value;
+    };
+    class soundMasterVolumeProp : public Property {
+    public:
+        virtual ~soundMasterVolumeProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        float value;
+    };
+    class dollarsProp : public Property {
+    public:
+        virtual ~dollarsProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class dollarsPCProp : public Property {
+    public:
+        virtual ~dollarsPCProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class hasBeenConnectedToPCToolProp : public Property {
+    public:
+        virtual ~hasBeenConnectedToPCToolProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        char value;
+    };
+    class minCountPlayedProp : public Property {
+    public:
+        virtual ~minCountPlayedProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class maxCountPlayedProp : public Property {
+    public:
+        virtual ~maxCountPlayedProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class autoSaveProp : public Property {
+    public:
+        virtual ~autoSaveProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        char value;
+    };
+    class saveSlotProp : public Property {
+    public:
+        virtual ~saveSlotProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::string value;
+    };
+    class languageProp : public Property {
+    public:
+        virtual ~languageProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::string value;
+    };
+    class totalPlayedTimeProp : public Property {
+    public:
+        virtual ~totalPlayedTimeProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        float value;
+    };
+    class totalPlayedTimePCProp : public Property {
+    public:
+        virtual ~totalPlayedTimePCProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        float value;
+    };
+    class totalGamePlayedProp : public Property {
+    public:
+        virtual ~totalGamePlayedProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class totalGamePlayedPCProp : public Property {
+    public:
+        virtual ~totalGamePlayedPCProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class silverStarCountProp : public Property {
+    public:
+        virtual ~silverStarCountProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class goldStarCountProp : public Property {
+    public:
+        virtual ~goldStarCountProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class silverStarCountOnMSProp : public Property {
+    public:
+        virtual ~silverStarCountOnMSProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class goldStarCountOnMSProp : public Property {
+    public:
+        virtual ~goldStarCountOnMSProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        int value;
+    };
+    class creationDateProp : public Property {
+    public:
+        virtual ~creationDateProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        long long value;
+    };
+};
+}
+using namespace cognac;
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac8PropertyD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac8PropertyD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21musicMasterVolumePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21musicMasterVolumePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21soundMasterVolumePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21soundMasterVolumePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11dollarsPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11dollarsPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile13dollarsPCPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile13dollarsPCPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile28hasBeenConnectedToPCToolPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile28hasBeenConnectedToPCToolPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18minCountPlayedPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18minCountPlayedPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18maxCountPlayedPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile18maxCountPlayedPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12autoSavePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12autoSavePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12saveSlotPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12saveSlotPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12languagePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12languagePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalPlayedTimePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalPlayedTimePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalPlayedTimePCPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalPlayedTimePCPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalGamePlayedPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19totalGamePlayedPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalGamePlayedPCPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21totalGamePlayedPCPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19silverStarCountPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile19silverStarCountPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17goldStarCountPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17goldStarCountPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile23silverStarCountOnMSPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile23silverStarCountOnMSPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21goldStarCountOnMSPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile21goldStarCountOnMSPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile16creationDatePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile16creationDatePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GamePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GamePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersPropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfilePropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfilePropD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryPropD0Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryPropD1Ev);
+
+int GameProfile::musicMasterVolumeProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::musicMasterVolumeProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::soundMasterVolumeProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::soundMasterVolumeProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::dollarsProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::dollarsProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::dollarsPCProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::dollarsPCProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::hasBeenConnectedToPCToolProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::hasBeenConnectedToPCToolProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::minCountPlayedProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::minCountPlayedProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::maxCountPlayedProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::maxCountPlayedProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::autoSaveProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::autoSaveProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::saveSlotProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::saveSlotProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::languageProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::languageProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::totalPlayedTimeProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::totalPlayedTimeProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::totalPlayedTimePCProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::totalPlayedTimePCProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::totalGamePlayedProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::totalGamePlayedProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::totalGamePlayedPCProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::totalGamePlayedPCProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::silverStarCountProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::silverStarCountProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::goldStarCountProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::goldStarCountProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::silverStarCountOnMSProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::silverStarCountOnMSProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::goldStarCountOnMSProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::goldStarCountOnMSProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+int GameProfile::creationDateProp::write(std::iostream &s) const
+{
+    serialize(s, value);
+    return s.fail() ? 0x192 : 0;
+}
+
+int GameProfile::creationDateProp::read(std::istream &s)
+{
+    unserialize(s, value);
+    int r = 0;
+    if (s.fail() || s.eof())
+        r = 0x192;
+    return r;
+}
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile11ChapterProp5writeERSd);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterProp4readERSi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile17UnlockedItemsProp5writeERSd);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsProp4readERSi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile8GameProp5writeERSd);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GameProp4readERSi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile20UnlockedChaptersProp5writeERSd);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersProp4readERSi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile20CognitiveProfileProp5writeERSd);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfileProp4readERSi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile20CognitiveHistoryProp5writeERSd);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryProp4readERSi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKNS_11ChapterDataEEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeINS_11ChapterDataEEEvRSiRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKNS_8GameDataEEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeINS_8GameDataEEEvRSiRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKfEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIfEEvRSiRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKiEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIiEEvRSiRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKcEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIcEEvRSiRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKxEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIxEEvRSiRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIjEEvRSdRT_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIjEEvRSiRT_);

@@ -275,6 +275,7 @@ game/particles_strategy_bound_central_force_type 1.9.2           game/particles_
 game/graphicdisturber_type                   1.9.2           game/graphicdisturber_type.c
 game/particles_strategy_size_type            1.9.2           game/particles_strategy_size_type.c
 game/gamedata                                1.9.2           game/gamedata.c
+game/gameprofile_props                       1.9.2           game/gameprofile_props.c
 game/physicprofile                           1.9.2           game/physicprofile.c
 game/eng_1eedfc                              1.9.2           game/eng_1eedfc.c
 libgu                                        1.12.1.internal libgu.c

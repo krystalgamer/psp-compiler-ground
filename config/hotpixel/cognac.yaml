@@ -364,7 +364,7 @@ segments:
       - [0x1E53FC, c, game/graphicdisturber_type]
       - [0x1E5BDC, c, game/particles_strategy_size_type]
       - [0x1E5DEC, c, game/gamedata]
-      - [0x1EA8C4, asm, asm/text_1EA7C4]
+      - [0x1EA8C4, c, game/gameprofile_props]
       - [0x1ED2E8, c, game/physicprofile]
       - [0x1EE40C, asm, asm/text_1EE30C]
       - [0x1EEEFC, c, game/eng_1eedfc]
