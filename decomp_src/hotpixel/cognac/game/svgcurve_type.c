@@ -98,7 +98,15 @@ _object *svgcurve_getControlPoint(SVGCurve *c, _object *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac9findPointEPNS_8SVGCurveERf);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac26svgcurve_computeRwV3dPointEPNS_8SVGCurveEifR5RwV3d);
+struct RwV3d { float x, y, z; };
+namespace cognac {
+void svgcurve_computeRwV3dPoint(SVGCurve *c, int i, float t, RwV3d &o)
+{
+    std::vector<float> &p = *c->v08;
+    o.x = Poly(p[8 * i], p[8 * i + 1], p[8 * i + 2], p[8 * i + 3], t);
+    o.y = Poly(p[8 * i + 4], p[8 * i + 5], p[8 * i + 6], p[8 * i + 7], t);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z17svgcurve_getPointPN6cognac8SVGCurveEP7_object);
 
