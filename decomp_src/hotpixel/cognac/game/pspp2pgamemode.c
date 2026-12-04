@@ -53,6 +53,7 @@ public:
     _object *getPeerDict();
     _object *getPlayerDict();
     void clearData();
+    int disconnectFromGame();
     void setGroupName(char *);
     void init();
 private:
@@ -146,7 +147,37 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cogn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode8joinGameEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode18disconnectFromGameEv);
+extern "C" { int sceNetAdhocctlExitGameMode(); extern const char D_002E89B8[], D_002E89D0[], D_002E89E8[]; }
+extern "C" const char fn_disconnectFromGame[] __asm__("_ZZN6cognac14PspP2pGameMode18disconnectFromGameEvE8__func__");
+namespace cognac {
+class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> {
+public:
+    PspP2pNetwork();
+    virtual ~PspP2pNetwork();
+    int getGameModeState();
+    void setGameModeState(unsigned);
+    void notifyObserver(char *);
+    char pad[0x24 - 4];
+};
+}
+template <> cognac::PspP2pNetwork *zs::util::Singleton<cognac::PspP2pNetwork>::instance_ __attribute__((weak));
+template <> void zs::util::Singleton<cognac::PspP2pNetwork>::destroyInstance();
+int PspP2pGameMode::disconnectFromGame()
+{
+    clearData();
+    if (PspP2pNetwork::getInstance()->getGameModeState() != 2) {
+        zs::PspZslideLog::getInstance()->log(D_002E89B8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xB4, fn_disconnectFromGame, D_002E884C);
+        PspP2pNetwork::getInstance()->notifyObserver((char *)D_002E89D0);
+        return -1;
+    }
+    PspP2pNetwork::getInstance()->setGameModeState(4);
+    int r = sceNetAdhocctlExitGameMode();
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E89E8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xBF, fn_disconnectFromGame, D_002E884C, r);
+        return -1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode8initDataEv);
 
