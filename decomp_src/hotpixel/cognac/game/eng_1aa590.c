@@ -1,25 +1,65 @@
+/* lang: c++ */
 /* cflags: -O2 -frename-registers */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _Z41__static_initialization_and_destruction_0ii_1AA590);
 
-extern int rand(void);
-extern float D_0030A7D8;
-float _ZN6cognac6randomEv(void) {
+extern "C" int rand(void);
+extern "C" const float D_0030A7D8;
+namespace cognac {
+float random()
+{
     return rand() * D_0030A7D8;
 }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _ZN6cognac30getLargestAvailableMemoryBlockEv);
+extern "C" void *malloc(unsigned);
+extern "C" void free(void *);
+namespace cognac {
+int getLargestAvailableMemoryBlock()
+{
+    int lo = 0, hi = 0x2000000;
+    do {
+        int mid = (lo + hi) / 2;
+        void *p = malloc(mid);
+        if (p) {
+            free(p);
+            lo = mid;
+        } else
+            hi = mid;
+    } while (lo + 1 < hi);
+    return lo;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _ZN6cognac8endsWithERKSsS1_);
+namespace cognac {
+bool endsWith(const std::string &s, const std::string &p)
+{
+    std::string::const_reverse_iterator a = s.rbegin(), b = p.rbegin();
+    while (a != s.rend() && b != p.rend()) { if (*a != *b) return false; ++a; ++b; }
+    return b == p.rend();
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _ZN6cognac10startsWithERKSsS1_);
+namespace cognac {
+bool startsWith(const std::string &s, const std::string &p)
+{
+    std::string::const_iterator a = s.begin(), b = p.begin();
+    for (; a != s.end() && b != p.end(); ++a, ++b) { if (*a != *b) return false; }
+    return b == p.end();
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _ZN6cognac11lowerStringERKSsRSs);
 
-extern void _ZN6cognac11lowerStringERKSsRSs(void *, void *);
-void _ZN6cognac11lowerStringERSs(void *s) {
-    _ZN6cognac11lowerStringERKSsRSs(s, s);
+namespace cognac {
+std::string &lowerString(const std::string &, std::string &);
+void lowerString(std::string &s)
+{
+    lowerString(s, s);
+}
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _GLOBAL__I__ZN6cognac6randomEv);
