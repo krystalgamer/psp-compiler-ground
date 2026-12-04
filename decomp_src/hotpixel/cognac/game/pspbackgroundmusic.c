@@ -54,6 +54,7 @@ public:
     static PspBackgroundMusicController *getInstance();
     void endOfThreadCallback();
     void init();
+    void shutdown();
     void getMusicMasterVolume(float &);
     bool isPlaying();
     void getVolume(float &, float &);
@@ -118,6 +119,7 @@ public:
     PspModulesManager();
     virtual ~PspModulesManager();
     int avLoad(AVModuleID);
+    void avUnload(AVModuleID);
     char pad[0x10];
 };
 }
@@ -136,7 +138,39 @@ void PspBackgroundMusicController::init()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController8shutdownEv);
+extern "C" {
+int deletePlayModeFlag(int);
+int sceKernelDeleteThread(int);
+extern const char D_002DF9A0[], D_002DFA68[], D_002DFA98[];
+extern const char fn_shutdown[] __asm__("_ZZN6cognac28PspBackgroundMusicController8shutdownEvE8__func__");
+}
+namespace cognac {
+void PspBackgroundMusicController::shutdown()
+{
+    int r;
+    if (!initialized) {
+        zs::PspZslideLog::getInstance()->log(D_002DF9A0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DF9F8, 0x50, fn_shutdown, D_002DFA54);
+        return;
+    }
+    if (isPlaying()) {
+        stop();
+        playing = false;
+        waitForMusicEnd();
+    }
+    if (f1d) {
+        r = sceKernelDeleteThread(f18);
+        f1d = false;
+        if (r)
+            zs::PspZslideLog::getInstance()->log(D_002DFA98, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DF9F8, 0x62, fn_shutdown, D_002DFA54);
+    }
+    r = deletePlayModeFlag(h0);
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002DFA68, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DF9F8, 0x6B, fn_shutdown, D_002DFA54, r);
+    PspModulesManager::getInstance()->avUnload((PspModulesManager::AVModuleID)0x302);
+    PspModulesManager::getInstance()->avUnload((PspModulesManager::AVModuleID)0x300);
+    initialized = false;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController4playERKSsff);
 
