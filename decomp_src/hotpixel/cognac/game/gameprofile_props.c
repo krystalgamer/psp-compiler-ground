@@ -7,6 +7,13 @@
 #include <string>
 #include <vector>
 #include <map>
+namespace cognac { struct ChapterData; struct GameData; }
+namespace std {
+template <> void _Rb_tree<int, pair<const int, cognac::ChapterData>, _Select1st<pair<const int, cognac::ChapterData> >, less<int>, allocator<pair<const int, cognac::ChapterData> > >::clear();
+template <> void _Rb_tree<int, pair<const int, cognac::GameData>, _Select1st<pair<const int, cognac::GameData> >, less<int>, allocator<pair<const int, cognac::GameData> > >::clear();
+template <> void _Rb_tree<string, pair<const string, char>, _Select1st<pair<const string, char> >, less<string>, allocator<pair<const string, char> > >::clear();
+template <> void _Rb_tree<string, pair<const string, int>, _Select1st<pair<const string, int> >, less<string>, allocator<pair<const string, int> > >::clear();
+}
 namespace cognac {
 template <class T> void serialize(std::iostream &s, T &v) { s.write((const char *)&v, sizeof(T)); }
 template <class T> void unserialize(std::istream &s, T &v) { s.read((char *)&v, sizeof(T)); }
@@ -218,6 +225,54 @@ public:
 }
 using namespace cognac;
 
+/* STAND-IN: inline virtual ~X(){} of Property subclasses with members: a non-polymorphic shadow class (vptr as first member) whose inline dtor does the vptr stores, member destruction and base dtor */
+namespace cognac {
+struct HpPropBase {
+    void *vptr;
+    ~HpPropBase() { vptr = hp_property_vtbl + 2; }
+};
+extern void *hp_vt_ChapterProp[] __asm__("_ZTVN6cognac11GameProfile11ChapterPropE");
+struct HpChapterProp : HpPropBase {
+    std::map<int, ChapterData> value;
+    ~HpChapterProp() { vptr = hp_vt_ChapterProp + 2; }
+};
+extern void *hp_vt_GameProp[] __asm__("_ZTVN6cognac11GameProfile8GamePropE");
+struct HpGameProp : HpPropBase {
+    std::map<int, GameData> value;
+    ~HpGameProp() { vptr = hp_vt_GameProp + 2; }
+};
+extern void *hp_vt_UnlockedItemsProp[] __asm__("_ZTVN6cognac11GameProfile17UnlockedItemsPropE");
+struct HpUnlockedItemsProp : HpPropBase {
+    std::map<std::string, char> value;
+    ~HpUnlockedItemsProp() { vptr = hp_vt_UnlockedItemsProp + 2; }
+};
+extern void *hp_vt_UnlockedChaptersProp[] __asm__("_ZTVN6cognac11GameProfile20UnlockedChaptersPropE");
+struct HpUnlockedChaptersProp : HpPropBase {
+    std::map<std::string, int> value;
+    ~HpUnlockedChaptersProp() { vptr = hp_vt_UnlockedChaptersProp + 2; }
+};
+extern void *hp_vt_languageProp[] __asm__("_ZTVN6cognac11GameProfile12languagePropE");
+struct HplanguageProp : HpPropBase {
+    std::string value;
+    ~HplanguageProp() { vptr = hp_vt_languageProp + 2; }
+};
+extern void *hp_vt_saveSlotProp[] __asm__("_ZTVN6cognac11GameProfile12saveSlotPropE");
+struct HpsaveSlotProp : HpPropBase {
+    std::string value;
+    ~HpsaveSlotProp() { vptr = hp_vt_saveSlotProp + 2; }
+};
+extern void *hp_vt_CognitiveProfileProp[] __asm__("_ZTVN6cognac11GameProfile20CognitiveProfilePropE");
+struct HpCognitiveProfileProp : HpPropBase {
+    std::vector<float> value;
+    ~HpCognitiveProfileProp() { vptr = hp_vt_CognitiveProfileProp + 2; }
+};
+extern void *hp_vt_CognitiveHistoryProp[] __asm__("_ZTVN6cognac11GameProfile20CognitiveHistoryPropE");
+struct HpCognitiveHistoryProp : HpPropBase {
+    std::vector<float> value;
+    ~HpCognitiveHistoryProp() { vptr = hp_vt_CognitiveHistoryProp + 2; }
+};
+}
+
 /* STAND-IN: inline virtual ~X(){} of a Property subclass: sets the Property vtable, no other work */
 void hp_d1_1(void *p) __asm__("_ZN6cognac8PropertyD1Ev");
 void hp_d1_1(void *p) { *(void **)p = hp_property_vtbl + 2; }
@@ -290,13 +345,17 @@ void hp_d0_17(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p);
 void hp_d1_18(void *p) __asm__("_ZN6cognac11GameProfile12autoSavePropD1Ev");
 void hp_d1_18(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12saveSlotPropD0Ev);
+void hp_saveSlotProp_d0(cognac::HpsaveSlotProp *p) __asm__("_ZN6cognac11GameProfile12saveSlotPropD0Ev");
+void hp_saveSlotProp_d0(cognac::HpsaveSlotProp *p) { p->~HpsaveSlotProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12saveSlotPropD1Ev);
+void hp_saveSlotProp_d1(cognac::HpsaveSlotProp *p) __asm__("_ZN6cognac11GameProfile12saveSlotPropD1Ev");
+void hp_saveSlotProp_d1(cognac::HpsaveSlotProp *p) { p->~HpsaveSlotProp(); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12languagePropD0Ev);
+void hp_languageProp_d0(cognac::HplanguageProp *p) __asm__("_ZN6cognac11GameProfile12languagePropD0Ev");
+void hp_languageProp_d0(cognac::HplanguageProp *p) { p->~HplanguageProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile12languagePropD1Ev);
+void hp_languageProp_d1(cognac::HplanguageProp *p) __asm__("_ZN6cognac11GameProfile12languagePropD1Ev");
+void hp_languageProp_d1(cognac::HplanguageProp *p) { p->~HplanguageProp(); }
 
 /* STAND-IN: inline virtual ~X(){} (deleting variant) */
 void hp_d0_19(void *p) __asm__("_ZN6cognac11GameProfile19totalPlayedTimePropD0Ev");
@@ -370,29 +429,41 @@ void hp_d0_35(void *p) { *(void **)p = hp_property_vtbl + 2; operator delete(p);
 void hp_d1_36(void *p) __asm__("_ZN6cognac11GameProfile16creationDatePropD1Ev");
 void hp_d1_36(void *p) { *(void **)p = hp_property_vtbl + 2; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterPropD0Ev);
+void hp_ChapterProp_d0(cognac::HpChapterProp *p) __asm__("_ZN6cognac11GameProfile11ChapterPropD0Ev");
+void hp_ChapterProp_d0(cognac::HpChapterProp *p) { p->~HpChapterProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterPropD1Ev);
+void hp_ChapterProp_d1(cognac::HpChapterProp *p) __asm__("_ZN6cognac11GameProfile11ChapterPropD1Ev");
+void hp_ChapterProp_d1(cognac::HpChapterProp *p) { p->~HpChapterProp(); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsPropD0Ev);
+void hp_UnlockedItemsProp_d0(cognac::HpUnlockedItemsProp *p) __asm__("_ZN6cognac11GameProfile17UnlockedItemsPropD0Ev");
+void hp_UnlockedItemsProp_d0(cognac::HpUnlockedItemsProp *p) { p->~HpUnlockedItemsProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsPropD1Ev);
+void hp_UnlockedItemsProp_d1(cognac::HpUnlockedItemsProp *p) __asm__("_ZN6cognac11GameProfile17UnlockedItemsPropD1Ev");
+void hp_UnlockedItemsProp_d1(cognac::HpUnlockedItemsProp *p) { p->~HpUnlockedItemsProp(); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GamePropD0Ev);
+void hp_GameProp_d0(cognac::HpGameProp *p) __asm__("_ZN6cognac11GameProfile8GamePropD0Ev");
+void hp_GameProp_d0(cognac::HpGameProp *p) { p->~HpGameProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GamePropD1Ev);
+void hp_GameProp_d1(cognac::HpGameProp *p) __asm__("_ZN6cognac11GameProfile8GamePropD1Ev");
+void hp_GameProp_d1(cognac::HpGameProp *p) { p->~HpGameProp(); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersPropD0Ev);
+void hp_UnlockedChaptersProp_d0(cognac::HpUnlockedChaptersProp *p) __asm__("_ZN6cognac11GameProfile20UnlockedChaptersPropD0Ev");
+void hp_UnlockedChaptersProp_d0(cognac::HpUnlockedChaptersProp *p) { p->~HpUnlockedChaptersProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersPropD1Ev);
+void hp_UnlockedChaptersProp_d1(cognac::HpUnlockedChaptersProp *p) __asm__("_ZN6cognac11GameProfile20UnlockedChaptersPropD1Ev");
+void hp_UnlockedChaptersProp_d1(cognac::HpUnlockedChaptersProp *p) { p->~HpUnlockedChaptersProp(); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfilePropD0Ev);
+void hp_CognitiveProfileProp_d0(cognac::HpCognitiveProfileProp *p) __asm__("_ZN6cognac11GameProfile20CognitiveProfilePropD0Ev");
+void hp_CognitiveProfileProp_d0(cognac::HpCognitiveProfileProp *p) { p->~HpCognitiveProfileProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfilePropD1Ev);
+void hp_CognitiveProfileProp_d1(cognac::HpCognitiveProfileProp *p) __asm__("_ZN6cognac11GameProfile20CognitiveProfilePropD1Ev");
+void hp_CognitiveProfileProp_d1(cognac::HpCognitiveProfileProp *p) { p->~HpCognitiveProfileProp(); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryPropD0Ev);
+void hp_CognitiveHistoryProp_d0(cognac::HpCognitiveHistoryProp *p) __asm__("_ZN6cognac11GameProfile20CognitiveHistoryPropD0Ev");
+void hp_CognitiveHistoryProp_d0(cognac::HpCognitiveHistoryProp *p) { p->~HpCognitiveHistoryProp(); operator delete(p); }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryPropD1Ev);
+void hp_CognitiveHistoryProp_d1(cognac::HpCognitiveHistoryProp *p) __asm__("_ZN6cognac11GameProfile20CognitiveHistoryPropD1Ev");
+void hp_CognitiveHistoryProp_d1(cognac::HpCognitiveHistoryProp *p) { p->~HpCognitiveHistoryProp(); }
 
 int GameProfile::musicMasterVolumeProp::write(std::iostream &s) const
 {
