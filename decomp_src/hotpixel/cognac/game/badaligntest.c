@@ -3,6 +3,8 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#define __NEW__
+#include <iostream>
 #include "zs_singleton.h"
 extern "C" {
 void *malloc(unsigned);
@@ -98,8 +100,6 @@ extern char gImGuard __asm__("_ZGVZN15InteractiveMenu11getInstanceEvE19interacti
 extern "C" void tcf_im() __asm__("__tcf_0_543B0");
 ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
 ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z41__static_initialization_and_destruction_0ii_49994);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z12badAlignTestv);
 
@@ -243,6 +243,11 @@ extern "C" void tcf_im()
     gIm.~InteractiveMenuImpl();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _GLOBAL__I__Z12badAlignTestv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _GLOBAL__D__Z12badAlignTestv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_49994\n_Z41__static_initialization_and_destruction_0ii_49994 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__Z12badAlignTestv\n_GLOBAL__I__Z12badAlignTestv = _GLOBAL__I__Z12badAlignTestv__asm\n"
+            ".globl _GLOBAL__D__Z12badAlignTestv\n_GLOBAL__D__Z12badAlignTestv = _GLOBAL__D__Z12badAlignTestv__asm\n");
+}

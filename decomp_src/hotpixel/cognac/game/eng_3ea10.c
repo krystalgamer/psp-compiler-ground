@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 unsigned sceKernelGetGPI();
 }
@@ -28,21 +29,21 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-struct FILE;
-struct _reent {
+struct CogFile;
+struct CogReent {
     int e;
-    FILE *in, *out, *err;
+    CogFile *in, *out, *err;
 };
 extern "C" {
-_reent *__getreent();
-FILE *fopen(const char *, const char *);
-int fprintf(FILE *, const char *, ...);
-int fclose(FILE *);
+CogReent *cog_getreent() __asm__("__getreent");
+CogFile *cog_fopen(const char *, const char *) __asm__("fopen");
+int cog_fprintf(CogFile *, const char *, ...) __asm__("fprintf");
+int cog_fclose(CogFile *) __asm__("fclose");
 extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
 extern const char fn_enableMemoryLog[] __asm__("_ZZN6cognac15enableMemoryLogEbE8__func__");
 }
 namespace cognac {
-extern volatile bool memoryLogEnabled;
+volatile bool memoryLogEnabled;
 void initMemoryLog();
 void enableMemoryLog(bool);
 int isMemoryLogEnabled();
@@ -50,8 +51,6 @@ void initLibcIO();
 int getDisplayFPS();
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _Z41__static_initialization_and_destruction_0ii_3EA10);
 
 int cognac::getDisplayFPS()
 {
@@ -101,9 +100,9 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12l
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac21getProcessMemoryUsageEv);
 void cognac::initMemoryLog()
 {
-    FILE *f = fopen(D_002E6A9C, D_002E6AB0);
-    fprintf(f, D_002E6AB4);
-    fclose(f);
+    CogFile *f = cog_fopen(D_002E6A9C, D_002E6AB0);
+    cog_fprintf(f, D_002E6AB4);
+    cog_fclose(f);
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9logMemoryEv);
@@ -123,8 +122,8 @@ int cognac::isMemoryLogEnabled()
 
 void cognac::initLibcIO()
 {
-    fprintf(__getreent()->out, D_002E6C40);
-    fprintf(__getreent()->err, D_002E6C58);
+    cog_fprintf(cog_getreent()->out, D_002E6C40);
+    cog_fprintf(cog_getreent()->err, D_002E6C58);
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13runPythonFileEPKc);
@@ -150,6 +149,11 @@ void cognac::debugPrintf(const char *fmt, ...)
     sceKernelPrintf(debugPrintfBuffer);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _GLOBAL__I__ZN6cognac13getDisplayFPSEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _GLOBAL__D__ZN6cognac13getDisplayFPSEv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_3EA10\n_Z41__static_initialization_and_destruction_0ii_3EA10 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac13getDisplayFPSEv\n_GLOBAL__I__ZN6cognac13getDisplayFPSEv = _GLOBAL__I__ZN6cognac16memoryLogEnabledE\n"
+            ".globl _GLOBAL__D__ZN6cognac13getDisplayFPSEv\n_GLOBAL__D__ZN6cognac13getDisplayFPSEv = _GLOBAL__D__ZN6cognac16memoryLogEnabledE\n");
+}

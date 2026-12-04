@@ -2,12 +2,13 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
-extern "C" int fclose(void *);
-extern "C" int fseek(void *, long, int);
-extern "C" long ftell(void *);
-extern "C" unsigned fread(void *, unsigned, unsigned, void *);
-extern "C" unsigned fwrite(const void *, unsigned, unsigned, void *);
+extern "C" int cog_fclose(void *) __asm__("fclose");
+extern "C" int cog_fseek(void *, long, int) __asm__("fseek");
+extern "C" long cog_ftell(void *) __asm__("ftell");
+extern "C" unsigned cog_fread(void *, unsigned, unsigned, void *) __asm__("fread");
+extern "C" unsigned cog_fwrite(const void *, unsigned, unsigned, void *) __asm__("fwrite");
 extern "C" const char D_0030A75C[], D_0030A694[], D_0030A700[];
 extern "C" const char fn_fwrite[] __asm__("_ZZ16RtCustomFSFWriteP6RtFilePKvjE8__func__");
 namespace zs {
@@ -68,8 +69,6 @@ int RtCustomFSFileGetStatus(RtFile *);
 RtFile *RtCustomFSGetFileObject(RtFileSystem *, unsigned);
 bool RtCustomFSIsEOF(RtFile *);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z41__static_initialization_and_destruction_0ii_1A8198);
-
 RtFile *RtCustomFSGetFileObject(RtFileSystem *fs, unsigned i)
 {
     if (i < fs->count)
@@ -85,7 +84,7 @@ int RtCustomFSFClose(RtFile *f)
         LibcBridge::getInstance()->close(f->fd);
         f->fd = -1;
     } else if (f->fp) {
-        fclose(f->fp);
+        cog_fclose(f->fp);
         f->fp = 0;
     }
     f->status = 1;
@@ -103,7 +102,7 @@ unsigned RtCustomFSFRead(RtFile *f, void *buf, unsigned n)
         if (f->fd != -1)
             r = LibcBridge::getInstance()->read(f->fd, buf, n);
         else if (f->fp)
-            r = fread(buf, 1, n, f->fp);
+            r = cog_fread(buf, 1, n, f->fp);
         f->posLo += r;
         f->status = 2;
     }
@@ -120,7 +119,7 @@ unsigned RtCustomFSFWrite(RtFile *f, const void *buf, unsigned n)
         if (f->fd != -1)
             zs::PspZslideLog::getInstance()->log(D_0030A75C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030A694, 0x190, fn_fwrite, D_0030A700);
         else if (f->fp)
-            r = fwrite(buf, 1, n, f->fp);
+            r = cog_fwrite(buf, 1, n, f->fp);
         f->posLo += r;
         f->status = 2;
     }
@@ -172,6 +171,11 @@ bool RtCustomFSFileExists(RtFileSystem *, const char *name)
     return LibcBridge::getInstance()->stat(name, &st) == 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _GLOBAL__I__Z23RtCustomFSGetFileObjectP12RtFileSystemj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _GLOBAL__D__Z23RtCustomFSGetFileObjectP12RtFileSystemj);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A8198\n_Z41__static_initialization_and_destruction_0ii_1A8198 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__Z23RtCustomFSGetFileObjectP12RtFileSystemj\n"
+            ".globl _GLOBAL__D__Z23RtCustomFSGetFileObjectP12RtFileSystemj\n");
+}
