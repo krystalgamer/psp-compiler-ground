@@ -154,8 +154,13 @@ public:
     void getLoadBuffer(char **, int &, int &, int &);
     char pad[0x56E0 - 4];
 };
-struct UtilityHelper {
+class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
+public:
     enum ErrorCode { ERR_0 = 0 };
+    UtilityHelper();
+    virtual ~UtilityHelper();
+    void setLanguage(std::string);
+    char pad[0x14 - 4];
 };
 class MessageDialogManager : public zs::util::Singleton<MessageDialogManager> {
 public:
@@ -197,6 +202,7 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::MemStickManager);
 ZS_SINGLETON_INSTANCE(cognac::SaveDataManager);
+ZS_SINGLETON_INSTANCE(cognac::UtilityHelper);
 ZS_SINGLETON_INSTANCE(cognac::MessageDialogManager);
 ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
 ZS_SINGLETON_INSTANCE(cognac::Cache);
@@ -1102,7 +1108,18 @@ _object *cognac_SDU_Update(_object *)
     return PyInt_FromLong(SaveDataManager::getInstance()->update());
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_SDU_setLanguageP7_objectS0_);
+extern "C" const char D_0030D9D4[];
+_object *cognac_SDU_setLanguage(_object *, _object *v)
+{
+    PowerLocker locker;
+    if (_PyExt_GetObjType(v) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D9D4);
+        return 0;
+    }
+    UtilityHelper::getInstance()->setLanguage(std::string(PyString_AsString(v)));
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_mduUpdate(_object *)
 {
