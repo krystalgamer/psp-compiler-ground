@@ -6,6 +6,9 @@
 #include "fxbase.h"
 extern "C" {
 double sqrt(double);
+double sin(double);
+int rand(void);
+extern const float D_002E3128;
 extern const float D_002E312C, D_002E3130;
 }
 namespace cognac {
@@ -43,7 +46,25 @@ void PspRenderwareFXShake::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShake7processEPv);
+namespace cognac {
+void PspRenderwareFXShake::process(void *buf)
+{
+    float *p = (float *)buf;
+    p[8] = p[8] + p18;
+    p[9] = p[9] + p1C;
+    p[12] = p[12] - p18;
+    p[13] = p[13] - p1C;
+    if (p20 > 0) {
+        p20 = p20 - D_002E3128;
+        p18 = p18 + p24;
+        p1C = p1C + p28;
+    } else {
+        float x = sin((float)rand()) * p14;
+        float y = sin((float)rand()) * p14;
+        goTo(x, y, p10);
+    }
+}
+}
 
 namespace cognac {
 void PspRenderwareFXShake::goTo(float x, float y, float dur)
