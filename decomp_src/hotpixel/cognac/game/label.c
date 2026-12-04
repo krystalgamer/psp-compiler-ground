@@ -147,7 +147,17 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _ZN6cognac12unloadRwFontEPKc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _ZN6cognac16clearRwFontCacheEv);
+extern "C" const char D_0030F44C[];
+extern const char fn_clearRwFontCache[] __asm__("_ZZN6cognac16clearRwFontCacheEvE8__func__");
+namespace cognac {
+void clearRwFontCache()
+{
+    zs::PspZslideLog::getInstance()->log(D_0030F44C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030F3A8, 0x47, fn_clearRwFontCache, D_0030F3A4);
+    for (std::map<std::string, Rt2dFont *>::iterator it = rwFontMap.begin(); it != rwFontMap.end(); ++it)
+        Rt2dFontDestroy(it->second);
+    rwFontMap.clear();
+}
+}
 
 void label_dealloc(Label *l)
 {
