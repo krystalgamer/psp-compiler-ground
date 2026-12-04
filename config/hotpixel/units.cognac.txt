@@ -89,6 +89,11 @@ game/eng_35b10                               1.9.2           game/eng_35b10.c
 game/eng_3903c                               1.9.2           game/eng_3903c.c
 game/eng_3944c                               1.9.2           game/eng_3944c.c
 game/pspp2pnetwork                           1.9.2           game/pspp2pnetwork.c
+game/pspp2pnetwork_tail                      1.9.2           game/pspp2pnetwork_tail.c
+game/pspp2pnetwork_tail2                     1.9.2           game/pspp2pnetwork_tail2.c
+game/pspp2pnetwork_tail3                     1.9.2           game/pspp2pnetwork_tail3.c
+game/pspp2pnetwork_tail4                     1.9.2           game/pspp2pnetwork_tail4.c
+game/pspp2pnetwork_tail5                     1.9.2           game/pspp2pnetwork_tail5.c
 game/platformfactory                         1.9.2           game/platformfactory.c
 game/psprenderwarefxcyclicscroll             1.9.2           game/psprenderwarefxcyclicscroll.c
 game/psprenderwarefxcyclicscroll_tail        1.9.2           game/psprenderwarefxcyclicscroll_tail.c

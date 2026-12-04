@@ -102,6 +102,7 @@ private:
     int gameModeState;
 };
 }
+extern template class zs::util::Singleton<cognac::PspP2pNetwork>;
 using namespace cognac;
 
 namespace cognac {

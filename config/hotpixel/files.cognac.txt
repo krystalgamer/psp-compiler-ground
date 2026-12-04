@@ -311,6 +311,12 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 # P2P network classes
 0x39554 game/pspp2pnetwork 1.9.2 game/pspp2pnetwork.c
 0x3BD5C -
+0x3BDB0 game/pspp2pnetwork_tail 1.9.2 game/pspp2pnetwork_tail.c
+0x3C1D0 game/pspp2pnetwork_tail2 1.9.2 game/pspp2pnetwork_tail2.c
+0x3C254 game/pspp2pnetwork_tail3 1.9.2 game/pspp2pnetwork_tail3.c
+0x3C28C game/pspp2pnetwork_tail4 1.9.2 game/pspp2pnetwork_tail4.c
+0x3CA1C -
+0x3CDAC game/pspp2pnetwork_tail5 1.9.2 game/pspp2pnetwork_tail5.c
 0x55384 game/pspp2pgamemode 1.9.2 game/pspp2pgamemode.c
 0x570DC -
 # cognac::Lock (RAII)
