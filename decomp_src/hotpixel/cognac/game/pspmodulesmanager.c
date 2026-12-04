@@ -3,6 +3,35 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "zs_singleton.h"
+extern "C" {
+int sceUtilityLoadModule(int);
+int sceUtilityUnloadModule(int);
+extern const char D_002DFD48[], D_002DFD9C[], D_002DFE94[];
+extern const char D_002DFF44[], D_002DFF74[], D_002DFF88[], D_002DFFD4[];
+extern const char D_002E002C[], D_002E0058[], D_002E0070[], D_002E00C0[], D_002E010C[], D_002E0130[];
+extern const char fn_netLoad[] __asm__("_ZZN6cognac17PspModulesManager7netLoadEvE8__func__");
+extern const char fn_netUnload[] __asm__("_ZZN6cognac17PspModulesManager9netUnloadEvE8__func__");
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+namespace cognac {
+class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
+public:
+    PspModulesManager();
+    virtual ~PspModulesManager();
+    int netLoad();
+    int netUnload();
+    int pad[3];
+    int netRefCount;
+};
+}
 namespace cognac {
 class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> {
 public:
@@ -10,6 +39,7 @@ public:
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::PspP2pNetwork);
+ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
 template <> void zs::util::Singleton<cognac::PspP2pNetwork>::destroyInstance();
 namespace cognac {
 class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> {
@@ -38,8 +68,29 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6c
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager8avUnloadENS0_10AVModuleIDE);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager7netLoadEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager9netUnloadEv);
+int PspModulesManager::netUnload()
+{
+    if (netRefCount == 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E010C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0x96, fn_netUnload, D_002E0130);
+        return -1;
+    }
+    if (--netRefCount != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E002C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DFD48, 0x9C, fn_netUnload, D_002DFD9C, netRefCount);
+        return 0;
+    }
+    int r = sceUtilityUnloadModule(0x101);
+    if (r) {
+        zs::PspZslideLog::getInstance()->log(D_002E00C0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0xA5, fn_netUnload, D_002DFE94, r);
+        return -1;
+    }
+    r = sceUtilityUnloadModule(0x100);
+    if (r) {
+        zs::PspZslideLog::getInstance()->log(D_002E0070, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0xAC, fn_netUnload, D_002DFE94, r);
+        return -1;
+    }
+    zs::PspZslideLog::getInstance()->log(D_002E0058, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DFD48, 0xB0, fn_netUnload, D_002DFD9C);
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager14loadAllModulesEv);
 
