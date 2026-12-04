@@ -53,6 +53,7 @@ public:
     PspBackgroundMusicController();
     static PspBackgroundMusicController *getInstance();
     void endOfThreadCallback();
+    void init();
     void getMusicMasterVolume(float &);
     bool isPlaying();
     void getVolume(float &, float &);
@@ -110,7 +111,30 @@ PspBackgroundMusicController *PspBackgroundMusicController::getInstance()
     return &gBgm;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController4initEv);
+namespace cognac {
+class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
+public:
+    enum AVModuleID { AV_0 = 0 };
+    PspModulesManager();
+    virtual ~PspModulesManager();
+    int avLoad(AVModuleID);
+    char pad[0x10];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
+template <> void zs::util::Singleton<cognac::PspModulesManager>::destroyInstance();
+namespace cognac {
+void PspBackgroundMusicController::init()
+{
+    if (initialized)
+        return;
+    if (PspModulesManager::getInstance()->avLoad((PspModulesManager::AVModuleID)0x300))
+        return;
+    if (PspModulesManager::getInstance()->avLoad((PspModulesManager::AVModuleID)0x302))
+        return;
+    initialized = true;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController8shutdownEv);
 
