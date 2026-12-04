@@ -34,6 +34,7 @@ public:
     bool hasParent();
     int unlock();
     Buffer *lock();
+    const std::string &getUrl();
 };
 class Cache : public zs::util::Singleton<Cache> {
 public:
@@ -49,6 +50,7 @@ public:
     int openBuffer(const std::string &, Buffer **);
     int closeBuffer(const std::string &);
     int removeUrl(const std::string &);
+    int removeObject(CacheObject *);
     int doRemoveCacheObject(EntryMap::iterator, CacheObject *);
     LockObject *mutex;
     EntryMap entries;
@@ -58,6 +60,8 @@ typedef std::pair<const std::string, Cache::CacheEntry> EntryPair;
 typedef std::_Rb_tree<std::string, EntryPair, std::_Select1st<EntryPair>, std::less<std::string>, std::allocator<EntryPair> > EntryTree;
 extern EntryTree::iterator entryFind(void *, const std::string &) throw() __asm__("_ZNSt8_Rb_treeISsSt4pairIKSsN6cognac5Cache10CacheEntryEESt10_Select1stIS5_ESt4lessISsESaIS5_EE4findERS1_");
 }
+extern "C" const char D_00309024[];
+extern "C" const char fn_removeObject[] __asm__("_ZZN6cognac5Cache12removeObjectEPNS_11CacheObjectEE8__func__");
 extern "C" const char D_00308E88[], D_00308EA0[], D_00308FE8[], D_00308EEC[], D_00308F34[];
 extern "C" const char fn_cache_dtor[] __asm__("_ZZN6cognac5CacheD1EvE8__func__");
 extern "C" const char fn_removeUrl[] __asm__("_ZZN6cognac5Cache9removeUrlERKSsE8__func__");
@@ -105,7 +109,18 @@ Cache::~Cache()
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache9addObjectEPNS_11CacheObjectE);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache9removeUrlERKSs);
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache12removeObjectEPNS_11CacheObjectE);
+int Cache::removeObject(CacheObject *o)
+{
+    Lock l(mutex);
+    const std::string &url = o->getUrl();
+    EntryTree::iterator it = entryFind(&entries, url);
+    EntryTree::iterator end = entries.end();
+    if (it == end) {
+        zs::PspZslideLog::getInstance()->log(D_00309024, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00308EEC, 0x7D, fn_removeObject, D_00308F34, url.c_str());
+        return 0x65;
+    }
+    return doRemoveCacheObject(it, o);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache19doRemoveCacheObjectESt17_Rb_tree_iteratorISt4pairIKSsNS0_10CacheEntryEERS5_PS5_EPNS_11CacheObjectE);
 
