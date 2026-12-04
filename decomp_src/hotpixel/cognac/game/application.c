@@ -2,6 +2,8 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <list>
+#include <map>
 #include <string>
 #include "zs_singleton.h"
 struct _object;
@@ -72,6 +74,11 @@ _object *application_mainStop(Application *);
 namespace cognac {
 class InputManager : public zs::util::Singleton<InputManager> {
 public:
+    enum State { STATE_0 };
+    struct KeyState {
+        bool pressed, b1, wentDown, wentUp, autorepeat;
+        float time;
+    };
     virtual ~InputManager();
 };
 }
@@ -93,6 +100,29 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::PythonModuleManager);
 template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance();
+typedef std::pair<const long, _object *> ObjPair;
+typedef std::_Rb_tree<long, ObjPair, std::_Select1st<ObjPair>, std::less<long>, std::allocator<ObjPair> > ObjTree;
+typedef std::map<long, _object *> ObjMap;
+typedef std::pair<const cognac::InputManager::State, ObjMap> StatePair;
+typedef std::_Rb_tree<cognac::InputManager::State, StatePair, std::_Select1st<StatePair>, std::less<cognac::InputManager::State>, std::allocator<StatePair> > StateTree;
+typedef std::pair<const std::string, _object *> StrPair;
+typedef std::_Rb_tree<std::string, StrPair, std::_Select1st<StrPair>, std::less<std::string>, std::allocator<StrPair> > StrTree;
+typedef std::pair<const long, cognac::InputManager::KeyState> KeyPair;
+typedef std::_Rb_tree<long, KeyPair, std::_Select1st<KeyPair>, std::less<long>, std::allocator<KeyPair> > KeyTree;
+typedef std::list<_object *> ObjList;
+template <> void ObjTree::_M_erase(_Link_type);
+template <> ObjTree::iterator ObjTree::lower_bound(const long &);
+template <> ObjTree::iterator ObjTree::insert_unique(ObjTree::iterator, const ObjPair &);
+template <> std::pair<ObjTree::iterator, bool> ObjTree::insert_unique(const ObjPair &);
+template <> void StateTree::_M_erase(_Link_type);
+template <> StateTree::iterator StateTree::lower_bound(const cognac::InputManager::State &);
+template <> StateTree::iterator StateTree::insert_unique(StateTree::iterator, const StatePair &);
+template <> std::pair<StateTree::iterator, bool> StateTree::insert_unique(const StatePair &);
+template <> ObjTree::~_Rb_tree();
+template <> void ObjTree::clear();
+template <> ObjTree::_Rb_tree(const ObjTree &);
+template <> ObjTree::_Link_type ObjTree::_M_copy(_Link_type, _Link_type);
+//DECLS
 
 _object *application_emptyNoArgsFunction(Application *)
 {
@@ -408,17 +438,69 @@ template <> void zs::util::Singleton<cognac::CognacInput>::destroyInstance()
     instance_ = 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIN6cognac12InputManager5StateESt4pairIKS2_St3mapIlP7_objectSt4lessIlESaIS3_IKlS7_EEEESt10_Select1stISE_ES8_IS2_ESaISE_EE11lower_boundERS4_);
+template <> StateTree::iterator StateTree::lower_bound(const cognac::InputManager::State &__k)
+{
+    _Link_type __y = _M_header;
+    _Link_type __x = _M_root();
+    while (__x != 0)
+        if (!_M_key_compare(_S_key(__x), __k))
+            __y = __x, __x = _S_left(__x);
+        else
+            __x = _S_right(__x);
+    return iterator(__y);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EED1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE5clearEv);
+template <> void ObjTree::clear()
+{
+    if (_M_node_count != 0) {
+        _M_erase(_M_root());
+        _M_leftmost() = _M_header;
+        _M_root() = 0;
+        _M_rightmost() = _M_header;
+        _M_node_count = 0;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNKSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE4findERS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE11lower_boundERS1_);
+template <> ObjTree::iterator ObjTree::lower_bound(const long &__k)
+{
+    _Link_type __y = _M_header;
+    _Link_type __x = _M_root();
+    while (__x != 0)
+        if (!_M_key_compare(_S_key(__x), __k))
+            __y = __x, __x = _S_left(__x);
+        else
+            __x = _S_right(__x);
+    return iterator(__y);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE13insert_uniqueESt17_Rb_tree_iteratorIS4_RS4_PS4_ERKS4_);
+template <> ObjTree::iterator ObjTree::insert_unique(ObjTree::iterator __position, const ObjPair &__v)
+{
+    if (__position._M_node == _M_header->_M_left) {
+        if (size() > 0 && _M_key_compare(std::_Select1st<ObjPair>()(__v), _S_key(__position._M_node)))
+            return _M_insert(__position._M_node, __position._M_node, __v);
+        else
+            return insert_unique(__v).first;
+    } else if (__position._M_node == _M_header) {
+        if (_M_key_compare(_S_key(_M_rightmost()), std::_Select1st<ObjPair>()(__v)))
+            return _M_insert(0, _M_rightmost(), __v);
+        else
+            return insert_unique(__v).first;
+    } else {
+        iterator __before = __position;
+        --__before;
+        if (_M_key_compare(_S_key(__before._M_node), std::_Select1st<ObjPair>()(__v)) && _M_key_compare(std::_Select1st<ObjPair>()(__v), _S_key(__position._M_node))) {
+            if (_S_right(__before._M_node) == 0)
+                return _M_insert(0, __before._M_node, __v);
+            else
+                return _M_insert(__position._M_node, __position._M_node, __v);
+        } else
+            return insert_unique(__v).first;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt14__simple_allocISt13_Rb_tree_nodeISt4pairIKSsP7_objectEESt24__default_alloc_templateILb1ELi0EEE8allocateEj);
 
@@ -437,18 +519,118 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt10_Lis
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt4listIP7_objectSaIS1_EE6insertESt14_List_iteratorIS1_RS1_PS1_ERKS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIN6cognac12InputManager5StateESt4pairIKS2_St3mapIlP7_objectSt4lessIlESaIS3_IKlS7_EEEESt10_Select1stISE_ES8_IS2_ESaISE_EE8_M_eraseEPSt13_Rb_tree_nodeISE_E);
+template <> void StateTree::_M_erase(_Link_type __x)
+{
+    while (__x != 0) {
+        _M_erase(_S_right(__x));
+        _Link_type __y = _S_left(__x);
+        destroy_node(__x);
+        __x = __y;
+    }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE8_M_eraseEPSt13_Rb_tree_nodeIS4_E);
+template <> void ObjTree::_M_erase(_Link_type __x)
+{
+    while (__x != 0) {
+        _M_erase(_S_right(__x));
+        _Link_type __y = _S_left(__x);
+        destroy_node(__x);
+        __x = __y;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EEC1ERKSA_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIN6cognac12InputManager5StateESt4pairIKS2_St3mapIlP7_objectSt4lessIlESaIS3_IKlS7_EEEESt10_Select1stISE_ES8_IS2_ESaISE_EE13insert_uniqueESt17_Rb_tree_iteratorISE_RSE_PSE_ERKSE_);
+template <> StateTree::iterator StateTree::insert_unique(StateTree::iterator __position, const StatePair &__v)
+{
+    if (__position._M_node == _M_header->_M_left) {
+        if (size() > 0 && _M_key_compare(std::_Select1st<StatePair>()(__v), _S_key(__position._M_node)))
+            return _M_insert(__position._M_node, __position._M_node, __v);
+        else
+            return insert_unique(__v).first;
+    } else if (__position._M_node == _M_header) {
+        if (_M_key_compare(_S_key(_M_rightmost()), std::_Select1st<StatePair>()(__v)))
+            return _M_insert(0, _M_rightmost(), __v);
+        else
+            return insert_unique(__v).first;
+    } else {
+        iterator __before = __position;
+        --__before;
+        if (_M_key_compare(_S_key(__before._M_node), std::_Select1st<StatePair>()(__v)) && _M_key_compare(std::_Select1st<StatePair>()(__v), _S_key(__position._M_node))) {
+            if (_S_right(__before._M_node) == 0)
+                return _M_insert(0, __before._M_node, __v);
+            else
+                return _M_insert(__position._M_node, __position._M_node, __v);
+        } else
+            return insert_unique(__v).first;
+    }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE13insert_uniqueERKS4_);
+template <> std::pair<ObjTree::iterator, bool> ObjTree::insert_unique(const ObjPair &__v)
+{
+    _Link_type __y = _M_header;
+    _Link_type __x = _M_root();
+    bool __comp = true;
+    while (__x != 0) {
+        __y = __x;
+        __comp = _M_key_compare(std::_Select1st<ObjPair>()(__v), _S_key(__x));
+        __x = __comp ? _S_left(__x) : _S_right(__x);
+    }
+    iterator __j = iterator(__y);
+    if (__comp)
+        if (__j == begin())
+            return std::pair<iterator, bool>(_M_insert(__x, __y, __v), true);
+        else
+            --__j;
+    if (_M_key_compare(_S_key(__j._M_node), std::_Select1st<ObjPair>()(__v)))
+        return std::pair<iterator, bool>(_M_insert(__x, __y, __v), true);
+    return std::pair<iterator, bool>(__j, false);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIlSt4pairIKlP7_objectESt10_Select1stIS4_ESt4lessIlESaIS4_EE7_M_copyEPSt13_Rb_tree_nodeIS4_ESD_);
+template <> ObjTree::_Link_type ObjTree::_M_copy(_Link_type __x, _Link_type __p)
+{
+    _Link_type __top = _M_clone_node(__x);
+    __top->_M_parent = __p;
+    try {
+        if (__x->_M_right)
+            __top->_M_right = _M_copy(_S_right(__x), __top);
+        __p = __top;
+        __x = _S_left(__x);
+        while (__x != 0) {
+            _Link_type __y = _M_clone_node(__x);
+            __p->_M_left = __y;
+            __y->_M_parent = __p;
+            if (__x->_M_right)
+                __y->_M_right = _M_copy(_S_right(__x), __y);
+            __p = __y;
+            __x = _S_left(__x);
+        }
+    } catch (...) {
+        _M_erase(__top);
+        throw;
+    }
+    return __top;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIN6cognac12InputManager5StateESt4pairIKS2_St3mapIlP7_objectSt4lessIlESaIS3_IKlS7_EEEESt10_Select1stISE_ES8_IS2_ESaISE_EE13insert_uniqueERKSE_);
+template <> std::pair<StateTree::iterator, bool> StateTree::insert_unique(const StatePair &__v)
+{
+    _Link_type __y = _M_header;
+    _Link_type __x = _M_root();
+    bool __comp = true;
+    while (__x != 0) {
+        __y = __x;
+        __comp = _M_key_compare(std::_Select1st<StatePair>()(__v), _S_key(__x));
+        __x = __comp ? _S_left(__x) : _S_right(__x);
+    }
+    iterator __j = iterator(__y);
+    if (__comp)
+        if (__j == begin())
+            return std::pair<iterator, bool>(_M_insert(__x, __y, __v), true);
+        else
+            --__j;
+    if (_M_key_compare(_S_key(__j._M_node), std::_Select1st<StatePair>()(__v)))
+        return std::pair<iterator, bool>(_M_insert(__x, __y, __v), true);
+    return std::pair<iterator, bool>(__j, false);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNKSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE4findERS1_);
