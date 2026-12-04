@@ -9,7 +9,7 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[], D_002E4EF0[];
+extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[], D_002E4EF0[], D_002E4FD0[];
 extern const char fn_getErrorCode[] __asm__("_ZZN6cognac15SaveDataManager12getErrorCodeEvE8__func__");
 extern const char fn_show_list_files_result[] __asm__("_ZZN6cognac15SaveDataManager22show_list_files_resultEvE8__func__");
 extern const char fn_show_userId_list[] __asm__("_ZZN6cognac15SaveDataManager16show_userId_listEvE8__func__");
@@ -82,6 +82,7 @@ public:
     void show_freeSize();
     void show_systemFileParam();
     void show_userId_list();
+    void set_param_listload(int);
     int getErrorCode();
     void show_list_files_result();
     void set_VisualsAndSounds();
@@ -213,7 +214,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager14set_param_loadEiPcS1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager18set_param_listloadEi);
+void SaveDataManager::set_param_listload(int size)
+{
+    char *c = (char *)this;
+    memcpy(c + 0x5044, D_002E4FDC, 9);
+    c[0x504D] = 0;
+    setUserDirNameList();
+    if (!loadBuf) {
+        loadBuf = new char[size];
+        loadSize = size;
+        memset(loadBuf, 0, size);
+    }
+    memcpy(f506C, D_002E4FD0, 0xB);
+    memset(c + 0x5088, 0, 0x504);
+    set_VisualsAndSounds();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager14set_param_saveEPciS1_S1_S1_S1_);
 
@@ -282,7 +297,21 @@ void SaveDataManager::set_titleAndUserId(char *userId)
     ((char *)(n + (unsigned)this))[0x5054] = 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20set_param_list_filesEPc);
+void SaveDataManager::set_param_list_files(char *userId)
+{
+    char *c = (char *)this;
+    set_titleAndUserId(userId);
+    *(int *)(c + 0x5628) = 99;
+    *(int *)(c + 0x562C) = 0x2000;
+    *(int *)(c + 0x5630) = 5;
+    memset(*(char **)(c + 0x561C), 0, 0x1EF0);
+    memset(*(char **)(c + 0x5620), 0, 0xA0000);
+    memset(*(char **)(c + 0x5624), 0, 0x190);
+    *(char **)(c + 0x5640) = *(char **)(c + 0x561C);
+    *(char **)(c + 0x5644) = *(char **)(c + 0x5620);
+    *(char **)(c + 0x5648) = *(char **)(c + 0x5624);
+    *(char **)(c + 0x5600) = c + 0x5628;
+}
 
 void SaveDataManager::show_list_files_result()
 {
