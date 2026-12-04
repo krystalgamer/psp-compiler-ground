@@ -7,7 +7,7 @@
 #include <vector>
 
 struct _object;
-struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1a[0x84 - 0x1C]; _object *tp_dict; char pad1b[0x98 - 0x88]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
@@ -44,13 +44,15 @@ namespace cognac {
 extern PyTypeObject cognac_particles_type;
 extern int particlesInstancesCount;
 int getStrategyProperties(_object *);
+void finish_cognac_particles_type();
 struct V3 { float x, y, z; };
 struct Particles;
 }
 #define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
 struct RpAtomic;
 enum RpPTankLockFlags { RPPTANKLOCKFLAG_DUMMY = 0 };
-extern "C" { extern int _rpPTankAtomicDataOffset; extern const char D_00313960[], D_0031396C[], D_0031398C[], D_003135EC[], D_0031345C[], D_0031359C[], D_003135BC[], D_003136E0[], D_00313704[], D_003134AC[], D_003134CC[], D_003134FC[], D_0031351C[], D_0031354C[], D_0031356C[], D_00313478[], D_00313764[]; int RpPTankAtomicLock(RpAtomic *, void *, unsigned, RpPTankLockFlags); void RpPTankAtomicUnlock(RpAtomic *); }
+extern "C" { extern int _rpPTankAtomicDataOffset; extern const char D_00313894[], D_003138A8[], D_003138C0[], D_003138D4[], D_003138E8[], D_00313904[], D_00313920[], D_0031393C[], D_0031394C[];
+extern const char D_00313960[], D_0031396C[], D_0031398C[], D_003135EC[], D_0031345C[], D_0031359C[], D_003135BC[], D_003136E0[], D_00313704[], D_003134AC[], D_003134CC[], D_003134FC[], D_0031351C[], D_0031354C[], D_0031356C[], D_00313478[], D_00313764[]; int RpPTankAtomicLock(RpAtomic *, void *, unsigned, RpPTankLockFlags); void RpPTankAtomicUnlock(RpAtomic *); }
 namespace cognac {
 struct RwV2d { float x, y; };
 struct PTankData { char pad0[0x40]; unsigned flags; char pad44[0xC0 - 0x44]; RwV2d constSize; };
@@ -722,7 +724,18 @@ void *Particles::getPulseDirections()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac28finish_cognac_particles_typeEv);
+void cognac::finish_cognac_particles_type()
+{
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_00313894, PyInt_FromLong(1));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_003138A8, PyInt_FromLong(2));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_003138C0, PyInt_FromLong(4));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_003138D4, PyInt_FromLong(8));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_003138E8, PyInt_FromLong(16));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_00313904, PyInt_FromLong(32));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_00313920, PyInt_FromLong(64));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_0031393C, PyInt_FromLong(0));
+    PyDict_SetItemString(cognac_particles_type.tp_dict, D_0031394C, PyInt_FromLong(127));
+}
 
 struct PyIntObj { _object o; long ob_ival; };
 int cognac::getStrategyProperties(_object *strategy)
