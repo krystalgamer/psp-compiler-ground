@@ -1,8 +1,10 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <map>
+#include "zs_singleton.h"
 namespace cognac {
 class Particles {
 public:
@@ -10,8 +12,10 @@ public:
     unsigned count;
 };
 struct CollisionGrid;
-class ParticlesCollider {
+class ParticlesCollider : public zs::util::Singleton<ParticlesCollider> {
 public:
+    ParticlesCollider();
+    virtual ~ParticlesCollider();
     struct CollidableParticles {
         char pad[0x14];
         CollisionGrid *grid;
@@ -37,20 +41,22 @@ public:
     };
     typedef std::map<Particles *, CollidableParticles> CollidableMap;
     CollisionGrid *getCollisionGrid(Particles *);
-    int pad0;
+    void update();
+    void updateCollidableParticles(CollidableParticles *);
     CollidableMap collidables;
 };
 typedef std::pair<Particles *const, ParticlesCollider::CollidableParticles> CollidablePair;
 typedef std::_Rb_tree<Particles *, CollidablePair, std::_Select1st<CollidablePair>, std::less<Particles *>, std::allocator<CollidablePair> > CollidableTree;
 extern CollidableTree::iterator collidableFind(void *, Particles *const &) throw() __asm__("_ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE4findERS4_");
 }
+ZS_SINGLETON_INSTANCE(cognac::ParticlesCollider);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _Z41__static_initialization_and_destruction_0ii_1CEAD4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesColliderC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesColliderC1Ev);
+ParticlesCollider::ParticlesCollider()
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesColliderD2Ev);
 
@@ -66,7 +72,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider28removeAllCollidableParticlesEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider6updateEv);
+void ParticlesCollider::update()
+{
+    for (CollidableMap::iterator it = collidables.begin(); it != collidables.end(); ++it)
+        updateCollidableParticles(&it->second);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25updateCollidableParticlesEPNS0_19CollidableParticlesE);
 
