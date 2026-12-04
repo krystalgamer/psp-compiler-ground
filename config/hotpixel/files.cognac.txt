@@ -594,7 +594,7 @@ bss 0x4360E0 -
 0x49994 game/badaligntest                   1.9.2 game/badaligntest.c
 0x54410 -
 0x54570 game/badaligntest_tail 1.9.2 game/badaligntest_tail.c
-0x54C28 -
+0x54C28 game/badaligntest_tail_pair 1.9.2 game/badaligntest_tail_pair.c
 0x54D2C game/badaligntest_tail2 1.9.2 game/badaligntest_tail2.c
 0x54F60 game/psprenderwarefxrotation        1.9.2 game/psprenderwarefxrotation.c
 0x55324 game/psprenderwarefxrotation_tail   1.9.2 game/psprenderwarefxrotation_tail.c

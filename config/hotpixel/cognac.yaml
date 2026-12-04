@@ -181,7 +181,7 @@ segments:
       - [0x49A94, c, game/badaligntest]
       - [0x54510, asm, asm/text_54410]
       - [0x54670, c, game/badaligntest_tail]
-      - [0x54D28, asm, asm/text_54C28]
+      - [0x54D28, c, game/badaligntest_tail_pair]
       - [0x54E2C, c, game/badaligntest_tail2]
       - [0x55060, c, game/psprenderwarefxrotation]
       - [0x55424, c, game/psprenderwarefxrotation_tail]

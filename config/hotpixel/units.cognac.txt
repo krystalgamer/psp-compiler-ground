@@ -116,6 +116,7 @@ psp/rw_override/rtpng/png/pngpread           1.9.2           psp/rw_override/rtp
 psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtpng/png/pngrutil.c
 game/badaligntest                            1.9.2           game/badaligntest.c
 game/badaligntest_tail                       1.9.2           game/badaligntest_tail.c
+game/badaligntest_tail_pair                  1.9.2           game/badaligntest_tail_pair.c
 game/badaligntest_tail2                      1.9.2           game/badaligntest_tail2.c
 game/psprenderwarefxrotation                 1.9.2           game/psprenderwarefxrotation.c
 game/psprenderwarefxrotation_tail            1.9.2           game/psprenderwarefxrotation_tail.c
