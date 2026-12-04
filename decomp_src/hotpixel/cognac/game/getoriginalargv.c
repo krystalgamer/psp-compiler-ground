@@ -1,10 +1,23 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+extern char **original_main_argv;
+extern int original_main_argc;
+char **getOriginalArgv();
+int getOriginalArgc();
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", _Z41__static_initialization_and_destruction_0ii_10E70);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", _Z15getOriginalArgvv);
+char **getOriginalArgv()
+{
+    return original_main_argv;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", _Z15getOriginalArgcv);
+int getOriginalArgc()
+{
+    return original_main_argc;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/getoriginalargv", _Z10mainThreadjPv);
 
