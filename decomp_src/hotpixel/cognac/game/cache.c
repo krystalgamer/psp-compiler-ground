@@ -14,6 +14,9 @@ public:
     virtual void lock();
     virtual void unlock();
     virtual void create();
+    virtual void v3();
+    virtual void v4();
+    virtual void destroy();
 };
 struct PlatformFactory {
     static LockObject *createMutex(const std::string &);
@@ -26,6 +29,7 @@ public:
 };
 class CacheObject {
 public:
+    virtual ~CacheObject();
     int getSize(unsigned *);
     bool hasParent();
     int unlock();
@@ -54,7 +58,8 @@ typedef std::pair<const std::string, Cache::CacheEntry> EntryPair;
 typedef std::_Rb_tree<std::string, EntryPair, std::_Select1st<EntryPair>, std::less<std::string>, std::allocator<EntryPair> > EntryTree;
 extern EntryTree::iterator entryFind(void *, const std::string &) throw() __asm__("_ZNSt8_Rb_treeISsSt4pairIKSsN6cognac5Cache10CacheEntryEESt10_Select1stIS5_ESt4lessISsESaIS5_EE4findERS1_");
 }
-extern "C" const char D_00308E88[], D_00308FE8[], D_00308EEC[], D_00308F34[];
+extern "C" const char D_00308E88[], D_00308EA0[], D_00308FE8[], D_00308EEC[], D_00308F34[];
+extern "C" const char fn_cache_dtor[] __asm__("_ZZN6cognac5CacheD1EvE8__func__");
 extern "C" const char fn_removeUrl[] __asm__("_ZZN6cognac5Cache9removeUrlERKSsE8__func__");
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -75,11 +80,27 @@ Cache::Cache() : mutex(PlatformFactory::createMutex(std::string(D_00308E88))), b
         mutex->create();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5CacheD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5CacheD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5CacheD0Ev);
+Cache::~Cache()
+{
+    {
+        Lock lock(mutex);
+        if (!entries.empty()) {
+            zs::PspZslideLog::getInstance()->log(D_00308EA0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00308EEC, 0x1F, fn_cache_dtor, D_00308F34);
+            while (!entries.empty()) {
+                std::list<CacheObject *> &l = entries.begin()->second.objects;
+                while (!l.empty()) {
+                    CacheObject *o = *l.begin();
+                    if (o)
+                        delete o;
+                    l.erase(l.begin());
+                }
+                entries.erase(entries.begin());
+            }
+        }
+    }
+    if (mutex)
+        mutex->destroy();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache9addObjectEPNS_11CacheObjectE);
 
