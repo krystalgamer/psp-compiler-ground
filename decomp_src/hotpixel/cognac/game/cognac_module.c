@@ -173,7 +173,7 @@ public:
     void getFileList(std::list<std::string> &);
     void deleteLoadBuffer();
     int getErrorCode();
-    void getLoadBuffer(char **, int &, int &, int &);
+    void getLoadBuffer(char **, int &, char **, char **);
     char pad[0x56E0 - 4];
 };
 class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
@@ -1133,7 +1133,29 @@ _object *cognac_sduStart(_object *, _object *a, _object *k)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_SDU_GetBufferP7_object);
+extern "C" const char D_0030D910[];
+extern "C" _object *PyString_FromStringAndSize(const char *, int);
+_object *cognac_SDU_GetBuffer(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedValue()) {
+        char *buf;
+        int size;
+        char *a, *b;
+        buf = 0;
+        a = 0;
+        b = 0;
+        size = 0;
+        SaveDataManager::getInstance()->getLoadBuffer(&buf, size, &a, &b);
+        _object *s = PyString_FromStringAndSize(buf, size);
+        _object *r = Py_BuildValue(D_0030D910, s, a, b);
+        Py_XDECREF(s);
+        SaveDataManager::getInstance()->deleteLoadBuffer();
+        return r;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 extern "C" const char D_0030D918[];
 _object *cognac_SduGetInfo(_object *)
