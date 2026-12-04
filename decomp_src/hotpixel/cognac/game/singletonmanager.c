@@ -7,6 +7,8 @@
 #include <list>
 typedef void (*DestructorFn)();
 typedef std::list<DestructorFn> DestructorList;
+extern template class std::_List_base<DestructorFn, std::allocator<DestructorFn> >;
+extern template class std::list<DestructorFn>;
 extern void destructorListClear(DestructorList *) __asm__("_ZNSt10_List_baseIPFvvESaIS1_EE7__clearEv");
 extern DestructorList::iterator destructorListInsert(DestructorList *, DestructorList::iterator, const DestructorFn &) __asm__("_ZNSt4listIPFvvESaIS1_EE6insertESt14_List_iteratorIS1_RS1_PS1_ERKS1_");
 extern DestructorList::iterator destructorListErase(DestructorList *, DestructorList::iterator) __asm__("_ZNSt4listIPFvvESaIS1_EE5eraseESt14_List_iteratorIS1_RS1_PS1_E");
