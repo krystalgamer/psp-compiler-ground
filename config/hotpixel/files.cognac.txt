@@ -641,7 +641,7 @@ bss 0x4360E0 -
 0x1CF9EC game/particlescollider_tail         1.9.2 game/particlescollider_tail.c
 0x1CFB40 -
 0x1D6988 game/game                           1.9.2 game/game.c
-0x1DE92C -
+0x1DE92C game/game_tail 1.9.2 game/game_tail.c
 0x1DED8C game/anim2d_dealloc                 1.9.2 game/anim2d_dealloc.c
 0x1DF4F8 game/fatfile                        1.9.2 game/fatfile.c
 0x1E0388 game/fatfile_tail                   1.9.2 game/fatfile_tail.c

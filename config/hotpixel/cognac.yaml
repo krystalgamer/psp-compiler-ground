@@ -395,7 +395,7 @@ segments:
       - [0x1D5FAC, c, game/particles_strategy_curve_anim_type]
       - [0x1D67DC, c, game/particles_strategy_sprite_spring_type]
       - [0x1D6A88, c, game/game]
-      - [0x1DEA2C, asm, asm/text_1DE92C]
+      - [0x1DEA2C, c, game/game_tail]
       - [0x1DEE8C, c, game/anim2d_dealloc]
       - [0x1DF288, c, game/particles_strategy_curved_scroll_type]
       - [0x1DF5F8, c, game/fatfile]

@@ -312,6 +312,7 @@ game/particles_strategy_central_spring_type  1.9.2           game/particles_stra
 game/particles_strategy_curve_anim_type      1.9.2           game/particles_strategy_curve_anim_type.c
 game/particles_strategy_sprite_spring_type   1.9.2           game/particles_strategy_sprite_spring_type.c
 game/game                                    1.9.2           game/game.c
+game/game_tail                               1.9.2           game/game_tail.c
 game/anim2d_dealloc                          1.9.2           game/anim2d_dealloc.c
 game/particles_strategy_curved_scroll_type   1.9.2           game/particles_strategy_curved_scroll_type.c
 game/fatfile                                 1.9.2           game/fatfile.c
