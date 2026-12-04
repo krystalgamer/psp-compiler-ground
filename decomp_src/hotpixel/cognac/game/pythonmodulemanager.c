@@ -21,6 +21,7 @@ class PythonModuleManager {
 public:
     _object *get(const std::string &);
     _object *getClass(const std::string &);
+    _object *getClass(const std::string &, const std::string &);
     _object *_getClass(const std::string &, const std::string &, const std::string &);
     virtual ~PythonModuleManager();
     std::map<std::string, _object *> modules;
@@ -74,7 +75,13 @@ _object *PythonModuleManager::getClass(const std::string &name)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager8getClassERKSsS2_);
+namespace cognac {
+_object *PythonModuleManager::getClass(const std::string &name, const std::string &module)
+{
+    std::string full = module + D_0030A79C + name;
+    return _getClass(full, name, module);
+}
+}
 
 namespace cognac {
 _object *PythonModuleManager::_getClass(const std::string &full, const std::string &name, const std::string &lower)
