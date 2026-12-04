@@ -26,14 +26,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _Z
 namespace cognac {
 void PspRenderwareFXScale::apply()
 {
-    RenderwareFXManager::getInstance()->setFX5(this);
+    RenderwareFXManager::getInstance()->setProjectionMatrixFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXScale::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX5(0);
+    RenderwareFXManager::getInstance()->setProjectionMatrixFx(0);
 }
 }
 

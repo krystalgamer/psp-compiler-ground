@@ -27,14 +27,14 @@ PspRenderwareFXShake::PspRenderwareFXShake(float a,float b,float c) : Renderware
 namespace cognac {
 void PspRenderwareFXShake::apply()
 {
-    RenderwareFXManager::getInstance()->setFX5(this);
+    RenderwareFXManager::getInstance()->setProjectionMatrixFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXShake::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX5(0);
+    RenderwareFXManager::getInstance()->setProjectionMatrixFx(0);
 }
 }
 

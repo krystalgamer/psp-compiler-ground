@@ -28,14 +28,14 @@ PspRenderwareFXCyclicScroll::PspRenderwareFXCyclicScroll(float a,EScrollingType 
 namespace cognac {
 void PspRenderwareFXCyclicScroll::apply()
 {
-    RenderwareFXManager::getInstance()->setFX(this);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXCyclicScroll::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX(0);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(0);
 }
 }
 

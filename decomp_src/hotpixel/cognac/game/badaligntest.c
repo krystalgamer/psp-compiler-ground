@@ -1,50 +1,207 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
+extern "C" {
+void *malloc(unsigned);
+extern const char D_002E8178[], D_002E8180[], D_002E818C[], D_002E7FB4[], D_002E8004[], D_002E8030[], D_002E8040[], D_002E80C8[], D_002E80E0[], D_002E8108[], D_002E8140[];
+}
+extern "C" const char im_doMalloc_func[] __asm__("_ZZN19InteractiveMenuImpl8doMallocEvE8__func__");
+extern "C" const char im_doInc_func[] __asm__("_ZZN19InteractiveMenuImpl14doIncVerbosityEvE8__func__");
+extern "C" const char im_doDec_func[] __asm__("_ZZN19InteractiveMenuImpl14doDecVerbosityEvE8__func__");
+extern "C" const char im_doToggleCache_func[] __asm__("_ZZN19InteractiveMenuImpl16doToggleCacheUseEvE8__func__");
+extern char *startupArgs[1];
+extern char *cpptestArgs[2];
+extern char *pythontestArgs[5];
+void ioTest();
+void badAlignTest();
+void mallocStressTest(int);
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+void incrementLogVerbosity();
+void decrementLogVerbosity();
+int getLogVerbosity();
+}
+namespace cognac {
+template <class T, int N> unsigned getTabSize(T (&)[N]);
+int runCognac(int, char **);
+void runPythonFile(const char *);
+void debugPrintOpenFiles();
+void debugCloseAllOpenFiles();
+bool isMemoryLogEnabled();
+void enableMemoryLog(bool);
+}
+namespace cognac {
+class PspUmdManager : public zs::util::Singleton<PspUmdManager> {
+public:
+    PspUmdManager();
+    virtual ~PspUmdManager();
+    void setCwdForThisThread();
+    char pad[12];
+};
+class LibcBridge : public zs::util::Singleton<LibcBridge> {
+public:
+    LibcBridge();
+    virtual ~LibcBridge();
+    bool useCache;
+    char pad[0x58];
+};
+}
+class InteractiveMenu {
+public:
+    InteractiveMenu();
+    virtual void run() = 0;
+    virtual ~InteractiveMenu();
+    char pad[12];
+};
+class InteractiveMenuImpl : public InteractiveMenu {
+public:
+    virtual void run();
+    virtual ~InteractiveMenuImpl();
+    void doRunPlaybox();
+    void doIoTest();
+    void doPspTest();
+    void doTestStat();
+    void doListFileDesc();
+    void doCloseFileDesc();
+    void doReloadModules();
+    void doPythonRegression();
+    void doCppTests();
+    void doPythonTests();
+    void doToggleMemLog();
+    void doIncVerbosity();
+    void doDecVerbosity();
+    void doMalloc();
+    void doStressTest1();
+    void doStressTest2();
+    void doBadAlign();
+    void doExit();
+    void doChdir();
+    void doToggleCacheUse();
+    bool exit;
+};
+using namespace cognac;
+ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
+ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z41__static_initialization_and_destruction_0ii_49994);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z12badAlignTestv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl12doRunPlayboxEv);
+void InteractiveMenuImpl::doRunPlaybox()
+{
+    runCognac(getTabSize(startupArgs), startupArgs);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl8doIoTestEv);
+void InteractiveMenuImpl::doIoTest()
+{
+    ioTest();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl9doPspTestEv);
+void InteractiveMenuImpl::doPspTest()
+{
+    runPythonFile(D_002E8030);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl10doTestStatEv);
+void InteractiveMenuImpl::doTestStat()
+{
+    runPythonFile(D_002E8040);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl7doChdirEv);
+void InteractiveMenuImpl::doChdir()
+{
+    PspUmdManager::getInstance()->setCwdForThisThread();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl14doListFileDescEv);
+void InteractiveMenuImpl::doListFileDesc()
+{
+    debugPrintOpenFiles();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl15doCloseFileDescEv);
+void InteractiveMenuImpl::doCloseFileDesc()
+{
+    debugCloseAllOpenFiles();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl18doOpenSomeFileDescEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl15doReloadModulesEv);
+void InteractiveMenuImpl::doReloadModules()
+{
+    runPythonFile(D_002E80C8);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl18doPythonRegressionEv);
+void InteractiveMenuImpl::doPythonRegression()
+{
+    runPythonFile(D_002E80E0);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl10doCppTestsEv);
+void InteractiveMenuImpl::doCppTests()
+{
+    runCognac(getTabSize(cpptestArgs), cpptestArgs);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl13doPythonTestsEv);
+void InteractiveMenuImpl::doPythonTests()
+{
+    runCognac(getTabSize(pythontestArgs), pythontestArgs);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl14doToggleMemLogEv);
+void InteractiveMenuImpl::doToggleMemLog()
+{
+    enableMemoryLog(!isMemoryLogEnabled());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl14doIncVerbosityEv);
+void InteractiveMenuImpl::doIncVerbosity()
+{
+    zs::incrementLogVerbosity();
+    zs::PspZslideLog::getInstance()->log(D_002E8108, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E7FB4, 0x103, im_doInc_func, D_002E8004, zs::getLogVerbosity());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl14doDecVerbosityEv);
+void InteractiveMenuImpl::doDecVerbosity()
+{
+    zs::decrementLogVerbosity();
+    zs::PspZslideLog::getInstance()->log(D_002E8108, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E7FB4, 0x109, im_doDec_func, D_002E8004, zs::getLogVerbosity());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl8doMallocEv);
+void InteractiveMenuImpl::doMalloc()
+{
+    zs::PspZslideLog::getInstance()->log(D_002E8140, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x10E, im_doMalloc_func, D_002E8004);
+    malloc(5000);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl13doStressTest1Ev);
+void InteractiveMenuImpl::doStressTest1()
+{
+    mallocStressTest(30);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl13doStressTest2Ev);
+void InteractiveMenuImpl::doStressTest2()
+{
+    mallocStressTest(100);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl16doToggleCacheUseEv);
+void InteractiveMenuImpl::doToggleCacheUse()
+{
+    bool v = !LibcBridge::getInstance()->useCache;
+    zs::PspZslideLog::getInstance()->log(D_002E818C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E7FB4, 0x11F, im_doToggleCache_func, D_002E8004, v ? D_002E8178 : D_002E8180);
+    LibcBridge::getInstance()->useCache = v;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl10doBadAlignEv);
+void InteractiveMenuImpl::doBadAlign()
+{
+    badAlignTest();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl6doExitEv);
+void InteractiveMenuImpl::doExit()
+{
+    exit = true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImpl3runEv);
 
@@ -54,15 +211,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19Inter
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenu11getInstanceEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenuC2Ev);
+InteractiveMenu::InteractiveMenu()
+{
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenuC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenuD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenuD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenuD0Ev);
+InteractiveMenu::~InteractiveMenu()
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z6ioTestv);
 

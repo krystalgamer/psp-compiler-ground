@@ -38,7 +38,7 @@ void PspRenderwareFXMirror::apply()
         RwEngineInstance->renderStateGet(0x14, &p18);
         RwEngineInstance->renderStateSet(0x14, 1);
     }
-    RenderwareFXManager::getInstance()->setFX5(this);
+    RenderwareFXManager::getInstance()->setProjectionMatrixFx(this);
 }
 }
 
@@ -47,7 +47,7 @@ void PspRenderwareFXMirror::unapply()
 {
     if (p10 != p14)
         RwEngineInstance->renderStateSet(0x14, (int)&p18);
-    RenderwareFXManager::getInstance()->setFX5(0);
+    RenderwareFXManager::getInstance()->setProjectionMatrixFx(0);
 }
 }
 

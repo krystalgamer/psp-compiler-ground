@@ -20,12 +20,19 @@ struct RenderwareFXManagerCreationPolicy {
 };
 class RenderwareFXManager : public zs::util::Singleton<RenderwareFXManager, RenderwareFXManagerCreationPolicy> {
 public:
+    RenderwareFXManager();
     virtual ~RenderwareFXManager();
-    virtual void fxInit();
-    virtual void fxShutdown();
-    virtual void setFX4(RenderwareFX *);
-    virtual void setFX5(RenderwareFX *);
-    virtual void setFX(RenderwareFX *);
+    virtual void init();
+    virtual void shutdown();
+    virtual void setViewMatrixFx(RenderwareFX *);
+    virtual void setProjectionMatrixFx(RenderwareFX *);
+    virtual void setSwapBufferFx(RenderwareFX *);
+    virtual void setDisplaySetFrameBufferFx(RenderwareFX *);
+    virtual RenderwareFX *getViewMatrixFx();
+    virtual RenderwareFX *getProjectionMatrixFx();
+    virtual RenderwareFX *getSwapBufferFx();
+    virtual RenderwareFX *getDisplaySetFrameBufferFx();
+    RenderwareFX *viewMatrixFx, *projectionMatrixFx, *swapBufferFx, *displaySetFrameBufferFx;
 };
 }
 ZS_SINGLETON_INSTANCE2(cognac::RenderwareFXManager, cognac::RenderwareFXManagerCreationPolicy);

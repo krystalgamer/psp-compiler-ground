@@ -30,14 +30,14 @@ PspRenderwareFXWaveDiformation::PspRenderwareFXWaveDiformation(float a,float b,f
 namespace cognac {
 void PspRenderwareFXWaveDiformation::apply()
 {
-    RenderwareFXManager::getInstance()->setFX(this);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXWaveDiformation::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX(0);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(0);
 }
 }
 

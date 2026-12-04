@@ -27,14 +27,14 @@ PspRenderwareFXNegative::PspRenderwareFXNegative() : RenderwareFX(30.0f)
 namespace cognac {
 void PspRenderwareFXNegative::apply()
 {
-    RenderwareFXManager::getInstance()->setFX(this);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXNegative::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX(0);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(0);
 }
 }
 

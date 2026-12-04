@@ -27,14 +27,14 @@ PspRenderwareFXRotation::PspRenderwareFXRotation(float a,float b,float c) : Rend
 namespace cognac {
 void PspRenderwareFXRotation::apply()
 {
-    RenderwareFXManager::getInstance()->setFX4(this);
+    RenderwareFXManager::getInstance()->setViewMatrixFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXRotation::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX4(0);
+    RenderwareFXManager::getInstance()->setViewMatrixFx(0);
 }
 }
 

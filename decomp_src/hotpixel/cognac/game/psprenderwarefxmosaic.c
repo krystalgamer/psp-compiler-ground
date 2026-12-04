@@ -27,14 +27,14 @@ PspRenderwareFXMosaic::PspRenderwareFXMosaic(float a,float b,float c,float d) : 
 namespace cognac {
 void PspRenderwareFXMosaic::apply()
 {
-    RenderwareFXManager::getInstance()->setFX(this);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(this);
 }
 }
 
 namespace cognac {
 void PspRenderwareFXMosaic::unapply()
 {
-    RenderwareFXManager::getInstance()->setFX(0);
+    RenderwareFXManager::getInstance()->setSwapBufferFx(0);
 }
 }
 
