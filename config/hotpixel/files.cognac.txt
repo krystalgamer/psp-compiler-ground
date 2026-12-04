@@ -423,7 +423,7 @@ bss 0x427F1C -
 bss 0x428F60 psp/rw_override/rtpng/zlib/deflate
 bss 0x428F64 game/pspvolatilemem
 bss 0x42A428 psp/rw_override/rtpng/zlib/infblock
-bss 0x42A42C -
+bss 0x42A42C game/pspprofilerdata
 bss 0x42BC88 psp/rw_override/rtpng/png/pngpread
 bss 0x42BC8C psp/rw_override/rtpng/png/pngrutil
 bss 0x42BC90 game/badaligntest
@@ -528,6 +528,7 @@ bss 0x4360E0 -
 0x277B8 game/psprenderwarefxwavediformation 1.9.2 game/psprenderwarefxwavediformation.c
 0x27BFC game/psprenderwarefxwavediformation_tail 1.9.2 game/psprenderwarefxwavediformation_tail.c
 0x2D35C game/pspprofilerdata                1.9.2 game/pspprofilerdata.c
+0x2E130 game/pspprofilerdata_tail           1.9.2 game/pspprofilerdata_tail.c
 0x2E4D8 -
 0x2EEB0 game/savedatamanager                1.9.2 game/savedatamanager.c
 0x30B90 game/savedatamanager_tail           1.9.2 game/savedatamanager_tail.c

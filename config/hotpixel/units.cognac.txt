@@ -59,6 +59,7 @@ psp/rw_override/rwfxrandombitmap             1.9.2           psp/rw_override/rwf
 psp/pspvideo_dispbuf                         1.9.2           psp/pspvideo_dispbuf.c
 psp/rw_override/rtpng/zlib/infblock          1.9.2           psp/rw_override/rtpng/zlib/infblock.c
 game/pspprofilerdata                         1.9.2           game/pspprofilerdata.c
+game/pspprofilerdata_tail                    1.9.2           game/pspprofilerdata_tail.c
 game/savedatamanager                         1.9.2           game/savedatamanager.c
 game/savedatamanager_tail                    1.9.2           game/savedatamanager_tail.c
 psp/rw_override/rtpng/png/pngwio             1.9.2           psp/rw_override/rtpng/png/pngwio.c

@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 void *memset(void *, int, unsigned);
 void *memcpy(void *, const void *, unsigned);
@@ -19,8 +20,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _Z41__static_initialization_and_destruction_0ii_2D35C);
 
 PspProfilerData::PspProfilerData()
 {
@@ -40,18 +39,11 @@ void PspProfilerData::setValues(const SceProfilerRegs &r)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNK6cognac15PspProfilerData8toStringEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _GLOBAL__I__ZN6cognac15PspProfilerDataC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _GLOBAL__D__ZN6cognac15PspProfilerDataC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNKSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNSsC1IPcEET_S1_RKSaIcE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", func_0002E21C);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEED0Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNSt19basic_ostringstreamIcSt11char_traitsIcESaIcEED1Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_2D35C\n_Z41__static_initialization_and_destruction_0ii_2D35C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac15PspProfilerDataC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac15PspProfilerDataC2Ev\n");
+}
