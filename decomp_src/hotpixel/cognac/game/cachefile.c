@@ -5,11 +5,21 @@
 #include "common.h"
 #include <iostream>
 #include <string>
+#include "zs_singleton.h"
 extern "C" void *memcpy(void *, const void *, unsigned);
 struct Buffer {
     char *getData() const;
     int getSize() const;
 };
+namespace cognac {
+class CacheFacade : public zs::util::Singleton<CacheFacade> {
+public:
+    virtual ~CacheFacade();
+    int closeBuffer(const std::string &);
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::CacheFacade);
+template <> void zs::util::Singleton<cognac::CacheFacade>::destroyInstance();
 namespace cognac {
 class CacheFile {
 public:
@@ -51,7 +61,13 @@ int CacheFile::seekAbs(long p)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFile5closeEv);
+void CacheFile::close()
+{
+    if (!closed) {
+        CacheFacade::getInstance()->closeBuffer(std::string(name.c_str()));
+        closed = true;
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
