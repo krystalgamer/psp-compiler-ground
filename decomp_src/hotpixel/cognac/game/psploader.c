@@ -9,7 +9,7 @@
 extern "C" int sceKernelDeleteThread(int);
 extern "C" int sceIoClose(int);
 extern "C" int tgIoStat(const char *, void *);
-extern "C" const char D_002DF020[], D_002DEC94[], D_002DECF8[], D_002DF04C[];
+extern "C" const char D_002DEC38[], D_002DEC4C[], D_002DF020[], D_002DEC94[], D_002DECF8[], D_002DF04C[];
 extern "C" const char fn_closeFile[] __asm__("_ZZN6cognac9PspLoader9closeFileEvE8__func__");
 extern "C" const char fn_getFileSize[] __asm__("_ZZN6cognac9PspLoader11getFileSizeEvE8__func__");
 namespace zs {
@@ -25,14 +25,17 @@ namespace cognac {
 class CacheObject;
 class Loader {
 public:
+    Loader() {}
     virtual ~Loader();
 };
 class PspEventFlag {
 public:
+    PspEventFlag(const std::string &);
     ~PspEventFlag();
     int h;
 };
 struct PspMessageBox {
+    PspMessageBox(const std::string &n) : name(n), count(0) {}
     ~PspMessageBox()
     {
         if (count > 0)
@@ -44,6 +47,7 @@ struct PspMessageBox {
 };
 class PspLoader : public Loader {
 public:
+    PspLoader();
     virtual ~PspLoader();
     PspMessageBox box;
     int thread;
@@ -63,9 +67,12 @@ extern "C" void cog_flag_clear(void *, int) __asm__("_ZN6cognac12PspEventFlag10c
 extern "C" void cog_box_send(void *, void *) __asm__("_ZN6cognac13PspMessageBoxIPNS_11CacheObjectEE4sendES2_");
 extern "C" void cog_flag_release(void *) __asm__("_ZN6cognac12PspEventFlag7releaseEv");
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderC2Ev);
+namespace cognac {
+PspLoader::PspLoader() : box(std::string(D_002DEC38)), thread(-1), flag(std::string(D_002DEC4C))
+{
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderC1Ev);
+}
 
 namespace cognac {
 PspLoader::~PspLoader()
