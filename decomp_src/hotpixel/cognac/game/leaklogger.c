@@ -1,4 +1,54 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+namespace cognac {
+class LockObject {
+public:
+    virtual void lock();
+    virtual void unlock();
+};
+class PspMutex : public LockObject {
+public:
+    virtual void lock();
+    virtual void unlock();
+    void create();
+    char pad[0xc];
+};
+}
+extern bool gs_bLeakLoggerEnabled, gs_bLeakLoggerReady, gs_bLeakLoggerMutexCreated;
+extern cognac::PspMutex gs_LeakLoggerMutex;
+struct LeakLoggerGuard {
+    LeakLoggerGuard()
+    {
+        if (!gs_bLeakLoggerMutexCreated && gs_bLeakLoggerEnabled) {
+            gs_bLeakLoggerMutexCreated = true;
+            gs_LeakLoggerMutex.create();
+        }
+        if (gs_bLeakLoggerMutexCreated)
+            gs_LeakLoggerMutex.lock();
+    }
+    ~LeakLoggerGuard()
+    {
+        if (gs_bLeakLoggerMutexCreated)
+            gs_LeakLoggerMutex.unlock();
+    }
+};
+class LeakLogger {
+public:
+    static bool isReady();
+    static bool isEnabled();
+    static void enable(bool);
+    bool isPythonLogEnabled();
+    void enablePythonLog(bool);
+    int getAllocCount() const;
+    int getAllocatedObjectsNum() const;
+    char pad0[0x28];
+    int allocCount;
+    int pad2c;
+    int objectsNum;
+    bool pythonLog;
+};
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z41__static_initialization_and_destruction_0ii_1CA6BC);
 
@@ -12,19 +62,47 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger16setBreakAllocNumEi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger6enableEb);
+void LeakLogger::enable(bool e)
+{
+    LeakLoggerGuard g;
+    gs_bLeakLoggerEnabled = e;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger9isEnabledEv);
+bool LeakLogger::isEnabled()
+{
+    LeakLoggerGuard g;
+    return gs_bLeakLoggerEnabled;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger15enablePythonLogEb);
+void LeakLogger::enablePythonLog(bool e)
+{
+    LeakLoggerGuard g;
+    pythonLog = e;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger18isPythonLogEnabledEv);
+bool LeakLogger::isPythonLogEnabled()
+{
+    LeakLoggerGuard g;
+    return pythonLog;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7isReadyEv);
+bool LeakLogger::isReady()
+{
+    LeakLoggerGuard g;
+    return gs_bLeakLoggerReady;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNK10LeakLogger13getAllocCountEv);
+int LeakLogger::getAllocCount() const
+{
+    LeakLoggerGuard g;
+    return allocCount;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNK10LeakLogger22getAllocatedObjectsNumEv);
+int LeakLogger::getAllocatedObjectsNum() const
+{
+    LeakLoggerGuard g;
+    return objectsNum;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger21setAllocContainerNameEPKvPKc);
 
