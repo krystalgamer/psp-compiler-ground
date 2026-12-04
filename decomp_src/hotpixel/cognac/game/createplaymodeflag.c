@@ -10,6 +10,10 @@ int sceKernelClearEventFlag(int, unsigned);
 int sceKernelWaitEventFlag(int, unsigned, unsigned, unsigned *, unsigned *);
 int sceKernelPollEventFlag(int, unsigned, unsigned, unsigned *);
 void strFileRetryReadBreak();
+int strFileClose(int *);
+int sceAtracReleaseAtracID(int);
+extern const char D_002E2D84[], D_002E2DB4[];
+extern const char fn_release_argv[] __asm__("_ZZ11release_argvE8__func__");
 extern const char D_002E2C08[], D_002E2C98[], D_002E2CB8[];
 extern const char pm_check_func[] __asm__("_ZZ13checkPlayModeE8__func__");
 extern const char at3_func[] __asm__("_ZZ16at3_bgm_play_endE8__func__");
@@ -17,7 +21,9 @@ extern const char D_002E2B78[], D_002E2BA4[], D_002E2BF4[], D_002E2C44[], D_002E
 extern const char pm_set_func[] __asm__("_ZZ11setPlayModeE8__func__");
 extern const char pm_clear_func[] __asm__("_ZZ13clearPlayModeE8__func__");
 struct PlayArg {
-    int pad[5];
+    int atracId;
+    int fileId;
+    int pad[3];
     int endFlag;
 };
 extern PlayArg gPlayArg;
@@ -84,7 +90,20 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z15
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z15play_atrac3plusP9SceBGMArg);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z11release_argv);
+void release_arg()
+{
+    int r;
+    if (gPlayArg.fileId >= 0) {
+        r = strFileClose(&gPlayArg.fileId);
+        if (r < 0)
+            zs::PspZslideLog::getInstance()->log(D_002E2DB4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E2BA4, 0xC3, fn_release_argv, D_002E2C70, r);
+    }
+    if (gPlayArg.atracId >= 0) {
+        r = sceAtracReleaseAtracID(gPlayArg.atracId);
+        if (r < 0)
+            zs::PspZslideLog::getInstance()->log(D_002E2D84, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E2BA4, 0xCB, fn_release_argv, D_002E2C70, r);
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _GLOBAL__I_createPlayModeFlag);
 
