@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
 #include "zs_singleton.h"
 struct _object;
 struct _typeobject;
@@ -22,6 +23,7 @@ public:
     bool deleteCurrentSubApplication();
     void startLoopsProfiling();
     void stopLoopsProfiling();
+    bool stopProfilerSession(const std::string &);
     int pad[2];
     _object *currentSubApplication;
     _object *nextSubApplication;
@@ -95,7 +97,10 @@ void Application::stopLoopsProfiling()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application8mainLoopEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application19stopProfilerSessionERKSs);
+bool Application::stopProfilerSession(const std::string &)
+{
+    return true;
+}
 
 _object *application_mainLoop(Application *a)
 {
