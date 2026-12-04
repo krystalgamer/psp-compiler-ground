@@ -1166,7 +1166,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F25C, name: game/powerlocker }
       - { start: 0x3FEB70, type: bss, vram: 0x42F260, name: bss_42F260 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F274, name: game/cognacparams }
-      - { start: 0x3FEB70, type: bss, vram: 0x42F278, name: bss_42F278 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F278, name: game/eng_1a3668 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2B0, name: game/loader }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2B4, name: game/eng_1a3dcc }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2B8, name: game/image }

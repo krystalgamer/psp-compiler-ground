@@ -767,7 +767,7 @@ bss 0x42F234 -
 bss 0x42F238 game/cachefacade
 bss 0x42F23C -
 bss 0x42F274 game/cognacparams
-bss 0x42F278 -
+bss 0x42F278 game/eng_1a3668
 bss 0x42F2B4 game/eng_1a3dcc
 bss 0x42F2DC game/fatcacheobject
 bss 0x42F2E0 game/renderwarefx
