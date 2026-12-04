@@ -428,7 +428,7 @@ rodata 0x2E7294 psp/rw_override/rtpng/png/pngrutil
 rodata 0x2E7F4C asm/text_4F0
 bss 0x427F18 psp/rw_override/rtpng/zlib/gzio
 bss 0x427F1C game/eng_21cc4
-bss 0x427F20 -
+bss 0x427F20 game/eng_21d80
 bss 0x428F60 psp/rw_override/rtpng/zlib/deflate
 bss 0x428F64 game/pspvolatilemem
 bss 0x42A428 psp/rw_override/rtpng/zlib/infblock
@@ -826,5 +826,6 @@ bss 0x3FEB38 game/pspmodulesmanager
 bss 0x3FEB3C game/eng_9110
 bss 0x3FEB40 -
 bss 0x42BC84 game/libcbridge
+bss 0x427F24 -
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -

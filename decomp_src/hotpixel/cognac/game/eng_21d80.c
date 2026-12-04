@@ -2,6 +2,8 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#define __NEW__
+#include <iostream>
 namespace cognac {
 class LockObject {
 public:
@@ -63,8 +65,6 @@ extern "C" int atexit(void (*)());
 extern PspZslideLog gLog __asm__("_ZZN2zs12PspZslideLog11getInstanceEvE3log");
 extern char gLogGuard __asm__("_ZGVZN2zs12PspZslideLog11getInstanceEvE3log");
 extern "C" void tcf_log() __asm__("__tcf_0_227D8");
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _Z41__static_initialization_and_destruction_0ii_21D80);
 
 void zs::initLog()
 {
@@ -184,6 +184,11 @@ PspZslideLog *PspZslideLog::getInstance()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", __tcf_0_227D8);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _GLOBAL__I__ZN2zs7initLogEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _GLOBAL__D__ZN2zs7initLogEv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_21D80\n_Z41__static_initialization_and_destruction_0ii_21D80 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN2zs7initLogEv\n"
+            ".globl _GLOBAL__D__ZN2zs7initLogEv\n");
+}
