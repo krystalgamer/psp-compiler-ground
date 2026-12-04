@@ -174,7 +174,7 @@ segments:
       - [0x3FBD8, c, game/eng_3fad8]
       - [0x3FED8, c, game/libcbridge]
       - [0x4323C, c, game/libcbridge_tail]
-      - [0x437DC, asm, asm/text_436DC]
+      - [0x437DC, c, game/libcbridge_getfile]
       - [0x43864, c, game/libcbridge_tail2]
       - [0x4389C, c, psp/rw_override/rtpng/png/pngpread]
       - [0x45720, c, psp/rw_override/rtpng/png/pngrutil]
