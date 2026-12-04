@@ -1,20 +1,63 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+extern "C" {
+unsigned sceKernelGetGPI();
+}
+struct mallinfo {
+    int arena, ordblks, smblks, hblks, hblkhd, usmblks, fsmblks, uordblks, fordblks, keepcost;
+};
+extern "C" struct mallinfo mallinfo();
+namespace cognac {
+int getExtendedLogging();
+int getDisplayHeap();
+int getUnlockAll();
+int getHeapUsage();
+int getTotalHeapSize();
+int getHeapKeepCost();
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _Z41__static_initialization_and_destruction_0ii_3EA10);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13getDisplayFPSEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac18getExtendedLoggingEv);
+int cognac::getExtendedLogging()
+{
+    return (sceKernelGetGPI() & 0x21) == 0x21;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac14getDisplayHeapEv);
+int cognac::getDisplayHeap()
+{
+    return sceKernelGetGPI() & 4;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12getUnlockAllEv);
+int cognac::getUnlockAll()
+{
+    return sceKernelGetGPI() & 8;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12getHeapUsageEv);
+int cognac::getHeapUsage()
+{
+    struct mallinfo mi;
+    mi = mallinfo();
+    return mi.uordblks;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac16getTotalHeapSizeEv);
+int cognac::getTotalHeapSize()
+{
+    struct mallinfo mi;
+    mi = mallinfo();
+    return mi.arena;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac15getHeapKeepCostEv);
+int cognac::getHeapKeepCost()
+{
+    struct mallinfo mi;
+    mi = mallinfo();
+    return mi.keepcost;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac27getHeapFragmentationPercentEv);
 
