@@ -26,6 +26,7 @@ template <> void zs::util::Singleton<cognac::LibcBridge>::destroyInstance();
 using cognac::LibcBridge;
 extern "C" {
 extern const char D_002E3170[], D_002E3198[], D_002E31F0[];
+extern const char func_zslide_sigfillset[] __asm__("_ZZ17zslide_sigfillsetE8__func__");
 extern const char func_zslide_getpid[] __asm__("_ZZ13zslide_getpidE8__func__");
 int sceIoRemove(const char *);
 int zslide_unlink(const char *) __asm__("_unlink");
@@ -141,7 +142,12 @@ extern "C" int zslide_times()
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", zslide_sigfillset);
+extern "C" int zslide_sigfillset(int *set)
+{
+    zs::PspZslideLog::getInstance()->log(D_002E3170, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E3198, 0x97, func_zslide_sigfillset, D_002E31F0, func_zslide_sigfillset);
+    *set = -1;
+    return 0;
+}
 
 extern "C" int zslide_sigprocmask()
 {

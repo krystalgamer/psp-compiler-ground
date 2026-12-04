@@ -1,3 +1,4 @@
+/* STAND-IN: DATE/TIME are the original build's __DATE__/__TIME__ literals */
 /* cflags: -O3 -fno-strict-aliasing */
 #include "common.h"
 
