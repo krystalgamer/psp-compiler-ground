@@ -223,10 +223,8 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 # (<iostream> included: each has a static ios_base::Init); game code between them stays asm (`ADDR -` ends the object before it)
 0x039E4 psp/rw_override/rtpng/zlib/uncompr       1.9.2 psp/rw_override/rtpng/zlib/uncompr.c
 0x03B4C psp/rw_override/rtpng/png/pnggccrd       1.9.2 psp/rw_override/rtpng/png/pnggccrd.c
-0x03C08 -
 0x05798 psp/rw_override/rtpng/zlib/crc32         1.9.2 psp/rw_override/rtpng/zlib/crc32.c
 0x059F4 game/pspbackgroundmusic 1.9.2 game/pspbackgroundmusic.c
-0x072E4 -
 0x091CC game/pspLibSas 1.9.2 game/psplibsas_class.c
 0x0AD5C psp/rw_override/rwpspcache      1.9.2 psp/rw_override/rwpspcache.c
 0x0DBF4 psp/rw_override/rtpng/png/png            1.9.2 psp/rw_override/rtpng/png/png.c
@@ -235,17 +233,13 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x0EA44 psp/rw_override/rtpng/png/pngrio         1.9.2 psp/rw_override/rtpng/png/pngrio.c
 0x0EC00 -
 0x10394 psp/rw_override/rtpng/png/pngwtran       1.9.2 psp/rw_override/rtpng/png/pngwtran.c
-0x10E70 -
 0x14780 game/callbackhandler 1.9.2 game/callbackhandler.c
 0x168E4 -
 0x17B5C psp/rw_override/rtpng/png/pngget         1.9.2 psp/rw_override/rtpng/png/pngget.c
 0x18908 psp/rw_override/rtpng/png/pngerror       1.9.2 psp/rw_override/rtpng/png/pngerror.c
 0x18C68 psp/rw_override/rtpng/png/pngrtran       1.9.2 psp/rw_override/rtpng/png/pngrtran.c
-0x1F950 -
 0x2085C psp/rw_override/rtpng/zlib/gzio          1.9.2 psp/rw_override/rtpng/zlib/gzio.c
-0x21CC4 -
 0x22848 psp/rw_override/rtpng/zlib/infutil       1.9.2 psp/rw_override/rtpng/zlib/infutil.c
-0x22A94 -
 0x23130 psp/rw_override/rtpng/zlib/deflate       1.9.2 psp/rw_override/rtpng/zlib/deflate.c
 0x25050 game/pspvolatilemem 1.9.2 game/pspvolatilemem.c
 0x26608 -
@@ -256,21 +250,15 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x2B298 psp/rw_override/rwfxrandombitmap 1.9.2 psp/rw_override/rwfxrandombitmap.c
 0x2BF04 psp/pspvideo_dispbuf       1.9.2 psp/pspvideo_dispbuf.c
 0x2C564 psp/rw_override/rtpng/zlib/infblock      1.9.2 psp/rw_override/rtpng/zlib/infblock.c
-0x2D35C -
 0x30CB0 psp/rw_override/rtpng/png/pngwio         1.9.2 psp/rw_override/rtpng/png/pngwio.c
-0x30ED8 -
 0x31B84 psp/rw_override/rtpng/png/pngwutil       1.9.2 psp/rw_override/rtpng/png/pngwutil.c
-0x35B10 -
 0x3D720 psp/rw_override/rtpng/zlib/inflate       1.9.2 psp/rw_override/rtpng/zlib/inflate.c
 0x3E230 psp/rw_override/rtpng/png/pngtrans       1.9.2 psp/rw_override/rtpng/png/pngtrans.c
-0x3EA10 -
 0x4379C psp/rw_override/rtpng/png/pngpread       1.9.2 psp/rw_override/rtpng/png/pngpread.c
 0x45620 psp/rw_override/rtpng/png/pngrutil       1.9.2 psp/rw_override/rtpng/png/pngrutil.c
-0x49994 -
 0x591E0 psp/rw_override/rtpng/png/pngwrite       1.9.2 psp/rw_override/rtpng/png/pngwrite.c
 0x5B168 -
 0x5F7D8 psp/rw_override/rtpng/png/pngmem         1.9.2 psp/rw_override/rtpng/png/pngmem.c
-0x5FB68 -
 0x62B98 psp/rw_override/rtpng/zlib/inffast       1.9.2 psp/rw_override/rtpng/zlib/inffast.c
 0x6309C game/pspp2pmatchingroom 1.9.2 game/pspp2pmatchingroom.c
 0x66DB0 -
@@ -279,25 +267,21 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x6A14C game/pspeventflag 1.9.2 game/pspeventflag.c
 0x6A92C psp/rw_override/rtpng/png/pngset         1.9.2 psp/rw_override/rtpng/png/pngset.c
 0x6C4F4 psp/rw_override/rtpng/zlib/trees         1.9.2 psp/rw_override/rtpng/zlib/trees.c
-0x6E6F0 -
 # cognac::Particles (python bound particle system)
 0x1CFF60 game/particles 1.9.2 game/particles.c
 0x1D5654 -
 # strFile (pspvideo file layer) and the RenderWare PSP gfx task manager
 0x5C7B0 game/strfile 1.9.2 game/strfile.c
 0x5CF64 game/rwgfxtask 1.9.2 game/rwgfxtask.c
-0x5D51C -
 # python bindings of Image
 0x1A40D0 game/image 1.9.2 game/image.c
 0x1A5CB4 game/buffer 1.9.2 game/buffer.c
-0x1A6244 -
 # the cognac python module (cognac_* functions)
 0x1ACBD0 game/renderware 1.9.2 game/renderware.c
 0x1AD8C0 game/cognac_module 1.9.2 game/cognac_module.c
 0x1B6358 -
 # cognac::CacheObject, PspUmdManager
 0x1AB38C game/cacheobject 1.9.2 game/cacheobject.c
-0x1AC4A0 -
 0x5DF80 game/pspumdmanager 1.9.2 game/pspumdmanager.c
 0x5EAAC -
 # P2P network classes
@@ -307,7 +291,6 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x570DC -
 # cognac::Lock (RAII)
 0x1A9D8C game/lock 1.9.2 game/lock.c
-0x1A9F20 -
 # cognac::PspSemaphore (sceKernel semaphore wrapper)
 0x5EF98 game/pspsemaphore 1.9.2 game/pspsemaphore.c
 # cognac python bindings (cognac_*_type): one object per type, static constructors stay asm
@@ -320,7 +303,6 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x1BA264 game/particles_strategy_central_force_type 1.9.2 game/particles_strategy_central_force_type.c
 0x1BA5C4 game/particles_strategy_lifetime_type 1.9.2 game/particles_strategy_lifetime_type.c
 0x1BAB60 game/particles_strategy_boundaries_type 1.9.2 game/particles_strategy_boundaries_type.c
-0x1BB220 -
 0x1BC2B0 game/starship_type 1.9.2 game/starship_type.c
 0x1BC8EC game/particles_strategy_color_anim_type 1.9.2 game/particles_strategy_color_anim_type.c
 0x1BD7D4 -
@@ -337,15 +319,11 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x1C9784 game/particles_strategy_pulse_type 1.9.2 game/particles_strategy_pulse_type.c
 0x1C9A6C game/particles_strategy_black_hole_type 1.9.2 game/particles_strategy_black_hole_type.c
 0x1CA048 game/agobject_type 1.9.2 game/agobject_type.c
-0x1CA6BC -
 0x1D5D80 game/particles_strategy_central_spring_type 1.9.2 game/particles_strategy_central_spring_type.c
 0x1D5EAC game/particles_strategy_curve_anim_type 1.9.2 game/particles_strategy_curve_anim_type.c
 0x1D66DC game/particles_strategy_sprite_spring_type 1.9.2 game/particles_strategy_sprite_spring_type.c
-0x1D6988 -
 0x1DF188 game/particles_strategy_curved_scroll_type 1.9.2 game/particles_strategy_curved_scroll_type.c
-0x1DF4F8 -
 0x1E082C game/particles_strategy_fadein_type 1.9.2 game/particles_strategy_fadein_type.c
-0x1E0C4C -
 0x1E2FD0 game/particles_strategy_constant_force_type 1.9.2 game/particles_strategy_constant_force_type.c
 0x1E3280 game/svgpathloader_type 1.9.2 game/svgpathloader_type.c
 0x1E3734 game/particles_strategy_breakout_type 1.9.2 game/particles_strategy_breakout_type.c
@@ -356,7 +334,6 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 0x1E4F2C game/particles_strategy_bound_central_force_type 1.9.2 game/particles_strategy_bound_central_force_type.c
 0x1E52FC game/graphicdisturber_type 1.9.2 game/graphicdisturber_type.c
 0x1E5ADC game/particles_strategy_size_type 1.9.2 game/particles_strategy_size_type.c
-0x1E5CEC -
 # their .rodata (located by the compiled objects) and .bss (each object's std::__ioinit)
 rodata 0x2DF140 psp/rw_override/rtpng/zlib/uncompr
 rodata 0x2DF148 asm/text_4F0
@@ -486,6 +463,123 @@ bss 0x4360E0 -
 # SDK libwave (C from talkman/shiki_mpegon: the same object) and libsas (a newer version than rs4_main's: asm)
 0x253E34 libwave 1.12.1.internal libwave.c
 0x255BA8 libsas  1.12.1.internal libsas.c
+
+# session 11: engine objects carved as stub units (whole object, static init included as stubs)
+0x004F0 -
+0x0056C game/memstickmanager                1.9.2 game/memstickmanager.c
+0x0163C -
+0x01A48 game/psppowerobserver               1.9.2 game/psppowerobserver.c
+0x01B1C game/psploader                      1.9.2 game/psploader.c
+0x0362C -
+0x03C08 game/eng_3c08                       1.9.2 game/eng_3c08.c
+0x0445C -
+0x050E8 game/psplibwaveaudio                1.9.2 game/psplibwaveaudio.c
+0x072E4 game/pspmodulesmanager              1.9.2 game/pspmodulesmanager.c
+0x09110 game/eng_9110                       1.9.2 game/eng_9110.c
+0x0F740 game/pspvag                         1.9.2 game/pspvag.c
+0x10324 -
+0x10E70 game/getoriginalargv                1.9.2 game/getoriginalargv.c
+0x12714 -
+0x12AA8 game/eng_12aa8                      1.9.2 game/eng_12aa8.c
+0x12F60 game/psprenderwarefxnegative        1.9.2 game/psprenderwarefxnegative.c
+0x131AC -
+0x1320C game/p2pnetwork_init                1.9.2 game/p2pnetwork_init.c
+0x14720 -
+0x16AF4 game/createplaymodeflag             1.9.2 game/createplaymodeflag.c
+0x17584 game/psprenderwarefxscale           1.9.2 game/psprenderwarefxscale.c
+0x17AFC -
+0x1F950 game/psprenderwarefxshake           1.9.2 game/psprenderwarefxshake.c
+0x1FDF4 -
+0x1FE54 game/_open_1fe54                    1.9.2 game/_open_1fe54.c
+0x21CC4 game/eng_21cc4                      1.9.2 game/eng_21cc4.c
+0x22A94 game/messagedialogmanager           1.9.2 game/messagedialogmanager.c
+0x26ADC game/psprenderwarefxblur            1.9.2 game/psprenderwarefxblur.c
+0x27470 -
+0x274D0 game/eng_274d0                      1.9.2 game/eng_274d0.c
+0x277B8 game/psprenderwarefxwavediformation 1.9.2 game/psprenderwarefxwavediformation.c
+0x27BFC -
+0x2D35C game/pspprofilerdata                1.9.2 game/pspprofilerdata.c
+0x2E4D8 -
+0x2EEB0 game/savedatamanager                1.9.2 game/savedatamanager.c
+0x30ED8 game/psprenderwarefxmosaic          1.9.2 game/psprenderwarefxmosaic.c
+0x31410 -
+0x31470 game/inputmanager                   1.9.2 game/inputmanager.c
+0x35B10 game/eng_35b10                      1.9.2 game/eng_35b10.c
+0x37530 -
+0x3903C game/eng_3903c                      1.9.2 game/eng_3903c.c
+0x3944C game/eng_3944c                      1.9.2 game/eng_3944c.c
+0x3CDE4 game/platformfactory                1.9.2 game/platformfactory.c
+0x3CF00 game/psprenderwarefxcyclicscroll    1.9.2 game/psprenderwarefxcyclicscroll.c
+0x3D6C0 -
+0x3EA10 game/eng_3ea10                      1.9.2 game/eng_3ea10.c
+0x3FAD8 game/eng_3fad8                      1.9.2 game/eng_3fad8.c
+0x3FDD8 game/libcbridge                     1.9.2 game/libcbridge.c
+0x436DC -
+0x49994 game/badaligntest                   1.9.2 game/badaligntest.c
+0x54410 -
+0x54F60 game/psprenderwarefxrotation        1.9.2 game/psprenderwarefxrotation.c
+0x55324 -
+0x57114 game/psplibwave                     1.9.2 game/psplibwave.c
+0x57E00 game/setswapbuffercallback          1.9.2 game/setswapbuffercallback.c
+0x57F1C game/eng_57f1c                      1.9.2 game/eng_57f1c.c
+0x5D51C game/pspmutex                       1.9.2 game/pspmutex.c
+0x5EAE4 game/psprenderwarefxmirror          1.9.2 game/psprenderwarefxmirror.c
+0x5EE30 -
+0x5EE90 game/ultodp_5ee90                   1.9.2 game/ultodp_5ee90.c
+0x5FB68 game/cognacinput                    1.9.2 game/cognacinput.c
+0x5FF4C game/renderware_fs                  1.9.2 game/renderware_fs.c
+0x600C4 game/eng_600c4                      1.9.2 game/eng_600c4.c
+0x601D4 game/dvdumdioinit                   1.9.2 game/dvdumdioinit.c
+0x60800 game/utilityhelper                  1.9.2 game/utilityhelper.c
+0x67990 game/eng_67990                      1.9.2 game/eng_67990.c
+0x6E6F0 game/eng_6e6f0                      1.9.2 game/eng_6e6f0.c
+0x6EF50 -
+0x6F004 game/tgiohash                       1.9.2 game/tgiohash.c
+0x702B8 -
+0x19A258 -
+0x19A2D4 game/application                 1.9.2 game/application.c
+0x19E9A8 -
+0x19EF5C game/memcpy_19ef5c                  1.9.2 game/memcpy_19ef5c.c
+0x19F568 game/cachefacade                    1.9.2 game/cachefacade.c
+0x1A047C -
+0x1A0484 game/cache                          1.9.2 game/cache.c
+0x1A29CC game/powerlocker                    1.9.2 game/powerlocker.c
+0x1A2E80 game/singletonmanager               1.9.2 game/singletonmanager.c
+0x1A3208 game/cognacparams                   1.9.2 game/cognacparams.c
+0x1A3668 game/eng_1a3668                     1.9.2 game/eng_1a3668.c
+0x1A3A74 game/loader                         1.9.2 game/loader.c
+0x1A3DCC game/eng_1a3dcc                     1.9.2 game/eng_1a3dcc.c
+0x1A6244 game/keystate                       1.9.2 game/keystate.c
+0x1A8198 game/rtcustomfsgetfileobject        1.9.2 game/rtcustomfsgetfileobject.c
+0x1A8BE0 game/pythonmodulemanager            1.9.2 game/pythonmodulemanager.c
+0x1A9F20 game/cachefile                      1.9.2 game/cachefile.c
+0x1AA590 game/eng_1aa590                     1.9.2 game/eng_1aa590.c
+0x1AA85C game/fatcacheobject                 1.9.2 game/fatcacheobject.c
+0x1AB15C game/renderwarefx                   1.9.2 game/renderwarefx.c
+0x1AC4A0 game/leaklogger_enable              1.9.2 game/leaklogger_enable.c
+0x1AC77C game/soundenginecreationpolicy      1.9.2 game/soundenginecreationpolicy.c
+0x1AC888 game/renderwarefxmanagercreationpolicy 1.9.2 game/renderwarefxmanagercreationpolicy.c
+0x1ACAA4 game/soundimpl                      1.9.2 game/soundimpl.c
+0x1B66D0 game/eng_1b66d0                     1.9.2 game/eng_1b66d0.c
+0x1BB220 game/collisiongrid                  1.9.2 game/collisiongrid.c
+0x1BC28C -
+0x1CA6BC game/leaklogger                     1.9.2 game/leaklogger.c
+0x1CE10C -
+0x1CEAD4 game/particlescollider              1.9.2 game/particlescollider.c
+0x1CFB40 -
+0x1D6988 game/game                           1.9.2 game/game.c
+0x1DE92C -
+0x1DED8C game/anim2d_dealloc                 1.9.2 game/anim2d_dealloc.c
+0x1DF4F8 game/fatfile                        1.9.2 game/fatfile.c
+0x1E0C4C game/eng_1e0c4c                     1.9.2 game/eng_1e0c4c.c
+0x1E0EDC game/inputmanager_iskeypressed      1.9.2 game/inputmanager_iskeypressed.c
+0x1E2B10 game/_particles_strategy_interpolate_type 1.9.2 game/_particles_strategy_interpolate_type.c
+0x1E5CEC game/gamedata                       1.9.2 game/gamedata.c
+0x1EA7C4 -
+0x1ED1E8 game/physicprofile                  1.9.2 game/physicprofile.c
+0x1EE30C -
+0x1EEDFC game/eng_1eedfc                     1.9.2 game/eng_1eedfc.c
+0x1EEF88 -
 # the DWARF libstdc++ units' .rodata and .bss (the rest of the libstdc++ range stays asm)
 rodata 0x368EB4 gcc-3.3.6/libstdc__-v3/src/localename
 rodata 0x368EC8 -

@@ -1,0 +1,81 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z41__static_initialization_and_destruction_0ii_1CA6BC);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerC2Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerC1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerD2Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger16setBreakAllocNumEi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger6enableEb);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger9isEnabledEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger15enablePythonLogEb);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger18isPythonLogEnabledEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7isReadyEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNK10LeakLogger13getAllocCountEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNK10LeakLogger22getAllocatedObjectsNumEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger21setAllocContainerNameEPKvPKc);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger18setAllocCallerNameEPKvPKc);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger15setAllocLineNumEPKvi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger5allocEPKcS1_iPKviPi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger24setPythonObjectTracebackEPKv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7pyAllocEPKvi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger25setPythonTracebackInEntryEPNS_8LogEntryE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19setPythonObjectTypeEPKvPKcP7_object);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger28setPythonReferenceCounterPtrEPKvPi);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger12getTypeStatsERKSsRiS2_S2_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7deallocEPKv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z24sortedEntriesCmpFunctionPN10LeakLogger8LogEntryES1_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger10printLeaksEPKc);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19getEntryFromHashMapEj);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19addEntryIntoHashMapEjPNS_8LogEntryE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger22removeEntryFromHashMapEj);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger5resetEv);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _GLOBAL__I_gs_LeakLoggerMutex);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _GLOBAL__D_gs_LeakLoggerMutex);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE8_M_eraseEPSt13_Rb_tree_nodeIS5_E);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE8_M_eraseEPSt13_Rb_tree_nodeISsE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt6vectorIPN10LeakLogger8LogEntryESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE13insert_uniqueERKSs);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPPN10LeakLogger8LogEntryESt6vectorIS4_SaIS4_EEEEiPFbS4_S4_EEvT_SC_T0_T1_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE13insert_uniqueERKS5_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt6vectorIPN10LeakLogger8LogEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
