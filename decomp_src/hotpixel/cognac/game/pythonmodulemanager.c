@@ -5,8 +5,7 @@
 #include "common.h"
 #include <iostream>
 #include <string>
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager3getERKSs);
+#include <map>
 
 struct _object;
 extern "C" {
@@ -19,8 +18,33 @@ namespace cognac {
 class PythonModuleManager {
 public:
     _object *get(const std::string &);
+    virtual ~PythonModuleManager();
+    std::map<std::string, _object *> modules;
     _object *getModuleAttr(const std::string &, const std::string &);
 };
+}
+
+typedef std::pair<const std::string, _object *> StrPair;
+typedef std::_Rb_tree<std::string, StrPair, std::_Select1st<StrPair>, std::less<std::string>, std::allocator<StrPair> > StrTree;
+template <> StrTree::iterator StrTree::find(const std::string &);
+template <> StrTree::iterator StrTree::lower_bound(const std::string &);
+template <> StrTree::iterator StrTree::insert_unique(StrTree::iterator, const StrPair &);
+extern "C" _object *PyImport_ImportModule(const char *);
+namespace cognac {
+_object *PythonModuleManager::get(const std::string &name)
+{
+    std::map<std::string, _object *>::iterator it = modules.find(name);
+    std::map<std::string, _object *>::iterator e = modules.end();
+    if (it != e)
+        return it->second;
+    _object *m = PyImport_ImportModule(name.c_str());
+    if (m)
+        modules[name] = m;
+    return m;
+}
+}
+
+namespace cognac {
 _object *PythonModuleManager::getModuleAttr(const std::string &mod, const std::string &attr)
 {
     _object *m = get(mod);
@@ -46,6 +70,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A8BE0\n_Z41__static_initialization_and_destruction_0ii_1A8BE0 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs\n_GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs = _GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs__asm\n"
-            ".globl _GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs\n_GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs = _GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs__asm\n");
+            ".globl _GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs\n"
+            ".globl _GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs\n");
 }
