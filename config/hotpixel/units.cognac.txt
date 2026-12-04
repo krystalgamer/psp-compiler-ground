@@ -377,6 +377,7 @@ game/gameprofile_props                       1.9.2           game/gameprofile_pr
 game/physicprofile                           1.9.2           game/physicprofile.c
 game/physicprofile_tail                      1.9.2           game/physicprofile_tail.c
 game/physicprofile_tail0                     1.9.2           game/physicprofile_tail0.c
+game/physicprofile_tail_d                    1.9.2           game/physicprofile_tail_d.c
 game/physicprofile_tail1                     1.9.2           game/physicprofile_tail1.c
 game/eng_1eedfc                              1.9.2           game/eng_1eedfc.c
 libgu                                        1.12.1.internal libgu.c

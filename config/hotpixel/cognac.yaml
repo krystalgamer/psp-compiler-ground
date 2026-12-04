@@ -447,7 +447,7 @@ segments:
       - [0x1ED2E8, c, game/physicprofile]
       - [0x1EE310, c, game/physicprofile_tail]
       - [0x1EE40C, c, game/physicprofile_tail0]
-      - [0x1EE4AC, asm, asm/text_1EE3AC]
+      - [0x1EE4AC, c, game/physicprofile_tail_d]
       - [0x1EE800, c, game/physicprofile_tail1]
       - [0x1EEEFC, c, game/eng_1eedfc]
       - [0x1EF088, asm, asm/text_1EEF88]
