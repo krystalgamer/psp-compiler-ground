@@ -1,6 +1,23 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+/* STAND-IN: the inline virtual ~PspRenderwareFXMosaic(){} (D1, D0) spelled out: vtable pointer, base dtor call (+ delete) */
+extern void *hp_vt[] __asm__("_ZTVN6cognac21PspRenderwareFXMosaicE");
+extern void hp_base_dtor(void *) __asm__("_ZN6cognac12RenderwareFXD2Ev");
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic_tail", _ZN6cognac21PspRenderwareFXMosaicD1Ev);
+void hp_d1(void *p) __asm__("_ZN6cognac21PspRenderwareFXMosaicD1Ev");
+void hp_d1(void *p)
+{
+    *(void **)p = hp_vt + 2;
+    hp_base_dtor(p);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic_tail", _ZN6cognac21PspRenderwareFXMosaicD0Ev);
+void hp_d0(void *p) __asm__("_ZN6cognac21PspRenderwareFXMosaicD0Ev");
+void hp_d0(void *p)
+{
+    *(void **)p = hp_vt + 2;
+    hp_base_dtor(p);
+    operator delete(p);
+}
 
