@@ -292,7 +292,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x6C4F4 psp/rw_override/rtpng/zlib/trees         1.9.2 psp/rw_override/rtpng/zlib/trees.c
 # cognac::Particles (python bound particle system)
 0x1CFF60 game/particles 1.9.2 game/particles.c
-0x1D5654 -
+0x1D5654 game/game_tail0 1.9.2 game/game_tail0.c
 # strFile (pspvideo file layer) and the RenderWare PSP gfx task manager
 0x5C7B0 game/strfile 1.9.2 game/strfile.c
 0x5CF64 game/rwgfxtask 1.9.2 game/rwgfxtask.c

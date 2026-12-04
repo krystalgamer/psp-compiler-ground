@@ -398,7 +398,7 @@ segments:
       - [0x1CFAEC, c, game/particlescollider_tail]
       - [0x1CFC40, asm, asm/text_1CFB40]
       - [0x1D0060, c, game/particles]
-      - [0x1D5754, asm, asm/text_1D5654]
+      - [0x1D5754, c, game/game_tail0]
       - [0x1D5E80, c, game/particles_strategy_central_spring_type]
       - [0x1D5FAC, c, game/particles_strategy_curve_anim_type]
       - [0x1D67DC, c, game/particles_strategy_sprite_spring_type]
