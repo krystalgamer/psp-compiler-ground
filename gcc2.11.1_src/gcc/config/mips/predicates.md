@@ -206,3 +206,16 @@
 (define_predicate "small_data_pattern"
   (and (match_code "set,parallel,unspec,unspec_volatile,prefetch")
        (match_test "mips_small_data_pattern_p (op)")))
+
+(define_predicate "and_operand"
+  (ior (match_operand 0 "uns_arith_operand")
+       (and (match_code "const_int")
+	    (match_test "TARGET_EXT && mode == SImode
+			 && mips_and_ins_mask_p (op)"))))
+
+;; The Allegrex extracts and inserts bit fields in registers (ext/ins):
+;; fields in memory are loaded into a register first.
+(define_predicate "bitfield_operand"
+  (if_then_else (match_test "TARGET_EXT")
+    (match_operand 0 "register_operand")
+    (match_operand 0 "memory_operand")))
