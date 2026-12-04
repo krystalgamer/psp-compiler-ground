@@ -1,14 +1,42 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "fxbase.h"
+namespace cognac {
+class PspRenderwareFXShake : public RenderwareFX {
+public:
+    PspRenderwareFXShake(float a,float b,float c);
+    virtual void unapply();
+    virtual void apply();
+    virtual void process(void *);
+    float p10,p14,p18,p1C,p20,p24,p28;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _Z41__static_initialization_and_destruction_0ii_1F950);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShakeC2Efff);
+namespace cognac {
+PspRenderwareFXShake::PspRenderwareFXShake(float a,float b,float c) : RenderwareFX(c), p10(a), p14(b), p18(0), p1C(0), p20(0), p24(0), p28(0)
+{
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShakeC1Efff);
+namespace cognac {
+void PspRenderwareFXShake::apply()
+{
+    RenderwareFXManager::getInstance()->setFX5(this);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShake5applyEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShake7unapplyEv);
+namespace cognac {
+void PspRenderwareFXShake::unapply()
+{
+    RenderwareFXManager::getInstance()->setFX5(0);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShake7processEPv);
 
@@ -17,3 +45,4 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _Z
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _GLOBAL__I__ZN6cognac20PspRenderwareFXShakeC2Efff);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _GLOBAL__D__ZN6cognac20PspRenderwareFXShakeC2Efff);
+

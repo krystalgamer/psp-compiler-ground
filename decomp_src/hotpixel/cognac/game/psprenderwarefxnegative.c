@@ -1,17 +1,46 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "fxbase.h"
+namespace cognac {
+class PspRenderwareFXNegative : public RenderwareFX {
+public:
+    PspRenderwareFXNegative();
+    virtual void unapply();
+    virtual void apply();
+    virtual void process(void *);
+    
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _Z41__static_initialization_and_destruction_0ii_12F60);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegativeC2Ev);
+namespace cognac {
+PspRenderwareFXNegative::PspRenderwareFXNegative() : RenderwareFX(30.0f)
+{
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegativeC1Ev);
+namespace cognac {
+void PspRenderwareFXNegative::apply()
+{
+    RenderwareFXManager::getInstance()->setFX(this);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegative5applyEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegative7unapplyEv);
+namespace cognac {
+void PspRenderwareFXNegative::unapply()
+{
+    RenderwareFXManager::getInstance()->setFX(0);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegative7processEPv);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _GLOBAL__I__ZN6cognac23PspRenderwareFXNegativeC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _GLOBAL__D__ZN6cognac23PspRenderwareFXNegativeC2Ev);
+

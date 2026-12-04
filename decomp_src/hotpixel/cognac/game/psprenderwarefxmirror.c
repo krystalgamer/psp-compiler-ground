@@ -1,17 +1,59 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "fxbase.h"
+struct RwGlobals {
+    char pad0[0x20];
+    int (*renderStateSet)(int, int);
+    int (*renderStateGet)(int, void *);
+};
+extern "C" RwGlobals *RwEngineInstance;
+namespace cognac {
+class PspRenderwareFXMirror : public RenderwareFX {
+public:
+    enum EScrollingType { SCROLL_0, SCROLL_1, SCROLL_2, SCROLL_3 };
+    PspRenderwareFXMirror(bool a,bool b);
+    virtual void unapply();
+    virtual void apply();
+    virtual void process(void *);
+    float p10,p14;int p18;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _Z41__static_initialization_and_destruction_0ii_5EAE4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _ZN6cognac21PspRenderwareFXMirrorC2Ebb);
+namespace cognac {
+PspRenderwareFXMirror::PspRenderwareFXMirror(bool a,bool b) : RenderwareFX(30.0f), p10(a ? -1.0f : 1.0f), p14(b ? -1.0f : 1.0f)
+{
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _ZN6cognac21PspRenderwareFXMirrorC1Ebb);
+namespace cognac {
+void PspRenderwareFXMirror::apply()
+{
+    if (p10 != p14) {
+        RwEngineInstance->renderStateGet(0x14, &p18);
+        RwEngineInstance->renderStateSet(0x14, 1);
+    }
+    RenderwareFXManager::getInstance()->setFX5(this);
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _ZN6cognac21PspRenderwareFXMirror5applyEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _ZN6cognac21PspRenderwareFXMirror7unapplyEv);
+namespace cognac {
+void PspRenderwareFXMirror::unapply()
+{
+    if (p10 != p14)
+        RwEngineInstance->renderStateSet(0x14, (int)&p18);
+    RenderwareFXManager::getInstance()->setFX5(0);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _ZN6cognac21PspRenderwareFXMirror7processEPv);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _GLOBAL__I__ZN6cognac21PspRenderwareFXMirrorC2Ebb);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _GLOBAL__D__ZN6cognac21PspRenderwareFXMirrorC2Ebb);
+
