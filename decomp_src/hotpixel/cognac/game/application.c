@@ -15,7 +15,14 @@ int PyObject_IsInstance(_object *, _typeobject *);
 int PyErr_SetString(_object *, const char *);
 extern _object *PyExc_TypeError;
 _typeobject *_PyExt_GetObjType(_object *);
-extern const char D_00308920[], D_00308818[], D_00307FFC[], D_00308060[];
+extern const char D_00308920[], D_00308818[], D_00307FFC[], D_00308060[], D_00308A84[], D_00308BE8[], D_00307F04[], D_00307F94[];
+_object *PyImport_ImportModule(const char *);
+extern _typeobject PyDict_Type;
+int PyType_IsSubtype(_typeobject *, _typeobject *);
+extern const char D_00308B14[], D_00308B18[];
+extern char *kw_init[] __asm__("_ZZ16application_initPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+_object *PyObject_GetAttrString(_object *, const char *);
+_object *PyObject_CallFunction(_object *, const char *, ...);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 extern const char D_003089F4[], D_003089D8[];
 extern char *kw_getMedia[] __asm__("_ZZ20application_getMediaPN6cognac11ApplicationEP7_objectS3_E6kwlist");
@@ -26,12 +33,15 @@ extern char *kw_clearBindings[] __asm__("_ZZ25application_clearBindingsPN6cognac
 #define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 namespace cognac {
+void frame_incrementFrame();
 extern _typeobject cognac_application_type;
 class Application {
 public:
     int mainLoop();
     _object *getMediaImpl(_object *, _object *);
     void clearBindings(bool);
+    bool fakeCurrentFrame();
+    int application_initImpl(_object *);
     bool updateInputs();
     void disableBindings();
     void restoreBindings();
@@ -91,9 +101,35 @@ _object *application_afterSubUpdate(Application *, _object *)
     return &_Py_TrueStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z21application_mainStartPN6cognac11ApplicationE);
+_object *application_mainStart(Application *a)
+{
+    const char *fmt = D_00308818;
+    _object *r = PyObject_CallMethod((_object *)a, D_00307F04, fmt);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    r = PyObject_CallMethod((_object *)a, D_00307F94, fmt);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    if (!a->fakeCurrentFrame())
+        return 0;
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z20application_mainStopPN6cognac11ApplicationE);
+_object *application_mainStop(Application *a)
+{
+    const char *fmt = D_00308818;
+    _object *r = PyObject_CallMethod((_object *)a, D_00307FFC, fmt);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    r = PyObject_CallMethod((_object *)a, D_00308060, fmt);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    RET_NONE;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application13updateSubAppsEv);
 
@@ -238,7 +274,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application16resetBindingsMapEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z16application_initPN6cognac11ApplicationEP7_objectS3_);
+int application_init(Application *a, _object *args, _object *kw)
+{
+    _object *dict = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_00308B14, kw_init, &dict))
+        return -1;
+    if (dict && !(_PyExt_GetObjType(dict) == &PyDict_Type || PyType_IsSubtype(_PyExt_GetObjType(dict), &PyDict_Type))) {
+        PyErr_SetString(PyExc_TypeError, D_00308B18);
+        return -1;
+    }
+    return a->application_initImpl(dict);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application20application_initImplEP7_object);
 
@@ -256,7 +302,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application15restoreBindingsEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application16fakeCurrentFrameEv);
+bool Application::fakeCurrentFrame()
+{
+    _object *m = PyImport_ImportModule(D_00308A84);
+    if (!m)
+        return false;
+    _object *f = PyObject_GetAttrString(m, D_00308BE8);
+    Py_DECREF(m);
+    if (!f)
+        return false;
+    _object *r = PyObject_CallFunction(f, D_00308818);
+    Py_DECREF(f);
+    if (!r)
+        return false;
+    Py_DECREF(r);
+    frame_incrementFrame();
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac19application_deallocEPNS_11ApplicationE);
 
