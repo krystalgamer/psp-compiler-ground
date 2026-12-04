@@ -5,6 +5,7 @@
 #include <iostream>
 namespace cognac {
 unsigned computeCheckSum(const char *, unsigned);
+unsigned computeCheckSum(std::istream &, unsigned);
 }
 
 unsigned cognac::computeCheckSum(const char *s, unsigned n)
@@ -15,7 +16,22 @@ unsigned cognac::computeCheckSum(const char *s, unsigned n)
     return h & 0x7FFFFFFF;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1eedfc", _ZN6cognac15computeCheckSumERSij);
+unsigned cognac::computeCheckSum(std::istream &in, unsigned n)
+{
+    unsigned h = 5381;
+    unsigned i = 0;
+    for (;;) {
+        bool within = i < n;
+        i++;
+        if (n != 0 && !within)
+            break;
+        char c = in.get();
+        if (!in.good())
+            break;
+        h = h * 33 + c;
+    }
+    return h & 0x7FFFFFFF;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
