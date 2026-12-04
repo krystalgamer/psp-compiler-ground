@@ -150,6 +150,15 @@ enum mips_function_type
   MIPS_DF_FTYPE_DF,
   MIPS_DF_FTYPE_DF_DF,
 
+  /* For the Sony ALLEGREX.  */
+  MIPS_SI_FTYPE_QI,
+  MIPS_SI_FTYPE_HI,
+  MIPS_VOID_FTYPE_VOID,
+  MIPS_SI_FTYPE_SF,
+  MIPS_SI_FTYPE_SI,
+  MIPS_SI_FTYPE_SI_SI,
+  MIPS_VOID_FTYPE_SI_SI,
+
   /* The last type.  */
   MIPS_MAX_FTYPE_MAX
 };
@@ -185,7 +194,10 @@ enum mips_builtin_type
   MIPS_BUILTIN_CMP_LOWER,
 
   /* As above, but the instruction only sets a single $fcc register.  */
-  MIPS_BUILTIN_CMP_SINGLE
+  MIPS_BUILTIN_CMP_SINGLE,
+
+  /* The builtin corresponds to the ALLEGREX cache instruction.  */
+  MIPS_BUILTIN_CACHE
 };
 
 /* Invokes MACRO (COND) for each c.cond.fmt condition.  */
@@ -365,6 +377,7 @@ static rtx mips_expand_builtin_direct (enum insn_code, rtx, tree);
 static rtx mips_expand_builtin_movtf (enum mips_builtin_type,
 				      enum insn_code, enum mips_fp_condition,
 				      rtx, tree);
+static rtx mips_expand_builtin_cache (enum insn_code icode, rtx, tree);
 static rtx mips_expand_builtin_compare (enum mips_builtin_type,
 					enum insn_code, enum mips_fp_condition,
 					rtx, tree);
@@ -673,6 +686,7 @@ const struct mips_cpu_info mips_cpu_info_table[] = {
 
   /* MIPS II */
   { "r6000", PROCESSOR_R6000, 2 },
+  { "allegrex", PROCESSOR_ALLEGREX, 2 },
 
   /* MIPS III */
   { "r4000", PROCESSOR_R4000, 3 },
@@ -1049,6 +1063,23 @@ mips_regno_mode_ok_for_base_p (int regno, enum machine_mode mode, int strict)
   return TARGET_MIPS16 ? M16_REG_P (regno) : GP_REG_P (regno);
 }
 
+
+/* Return true if ~OP is one contiguous run of ones: OP clears a bit
+   field that the Allegrex can clear with `ins rt,$0,pos,size'.  */
+
+int
+mips_and_ins_mask_p (rtx op)
+{
+  unsigned HOST_WIDE_INT m;
+
+  if (GET_CODE (op) != CONST_INT)
+    return 0;
+  m = ~INTVAL (op) & 0xffffffff;
+  if (m == 0)
+    return 0;
+  m += m & -m;
+  return (m & 0xffffffff & (m - 1)) == 0;
+}
 
 /* Return true if X is a valid base register for the given mode.
    Allow only hard registers if STRICT.  */
@@ -2042,7 +2073,7 @@ mips_rtx_costs (rtx x, int code, int outer_code, int *total)
             *total = COSTS_N_INSNS (2);
           else if (TUNE_MIPS6000)
             *total = COSTS_N_INSNS (3);
-	  else if (TUNE_SB1)
+	  else if (TUNE_SB1 || TUNE_ALLEGREX)
 	    *total = COSTS_N_INSNS (4);
           else
             *total = COSTS_N_INSNS (6);
@@ -2069,7 +2100,7 @@ mips_rtx_costs (rtx x, int code, int outer_code, int *total)
           if (TUNE_MIPS3000
               || TUNE_MIPS3900
               || TUNE_MIPS5000
-	      || TUNE_SB1)
+	      || TUNE_SB1 || TUNE_ALLEGREX)
             *total = COSTS_N_INSNS (4);
           else if (TUNE_MIPS6000
                    || TUNE_MIPS5400
@@ -2101,6 +2132,8 @@ mips_rtx_costs (rtx x, int code, int outer_code, int *total)
         *total = COSTS_N_INSNS (12);
       else if (TUNE_MIPS3900)
         *total = COSTS_N_INSNS (2);
+      else if (TUNE_ALLEGREX)
+        *total = COSTS_N_INSNS (5);
       else if (TUNE_MIPS4130)
 	*total = COSTS_N_INSNS (mode == DImode ? 6 : 4);
       else if (TUNE_MIPS5400 || TUNE_SB1)
@@ -2126,6 +2159,8 @@ mips_rtx_costs (rtx x, int code, int outer_code, int *total)
             *total = COSTS_N_INSNS (12);
           else if (TUNE_MIPS6000)
             *total = COSTS_N_INSNS (15);
+	  else if (TUNE_ALLEGREX)
+	    *total = COSTS_N_INSNS (16);
 	  else if (TUNE_SB1)
 	    *total = COSTS_N_INSNS (24);
           else if (TUNE_MIPS5400 || TUNE_MIPS5500)
@@ -2159,7 +2194,7 @@ mips_rtx_costs (rtx x, int code, int outer_code, int *total)
         *total = COSTS_N_INSNS (35);
       else if (TUNE_MIPS6000)
         *total = COSTS_N_INSNS (38);
-      else if (TUNE_MIPS5000)
+      else if (TUNE_MIPS5000 || TUNE_ALLEGREX)
         *total = COSTS_N_INSNS (36);
       else if (TUNE_SB1)
 	*total = COSTS_N_INSNS ((mode == SImode) ? 36 : 68);
@@ -2985,12 +3020,36 @@ mips_block_move_loop (rtx dest, rtx src, HOST_WIDE_INT length)
   label = gen_label_rtx ();
   emit_label (label);
 
-  /* Emit the loop body.  */
-  mips_block_move_straight (dest, src, MAX_MOVE_BYTES);
+  if (TUNE_ALLEGREX && Pmode == SImode
+      && MIN (MEM_ALIGN (src), MEM_ALIGN (dest)) >= BITS_PER_WORD)
+    {
+      /* As psp-gcc 1.x's block_move_loop_allegrex: load the whole
+	 block, then store it around the pointer increments, which
+	 hides the load delays.  */
+      rtx regs[MAX_MOVE_REGS];
+      int i;
 
-  /* Move on to the next block.  */
-  emit_move_insn (src_reg, plus_constant (src_reg, MAX_MOVE_BYTES));
-  emit_move_insn (dest_reg, plus_constant (dest_reg, MAX_MOVE_BYTES));
+      for (i = 0; i < MAX_MOVE_REGS; i++)
+	{
+	  regs[i] = gen_reg_rtx (SImode);
+	  emit_move_insn (regs[i], adjust_address (src, SImode, i * 4));
+	}
+      emit_move_insn (adjust_address (dest, SImode, 0), regs[0]);
+      emit_move_insn (src_reg, plus_constant (src_reg, MAX_MOVE_BYTES));
+      emit_move_insn (dest_reg, plus_constant (dest_reg, MAX_MOVE_BYTES));
+      for (i = 1; i < MAX_MOVE_REGS; i++)
+	emit_move_insn (adjust_address (dest, SImode,
+					(i - MAX_MOVE_REGS) * 4), regs[i]);
+    }
+  else
+    {
+      /* Emit the loop body.  */
+      mips_block_move_straight (dest, src, MAX_MOVE_BYTES);
+
+      /* Move on to the next block.  */
+      emit_move_insn (src_reg, plus_constant (src_reg, MAX_MOVE_BYTES));
+      emit_move_insn (dest_reg, plus_constant (dest_reg, MAX_MOVE_BYTES));
+    }
 
   /* Emit the loop condition.  */
   if (Pmode == DImode)
@@ -7091,7 +7150,7 @@ mips_scalar_mode_supported_p (enum machine_mode mode)
 
       /* Handled via optabs.c.  */
     case TImode:
-      return TARGET_64BIT;
+      return TARGET_64BIT || TARGET_ALLEGREX;
 
     case SFmode:
     case DFmode:
@@ -9503,6 +9562,66 @@ static const struct builtin_description sb1_bdesc[] =
   DIRECT_BUILTIN (sqrt_ps, MIPS_V2SF_FTYPE_V2SF, MASK_PAIRED_SINGLE)
 };
 
+/* Builtin functions for the Sony ALLEGREX processor.
+
+   These have the `__builtin_allgrex_' prefix instead of `__builtin_mips_'
+   to maintain compatibility with Sony's ALLEGREX GCC port.
+
+   Some of the builtins may seem redundant, but they are the same as the
+   builtins defined in the Sony compiler.  I chose to map redundant and
+   trivial builtins to the original instruction instead of creating
+   duplicate patterns specifically for the ALLEGREX (as Sony does).  */
+
+/* Define a MIPS_BUILTIN_DIRECT function for instruction CODE_FOR_allegrex_<INSN>.
+   FUNCTION_TYPE and TARGET_FLAGS are builtin_description fields.  */
+#define DIRECT_ALLEGREX_BUILTIN(INSN, FUNCTION_TYPE, TARGET_FLAGS)	\
+  { CODE_FOR_allegrex_ ## INSN, 0, "__builtin_allegrex_" #INSN,		\
+    MIPS_BUILTIN_DIRECT, FUNCTION_TYPE, TARGET_FLAGS }
+
+/* Same as the above, but mapped to an instruction that doesn't share the
+   NAME.  NAME is the name of the builtin without the builtin prefix.  */
+#define DIRECT_ALLEGREX_NAMED_BUILTIN(NAME, INSN, FUNCTION_TYPE, TARGET_FLAGS)	\
+  { CODE_FOR_ ## INSN, 0, "__builtin_allegrex_" #NAME,				\
+    MIPS_BUILTIN_DIRECT, FUNCTION_TYPE, TARGET_FLAGS }
+
+/* Define a MIPS_BUILTIN_DIRECT_NO_TARGET function for instruction
+   CODE_FOR_allegrex_<INSN>.  FUNCTION_TYPE and TARGET_FLAGS are
+   builtin_description fields.  */
+#define DIRECT_ALLEGREX_NO_TARGET_BUILTIN(INSN, FUNCTION_TYPE, TARGET_FLAGS)	\
+  { CODE_FOR_allegrex_ ## INSN, 0, "__builtin_allegrex_" #INSN,			\
+    MIPS_BUILTIN_DIRECT_NO_TARGET, FUNCTION_TYPE, TARGET_FLAGS }
+
+/* Define a builtin with a specific function TYPE.  */
+#define SPECIAL_ALLEGREX_BUILTIN(TYPE, INSN, FUNCTION_TYPE, TARGET_FLAGS)	\
+  { CODE_FOR_allegrex_ ## INSN, 0, "__builtin_allegrex_" #INSN,			\
+    MIPS_BUILTIN_ ## TYPE, FUNCTION_TYPE, TARGET_FLAGS }
+
+static const struct builtin_description allegrex_bdesc[] =
+{
+  DIRECT_ALLEGREX_BUILTIN(bitrev, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_BUILTIN(wsbh, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_BUILTIN(wsbw, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(clz, clzsi2, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_BUILTIN(clo, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(ctz, ctzsi2, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_BUILTIN(cto, MIPS_SI_FTYPE_SI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(rotr, rotrsi3, MIPS_SI_FTYPE_SI_SI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(rotl, rotlsi3, MIPS_SI_FTYPE_SI_SI, 0),
+
+  DIRECT_ALLEGREX_NAMED_BUILTIN(seb, extendqisi2, MIPS_SI_FTYPE_QI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(seh, extendhisi2, MIPS_SI_FTYPE_HI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(max, smaxsi3, MIPS_SI_FTYPE_SI_SI, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(min, sminsi3, MIPS_SI_FTYPE_SI_SI, 0),
+
+  SPECIAL_ALLEGREX_BUILTIN(CACHE, cache, MIPS_VOID_FTYPE_SI_SI, 0),
+
+  DIRECT_ALLEGREX_NAMED_BUILTIN(sqrt_s, sqrtsf2, MIPS_SF_FTYPE_SF, 0),
+  DIRECT_ALLEGREX_BUILTIN(ceil_w_s, MIPS_SI_FTYPE_SF, 0),
+  DIRECT_ALLEGREX_BUILTIN(floor_w_s, MIPS_SI_FTYPE_SF, 0),
+  DIRECT_ALLEGREX_BUILTIN(round_w_s, MIPS_SI_FTYPE_SF, 0),
+  DIRECT_ALLEGREX_NAMED_BUILTIN(trunc_w_s, fix_truncsfsi2_insn, MIPS_SI_FTYPE_SF, 0)
+};
+
 /* This helps provide a mapping from builtin function codes to bdesc
    arrays.  */
 
@@ -9522,7 +9641,8 @@ struct bdesc_map
 static const struct bdesc_map bdesc_arrays[] =
 {
   { mips_bdesc, ARRAY_SIZE (mips_bdesc), PROCESSOR_DEFAULT },
-  { sb1_bdesc, ARRAY_SIZE (sb1_bdesc), PROCESSOR_SB1 }
+  { sb1_bdesc, ARRAY_SIZE (sb1_bdesc), PROCESSOR_SB1 },
+  { allegrex_bdesc, ARRAY_SIZE (allegrex_bdesc), PROCESSOR_ALLEGREX }
 };
 
 /* Take the head of argument list *ARGLIST and convert it into a form
@@ -9611,6 +9731,9 @@ mips_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
       return mips_expand_builtin_compare (type, icode, bdesc[fcode].cond,
 					  target, arglist);
 
+    case MIPS_BUILTIN_CACHE:
+      return mips_expand_builtin_cache (icode, target, arglist);
+
     default:
       return 0;
     }
@@ -9627,10 +9750,32 @@ mips_init_builtins (void)
   tree V2SF_type_node;
   unsigned int offset;
 
-  /* We have only builtins for -mpaired-single and -mips3d.  */
-  if (!TARGET_PAIRED_SINGLE_FLOAT)
+  if (TARGET_ALLEGREX)
+    {
+      types[MIPS_SI_FTYPE_QI]
+	= build_function_type_list (intSI_type_node, intQI_type_node, NULL_TREE);
+      types[MIPS_SI_FTYPE_HI]
+	= build_function_type_list (intSI_type_node, intHI_type_node, NULL_TREE);
+      types[MIPS_SI_FTYPE_SI]
+	= build_function_type_list (intSI_type_node, intSI_type_node, NULL_TREE);
+      types[MIPS_SI_FTYPE_SI_SI]
+	= build_function_type_list (intSI_type_node, intSI_type_node,
+				    intSI_type_node, NULL_TREE);
+      types[MIPS_VOID_FTYPE_VOID]
+	= build_function_type_list (void_type_node, void_type_node, NULL_TREE);
+      types[MIPS_VOID_FTYPE_SI_SI]
+	= build_function_type_list (void_type_node, intSI_type_node,
+				    intSI_type_node, NULL_TREE);
+      types[MIPS_SF_FTYPE_SF]
+	= build_function_type_list (float_type_node, float_type_node, NULL_TREE);
+      types[MIPS_SI_FTYPE_SF]
+	= build_function_type_list (intSI_type_node, float_type_node, NULL_TREE);
+    }
+  else if (!TARGET_PAIRED_SINGLE_FLOAT)
     return;
 
+  if (TARGET_PAIRED_SINGLE_FLOAT)
+  {
   V2SF_type_node = build_vector_type_for_mode (float_type_node, V2SFmode);
 
   types[MIPS_V2SF_FTYPE_V2SF]
@@ -9689,6 +9834,7 @@ mips_init_builtins (void)
   types[MIPS_DF_FTYPE_DF_DF]
     = build_function_type_list (double_type_node,
 				double_type_node, double_type_node, NULL_TREE);
+  }
 
   /* Iterate through all of the bdesc arrays, initializing all of the
      builtin functions.  */
@@ -9722,6 +9868,10 @@ mips_expand_builtin_direct (enum insn_code icode, rtx target, tree arglist)
 
   switch (insn_data[icode].n_operands)
     {
+     case 0:
+       emit_insn (GEN_FCN (icode) (0));
+       break;
+
     case 2:
       emit_insn (GEN_FCN (icode) (target, ops[1]));
       break;
@@ -9859,6 +10009,28 @@ mips_expand_builtin_compare (enum mips_builtin_type builtin_type,
   emit_move_insn (target, target_if_unequal);
   emit_label (label2);
 
+  return target;
+}
+
+/* Expand a __builtin_allegrex_cache() function.  Make sure the passed
+   cache function code is less than 32.  */
+
+static rtx
+mips_expand_builtin_cache (enum insn_code icode, rtx target, tree arglist)
+{
+  rtx op0, op1;
+
+  op0 = mips_prepare_builtin_arg (icode, 0, &arglist);
+  op1 = mips_prepare_builtin_arg (icode, 1, &arglist);
+
+  if (GET_CODE (op0) == CONST_INT)
+    if (INTVAL (op0) < 0 || INTVAL (op0) > 0x1f)
+      {
+	error ("invalid function code '%d'", INTVAL (op0));
+	return const0_rtx;
+      }
+
+  emit_insn (GEN_FCN (icode) (op0, op1));
   return target;
 }
 

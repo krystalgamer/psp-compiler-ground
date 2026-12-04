@@ -1278,7 +1278,7 @@ case ${enable_threads} in
     target_thread_file='single'
     ;;
   aix | dce | gnat | irix | posix | posix95 | rtems | \
-  single | solaris | vxworks | win32 )
+  single | solaris | vxworks | win32 | psp )
     target_thread_file=${enable_threads}
     ;;
   *)
