@@ -34,6 +34,7 @@ class Buffer {
 public:
     Buffer();
     virtual ~Buffer();
+    void release();
 private:
     void *data;
     unsigned size;
@@ -92,6 +93,33 @@ private:
 };
 }
 using namespace cognac;
+namespace cognac {
+class PspLibWaveAudio : public zs::util::Singleton<PspLibWaveAudio> {
+public:
+    PspLibWaveAudio();
+    virtual ~PspLibWaveAudio();
+    void shutdown();
+    char pad[4];
+};
+class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
+public:
+    enum AVModuleID { AV_0 = 0 };
+    PspModulesManager();
+    virtual ~PspModulesManager();
+    void avUnload(AVModuleID);
+    char pad[0x10];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspLibWaveAudio);
+ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
+extern "C" {
+int sceKernelWaitThreadEnd(int, void *);
+int sceKernelDeleteThread(int);
+int sceKernelDeleteSema(int);
+int sceSasExit();
+extern const char D_002E0790[];
+extern const char fn_shutdown[] __asm__("_ZZN6cognac9PspLibSas8shutdownEvE8__func__");
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _Z41__static_initialization_and_destruction_0ii_91CC);
 
@@ -110,7 +138,38 @@ PspLibSas::~PspLibSas()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas4initEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas8shutdownEv);
+namespace cognac {
+void PspLibSas::shutdown()
+{
+    if (f4 == 0)
+        return;
+    stopAllSounds();
+    f24 = false;
+    if (f1c != 0) {
+        sceKernelWaitThreadEnd(f1c, 0);
+        sceKernelDeleteThread(f1c);
+        f1c = 0;
+    }
+    if (sema > 0) {
+        sceKernelDeleteSema(sema);
+        sema = -1;
+    }
+    if (f8 != 0) {
+        sceSasExit();
+        f8 = 0;
+    }
+    PspModulesManager::getInstance()->avUnload((PspModulesManager::AVModuleID)0x301);
+    bufs[0].release();
+    bufs[1].release();
+    f4 = 0;
+    if (f10 != 0) {
+        delete[] (char *)f10;
+        f10 = 0;
+    }
+    PspLibWaveAudio::getInstance()->shutdown();
+    zs::PspZslideLog::getInstance()->log(D_002E0790, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E05B4, 0xD1, fn_shutdown, D_002E0598);
+}
+}
 
 namespace cognac {
 void PspLibSas::setLogLevel(int l)
@@ -235,14 +294,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL__D__ZN6cognac9PspLibSasC2Ev);
 
-namespace cognac {
-class PspLibWaveAudio : public zs::util::Singleton<PspLibWaveAudio> {
-public:
-    PspLibWaveAudio();
-    virtual ~PspLibWaveAudio();
-};
-}
-ZS_SINGLETON_INSTANCE(cognac::PspLibWaveAudio);
 template <> void zs::util::Singleton<cognac::PspLibWaveAudio>::destroyInstance()
 {
     if (instance_) {
