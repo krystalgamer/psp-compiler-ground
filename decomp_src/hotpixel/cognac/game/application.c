@@ -64,15 +64,15 @@ public:
     void startLoopsProfiling();
     void stopLoopsProfiling();
     bool stopProfilerSession(const std::string &);
-    static _object *getStringOsdInstance();
+    _object *getStringOsdInstance();
     static _object *stringOsdClass;
     int pad[2];
     _object *currentSubApplication;
     _object *nextSubApplication;
     _object *dict;
     _object *o14, *o18;
-    bool flag1C; char pad1d[7]; void *bindings, *savedBindings;
-    static _object *mediaBankClass; static bool gcCollectAfterSubAppEnd; static int instanceCount;
+    bool flag1C, flag1D, flag1E; char pad1f[5]; void *bindings, *savedBindings;
+    static _object *mediaBankClass; static bool freezeMainLoop; int checkSpecialKeys(); static bool gcCollectAfterSubAppEnd; static int instanceCount;
     int doUpdate();
     int updateSubApps();
 };
@@ -291,7 +291,71 @@ void Application::stopLoopsProfiling()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application8mainLoopEv);
+extern "C" { void sceDisplayWaitVblankCB(void); extern _object *PyExc_AttributeError; extern const char D_003088B0[], D_003088C0[], D_003088F4[], D_003088FC[]; }
+namespace cognac {
+void cognac_rwClear();
+void cognac_render_impl(_object *, _object *);
+void cognac_flip_impl();
+class MemStickManager : public zs::util::Singleton<MemStickManager> {
+public:
+    MemStickManager();
+    virtual ~MemStickManager();
+    bool checkMemStickCallback();
+    char pad4[8];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::MemStickManager);
+template <> void zs::util::Singleton<cognac::MemStickManager>::destroyInstance();
+int cognac::Application::mainLoop()
+{
+    if (freezeMainLoop) {
+        sceDisplayWaitVblankCB();
+        frame_incrementFrame();
+        return 1;
+    }
+    int u = checkSpecialKeys();
+    if (u <= 0)
+        return u;
+    cognac_rwClear();
+    u = doUpdate();
+    if (u < 0)
+        return u;
+    if (flag1E) {
+        _object *osd = getStringOsdInstance();
+        if (!osd) {
+            PyErr_SetString(PyExc_TypeError, D_003088FC);
+            return -1;
+        }
+        _object *res;
+        if (flag1D) {
+            res = PyObject_CallMethod(osd, D_003088F4, D_00308818);
+            if (!res) {
+                Py_DECREF(osd);
+                PyErr_SetString(PyExc_AttributeError, D_003088C0);
+                return -1;
+            }
+            Py_DECREF(res);
+            flag1D = false;
+        }
+        cognac_render_impl(osd, 0);
+        res = PyObject_CallMethod(osd, D_003088B0, D_00308818);
+        if (!res) {
+            Py_DECREF(osd);
+            PyErr_SetString(PyExc_AttributeError, D_003088C0);
+            return -1;
+        }
+        if (res == &_Py_TrueStruct) {
+            frame_incrementFrame();
+            flag1D = true;
+        }
+        Py_DECREF(osd);
+        Py_DECREF(res);
+    }
+    cognac_flip_impl();
+    if (!flag1E || !flag1D)
+        frame_incrementFrame();
+    return MemStickManager::getInstance()->checkMemStickCallback() ? u : 0;
+}
 
 bool Application::stopProfilerSession(const std::string &)
 {
