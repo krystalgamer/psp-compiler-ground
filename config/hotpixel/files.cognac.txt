@@ -521,7 +521,7 @@ bss 0x4360E0 -
 0x102D0 game/pspvag_tail                    1.9.2 game/pspvag_tail.c
 0x10324 -
 0x10E70 game/getoriginalargv                1.9.2 game/getoriginalargv.c
-0x12714 -
+0x12714 game/getoriginalargv_tail 1.9.2 game/getoriginalargv_tail.c
 0x12AA8 game/eng_12aa8                      1.9.2 game/eng_12aa8.c
 0x12F60 game/psprenderwarefxnegative        1.9.2 game/psprenderwarefxnegative.c
 0x131AC game/psprenderwarefxnegative_tail   1.9.2 game/psprenderwarefxnegative_tail.c

@@ -91,7 +91,7 @@ segments:
       - [0x10424, asm, asm/text_10324]
       - [0x10494, c, psp/rw_override/rtpng/png/pngwtran]
       - [0x10F70, c, game/getoriginalargv]
-      - [0x12814, asm, asm/text_12714]
+      - [0x12814, c, game/getoriginalargv_tail]
       - [0x12BA8, c, game/eng_12aa8]
       - [0x13060, c, game/psprenderwarefxnegative]
       - [0x132AC, c, game/psprenderwarefxnegative_tail]

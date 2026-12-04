@@ -26,6 +26,7 @@ public:
         return instance_;
     }
     static void destroyInstance();
+    static void setInstance(T *);
     static T *instance_;
 };
 }
