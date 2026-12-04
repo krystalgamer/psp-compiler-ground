@@ -384,6 +384,8 @@ bss 0x3FFDCC psp/rw_override/rtpng/png/pngrio
 bss 0x3FFDD0 game/psprenderwarefxscalebounce
 bss 0x3FFDD8 psp/rw_override/rtpng/png/pngwtran
 bss 0x3FFDDC -
+bss 0x3FFDE0 game/getoriginalargv
+bss 0x3FFE10 -
 bss 0x427F04 psp/rw_override/rtpng/png/pngget
 bss 0x427F08 psp/rw_override/rtpng/png/pngerror
 bss 0x427F0C psp/rw_override/rtpng/png/pngrtran

@@ -1060,6 +1060,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDD4, name: game/pspvag }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDD8, name: psp/rw_override/rtpng/png/pngwtran }
       - { start: 0x3FEB70, type: bss, vram: 0x3FFDDC, name: bss_3FFDDC }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FFDE0, name: game/getoriginalargv }
+      - { start: 0x3FEB70, type: bss, vram: 0x3FFE10, name: bss_3FFE10 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE28, name: game/eng_12aa8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE2C, name: game/psprenderwarefxnegative }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE30, name: game/p2pnetwork_init }
