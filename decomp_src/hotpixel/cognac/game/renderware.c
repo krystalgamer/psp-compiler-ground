@@ -86,7 +86,7 @@ void RwEngineTerm();
 extern const char D_0030AEA0[], D_0030AEA4[];
 }
 struct RwImage;
-void rawImageWrite(RwImage *, const char *);
+RwImage *rawImageWrite(RwImage *, const char *);
 namespace cognac { void clearRwFontCache(); }
 extern "C" {
 float tanf(float);
@@ -390,7 +390,28 @@ void Renderware::grabScreen(char *path, int *out)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _Z13rawImageWriteP7RwImagePKc);
+struct RwImage {
+    char pad0[8];
+    int height;
+    char padc[4];
+    int stride;
+    void *pixels;
+};
+extern "C" {
+void *RwFopen(const char *, const char *);
+int RwFwrite(const void *, unsigned, unsigned, void *);
+int RwFclose(void *);
+extern const char D_0030AE9C[];
+}
+RwImage *rawImageWrite(RwImage *img, const char *path)
+{
+    void *fp = RwFopen(path, D_0030AE9C);
+    if (!fp || !img)
+        return 0;
+    RwFwrite(img->pixels, img->stride * img->height, 1, fp);
+    RwFclose(fp);
+    return img;
+}
 
 namespace cognac {
 bool Renderware::initImageFormats()
