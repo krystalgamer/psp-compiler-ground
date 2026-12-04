@@ -67,11 +67,14 @@ public:
     struct LogEntry {
         std::string container, caller;
         int line;
-        char pad0c[0x14];
+        int f0c, f10;
+        std::string s14;
+        char pad18[8];
         int *refCountPtr;
+        char pad24[0xc];
     };
     std::map<unsigned, LogEntry *> hashMap;
-    std::vector<void *> v0c;
+    std::vector<LogEntry *> v0c;
     std::set<std::string> s18;
     LeakLogger();
     ~LeakLogger();
@@ -261,7 +264,22 @@ void LeakLogger::removeEntryFromHashMap(unsigned key)
         hashMap.erase(it);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger5resetEv);
+void LeakLogger::reset()
+{
+    LeakLoggerGuard g;
+    if (!gs_bCalledFromLeakLoggerInternalFunction) {
+        gs_bCalledFromLeakLoggerInternalFunction = true;
+        for (unsigned i = 0; i < v0c.size(); i++) {
+            LogEntry *e = v0c[i];
+            if (e)
+                delete e;
+        }
+        v0c.erase(v0c.begin(), v0c.end());
+        s18.clear();
+        hashMap.clear();
+        gs_bCalledFromLeakLoggerInternalFunction = false;
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
