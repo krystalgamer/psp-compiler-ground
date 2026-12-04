@@ -100,17 +100,17 @@ rodata 0x307B08 Objects/enumobject
 rodata 0x307B74 Objects/rangeobject
 rodata 0x307CEC Objects/setobject
 rodata 0x307E90 Python/getcompiler
-rodata 0x307EB8 asm/text_19A258
+rodata 0x307EB8 -
 rodata 0x30AA88 game/renderwarefx
-rodata 0x30AA9C asm/text_19A258
+rodata 0x30AA9C -
 rodata 0x30ADE8 game/renderware
-rodata 0x30AE0C asm/text_19A258
+rodata 0x30AE0C -
 rodata 0x3120FC game/leaklogger
-rodata 0x312110 asm/text_19A258
+rodata 0x312110 -
 rodata 0x313744 game/particles
-rodata 0x313764 asm/text_19A258
+rodata 0x313764 -
 rodata 0x316634 game/gamedata
-rodata 0x316644 asm/text_19A258
+rodata 0x316644 -
 cst4 0x30AA88-0x30AA9C game/renderwarefx
 cst4 0x30ADE8-0x30AE0C game/renderware
 rodata 0x367560 libgu
@@ -591,8 +591,8 @@ bss 0x4360E0 -
 0x6EF50 -
 0x6F004 game/tgiohash                       1.9.2 game/tgiohash.c
 0x702B8 -
-0x19A258 -
-0x19A2D4 game/application                 1.9.2 game/application.c
+0x19A258 game/application                 1.9.2 game/application.c
+0x19DE08 game/application_tail                  1.9.2 game/application_tail.c
 0x19E9A8 -
 0x19EF5C game/memcpy_19ef5c                  1.9.2 game/memcpy_19ef5c.c
 0x19F568 game/cachefacade                    1.9.2 game/cachefacade.c
@@ -840,5 +840,7 @@ bss 0x3FEB40 game/psplibsas_class
 bss 0x3FEB44 -
 bss 0x42BC84 game/libcbridge
 bss 0x427F24 -
+bss 0x42F208 game/application
+bss 0x42F20C -
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -
