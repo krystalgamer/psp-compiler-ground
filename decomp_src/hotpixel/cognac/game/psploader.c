@@ -5,10 +5,14 @@
 #include "common.h"
 #include <iostream>
 #include <string>
+#include "zs_singleton.h"
 
 extern "C" int sceKernelDeleteThread(int);
 extern "C" int sceIoClose(int);
 extern "C" int tgIoStat(const char *, void *);
+extern "C" int tgIoOpen(const char *, int, int);
+extern "C" const char D_002DEF20[], D_002DEF3C[];
+extern "C" const char fn_openFile[] __asm__("_ZZN6cognac9PspLoader8openFileEvE8__func__");
 extern "C" const char D_002DEC74[], D_002DECE0[], D_002DECE4[], D_002DECF8[], D_002DED08[], D_002DED34[], D_002DEC38[], D_002DEC4C[], D_002DF020[], D_002DEC94[], D_002DECF8[], D_002DF04C[];
 extern "C" const char fn_init[] __asm__("_ZZN6cognac9PspLoader4initEvE8__func__");
 extern "C" const char fn_box_create[] __asm__("_ZZN6cognac13PspMessageBoxIPNS_11CacheObjectEE6createEvE8__func__");
@@ -35,6 +39,13 @@ class CacheObject {
 public:
     const std::string &getUrl();
     void setBuffer(Buffer *);
+};
+class Cache : public zs::util::Singleton<Cache> {
+public:
+    Cache();
+    virtual ~Cache();
+    void log();
+    char pad[0x14];
 };
 class PowerLocker {
 public:
@@ -77,6 +88,11 @@ struct PspMessageBox {
     std::string name;
     int id;
 };
+}
+ZS_SINGLETON_INSTANCE(cognac::Cache);
+template <> void zs::util::Singleton<cognac::Cache>::destroyInstance();
+extern template class zs::util::Singleton<cognac::Cache>;
+namespace cognac {
 class PspLoader : public Loader {
 public:
     PspLoader();
@@ -186,7 +202,17 @@ void PspLoader::doLoad(CacheObject *o)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader8openFileEv);
+namespace cognac {
+void PspLoader::openFile()
+{
+    fd = tgIoOpen(path.c_str(), 0xF0001, 0);
+    if (fd < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002DEF20, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DEC94, 0xD0, fn_openFile, D_002DECF8, path.c_str());
+        zs::PspZslideLog::getInstance()->log(D_002DEF3C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DEC94, 0xD1, fn_openFile, D_002DECF8);
+        Cache::getInstance()->log();
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader8readFileEv);
 
