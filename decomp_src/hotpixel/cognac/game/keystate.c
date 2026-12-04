@@ -3,8 +3,16 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "zs_singleton.h"
+#include <map>
 namespace cognac {
 float frame_getLastFrameDuration();
+class CognacInput : public zs::util::Singleton<CognacInput> {
+public:
+    CognacInput();
+    virtual ~CognacInput();
+    void update();
+    int pad[2];
+};
 class InputManager : public zs::util::Singleton<InputManager> {
 public:
     struct KeyState {
@@ -16,8 +24,13 @@ public:
     InputManager();
     virtual ~InputManager();
     void updateKey(KeyState &, bool);
+    bool getKeyState(long);
+    void update();
+    int pad4[2];
+    std::map<long, KeyState> keys;
 };
 }
+ZS_SINGLETON_INSTANCE(cognac::CognacInput);
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _Z41__static_initialization_and_destruction_0ii_1A6244);
@@ -30,7 +43,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNK6cognac12I
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager8KeyState16updateAutoRepeatEb);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager6updateEv);
+void InputManager::update()
+{
+    CognacInput::getInstance()->update();
+    for (std::map<long, KeyState>::iterator it = keys.begin(); it != keys.end(); ++it) {
+        bool down = getKeyState(it->first);
+        updateKey(it->second, down);
+    }
+}
 
 void InputManager::updateKey(KeyState &k, bool down)
 {
