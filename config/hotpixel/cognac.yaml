@@ -370,6 +370,8 @@ segments:
       - [0x1AD9C0, c, game/cognac_module]
       - [0x1B6458, c, game/savedatamanager_tail3]
       - [0x1B6558, asm, asm/text_1B6458]
+      - [0x1B662C, c, game/memstickmanager_tail6]
+      - [0x1B66EC, asm, asm/text_1B65EC]
       - [0x1B67D0, c, game/eng_1b66d0]
       - [0x1B71D4, c, game/eng_1b66d0_tail]
       - [0x1B7228, c, game/particles_strategy_sprite_revert_type]

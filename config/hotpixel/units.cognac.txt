@@ -300,6 +300,7 @@ game/soundimpl                               1.9.2           game/soundimpl.c
 game/renderware                              1.9.2           game/renderware.c
 game/cognac_module                           1.9.2           game/cognac_module.c
 game/savedatamanager_tail3                   1.9.2           game/savedatamanager_tail3.c
+game/memstickmanager_tail6                   1.9.2           game/memstickmanager_tail6.c
 game/eng_1b66d0                              1.9.2           game/eng_1b66d0.c
 game/eng_1b66d0_tail                         1.9.2           game/eng_1b66d0_tail.c
 game/particles_strategy_sprite_revert_type   1.9.2           game/particles_strategy_sprite_revert_type.c
