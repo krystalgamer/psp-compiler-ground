@@ -12,6 +12,8 @@ public:
 };
 class PspMutex : public LockObject {
 public:
+    PspMutex(const std::string &, bool, bool);
+    virtual ~PspMutex();
     void create();
     void release();
     char pad[0xc];
@@ -38,11 +40,13 @@ public:
     LogLevel getLogVerbosity();
     void setLogVerbosity(LogLevel);
     PspZslideLog();
+    virtual ~PspZslideLog();
     static PspZslideLog *getInstance();
-    int pad0;
     LogLevel verbosity;
     int f8, fC;
-    char pad1[8];
+    char pad1[4];
+    bool b14;
+    char pad2[3];
     cognac::PspMutex mutex;
 };
 void initLog();
@@ -56,7 +60,7 @@ using namespace zs;
 extern "C" {
 int sceKernelPrintf(const char *, ...);
 unsigned sceKernelGetGPI();
-extern const char D_002E3340[], D_002E32F4[], D_002E335C[], D_002E33A4[], D_002E3390[];
+extern const char D_002E32D8[], D_002E3340[], D_002E32F4[], D_002E335C[], D_002E33A4[], D_002E3390[];
 extern const char fn_zl_init[] __asm__("_ZZN2zs12PspZslideLog4initEvE8__func__");
 extern const char fn_zl_shutdown[] __asm__("_ZZN2zs12PspZslideLog8shutdownEvE8__func__");
 }
@@ -103,15 +107,15 @@ void zs::decrementLogVerbosity()
         PspZslideLog::getInstance()->setLogVerbosity(n);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _ZN2zs12PspZslideLogC2Ev);
+PspZslideLog::PspZslideLog() : mutex(std::string(D_002E32D8), false, false)
+{
+    verbosity = LOG_LEVEL_1;
+    b14 = false;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _ZN2zs12PspZslideLogC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _ZN2zs12PspZslideLogD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _ZN2zs12PspZslideLogD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _ZN2zs12PspZslideLogD0Ev);
+PspZslideLog::~PspZslideLog()
+{
+}
 
 void PspZslideLog::init()
 {
