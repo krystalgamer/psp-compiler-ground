@@ -6,8 +6,16 @@
 #include <vector>
 extern "C" {
 int strcmp(const char *, const char *);
+char *strncpy(char *, const char *, unsigned);
+struct stat {
+    char pad0[0x10];
+    long st_size;
+    char pad1[0x40 - 0x14];
+};
+int stat(const char *, struct stat *);
 void free(void *);
 int close(int);
+int open(const char *, int, ...);
 }
 namespace fatFileMaker {
 class FatFile {
@@ -23,7 +31,7 @@ public:
     void attach(const void *, unsigned);
     bool open(const char *, EOpenMode);
     void close();
-    void initializeFilesList(const char *, const void *, unsigned);
+    bool initializeFilesList(const char *, const void *, unsigned);
     void createFatFileContent();
     unsigned getSaveFilesCurrentSize() const;
     bool addFile(const char *);
@@ -46,6 +54,7 @@ public:
 }
 using namespace fatFileMaker;
 typedef std::vector<FatFile::FatFileHeaderEntry> EV;
+template <> void EV::_M_insert_aux(EV::iterator, const FatFile::FatFileHeaderEntry &);
 EV::iterator erase_stub(EV *, EV::iterator, EV::iterator) __asm__("_ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_");
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _Z41__static_initialization_and_destruction_0ii_1DF4F8);
@@ -66,7 +75,40 @@ void FatFile::attach(const void *data, unsigned size)
     initializeFilesList(0, data, size);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile4openEPKcNS0_9EOpenModeE);
+bool FatFile::open(const char *name, EOpenMode mode)
+{
+    bool ret = false;
+    close();
+    openMode = mode;
+    if (appendMode) {
+        fd = ::open(name, 0);
+        if (fd != -1) {
+            strncpy(path, name, 0x100);
+            ret = initializeFilesList(name, 0, 0);
+            if (!ret) {
+                ::close(fd);
+                if (files.size()) {
+                    unsigned base = files[0].offset;
+                    for (unsigned i = 0; i < files.size(); i++)
+                        files[i].offset -= base;
+                }
+            }
+        }
+        fd = ::open(name, 0x202);
+        if (fd == -1)
+            ret = true;
+    } else {
+        fd = ::open(name, mode);
+        if (fd == -1) {
+            ret = true;
+        } else {
+            strncpy(path, name, 0x100);
+            if (openMode == OPEN_READ)
+                ret = initializeFilesList(name, 0, 0);
+        }
+    }
+    return ret;
+}
 
 void FatFile::close()
 {
@@ -98,7 +140,22 @@ unsigned FatFile::getSaveFilesCurrentSize() const
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile7addFileEPKc);
+bool FatFile::addFile(const char *path)
+{
+    if (findFile(path) == -1) {
+        if (fd == -1 || openMode != OPEN_WRITE)
+            return false;
+        struct stat st;
+        if (stat(path, &st) != 0)
+            return false;
+        FatFileHeaderEntry e;
+        strncpy(e.name, path, 0x80);
+        e.offset = getSaveFilesCurrentSize();
+        e.size = st.st_size;
+        files.push_back(e);
+    }
+    return true;
+}
 
 unsigned FatFile::getFilesCount() const
 {
