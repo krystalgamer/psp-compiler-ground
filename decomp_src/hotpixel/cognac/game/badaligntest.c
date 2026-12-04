@@ -10,6 +10,8 @@ extern "C" {
 void *malloc(unsigned);
 extern const char D_002E8068[], D_002E8084[], D_002E80A0[], D_002E80B4[];
 int tgIoOpen(const char *, int, int);
+extern const char D_002E8558[], D_002E8570[], D_002E8580[], D_002E8584[], D_002E8594[], D_002E85A8[];
+extern const char fn_ioTest[] __asm__("_ZZ6ioTestvE8__func__");
 extern const char D_002E8178[], D_002E8180[], D_002E818C[], D_002E7FB4[], D_002E8004[], D_002E8030[], D_002E8040[], D_002E80C8[], D_002E80E0[], D_002E8108[], D_002E8140[];
 }
 extern "C" const char im_doOpen_func[] __asm__("_ZZN19InteractiveMenuImpl18doOpenSomeFileDescEvE8__func__");
@@ -246,7 +248,23 @@ InteractiveMenu::~InteractiveMenu()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z6ioTestv);
+void ioTest()
+{
+    zs::PspZslideLog::getInstance()->log(D_002E8558, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x45, fn_ioTest, D_002E8004);
+    FILE *f = fopen(D_002E8570, D_002E8580);
+    char buf[0x21];
+    if (!f) {
+        zs::PspZslideLog::getInstance()->log(D_002E85A8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x49, fn_ioTest, D_002E8004);
+        return;
+    }
+    if (fread(buf, 0x20, 1, f) != 1) {
+        zs::PspZslideLog::getInstance()->log(D_002E8584, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x50, fn_ioTest, D_002E8004);
+        return;
+    }
+    buf[0x20] = 0;
+    zs::PspZslideLog::getInstance()->log(D_002E8594, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x55, fn_ioTest, D_002E8004, buf);
+    fclose(f);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z16mallocStressTesti);
 
