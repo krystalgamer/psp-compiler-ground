@@ -8,10 +8,29 @@ struct _typeobject;
 struct _object { int ob_refcnt; _typeobject *ob_type; };
 extern "C" {
 extern _object _Py_NoneStruct, _Py_TrueStruct, _Py_ZeroStruct;
+extern _object *PyExc_RuntimeError;
+int PyErr_SetString(_object *, const char *);
+_object *PyString_FromString(const char *);
+char *PyString_AsString(_object *);
+_object *PyUnicodeUCS2_DecodeUTF8(const char *, int, const char *);
+unsigned strlen(const char *);
+extern const char D_002E20AC[], D_002E20B4[], D_002E20E0[], D_002E2134[];
+extern const char fn_unicodePeerName[] __asm__("_ZZ29p2pnetwork_getUnicodePeerNameP7_objectS0_E8__func__");
+int PyArg_ParseTuple(_object *, const char *, ...);
+extern const char D_002E1FBC[], D_002E2148[], D_002E1FDC[], D_002E2070[];
 }
 #define Py_None (&_Py_NoneStruct)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 #define RET_NONE do { Py_INCREF(Py_None); return Py_None; } while (0)
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 namespace cognac {
 class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> {
 public:
@@ -31,6 +50,12 @@ public:
     virtual ~PspP2pMatchingRoom();
     void refusePeer();
     void disconnect();
+    _object *getPeersList();
+    const char *getPeerName();
+    const char *getPlayerName();
+    int connect();
+    void setMode(bool);
+    int acceptPeer(char *);
     char pad[0x288 - 4];
 };
 class PspP2pGameMode : public zs::util::Singleton<PspP2pGameMode> {
@@ -39,6 +64,8 @@ public:
     virtual ~PspP2pGameMode();
     void sendMessage();
     void disconnectFromGame();
+    int joinGame();
+    int createGame();
     char pad[0x60 - 4];
 };
 }
@@ -92,13 +119,30 @@ _object *p2pnetwork_checkNetModules(_object *)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z24p2pnetwork_connectToRoomP7_object);
+_object *p2pnetwork_connectToRoom(_object *)
+{
+    if (PspP2pMatchingRoom::getInstance()->connect()) {
+        PyErr_SetString(PyExc_RuntimeError, D_002E1FBC);
+        return 0;
+    }
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z18p2pnetwork_setModeP7_objectS0_);
+_object *p2pnetwork_setMode(_object *, _object *args)
+{
+    char b;
+    if (!PyArg_ParseTuple(args, D_002E1FDC, &b))
+        return 0;
+    PspP2pMatchingRoom::getInstance()->setMode(b != 0);
+    RET_NONE;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z28p2pnetwork_setPlaylistParamsP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z23p2pnetwork_getPeersListP7_object);
+_object *p2pnetwork_getPeersList(_object *)
+{
+    return PspP2pMatchingRoom::getInstance()->getPeersList();
+}
 
 _object *p2pnetwork_disconnectFromRoom(_object *)
 {
@@ -106,7 +150,15 @@ _object *p2pnetwork_disconnectFromRoom(_object *)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z21p2pnetwork_acceptPeerP7_objectS0_);
+_object *p2pnetwork_acceptPeer(_object *, _object *args)
+{
+    char *name = PyString_AsString(args);
+    if (PspP2pMatchingRoom::getInstance()->acceptPeer(name)) {
+        PyErr_SetString(PyExc_RuntimeError, D_002E2070);
+        return 0;
+    }
+    RET_NONE;
+}
 
 _object *p2pnetwork_refusePeer(_object *)
 {
@@ -114,15 +166,42 @@ _object *p2pnetwork_refusePeer(_object *)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z22p2pnetwork_getPeerNameP7_objectS0_);
+_object *p2pnetwork_getPeerName(_object *, _object *)
+{
+    return PyString_FromString(PspP2pMatchingRoom::getInstance()->getPeerName());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z24p2pnetwork_getPlayerNameP7_objectS0_);
+_object *p2pnetwork_getPlayerName(_object *, _object *)
+{
+    return PyString_FromString(PspP2pMatchingRoom::getInstance()->getPlayerName());
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z29p2pnetwork_getUnicodePeerNameP7_objectS0_);
+_object *p2pnetwork_getUnicodePeerName(_object *, _object *)
+{
+    const char *name = PspP2pMatchingRoom::getInstance()->getPeerName();
+    _object *r = PyUnicodeUCS2_DecodeUTF8(name, strlen(name), D_002E20AC);
+    if (!r)
+        zs::PspZslideLog::getInstance()->log(D_002E20B4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E20E0, 0x9D, fn_unicodePeerName, D_002E2134);
+    return r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z21p2pnetwork_createGameP7_object);
+_object *p2pnetwork_createGame(_object *)
+{
+    if (PspP2pGameMode::getInstance()->createGame()) {
+        PyErr_SetString(PyExc_RuntimeError, D_002E2148);
+        return 0;
+    }
+    RET_NONE;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z19p2pnetwork_joinGameP7_object);
+_object *p2pnetwork_joinGame(_object *)
+{
+    if (PspP2pGameMode::getInstance()->joinGame()) {
+        PyErr_SetString(PyExc_RuntimeError, D_002E2148);
+        return 0;
+    }
+    RET_NONE;
+}
 
 _object *p2pnetwork_sendMessage(_object *)
 {
