@@ -695,5 +695,7 @@ bss 0x42F5E4 game/particles_strategy_size_type
 bss 0x42F5E8 -
 bss 0x43A900 gcc-3.3.6/gcc/unwind-dw2-fde
 bss 0x43A910 -
+bss 0x42A4A8 game/eng_3944c
+bss 0x42A4AC -
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -
