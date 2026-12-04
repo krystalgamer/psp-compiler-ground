@@ -10,19 +10,26 @@ extern "C" {
 extern _object _Py_NoneStruct, _Py_ZeroStruct;
 _object *PyInt_FromLong(long);
 _object *PyFloat_FromDouble(float);
+float PyFloat_AsDouble(_object *);
+_object *PyObject_GetAttrString(_object *, const char *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 _typeobject *_PyExt_GetObjType(_object *);
 extern const char D_003144B8[], D_00314484[], D_003149BC[];
-extern const float D_00314E0C;
+extern const float D_00314E0C, D_00314E20;
+extern const char D_00314CF8[], D_003149B8[], D_00314E04[], D_00313CB8[];
 }
 #define Py_None (&_Py_NoneStruct)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 #define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
 float frame_getLastFrameDuration();
+float frame_getFrameMultiplier();
+void frame_setFrameMultiplier(float);
 class Application : public _object {
 public:
-    char pad0[0x3c];
+    char pad0[0x24];
+    _object *o2c;
+    char pad0b[0x14];
     _object *flag44;
     char pad1[0x38];
 };
@@ -30,14 +37,19 @@ void application_dealloc(Application *);
 class Game : public Application {
 public:
     float t80, introDuration, p88, p8c, p90, speedFactor, speedScale, p9c, pa0, runningTime, introTime;
-    int pac, pb0, pb4, pb8, state;
+    int pac, pb0;
+    float pb4;
+    int pb8, state, pc0;
     bool updateIntro();
     bool updateRunning();
+    bool updateTransitionIn();
+    bool applyGlobalParxSetting(_object *, _object *);
     int _computeScaledSpeedFactor();
 };
 }
 using namespace cognac;
 _object *game_clear(Game *);
+_object *game_endOutro(Game *, _object *);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z41__static_initialization_and_destruction_0ii_1D6988);
 
@@ -111,7 +123,20 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22u
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game11updateOutroEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game18updateTransitionInEv);
+bool Game::updateTransitionIn()
+{
+    p9c = p9c + frame_getLastFrameDuration();
+    _object *r = PyObject_GetAttrString(o2c, D_00313CB8);
+    if (!r)
+        return false;
+    float f = PyFloat_AsDouble(r);
+    Py_DECREF(r);
+    if (f <= p9c) {
+        frame_setFrameMultiplier(pb4);
+        state = 7;
+    }
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z11game_updatePN6cognac4GameE);
 
@@ -131,7 +156,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_abortPN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game17addOutroAnimationEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22applyGlobalParxSettingEP7_objectS2_);
+bool Game::applyGlobalParxSetting(_object *a, _object *b)
+{
+    if (a != Py_None && b != Py_None) {
+        _object *r = PyObject_CallMethod(a, D_00314CF8, D_003149B8, b);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+    }
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game7endGameEv);
 
@@ -147,7 +181,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z19game_afterSubU
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z16game_updateTimerPN6cognac4GameEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_endOutroPN6cognac4GameEP7_object);
+_object *game_endOutro(Game *g, _object *)
+{
+    g->pc0 = g->state;
+    g->state = 6;
+    _object *r = PyObject_CallMethod(g->o2c, D_00314E04, D_003149BC);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    g->pb4 = frame_getFrameMultiplier();
+    frame_setFrameMultiplier(D_00314E20);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *game_getRemainingTime(Game *g, _object *)
 {
