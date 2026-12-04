@@ -236,7 +236,12 @@ void _rwStateCache_AlphaTest(void)
     _rwPspCache.dirty &= ~0xc000000;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z24_rwPspCameraPluginAttachv);
+extern "C" { int RwCameraRegisterPlugin(int, int, void *, void *, void *); extern int _rwPspCameraExtOffset; }
+extern "C++" int _rwPspCameraPluginAttach(void)
+{
+    _rwPspCameraExtOffset = RwCameraRegisterPlugin(0xD8, 0x40C, 0, 0, 0);
+    return _rwPspCameraExtOffset >= 0;
+}
 
 extern char dGPspDevice[] __asm__("_ZZ18_rwDeviceGetHandleE11dGPspDevice");
 void *_rwDeviceGetHandle(void) { return dGPspDevice; }
