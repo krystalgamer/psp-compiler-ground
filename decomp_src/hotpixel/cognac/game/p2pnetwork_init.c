@@ -43,6 +43,7 @@ public:
     void addObserver(_object *);
     void removeObserver(_object *);
     bool checkNetModules();
+    static _object *getErrorCode();
     char pad[0x24 - 4];
 };
 class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> {
@@ -67,6 +68,8 @@ public:
     void disconnectFromGame();
     int joinGame();
     int createGame();
+    _object *getPlayerDict();
+    _object *getPeerDict();
     char pad[0x60 - 4];
 };
 }
@@ -214,7 +217,43 @@ _object *p2pnetwork_disconnectFromGame(_object *)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZN6cognac14initp2pnetworkEv);
+struct PyMethodDefP2p;
+extern "C" {
+_object *Py_InitModule4(const char *, PyMethodDefP2p *, const char *, _object *, int);
+int PyModule_AddObject(_object *, const char *, _object *);
+int PyModule_AddIntConstant(_object *, const char *, long);
+extern PyMethodDefP2p p2pNetworkMethods[];
+extern const char D_002E2174[], D_002E2188[], D_002E2194[], D_002E21C4[], D_002E21D0[], D_002E21E8[], D_002E21A0[], D_002E2208[], D_002E2228[], D_002E2240[], D_002E2258[], D_002E227C[], D_002E229C[], D_002E22B8[], D_002E22E0[], D_002E2308[], D_002E2318[], D_002E232C[], D_002E2350[];
+extern const char fn_initp2pnetwork[] __asm__("_ZZN6cognac14initp2pnetworkEvE8__func__");
+}
+namespace cognac {
+_object *initp2pnetwork()
+{
+    _object *m = Py_InitModule4(D_002E2174, p2pNetworkMethods, 0, 0, 0x3F4);
+    if (!m) {
+        zs::PspZslideLog::getInstance()->log(D_002E232C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E20E0, 0xE9, fn_initp2pnetwork, D_002E2350);
+        return 0;
+    }
+    PyModule_AddObject(m, D_002E2188, PspP2pNetwork::getInstance()->getErrorCode());
+    PyModule_AddObject(m, D_002E2194, PspP2pGameMode::getInstance()->getPlayerDict());
+    PyModule_AddObject(m, D_002E21C4, PspP2pGameMode::getInstance()->getPeerDict());
+    PyModule_AddIntConstant(m, D_002E21D0, 0x80410B03);
+    PyModule_AddIntConstant(m, D_002E21E8, 0x80410B08);
+    PyModule_AddIntConstant(m, D_002E21A0, 0x80410B02);
+    PyModule_AddIntConstant(m, D_002E2208, 0x80410B09);
+    PyModule_AddIntConstant(m, D_002E2228, 0x80410B10);
+    PyModule_AddIntConstant(m, D_002E2240, 0x80410B05);
+    PyModule_AddIntConstant(m, D_002E2258, 0x80410B0E);
+    PyModule_AddIntConstant(m, D_002E227C, 0x8041070B);
+    PyModule_AddIntConstant(m, D_002E229C, 0);
+    PyModule_AddIntConstant(m, D_002E22B8, 1);
+    PyModule_AddIntConstant(m, D_002E22E0, 2);
+    PyModule_AddIntConstant(m, D_002E2308, 1);
+    PyModule_AddIntConstant(m, D_002E2318, 2);
+    Py_INCREF(m);
+    return m;
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
