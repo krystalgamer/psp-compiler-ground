@@ -25,6 +25,10 @@ extern TgioFreeFn tgio_free;
 extern TgioSortFn tgio_sort;
 extern float tgIoStatDuration;
 unsigned tgIoHash(const char *);
+TgioCacheEntry *tgIoFindFile(const char *);
+int sprintf(char *, const char *, ...);
+extern const char D_002EC560[];
+extern char pBuffer[] __asm__("_ZZ18tgIoGetCachedNameAE7pBuffer");
 int tgIoSortCache(const void *, const void *);
 }
 unsigned hash(unsigned char *, unsigned, unsigned);
@@ -66,7 +70,19 @@ extern "C" void tgIoSetCacheSort(TgioSortFn f)
     tgio_sort = f;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoClearCache);
+extern "C" void tgIoClearCache(TgioCache *c)
+{
+    if (!c) {
+        c = tgIoCurrentCache;
+        tgIoCurrentCache = 0;
+        if (!c)
+            return;
+    }
+    c->count = -1;
+    if (c->entries)
+        tgio_free(c->entries);
+    tgio_free(c);
+}
 
 extern "C" int tgIoGetNumFiles()
 {
@@ -106,9 +122,22 @@ extern "C" void tgIoSetCache(TgioCache *c)
     tgIoCurrentCache = c;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetCachedName);
+extern "C" TgioCacheEntry *tgIoGetCachedName(const char *path, char *buf)
+{
+    TgioCacheEntry *e = tgIoFindFile(path);
+    if (e)
+        sprintf(buf, D_002EC560, e->p4, e->name);
+    return e;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetCachedNameA);
+extern "C" char *tgIoGetCachedNameA(const char *path)
+{
+    TgioCacheEntry *e = tgIoFindFile(path);
+    if (!e)
+        return 0;
+    sprintf(pBuffer, D_002EC560, e->p4, e->name);
+    return pBuffer;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoOpen);
 
