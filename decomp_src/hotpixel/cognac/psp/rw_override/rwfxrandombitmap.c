@@ -24,9 +24,38 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitm
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmap5applyEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmap7unapplyEv);
+#include "../../game/zs_singleton.h"
+namespace cognac {
+class RenderwareFXManager;
+struct RenderwareFXManagerCreationPolicy {
+    static RenderwareFXManager *createInstance();
+};
+class RenderwareFXManager : public zs::util::Singleton<RenderwareFXManager, RenderwareFXManagerCreationPolicy> {
+public:
+    virtual ~RenderwareFXManager();
+    virtual void fxInit();
+    virtual void fxShutdown();
+    virtual void v4();
+    virtual void v5();
+    virtual void setFX(class PspRenderwareFXRandomBitmap *);
+};
+class PspRenderwareFXRandomBitmap {
+public:
+    void apply();
+    void unapply();
+};
+}
+ZS_SINGLETON_INSTANCE2(cognac::RenderwareFXManager, cognac::RenderwareFXManagerCreationPolicy);
+namespace cognac {
+void PspRenderwareFXRandomBitmap::apply()
+{
+    RenderwareFXManager::getInstance()->setFX(this);
+}
+void PspRenderwareFXRandomBitmap::unapply()
+{
+    RenderwareFXManager::getInstance()->setFX(0);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmap7processEPv);
 
