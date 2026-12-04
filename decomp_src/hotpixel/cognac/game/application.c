@@ -65,6 +65,10 @@ public:
     int pad[2];
     _object *currentSubApplication;
     _object *nextSubApplication;
+    char pad10[0xC];
+    bool flag1C;
+    int doUpdate();
+    int updateSubApps();
 };
 }
 using namespace cognac;
@@ -181,9 +185,45 @@ _object *application_mainStop(Application *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application13updateSubAppsEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application27deleteCurrentSubApplicationEv);
+bool Application::deleteCurrentSubApplication()
+{
+    if (currentSubApplication) {
+        _object *r = PyObject_CallMethod(currentSubApplication, D_00307FFC, D_00308818);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+        r = PyObject_CallMethod(currentSubApplication, D_00308060, D_00308818);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+        Py_DECREF(currentSubApplication);
+        currentSubApplication = 0;
+    }
+    return true;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application8doUpdateEv);
+extern "C" int sceKernelCheckThreadStack(void);
+extern "C" const char D_003080C8[];
+int Application::doUpdate()
+{
+    sceKernelCheckThreadStack();
+    if (currentSubApplication || nextSubApplication)
+        return updateSubApps();
+    _object *r;
+    if (flag1C) {
+        r = PyObject_CallMethod((_object *)this, D_00307F94, D_00308818);
+        if (!r)
+            return -1;
+        Py_DECREF(r);
+        flag1C = false;
+    }
+    r = PyObject_CallMethod((_object *)this, D_003080C8, D_00308818);
+    if (!r)
+        return -1;
+    int ok = r == &_Py_TrueStruct;
+    Py_DECREF(r);
+    return ok;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application16checkSpecialKeysEv);
 
