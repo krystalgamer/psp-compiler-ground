@@ -639,7 +639,61 @@ int JSI_getOptionState(void *node) {
     return GUI_Choice_getSelectedItem(box->widget) == idx;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/jsi", JSI_setOptionState);
+
+/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
+int JSI_setOptionState(void *node, int state) {
+    register LayoutBox * box asm("$17");
+    int idx;
+    JSOPT *o;
+    int i;
+
+    if (node == NULL || (box = Node_getBox(node)) == NULL) {
+        return 0;
+    }
+    for (; box != NULL; box = box->parent) {
+        if (box->type == 0x12) {
+            break;
+        }
+    }
+    if (box == NULL || box->widget == NULL) {
+        return -1;
+    }
+    idx = Util_HTMLOptionElement_getIndex(node);
+    OS_thread_mutex_lock(M2C_FIELD(gESPRIT_LO_GLOBAL_NDA, void **, 0x3C));
+    i = 0;
+    if (((int *)box->data)[0] == 1) {
+        for (o = M2C_FIELD(box->data, JSOPT **, 8); o != NULL; o = o->next) {
+            if (i == idx) {
+                o->selected = state == 1;
+                break;
+            }
+            i++;
+        }
+    } else {
+        for (o = M2C_FIELD(box->data, JSOPT **, 8); o != NULL; o = o->next) {
+            if (i == idx) {
+                o->selected = state == 1;
+            } else {
+                o->selected = 0;
+            }
+            i++;
+        }
+    }
+    OS_thread_mutex_unlock(M2C_FIELD(gESPRIT_LO_GLOBAL_NDA, void **, 0x3C));
+    if (((int *)box->data)[1] >= 2 || ((int *)box->data)[0] == 1) {
+        if (state == 1) {
+            idx = GUI_List_select(box->widget, idx);
+            GUI_Component_update(box->widget, 0, 0, 0, 0);
+            return idx != 0;
+        }
+        return GUI_List_deselect(box->widget, idx) != 0;
+    }
+    if (state == 1)
+        GUI_Choice_select(box->widget, idx);
+    else
+        GUI_Choice_select(box->widget, -1);
+    return 1;
+}
 
 DOMStr *JSI_getOptionText(void *node) {
     LayoutBox *box;

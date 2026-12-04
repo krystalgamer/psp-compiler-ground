@@ -97,7 +97,44 @@ signed char *getListNumCharAtIL(int n) {
     return (signed char *)s;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_list", getListNumCharAtAU);
+
+/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
+signed char *getListNumCharAtAU(int n__p) {
+    int m;
+    int len;
+    int i;
+    int c;
+    char *s;
+    char *p;
+
+    register int n asm("$16");
+    n = n__p;
+    m = n;
+    len = 0;
+    if ((unsigned int)(m + 1) >= 3) {
+        m--;
+        if (n <= 0)
+            m = n + 1;
+    }
+    for (; m != 0; m /= 26)
+        len++;
+    s = MEM_calloc(0, len + 3);
+    p = s;
+    if (n < 0) {
+        memcpy(s, D_0013F284, 2);
+        p = s + 1;
+    }
+    m = n;
+    for (i = len - 1; i >= 0; i--) {
+        c = m % 26;
+        if (c < 0)
+            c = -c;
+        p[i] = c == 0 ? 'Z' : c + 0x40;
+        m /= 26;
+    }
+    strcat(s, D_0013F288);
+    return (signed char *)s;
+}
 
 
 /* STAND-IN: locals pinned to s0/s1/a1 (priority order of the orig's pseudos not reproducible: n pri < len pri) */

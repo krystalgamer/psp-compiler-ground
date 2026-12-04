@@ -501,7 +501,40 @@ unsigned int mes_eval_to_index(EvCtx *ctx, int v)
     return mes_context_index(v);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_get_var);
+
+/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
+int mes_eval_get_var(struct EvCtx *ctx, EvSc *s, unsigned int id__p) {
+    int v;
+    int obj;
+
+    register unsigned int id asm("$18");
+    id = id__p;
+    for (; s != NULL; s = s->next) {
+        obj = s->obj;
+        switch (s->type) {
+        case 1:
+            if (s->flag == 0 && M2C_FIELD(*(void **)obj, int *, 4) == 3) {
+                v = mes_eval_object_get(ctx, (int)s, id);
+                if (v != 0x20) {
+                    return v;
+                }
+            }
+            break;
+        case 2:
+            v = mes_eval_object_get(ctx, obj, id);
+            if (v != 0x20) {
+                return v;
+            }
+            break;
+        case 3:
+            if (obj == id) {
+                return s->value;
+            }
+            break;
+        }
+    }
+    return mes_eval_object_get(ctx, M2C_FIELD(ctx, int *, 0xC), id);
+}
 
 int mes_eval_get_base(struct EvCtx *ctx, EvSc *s, unsigned int id) {
     int obj;

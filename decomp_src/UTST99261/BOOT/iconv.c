@@ -636,7 +636,128 @@ int checkEncode(unsigned char *s, int n)
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/iconv", B64);
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iconv", jisToUcs2);
+
+/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
+int jisToUcs2(u16 *dst, const u8 *src, int len__p) {
+    int i;
+    int mode;
+    int n;
+    u16 c;
+
+    register int len asm("$18");
+    len = len__p;
+    i = 0;
+    mode = 0;
+    n = 0;
+    while (i < len) {
+        if (*src == 0x1B) {
+            if (++i >= len)
+                break;
+            src++;
+            if (*src == '$') {
+                if (++i >= len)
+                    break;
+                src++;
+                if (*src == 'B') {
+                    if (++i < len) {
+                        src++;
+                        mode = 2;
+                    } else
+                        break;
+                } else if (*src == '@') {
+                    if (++i < len) {
+                        src++;
+                        mode = 3;
+                    } else
+                        break;
+                } else if (*src == '(') {
+                    if (++i >= len)
+                        break;
+                    src++;
+                    if (*src == 'D') {
+                        if (++i < len) {
+                            src++;
+                            mode = 4;
+                        } else
+                            break;
+                    }
+                }
+            } else if (*src == '(') {
+                if (++i >= len)
+                    break;
+                src++;
+                if (*src == 'B') {
+                    if (++i < len) {
+                        src++;
+                        mode = 0;
+                    } else
+                        break;
+                } else if (*src == 'J') {
+                    if (++i >= len)
+                        break;
+                    src++;
+                    mode = 1;
+                }
+            }
+        }
+        switch (mode) {
+        case 0:
+            if (*src == 0x1B)
+                continue;
+            if (dst != NULL)
+                *dst++ = *src;
+            i++;
+            n++;
+            if (i >= len)
+                continue;
+            src++;
+            break;
+        case 1:
+            if (*src == 0x1B)
+                continue;
+            if (dst != NULL)
+                *dst++ = jisx0201ToUnicode(*src);
+            i++;
+            n++;
+            if (i >= len)
+                continue;
+            src++;
+            break;
+        case 2:
+        case 3:
+            if (*src == 0x1B)
+                continue;
+            c = *src << 8;
+            if (++i >= len)
+                continue;
+            src++;
+            c += *src;
+            if (dst != NULL)
+                *dst++ = jisx0208ToUnicode(c);
+            i++;
+            n++;
+            if (i >= len)
+                continue;
+            src++;
+            break;
+        case 4:
+            if (*src == 0x1B)
+                continue;
+            c = *src << 8;
+            if (++i >= len)
+                continue;
+            src++;
+            c += *src;
+            if (dst != NULL)
+                *dst++ = jisx0212ToUnicode(c);
+            n++;
+            i++;
+            src += i < len;
+            break;
+        }
+    }
+    return n;
+}
 
 int sjisToUcs2(u16 *dst, const u8 *src, int len) {
     int i;
