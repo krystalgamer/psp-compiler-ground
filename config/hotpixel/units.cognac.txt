@@ -36,6 +36,9 @@ game/psprenderwarefxnegative_tail            1.9.2           game/psprenderwaref
 game/p2pnetwork_init                         1.9.2           game/p2pnetwork_init.c
 game/p2pnetwork_init_tail                    1.9.2           game/p2pnetwork_init_tail.c
 game/callbackhandler                         1.9.2           game/callbackhandler.c
+game/callbackhandler_tail                    1.9.2           game/callbackhandler_tail.c
+game/callbackhandler_tail2                   1.9.2           game/callbackhandler_tail2.c
+game/callbackhandler_tail3                   1.9.2           game/callbackhandler_tail3.c
 game/createplaymodeflag                      1.9.2           game/createplaymodeflag.c
 game/psprenderwarefxscale                    1.9.2           game/psprenderwarefxscale.c
 game/psprenderwarefxscale_tail               1.9.2           game/psprenderwarefxscale_tail.c

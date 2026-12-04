@@ -250,7 +250,9 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x0F68C game/psprenderwarefxscalebounce_tail 1.9.2 game/psprenderwarefxscalebounce_tail.c
 0x10394 psp/rw_override/rtpng/png/pngwtran       1.9.2 psp/rw_override/rtpng/png/pngwtran.c
 0x14780 game/callbackhandler 1.9.2 game/callbackhandler.c
-0x168E4 -
+0x168E4 game/callbackhandler_tail 1.9.2 game/callbackhandler_tail.c
+0x1693C game/callbackhandler_tail2 1.9.2 game/callbackhandler_tail2.c
+0x16974 game/callbackhandler_tail3 1.9.2 game/callbackhandler_tail3.c
 0x17B5C psp/rw_override/rtpng/png/pngget         1.9.2 psp/rw_override/rtpng/png/pngget.c
 0x18908 psp/rw_override/rtpng/png/pngerror       1.9.2 psp/rw_override/rtpng/png/pngerror.c
 0x18C68 psp/rw_override/rtpng/png/pngrtran       1.9.2 psp/rw_override/rtpng/png/pngrtran.c

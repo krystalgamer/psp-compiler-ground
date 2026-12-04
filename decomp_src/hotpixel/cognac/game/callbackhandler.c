@@ -114,6 +114,9 @@ private:
     int f28;
 };
 }
+extern template class zs::util::Singleton<cognac::CallbackHandler>;
+extern template class std::_List_base<cognac::PspPowerObserver *, std::allocator<cognac::PspPowerObserver *> >;
+extern template class std::list<cognac::PspPowerObserver *>;
 using namespace cognac;
 
 namespace cognac {
