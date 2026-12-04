@@ -1,4 +1,50 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include <map>
+namespace cognac {
+class Particles {
+public:
+    char pad[0x94];
+    unsigned count;
+};
+struct CollisionGrid;
+class ParticlesCollider {
+public:
+    struct CollidableParticles {
+        char pad[0x14];
+        CollisionGrid *grid;
+    };
+    struct Rect {
+        int x, y;
+        unsigned w, h;
+    };
+    class ParticlesCollisionChecker {
+    public:
+        const Rect *getCurrentRect() const;
+        void setParticle() __attribute__((noinline)); /* STAND-IN: original does not inline it into nextParticle */
+        bool nextParticle();
+        int pad0;
+        Particles *particles;
+        unsigned index;
+        int pad1;
+        Rect rect;
+        unsigned width, height;
+        int pad2;
+        float *pos;
+        unsigned stride;
+    };
+    typedef std::map<Particles *, CollidableParticles> CollidableMap;
+    CollisionGrid *getCollisionGrid(Particles *);
+    int pad0;
+    CollidableMap collidables;
+};
+typedef std::pair<Particles *const, ParticlesCollider::CollidableParticles> CollidablePair;
+typedef std::_Rb_tree<Particles *, CollidablePair, std::_Select1st<CollidablePair>, std::less<Particles *>, std::allocator<CollidablePair> > CollidableTree;
+extern CollidableTree::iterator collidableFind(void *, Particles *const &) throw() __asm__("_ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE4findERS4_");
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _Z41__static_initialization_and_destruction_0ii_1CEAD4);
 
@@ -30,17 +76,43 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25ParticlesCollisionCheckerC1EPNS0_19CollidableParticlesEPNS_9ParticlesEjjRPFvjjPvES6_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25ParticlesCollisionChecker11setParticleEv);
+void ParticlesCollider::ParticlesCollisionChecker::setParticle()
+{
+    Rect *r = &rect;
+    float *p = pos;
+    unsigned w = width, h = height;
+    r->w = w;
+    r->x = (int)p[0] - (w >> 1);
+    r->y = (int)p[1] + (h >> 1);
+    r->h = h;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25ParticlesCollisionChecker12nextParticleEv);
+bool ParticlesCollider::ParticlesCollisionChecker::nextParticle()
+{
+    bool r = false;
+    index++;
+    pos = (float *)((char *)pos + stride);
+    if (index < particles->count) {
+        setParticle();
+        r = true;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25ParticlesCollisionChecker22checkPossibleCollisionEj);
 
-char *_ZNK6cognac17ParticlesCollider25ParticlesCollisionChecker14getCurrentRectEv(char *self) {
-    return self + 0x10;
+const ParticlesCollider::Rect *ParticlesCollider::ParticlesCollisionChecker::getCurrentRect() const
+{
+    return &rect;
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider16getCollisionGridEPNS_9ParticlesE);
+CollisionGrid *ParticlesCollider::getCollisionGrid(Particles *p)
+{
+    CollisionGrid *g = 0;
+    CollidableTree::iterator it = collidableFind(&collidables, p);
+    if (it != collidables.end())
+        g = it->second.grid;
+    return g;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _GLOBAL__I__ZN6cognac17ParticlesColliderC2Ev);
 
