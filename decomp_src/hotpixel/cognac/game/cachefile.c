@@ -1,7 +1,9 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
 extern "C" void *memcpy(void *, const void *, unsigned);
 struct Buffer {
     char *getData() const;
@@ -10,11 +12,12 @@ struct Buffer {
 namespace cognac {
 class CacheFile {
 public:
+    CacheFile(Buffer *, const char *);
+    virtual ~CacheFile();
     int seekAbs(long);
-    void *vptr;
     Buffer *buffer;
     int pos;
-    void *name;
+    std::string name;
     bool closed;
 };
 }
@@ -22,9 +25,9 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _Z41__static_initialization_and_destruction_0ii_1A9F20);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFileC2EP6BufferPKc);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFileC1EP6BufferPKc);
+CacheFile::CacheFile(Buffer *b, const char *n) : buffer(b), pos(0), name(n), closed(false)
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFileD2Ev);
 
