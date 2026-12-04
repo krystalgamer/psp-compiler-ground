@@ -1213,7 +1213,16 @@ _object *cognac_SDU_GetFreeSize(_object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_SDU_GetErrorCodeP7_object);
+_object *cognac_SDU_GetErrorCode(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedError()) {
+        SaveDataManager::getInstance()->deleteLoadBuffer();
+        return PyInt_FromLong(SaveDataManager::getInstance()->getErrorCode());
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_SDU_Update(_object *)
 {
