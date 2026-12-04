@@ -186,7 +186,10 @@ PspZslideLog *PspZslideLog::getInstance()
     return &gLog;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", __tcf_0_227D8);
+extern "C" void tcf_log()
+{
+    gLog.~PspZslideLog();
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
