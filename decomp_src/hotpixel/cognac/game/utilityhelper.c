@@ -1,4 +1,16 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+namespace cognac {
+class UtilityHelper {
+public:
+    int getLanguageFlag();
+    char pad[0x10];
+    int languageFlag;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _Z41__static_initialization_and_destruction_0ii_60800);
 
@@ -14,7 +26,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper11setLanguageESs);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper15getLanguageFlagEv);
+int UtilityHelper::getLanguageFlag()
+{
+    return languageFlag;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper21sceToUtilityErrorCodeEi);
 

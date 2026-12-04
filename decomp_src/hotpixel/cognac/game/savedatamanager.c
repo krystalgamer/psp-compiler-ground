@@ -13,7 +13,7 @@ public:
     bool hasReturnedUserIdList();
     bool hasReturnedFreeSize();
     bool hasReturnedError();
-    int AllocateLoadBuffer(unsigned);
+    int AllocateLoadBuffer(int);
     int deleteLoadBuffer();
     char pad0[0x5024 - 4];
     int errorCode;
@@ -51,7 +51,10 @@ bool SaveDataManager::hasReturnedUserIdList()
     return state == 0xB;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager19hasReturnedFreeSizeEv);
+bool SaveDataManager::hasReturnedFreeSize()
+{
+    return state == 8;
+}
 
 bool SaveDataManager::hasReturnedError()
 {
@@ -70,7 +73,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager12getErrorCodeEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager18AllocateLoadBufferEi);
+int SaveDataManager::AllocateLoadBuffer(int n)
+{
+    if (loadBuf)
+        return -1;
+    loadBuf = new char[n];
+    loadSize = n;
+    memset(loadBuf, 0, n);
+    return 0;
+}
 
 int SaveDataManager::deleteLoadBuffer()
 {
