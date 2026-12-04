@@ -150,6 +150,7 @@ public:
     int update();
     bool hasReturnedError();
     bool hasReturnedValue();
+    int start(int, char *, int, char *, char *, char *, char *, char *);
     void getInfo(std::string &, std::string &, std::string &);
     bool hasReturnedUserIdList();
     void getUserIdList(std::list<std::string> &, std::list<tm> &);
@@ -1098,7 +1099,29 @@ _object *cognac_eraseFromMS(_object *, _object *args)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z15cognac_sduStartP7_objectS0_S0_);
+extern "C" const char D_0030D854[], D_0030D860[], D_0030D86C[], D_0030D878[], D_0030D880[], D_0030D0B0[];
+extern "C" char *kw_sduStart[] __asm__("_ZZ15cognac_sduStartP7_objectS0_S0_E6kwlist");
+_object *cognac_sduStart(_object *, _object *a, _object *k)
+{
+    PowerLocker locker;
+    char *d;
+    char *f = (char *)D_0030D878;
+    char *g = (char *)D_0030D854;
+    char *h = (char *)D_0030D86C;
+    int ia = 0;
+    char *e = 0;
+    char *b = 0;
+    int c = 0;
+    d = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D860, kw_sduStart, &ia, &e, &b, &c, &d, &f, &g, &h))
+        return 0;
+    if (SaveDataManager::getInstance()->start(ia, b, c, d, e, f, g, h) == -1) {
+        PyErr_Format(PyExc_IOError, D_0030D880, ia, b, c, d ? d : D_0030D0B0, e ? e : D_0030D0B0, f ? f : D_0030D0B0, g ? g : D_0030D0B0, h ? h : D_0030D0B0);
+        return 0;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_SDU_GetBufferP7_object);
 
