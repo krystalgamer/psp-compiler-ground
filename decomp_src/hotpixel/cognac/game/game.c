@@ -16,7 +16,7 @@ _object *PyObject_GetAttrString(_object *, const char *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 _typeobject *_PyExt_GetObjType(_object *);
 extern "C" int PyList_Insert(_object *, int, _object *);
-extern const char D_003144B8[], D_00314484[], D_003149BC[], D_00314428[], D_00314158[], D_003141B0[];
+extern const char D_003144B8[], D_00314484[], D_003149BC[], D_00314428[], D_00314158[], D_003141B0[], D_00314380[], D_003143D0[], D_003149E4[];
 extern const float D_00314E0C, D_00314E20;
 extern const char D_003144D4[], D_00314CF8[], D_003149B8[], D_00314E04[], D_00313CB8[];
 }
@@ -45,7 +45,8 @@ public:
     _object *o60;
     char pad64[4];
     _object *o68;
-    char pad6c[8];
+    _object *o6c;
+    char pad70[4];
     _object *o74;
     char pad78[8];
 };
@@ -57,7 +58,8 @@ public:
     int pb0;
     float pb4;
     int pb8, state, pc0;
-    char pc4[0xD2 - 0xC4];
+    int pc4;
+    char pc8[0xD2 - 0xC8];
     bool pauseBound;
     bool updateIntro();
     bool updateRunning();
@@ -114,7 +116,26 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_shutdownP
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_pausePN6cognac4GameEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z11game_resumePN6cognac4GameE);
+_object *game_resume(Game *g)
+{
+    g->state = g->pc4;
+    _object *r = PyObject_CallMethod(g, D_00314380, D_003149BC);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    r = PyObject_CallMethod(g, D_003143D0, D_003149BC);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    if (g->o6c != Py_None) {
+        r = PyObject_CallMethod(g->o6c, D_003149E4, D_003149BC);
+        if (!r)
+            return 0;
+        Py_DECREF(r);
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 bool Game::updateIntro()
 {
