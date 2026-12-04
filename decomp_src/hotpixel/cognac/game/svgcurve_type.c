@@ -49,7 +49,7 @@ struct Particles;
 extern "C" { extern const float D_00310308, D_00310318; }
 namespace cognac {
 struct SVGCurveData { char pad[0x70]; float width; };
-struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; char pad2c[4]; unsigned char flag30; int pointIndex; float colorThreshold; float thresholdPos; };
+struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; char pad2c[4]; unsigned char flag30, flag31; int pointIndex; float colorThreshold; float thresholdPos; };
 int findPoint(SVGCurve *, float &);
 }
 using namespace cognac;
@@ -108,7 +108,19 @@ void svgcurve_computeRwV3dPoint(SVGCurve *c, int i, float t, RwV3d &o)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z17svgcurve_getPointPN6cognac8SVGCurveEP7_object);
+extern "C" const char D_003102FC[];
+void ComputeBoundary(SVGCurve *);
+_object *svgcurve_getPoint(SVGCurve *c, _object *a)
+{
+    if (c->flag31)
+        ComputeBoundary(c);
+    float t = PyFloat_AsDouble(a);
+    int i = findPoint(c, t);
+    if (i == -1)
+        return 0;
+    std::vector<float> &p = *c->v08;
+    return Py_BuildValue(D_003102FC, (double)Poly(p[8 * i], p[8 * i + 1], p[8 * i + 2], p[8 * i + 3], t), (double)Poly(p[8 * i + 4], p[8 * i + 5], p[8 * i + 6], p[8 * i + 7], t));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z19svgcurve_getTangentPN6cognac8SVGCurveEP7_object);
 
