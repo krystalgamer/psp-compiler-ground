@@ -260,7 +260,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x22848 psp/rw_override/rtpng/zlib/infutil       1.9.2 psp/rw_override/rtpng/zlib/infutil.c
 0x23130 psp/rw_override/rtpng/zlib/deflate       1.9.2 psp/rw_override/rtpng/zlib/deflate.c
 0x25050 game/pspvolatilemem 1.9.2 game/pspvolatilemem.c
-0x26608 -
+0x26608 game/pspvolatilemem_thunks 1.9.2 game/pspvolatilemem_thunks.c
 0x26640 game/pspvolatilemem_tail 1.9.2 game/pspvolatilemem_tail.c
 0x26A64 game/pspvolatilemem_tail2 1.9.2 game/pspvolatilemem_tail2.c
 0x26A9C game/pspvolatilemem_tail3 1.9.2 game/pspvolatilemem_tail3.c
@@ -312,7 +312,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x5EAAC game/pspumdmanager_tail 1.9.2 game/pspumdmanager_tail.c
 # P2P network classes
 0x39554 game/pspp2pnetwork 1.9.2 game/pspp2pnetwork.c
-0x3BD5C -
+0x3BD5C game/pspp2pnetwork_thunks 1.9.2 game/pspp2pnetwork_thunks.c
 0x3BDB0 game/pspp2pnetwork_tail 1.9.2 game/pspp2pnetwork_tail.c
 0x3C1D0 game/pspp2pnetwork_tail2 1.9.2 game/pspp2pnetwork_tail2.c
 0x3C254 game/pspp2pnetwork_tail3 1.9.2 game/pspp2pnetwork_tail3.c

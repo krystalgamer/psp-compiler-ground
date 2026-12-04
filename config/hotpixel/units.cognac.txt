@@ -66,6 +66,7 @@ game/messagedialogmanager                    1.9.2           game/messagedialogm
 game/messagedialogmanager_tail               1.9.2           game/messagedialogmanager_tail.c
 psp/rw_override/rtpng/zlib/deflate           1.9.2           psp/rw_override/rtpng/zlib/deflate.c
 game/pspvolatilemem                          1.9.2           game/pspvolatilemem.c
+game/pspvolatilemem_thunks                   1.9.2           game/pspvolatilemem_thunks.c
 game/pspvolatilemem_tail                     1.9.2           game/pspvolatilemem_tail.c
 game/pspvolatilemem_tail2                    1.9.2           game/pspvolatilemem_tail2.c
 game/pspvolatilemem_tail3                    1.9.2           game/pspvolatilemem_tail3.c
@@ -97,6 +98,7 @@ game/eng_35b10                               1.9.2           game/eng_35b10.c
 game/eng_3903c                               1.9.2           game/eng_3903c.c
 game/eng_3944c                               1.9.2           game/eng_3944c.c
 game/pspp2pnetwork                           1.9.2           game/pspp2pnetwork.c
+game/pspp2pnetwork_thunks                    1.9.2           game/pspp2pnetwork_thunks.c
 game/pspp2pnetwork_tail                      1.9.2           game/pspp2pnetwork_tail.c
 game/pspp2pnetwork_tail2                     1.9.2           game/pspp2pnetwork_tail2.c
 game/pspp2pnetwork_tail3                     1.9.2           game/pspp2pnetwork_tail3.c
