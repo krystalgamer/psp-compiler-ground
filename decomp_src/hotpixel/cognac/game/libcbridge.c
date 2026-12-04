@@ -4,6 +4,35 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <string>
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1, LOG_LEVEL_3 = 3 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
+int sceIoGetDevType(int);
+extern const char D_002E6E08[], D_002E6E64[], D_002E70D4[], D_002E6FE8[], D_002E6F50[], D_002E7020[];
+extern const char fn_isatty[] __asm__("_ZZN6cognac10LibcBridge6isattyEiE8__func__");
+}
+namespace cognac {
+class LibcBridge {
+public:
+    struct File {
+        int type;
+        std::string name;
+        int fd;
+    };
+    virtual ~LibcBridge();
+    File *getFile(int);
+    int isatty(int);
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeC2Ev);
 
@@ -40,7 +69,25 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge5lseekEili);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge6isattyEi);
+int LibcBridge::isatty(int h)
+{
+    zs::PspZslideLog::getInstance()->log(D_002E70D4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_3, D_002E6E08, 0x1BE, fn_isatty, D_002E6E64, h);
+    File *f = getFile(h);
+    if (!f) {
+        zs::PspZslideLog::getInstance()->log(D_002E6FE8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6E08, 0x1C3, fn_isatty, D_002E6F50, h);
+        return -9;
+    }
+    switch (f->type) {
+    case 2:
+        return 0;
+    case 1:
+    case 3:
+        return sceIoGetDevType(f->fd) & 1;
+    default:
+        zs::PspZslideLog::getInstance()->log(D_002E7020, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6E08, 0x1D2, fn_isatty, D_002E6F50, h);
+        return -9;
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
