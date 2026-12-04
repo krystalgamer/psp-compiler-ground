@@ -54,6 +54,7 @@ public:
     void shutdown();
     void setCameraPos(const RwV3d *);
     static void dummyPrintDebugInfo(RwDebugType, const char *);
+    static void printDebugInfo(RwDebugType, const char *);
     static bool isInitializedFlag;
 private:
     int width, height, f0c;
@@ -237,7 +238,11 @@ bool Renderware::initGraphicService()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware14printDebugInfoE11RwDebugTypePKc);
+void Renderware::printDebugInfo(RwDebugType t, const char *msg)
+{
+    Renderware r;
+    getInstance()->doPrintDebugInfo(t, msg);
+}
 
 namespace cognac {
 void Renderware::doPrintDebugInfo(RwDebugType t, const char *msg)
