@@ -54,9 +54,13 @@ template <> void zs::util::Singleton<cognac::PspP2pMatchingRoom>::destroyInstanc
 extern template class zs::util::Singleton<cognac::PspModulesManager>;
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerC1Ev);
+PspModulesManager::PspModulesManager() : netRefCount(0)
+{
+    modules[0x300] = 0;
+    modules[0x301] = 0;
+    modules[0x302] = 0;
+    modules[0x303] = 0;
+}
 
 PspModulesManager::~PspModulesManager()
 {
