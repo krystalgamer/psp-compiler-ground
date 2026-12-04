@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -13,9 +14,9 @@ public:
 }
 struct SceIoStat;
 extern "C" {
-int sceKernelCreateSema(const char *, unsigned, int, int, void *);
+int ioc_sceKernelCreateSema(const char *, unsigned, int, int, void *) __asm__("sceKernelCreateSema");
 int sceKernelDeleteSema(int);
-int sceKernelWaitSema(int, int, unsigned *);
+int ioc_sceKernelWaitSema(int, int, unsigned *) __asm__("sceKernelWaitSema");
 int sceKernelPollSema(int, int);
 int sceKernelSignalSema(int, int);
 int sceUmdGetDriveStat(void);
@@ -66,21 +67,19 @@ int DvdUmdRetryGetStatCB(const char *, SceIoStat *);
 using namespace pspvideo;
 static inline int DvdUmdRetryWaitSema(void)
 {
-    return sceKernelWaitSema(gDvdUmdIoSemaphoreId, 1, 0);
+    return ioc_sceKernelWaitSema(gDvdUmdIoSemaphoreId, 1, 0);
 }
 static inline int DvdUmdRetrySignalSema(void)
 {
     return sceKernelSignalSema(gDvdUmdIoSemaphoreId, 1);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_57f1c", _Z41__static_initialization_and_destruction_0ii_57F1C);
-
 int pspvideo::DvdUmdIoInit()
 {
     int ret = 0;
     if (gDvdUmdIoSemaphoreId >= 0)
         return 0;
-    ret = sceKernelCreateSema(D_002E9024, 0, 1, 1, 0);
+    ret = ioc_sceKernelCreateSema(D_002E9024, 0, 1, 1, 0);
     if (ret < 0)
         return ret;
     gDvdUmdIoSemaphoreId = ret;
@@ -367,6 +366,11 @@ int pspvideo::DvdUmdRetryGetStatCB(const char *filepath, SceIoStat *stbuf)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_57f1c", _GLOBAL__I__ZN8pspvideo12DvdUmdIoInitEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_57f1c", _GLOBAL__D__ZN8pspvideo12DvdUmdIoInitEv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_57F1C\n_Z41__static_initialization_and_destruction_0ii_57F1C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN8pspvideo12DvdUmdIoInitEv\n"
+            ".globl _GLOBAL__D__ZN8pspvideo12DvdUmdIoInitEv\n");
+}

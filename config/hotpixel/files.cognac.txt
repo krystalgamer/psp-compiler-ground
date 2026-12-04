@@ -370,7 +370,7 @@ rodata 0x2EB9DC psp/rw_override/rtpng/zlib/trees
 rodata 0x2EC40C asm/text_4F0
 bss 0x3FEAA8 psp/rw_override/rtpng/zlib/uncompr
 bss 0x3FEAAC psp/rw_override/rtpng/png/pnggccrd
-bss 0x3FEAB0 -
+bss 0x3FEAB0 game/eng_3c08
 bss 0x3FEAD4 psp/rw_override/rtpng/zlib/crc32
 bss 0x3FEAD8 -
 bss 0x3FFDC4 psp/rw_override/rtpng/zlib/zutil
@@ -700,7 +700,7 @@ bss 0x42A4AC -
 bss 0x3FEAD0 game/psplibwaveaudio
 bss 0x3FEAA0 game/psppowerobserver
 bss 0x3FEAA4 game/psploader
-bss 0x42C204 -
+bss 0x42C204 game/dvdumdioinit
 bss 0x42A4E8 game/platformfactory
 bss 0x42A4EC -
 bss 0x42BC7C game/eng_3fad8
@@ -742,5 +742,8 @@ bss 0x42F5FC -
 bss 0x42F2D8 -
 bss 0x3FFE2C -
 bss 0x42F584 -
+bss 0x3FEAB4 -
+bss 0x42BCE0 game/eng_57f1c
+bss 0x42C208 -
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -

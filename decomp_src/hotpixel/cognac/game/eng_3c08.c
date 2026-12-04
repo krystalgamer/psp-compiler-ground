@@ -2,10 +2,11 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 int sceKernelSetEventFlag(int, unsigned);
 int sceKernelClearEventFlag(int, unsigned);
-int sceKernelWaitSema(int, int, unsigned *);
+int ioc_sceKernelWaitSema(int, int, unsigned *) __asm__("sceKernelWaitSema");
 int sceKernelSignalSema(int, int);
 int sceKernelDeleteSema(int);
 int sceKernelDeleteEventFlag(int);
@@ -42,8 +43,6 @@ int soundbuf_getDrawbuf(t_soundBuffer *, char **);
 int soundbuf_setBuf(t_soundBuffer *);
 }
 using namespace pspvideo;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _Z41__static_initialization_and_destruction_0ii_3C08);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii);
 
@@ -114,7 +113,7 @@ int pspvideo::soundbuf_getPts(t_soundBuffer *sb, unsigned *out)
 
 int pspvideo::soundbuf_setBuf(t_soundBuffer *sb)
 {
-    sceKernelWaitSema(sb->sema, 1, 0);
+    ioc_sceKernelWaitSema(sb->sema, 1, 0);
     sb->count++;
     sceKernelSignalSema(sb->sema, 1);
     sb->wr = (sb->wr + 1) % sb->cap;
@@ -146,6 +145,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo13
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo15soundbuf_outputEPNS_13t_soundBufferE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _GLOBAL__I__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _GLOBAL__D__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_3C08\n_Z41__static_initialization_and_destruction_0ii_3C08 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii\n_GLOBAL__I__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii = _GLOBAL__I__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii__asm\n"
+            ".globl _GLOBAL__D__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii\n_GLOBAL__D__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii = _GLOBAL__D__ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii__asm\n");
+}

@@ -1008,7 +1008,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAA4, name: game/psploader }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAA8, name: psp/rw_override/rtpng/zlib/uncompr }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAAC, name: psp/rw_override/rtpng/png/pnggccrd }
-      - { start: 0x3FEB70, type: bss, vram: 0x3FEAB0, name: bss_3FEAB0 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FEAB0, name: game/eng_3c08 }
+      - { start: 0x3FEB70, type: bss, vram: 0x3FEAB4, name: bss_3FEAB4 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD0, name: game/psplibwaveaudio }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD4, name: psp/rw_override/rtpng/zlib/crc32 }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAD8, name: bss_3FEAD8 }
@@ -1073,6 +1074,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42BCC8, name: game/psplibwave }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BCCC, name: game/setswapbuffercallback }
       - { start: 0x3FEB70, type: bss, vram: 0x42BCD0, name: bss_42BCD0 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BCE0, name: game/eng_57f1c }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BCE4, name: psp/rw_override/rtpng/png/pngwrite }
       - { start: 0x3FEB70, type: bss, vram: 0x42BCE8, name: bss_42BCE8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BD18, name: game/strfile }
@@ -1089,7 +1091,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42C1F8, name: game/renderware_fs }
       - { start: 0x3FEB70, type: bss, vram: 0x42C1FC, name: bss_42C1FC }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C200, name: game/eng_600c4 }
-      - { start: 0x3FEB70, type: bss, vram: 0x42C204, name: bss_42C204 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C204, name: game/dvdumdioinit }
+      - { start: 0x3FEB70, type: bss, vram: 0x42C208, name: bss_42C208 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C20C, name: psp/rw_override/rtpng/zlib/inffast }
       - { start: 0x3FEB70, type: bss, vram: 0x42C210, name: bss_42C210 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C278, name: psp/rw_override/rtpng/png/pngvcrd }
