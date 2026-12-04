@@ -51,7 +51,14 @@ void PspRenderwareFXMirror::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _ZN6cognac21PspRenderwareFXMirror7processEPv);
+namespace cognac {
+void PspRenderwareFXMirror::process(void *p)
+{
+    float *f = (float *)p;
+    f[0] = f[0] * p10;
+    f[5] = f[5] * p14;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmirror", _GLOBAL__I__ZN6cognac21PspRenderwareFXMirrorC2Ebb);
 

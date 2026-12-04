@@ -38,7 +38,21 @@ void PspRenderwareFXNegative::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegative7processEPv);
+namespace cognac {
+struct NegImage { unsigned *data; int stride; unsigned width; unsigned height; };
+void PspRenderwareFXNegative::process(void *p)
+{
+    NegImage *img = (NegImage *)p;
+    unsigned *row = img->data;
+    int stride = img->stride;
+    unsigned width = img->width, height = img->height;
+    for (unsigned y = 0; y < height; y++) {
+        for (unsigned x = 0; x < width; x++)
+            row[x] = ~row[x];
+        row += stride;
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _GLOBAL__I__ZN6cognac23PspRenderwareFXNegativeC2Ev);
 
