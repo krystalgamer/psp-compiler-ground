@@ -4,6 +4,7 @@
 # configured from a sibling directory of the source tree.
 #
 # Usage: tools/build_gcc.sh VERSION [SRC] [--libgcc] [--cxx]
+#   (GCC 3.3 and 4.0 trees; a 4.0 tree is recognized by its libcpp)
 #   VERSION  e.g. 1.5.1; SRC defaults to gcc<VERSION>_src (VERSION can then
 #            be any name, e.g. for experiments)
 #   --libgcc also build libgcc (tmp/gccbuild/VERSION/gcc-bin/gcc/libgcc.a)
@@ -24,6 +25,9 @@ B=$ROOT/tmp/gccbuild/$V
 [ -d "$SRC" ] || { echo "no $SRC" >&2; exit 1; }
 [ -x "$T/bin/rh9" ] || tools/setup_toolchain.sh
 
+# GCC 4.x trees configure libcpp and gcc from the top-level Makefile
+EXTRA=
+[ -d "$SRC/libcpp" ] && EXTRA="all-libcpp configure-gcc"
 mkdir -p "$B/gcc-bin"
 ln -sfn "$SRC" "$B/gcc-3.3.3"
 if [ ! -f "$B/gcc-bin/config.status" ]; then
@@ -37,7 +41,7 @@ if [ ! -f "$B/gcc-bin/config.status" ]; then
     --enable-languages=c,c++ --enable-c-mbchar --enable-threads=psp \
     --enable-cxx-flags=-D_IN_GCC_LIB > configure.log 2>&1"
 fi
-"$T/bin/rh9" sh -c "cd $B/gcc-bin && make all-build-libiberty all-libiberty > make.log 2>&1 \
+"$T/bin/rh9" sh -c "cd $B/gcc-bin && make all-build-libiberty all-libiberty $EXTRA > make.log 2>&1 \
   && make -C gcc cc1 CFLAGS='-g -O2' >> make.log 2>&1" \
   || { echo "build failed, see $B/gcc-bin/make.log" >&2; tail -20 "$B/gcc-bin/make.log" >&2; exit 1; }
 if [ -n "$LIBGCC" ]; then
