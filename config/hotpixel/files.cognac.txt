@@ -279,7 +279,9 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x5F7D8 psp/rw_override/rtpng/png/pngmem         1.9.2 psp/rw_override/rtpng/png/pngmem.c
 0x62B98 psp/rw_override/rtpng/zlib/inffast       1.9.2 psp/rw_override/rtpng/zlib/inffast.c
 0x6309C game/pspp2pmatchingroom 1.9.2 game/pspp2pmatchingroom.c
-0x66DB0 -
+0x66DB0 game/pspp2pmatchingroom_tail 1.9.2 game/pspp2pmatchingroom_tail.c
+0x6754C game/pspp2pmatchingroom_tail2 1.9.2 game/pspp2pmatchingroom_tail2.c
+0x67584 game/pspp2pmatchingroom_tail3 1.9.2 game/pspp2pmatchingroom_tail3.c
 0x68024 psp/rw_override/rtpng/png/pngvcrd        1.9.2 psp/rw_override/rtpng/png/pngvcrd.c
 0x680E0 psp/rw_override/rtpng/png/pngread        1.9.2 psp/rw_override/rtpng/png/pngread.c
 0x6A14C game/pspeventflag 1.9.2 game/pspeventflag.c
