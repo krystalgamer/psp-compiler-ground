@@ -661,7 +661,9 @@ bss 0x4360E0 -
 0x1EA7C4 game/gameprofile_props               1.9.2 game/gameprofile_props.c
 0x1ED1E8 game/physicprofile                  1.9.2 game/physicprofile.c
 0x1EE210 game/physicprofile_tail             1.9.2 game/physicprofile_tail.c
-0x1EE30C -
+0x1EE30C game/physicprofile_tail0 1.9.2 game/physicprofile_tail0.c
+0x1EE3AC -
+0x1EE700 game/physicprofile_tail1 1.9.2 game/physicprofile_tail1.c
 0x1EEDFC game/eng_1eedfc                     1.9.2 game/eng_1eedfc.c
 0x1EEF88 -
 # the DWARF libstdc++ units' .rodata and .bss (the rest of the libstdc++ range stays asm)
