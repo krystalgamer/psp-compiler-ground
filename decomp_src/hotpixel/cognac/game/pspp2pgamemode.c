@@ -44,6 +44,7 @@ private:
     unsigned size;
     bool owned;
 };
+struct SceNetEtherAddr { unsigned char data[6]; };
 namespace cognac {
 class PspP2pGameMode : public zs::util::Singleton<PspP2pGameMode> {
 public:
@@ -54,6 +55,8 @@ public:
     _object *getPlayerDict();
     void clearData();
     int disconnectFromGame();
+    int createGame();
+    void setGroupNameFromNetAddress(SceNetEtherAddr *);
     void setGroupName(char *);
     void init();
 private:
@@ -120,7 +123,6 @@ _object *PspP2pGameMode::getPeerDict()
 }
 }
 
-struct SceNetEtherAddr { unsigned char data[6]; };
 extern "C" void *memcpy(void *, const void *, unsigned);
 namespace cognac {
 class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> {
@@ -134,6 +136,22 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::PspP2pMatchingRoom);
 namespace cognac {
+class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> {
+public:
+    PspP2pNetwork();
+    virtual ~PspP2pNetwork();
+    int getGameModeState();
+    void setGameModeState(unsigned);
+    void notifyObserver(char *);
+    bool checkNetModules();
+    void setMatchingRoomState(unsigned);
+    static void resetEventFlag();
+    char pad[0x24 - 4];
+};
+}
+template <> cognac::PspP2pNetwork *zs::util::Singleton<cognac::PspP2pNetwork>::instance_ __attribute__((weak));
+template <> void zs::util::Singleton<cognac::PspP2pNetwork>::destroyInstance();
+namespace cognac {
 void PspP2pGameMode::init()
 {
     memcpy((char *)this + 0xC, PspP2pMatchingRoom::getInstance()->getPlayerAddr(), 6);
@@ -143,25 +161,43 @@ void PspP2pGameMode::init()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode26setGroupNameFromNetAddressEP15SceNetEtherAddr);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode10createGameEv);
+extern "C" {
+int sceNetGetLocalEtherAddr(SceNetEtherAddr *);
+int sceNetAdhocctlCreateEnterGameMode(const char *, int, int, SceNetEtherAddr *, unsigned, int);
+extern const char D_002E8828[], D_002E8860[], D_002E88F8[], D_002E88B0[], D_002E8874[];
+extern const char fn_createGame[] __asm__("_ZZN6cognac14PspP2pGameMode10createGameEvE8__func__");
+}
+int PspP2pGameMode::createGame()
+{
+    if (PspP2pNetwork::getInstance()->getGameModeState() != 8) {
+        zs::PspZslideLog::getInstance()->log(D_002E8828, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x58, fn_createGame, D_002E884C);
+        PspP2pNetwork::getInstance()->notifyObserver((char *)D_002E8860);
+        return -1;
+    }
+    if (!PspP2pNetwork::getInstance()->checkNetModules()) {
+        zs::PspZslideLog::getInstance()->log(D_002E88F8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x5F, fn_createGame, D_002E884C);
+        PspP2pNetwork::getInstance()->setMatchingRoomState(8);
+        return -1;
+    }
+    PspP2pNetwork::getInstance()->setGameModeState(1);
+    SceNetEtherAddr local;
+    if (!sceNetGetLocalEtherAddr(&local))
+        zs::PspZslideLog::getInstance()->log(D_002E88B0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x69, fn_createGame, D_002E884C);
+    setGroupNameFromNetAddress(PspP2pMatchingRoom::getInstance()->getPlayerAddr());
+    init();
+    PspP2pNetwork::resetEventFlag();
+    int r = sceNetAdhocctlCreateEnterGameMode(groupName, 1, 2, (SceNetEtherAddr *)((char *)this + 0xC), 10000000, 0);
+    if (r >= 0)
+        return 0;
+    zs::PspZslideLog::getInstance()->log(D_002E8874, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x7B, fn_createGame, D_002E884C, r);
+    PspP2pNetwork::getInstance()->setGameModeState(8);
+    return -1;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode8joinGameEv);
 
 extern "C" { int sceNetAdhocctlExitGameMode(); extern const char D_002E89B8[], D_002E89D0[], D_002E89E8[]; }
 extern "C" const char fn_disconnectFromGame[] __asm__("_ZZN6cognac14PspP2pGameMode18disconnectFromGameEvE8__func__");
-namespace cognac {
-class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> {
-public:
-    PspP2pNetwork();
-    virtual ~PspP2pNetwork();
-    int getGameModeState();
-    void setGameModeState(unsigned);
-    void notifyObserver(char *);
-    char pad[0x24 - 4];
-};
-}
-template <> cognac::PspP2pNetwork *zs::util::Singleton<cognac::PspP2pNetwork>::instance_ __attribute__((weak));
-template <> void zs::util::Singleton<cognac::PspP2pNetwork>::destroyInstance();
 int PspP2pGameMode::disconnectFromGame()
 {
     clearData();
