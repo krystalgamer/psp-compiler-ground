@@ -378,7 +378,18 @@ extern "C++" int _rwPspMipmapSlopePluginAttach(void)
     return 1;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwDeviceRegisterPlugin);
+extern "C" int _rwPspRasterPluginAttach(void);
+int _rwDeviceRegisterPlugin(void)
+{
+    int r = _rwPspRasterPluginAttach();
+    if (r) {
+        if (_rwPspCameraPluginAttach())
+            r = _rwPspMipmapSlopePluginAttach();
+        else
+            r = 0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z9PspSystemiPvS_i);
 
