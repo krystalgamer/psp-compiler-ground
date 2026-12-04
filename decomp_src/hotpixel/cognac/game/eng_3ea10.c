@@ -17,6 +17,7 @@ int getUnlockAll();
 int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
+void logBriefMemoryInfo();
 int getHeapFragmentationPercent();
 int getProcessMemoryUsage();
 void debugPrintf(const char *, ...);
@@ -41,6 +42,9 @@ CogFile *cog_fopen(const char *, const char *) __asm__("fopen");
 int cog_fprintf(CogFile *, const char *, ...) __asm__("fprintf");
 int cog_fclose(CogFile *) __asm__("fclose");
 extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
+extern const char D_002E6BE0[];
+extern const char fn_logBriefMemoryInfo[] __asm__("_ZZN6cognac18logBriefMemoryInfoEvE8__func__");
+extern "C" int sce_newlib_heap_kb_size;
 extern const char fn_enableMemoryLog[] __asm__("_ZZN6cognac15enableMemoryLogEbE8__func__");
 }
 namespace cognac {
@@ -117,7 +121,13 @@ void cognac::initMemoryLog()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9logMemoryEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac18logBriefMemoryInfoEv);
+void cognac::logBriefMemoryInfo()
+{
+    struct mallinfo mi;
+    mi = mallinfo();
+    int pct = (int)((long long)mi.arena * 100 / (sce_newlib_heap_kb_size << 10));
+    zs::PspZslideLog::getInstance()->log(D_002E6BE0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0xC3, fn_logBriefMemoryInfo, D_002E6A44, pct, mi.arena / 1024, sce_newlib_heap_kb_size);
+}
 
 void cognac::enableMemoryLog(bool)
 {
