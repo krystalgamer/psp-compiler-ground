@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
 struct _object;
 struct _typeobject;
 struct _object { int ob_refcnt; _typeobject *ob_type; };
@@ -30,6 +31,30 @@ using namespace cognac;
 _object *application_mainStart(Application *);
 _object *application_mainStop(Application *);
 #define RET_NONE do { Py_INCREF(Py_None); return Py_None; } while (0)
+namespace cognac {
+class InputManager : public zs::util::Singleton<InputManager> {
+public:
+    virtual ~InputManager();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::InputManager);
+template <> void zs::util::Singleton<cognac::InputManager>::destroyInstance();
+namespace cognac {
+class CognacInput : public zs::util::Singleton<CognacInput> {
+public:
+    virtual ~CognacInput();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::CognacInput);
+template <> void zs::util::Singleton<cognac::CognacInput>::destroyInstance();
+namespace cognac {
+class PythonModuleManager : public zs::util::Singleton<PythonModuleManager> {
+public:
+    virtual ~PythonModuleManager();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PythonModuleManager);
+template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance();
 
 _object *application_emptyNoArgsFunction(Application *)
 {
@@ -201,9 +226,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _GLOBAL__I_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _GLOBAL__D__ZN6cognac11Application14stringOsdClassE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN2zs4util9SingletonIN6cognac12InputManagerENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::InputManager>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN2zs4util9SingletonIN6cognac11CognacInputENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::CognacInput>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeIN6cognac12InputManager5StateESt4pairIKS2_St3mapIlP7_objectSt4lessIlESaIS3_IKlS7_EEEESt10_Select1stISE_ES8_IS2_ESaISE_EE11lower_boundERS4_);
 
@@ -221,7 +260,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt14__si
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE5clearEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN2zs4util9SingletonIN6cognac19PythonModuleManagerENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt10_List_baseIP7_objectSaIS1_EE7__clearEv);
 

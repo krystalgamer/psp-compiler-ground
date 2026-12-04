@@ -21,6 +21,7 @@ public:
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
+template <> void zs::util::Singleton<cognac::LibcBridge>::destroyInstance();
 using cognac::LibcBridge;
 extern "C" {
 extern const char D_002E3170[], D_002E3198[], D_002E31F0[];
@@ -153,4 +154,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", _GLOBAL__I_
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", _GLOBAL__D_zslide_open);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", _ZN2zs4util9SingletonIN6cognac10LibcBridgeENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::LibcBridge>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}

@@ -62,6 +62,14 @@ public:
 };
 }
 using namespace cognac;
+namespace cognac {
+class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
+public:
+    virtual ~CallbackHandler();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance();
 
 MemStickManager::MemStickManager()
 {
@@ -134,7 +142,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _GLOBAL
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _GLOBAL__D__ZN6cognac5uidCBE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN2zs4util9SingletonIN6cognac15CallbackHandlerENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZSt9transformIN9__gnu_cxx17__normal_iteratorIPcSsEES3_PFiiEET0_T_S7_S6_T1_);
 

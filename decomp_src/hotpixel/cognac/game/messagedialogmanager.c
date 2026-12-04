@@ -1,4 +1,17 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
+namespace cognac {
+class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
+public:
+    virtual ~UtilityHelper();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::UtilityHelper);
+template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance();
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _Z41__static_initialization_and_destruction_0ii_22A94);
 
@@ -26,7 +39,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _G
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _GLOBAL__D__ZN6cognac20MessageDialogManagerC2Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN2zs4util9SingletonIN6cognac13UtilityHelperENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN2zs4util9SingletonIN6cognac20MessageDialogManagerENS0_21DefaultCreationPolicyIS3_EEED1Ev);
 

@@ -1,4 +1,17 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
+namespace cognac {
+class PspP2pGameMode : public zs::util::Singleton<PspP2pGameMode> {
+public:
+    virtual ~PspP2pGameMode();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspP2pGameMode);
+template <> void zs::util::Singleton<cognac::PspP2pGameMode>::destroyInstance();
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z41__static_initialization_and_destruction_0ii_1320C);
 
@@ -52,4 +65,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZNSt6v
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZNSt6vectorItSaItEE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPtS1_EERKt);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZN2zs4util9SingletonIN6cognac14PspP2pGameModeENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+template <> void zs::util::Singleton<cognac::PspP2pGameMode>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}

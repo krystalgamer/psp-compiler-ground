@@ -1,12 +1,57 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+struct TgioCacheEntry {
+    int hash, p4;
+    const char *name;
+};
+struct TgioCache {
+    int count;
+    TgioCacheEntry *entries;
+};
+typedef unsigned (*TgioHashFn)(const char *);
+typedef void *(*TgioAllocFn)(unsigned);
+typedef void (*TgioFreeFn)(void *);
+typedef int (*TgioSortFn)(const void *, const void *);
+extern "C" {
+unsigned strlen(const char *);
+void *malloc(unsigned);
+void free(void *);
+extern TgioCache *tgIoCurrentCache;
+extern TgioHashFn tgio_hash;
+extern TgioAllocFn tgio_alloc;
+extern TgioFreeFn tgio_free;
+extern TgioSortFn tgio_sort;
+extern float tgIoStatDuration;
+unsigned tgIoHash(const char *);
+int tgIoSortCache(const void *, const void *);
+}
+unsigned hash(unsigned char *, unsigned, unsigned);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z41__static_initialization_and_destruction_0ii_6F004);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoHash);
+extern "C" unsigned tgIoHash(const char *s)
+{
+    return hash((unsigned char *)s, strlen(s), 0x4C11DB7);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoSetHashFunction);
+extern "C" void tgIoSetHashFunction(TgioHashFn f)
+{
+    if (!f)
+        f = tgIoHash;
+    tgio_hash = f;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoSetMemoryManager);
+extern "C" void tgIoSetMemoryManager(TgioAllocFn a, TgioFreeFn f)
+{
+    if (!a)
+        a = (TgioAllocFn)malloc;
+    if (!f)
+        f = free;
+    tgio_alloc = a;
+    tgio_free = f;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoCountFiles);
 
@@ -14,15 +59,36 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z12tgIoCacheD
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFillCache);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoSetCacheSort);
+extern "C" void tgIoSetCacheSort(TgioSortFn f)
+{
+    if (!f)
+        f = tgIoSortCache;
+    tgio_sort = f;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoClearCache);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetNumFiles);
+extern "C" int tgIoGetNumFiles()
+{
+    return tgIoCurrentCache->count;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetAllocatedBytes);
+extern "C" int tgIoGetAllocatedBytes()
+{
+    if (!tgIoCurrentCache)
+        return 0;
+    return tgIoCurrentCache->count * 12 + 0x14;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindHashB);
+extern "C" TgioCacheEntry *tgIoFindHashB(int h, TgioCacheEntry *e)
+{
+    while (e->name) {
+        if (e->hash == h)
+            return e;
+        e++;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindHash);
 
@@ -30,9 +96,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindCacheC
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindFile);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetCache);
+extern "C" TgioCache *tgIoGetCache()
+{
+    return tgIoCurrentCache;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoSetCache);
+extern "C" void tgIoSetCache(TgioCache *c)
+{
+    tgIoCurrentCache = c;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetCachedName);
 
@@ -44,9 +116,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z10isPathFrom
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoStat);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoResetStatDuration);
+extern "C" void tgIoResetStatDuration()
+{
+    tgIoStatDuration = 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoGetStatDuration);
+extern "C" float tgIoGetStatDuration()
+{
+    return tgIoStatDuration;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoOpenAsync);
 
