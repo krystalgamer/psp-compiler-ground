@@ -126,6 +126,10 @@ public:
     void setMemoryStickNew(bool);
     int createDir(char *);
     int erase(char *);
+    int open(char *, int);
+    int write(int, char *, int);
+    int read(int, char **, int &);
+    int close(int);
     class MemStickException : public std::exception {
     public:
         virtual ~MemStickException() throw() {}
@@ -934,9 +938,81 @@ _object *cognac_stopAllSounds(_object* p0, _object* p1)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z17cognac_readFromMSP7_objectS0_S0_);
+extern "C" const char D_0030D40C[], D_0030D10C[], D_0030D140[], D_0030D610[];
+extern "C" {
+extern char *kw_readFromMS[] __asm__("_ZZ17cognac_readFromMSP7_objectS0_S0_E6kwlist");
+extern _object *stringIoString __asm__("_ZZ17cognac_readFromMSP7_objectS0_S0_E14stringIoString");
+extern char stringIoGuard __asm__("_ZGVZ17cognac_readFromMSP7_objectS0_S0_E14stringIoString");
+_object *PyString_FromStringAndSize(const char *, int);
+_object *PyImport_Import(_object *);
+_object *PyObject_GetAttr(_object *, _object *);
+_object *PyInstance_New(_object *, _object *, _object *);
+void free(void *);
+}
+_object *cognac_readFromMS(_object *, _object *a, _object *k)
+{
+    PowerLocker locker;
+    int len = -1;
+    char *buf = 0;
+    char *path = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D40C, kw_readFromMS, &path, &len))
+        return 0;
+    try {
+        if (path) {
+            int fd = MemStickManager::getInstance()->open(path, 1);
+            MemStickManager::getInstance()->read(fd, &buf, len);
+            MemStickManager::getInstance()->close(fd);
+        }
+    } catch (MemStickManager::MemStickException e) {
+        PyErr_SetString(PyExc_IOError, D_0030D610);
+        return 0;
+    }
+    if (!stringIoGuard) {
+        stringIoString = PyString_FromString(D_0030D10C);
+        stringIoGuard = 1;
+    }
+    _object *data = PyString_FromStringAndSize(buf, len);
+    _object *mod = PyImport_Import(stringIoString);
+    _object *cls = PyObject_GetAttr(mod, stringIoString);
+    _object *args = Py_BuildValue(D_0030D140, data);
+    _object *inst = PyInstance_New(cls, args, 0);
+    Py_XDECREF(args);
+    Py_XDECREF(data);
+    Py_XDECREF(cls);
+    Py_XDECREF(mod);
+    if (buf)
+        free(buf);
+    return inst;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z16cognac_writeToMSP7_objectS0_S0_);
+extern "C" const char D_0030D640[], D_0030D648[];
+extern "C" char *kw_writeToMS[] __asm__("_ZZ16cognac_writeToMSP7_objectS0_S0_E6kwlist");
+_object *cognac_writeToMS(_object *, _object *a, _object *k)
+{
+    PowerLocker locker;
+    char *path = 0;
+    char *buf = 0;
+    int len = 0;
+    unsigned char append = 0;
+    int r = 0;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030D640, kw_writeToMS, &path, &buf, &len, &append))
+        return 0;
+    try {
+        if (path && buf && len > 0) {
+            int flags = 0xC;
+            if (append)
+                flags = 0x1C;
+            MemStickManager *m = MemStickManager::getInstance();
+            int fd = m->open(path, flags);
+            r = m->write(fd, buf, len);
+            m->close(fd);
+        }
+        return PyInt_FromLong(r);
+    } catch (MemStickManager::MemStickException e) {
+        PyErr_SetString(PyExc_IOError, D_0030D648);
+        return 0;
+    }
+}
 
 _object *cognac_listDir(_object *, _object *a, _object *k)
 {
