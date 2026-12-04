@@ -3,6 +3,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <exception>
+#include <list>
 #include <string>
 #include <algorithm>
 #include "zs_singleton.h"
@@ -257,4 +258,13 @@ template <> string operator+<char, char_traits<char>, allocator<char> >(const st
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZNSt4listISsSaISsEE6insertESt14_List_iteratorISsRSsPSsERKSs);
+typedef std::list<std::string> StrList;
+template <> StrList::iterator StrList::insert(StrList::iterator __position, const std::string &__x)
+{
+    _Node *__tmp = _M_create_node(__x);
+    __tmp->_M_next = __position._M_node;
+    __tmp->_M_prev = __position._M_node->_M_prev;
+    __position._M_node->_M_prev->_M_next = __tmp;
+    __position._M_node->_M_prev = __tmp;
+    return __tmp;
+}
