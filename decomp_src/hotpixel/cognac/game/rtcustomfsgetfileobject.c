@@ -4,12 +4,29 @@
 #include "common.h"
 #include "zs_singleton.h"
 extern "C" int fclose(void *);
+extern "C" unsigned fwrite(const void *, unsigned, unsigned, void *);
+extern "C" const char D_0030A75C[], D_0030A694[], D_0030A700[];
+extern "C" const char fn_fwrite[] __asm__("_ZZ16RtCustomFSFWriteP6RtFilePKvjE8__func__");
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+struct stat { char pad[0x40]; };
+extern "C" const char *_rtGetFileNameFromDeviceName(const char *);
+extern "C" int _rtFSBuildFileName(char *, int, const char *, const char *, char);
+extern "C" const char D_0030A680[];
 namespace cognac {
 class LibcBridge : public zs::util::Singleton<LibcBridge> {
 public:
     LibcBridge();
     virtual ~LibcBridge();
     int close(int);
+    int stat(const char *, struct stat *);
     char pad[0x5c];
 };
 }
@@ -70,7 +87,22 @@ int RtCustomFSFClose(RtFile *f)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z15RtCustomFSFReadP6RtFilePvj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z16RtCustomFSFWriteP6RtFilePKvj);
+unsigned RtCustomFSFWrite(RtFile *f, const void *buf, unsigned n)
+{
+    unsigned r = 0;
+    if (f->p18 != 0) {
+        f->status = 3;
+    } else {
+        f->status = 3;
+        if (f->fd != -1)
+            zs::PspZslideLog::getInstance()->log(D_0030A75C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030A694, 0x190, fn_fwrite, D_0030A700);
+        else if (f->fp)
+            r = fwrite(buf, 1, n, f->fp);
+        f->posLo += r;
+        f->status = 2;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z21RtCustomFSSetPositionjP6RtFilei16RtFileSeekMethod);
 
@@ -108,7 +140,15 @@ void RtCustomFSClose(RtFileSystem *fs)
     RwEngineInstance->free(fs->files);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z20RtCustomFSFileExistsP12RtFileSystemPKc);
+bool RtCustomFSFileExists(RtFileSystem *, const char *name)
+{
+    char path[256];
+    stat st;
+    const char *sub = _rtGetFileNameFromDeviceName(name);
+    if (!_rtFSBuildFileName(path, 0x100, D_0030A680, sub, '/'))
+        return false;
+    return LibcBridge::getInstance()->stat(name, &st) == 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _GLOBAL__I__Z23RtCustomFSGetFileObjectP12RtFileSystemj);
 
