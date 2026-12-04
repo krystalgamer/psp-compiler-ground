@@ -103,6 +103,7 @@ game/pspp2pnetwork_tail                      1.9.2           game/pspp2pnetwork_
 game/pspp2pnetwork_tail2                     1.9.2           game/pspp2pnetwork_tail2.c
 game/pspp2pnetwork_tail3                     1.9.2           game/pspp2pnetwork_tail3.c
 game/pspp2pnetwork_tail4                     1.9.2           game/pspp2pnetwork_tail4.c
+game/rbtree_erase                            1.9.2           game/rbtree_erase.c
 game/pspp2pnetwork_tail5                     1.9.2           game/pspp2pnetwork_tail5.c
 game/platformfactory                         1.9.2           game/platformfactory.c
 game/psprenderwarefxcyclicscroll             1.9.2           game/psprenderwarefxcyclicscroll.c
@@ -162,6 +163,7 @@ game/pspeventflag                            1.9.2           game/pspeventflag.c
 psp/rw_override/rtpng/png/pngset             1.9.2           psp/rw_override/rtpng/png/pngset.c
 psp/rw_override/rtpng/zlib/trees             1.9.2           psp/rw_override/rtpng/zlib/trees.c
 game/eng_6e6f0                               1.9.2           game/eng_6e6f0.c
+game/tgiosortcache                           1.9.2           game/tgiosortcache.c
 game/tgiohash                                1.9.2           game/tgiohash.c
 Objects/abstract                             1.9.2           Objects/abstract.c
 Objects/boolobject                           1.9.2           Objects/boolobject.c

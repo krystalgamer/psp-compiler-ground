@@ -317,7 +317,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x3C1D0 game/pspp2pnetwork_tail2 1.9.2 game/pspp2pnetwork_tail2.c
 0x3C254 game/pspp2pnetwork_tail3 1.9.2 game/pspp2pnetwork_tail3.c
 0x3C28C game/pspp2pnetwork_tail4 1.9.2 game/pspp2pnetwork_tail4.c
-0x3CA1C -
+0x3CA1C game/rbtree_erase 1.9.2 game/rbtree_erase.c
 0x3CDAC game/pspp2pnetwork_tail5 1.9.2 game/pspp2pnetwork_tail5.c
 0x55384 game/pspp2pgamemode 1.9.2 game/pspp2pgamemode.c
 0x570DC game/pspp2pgamemode_tail 1.9.2 game/pspp2pgamemode_tail.c
@@ -617,7 +617,7 @@ bss 0x4360E0 -
 0x67990 game/eng_67990                      1.9.2 game/eng_67990.c
 0x67A4C game/eng_67a4c                      1.9.2 game/eng_67a4c.c
 0x6E6F0 game/eng_6e6f0                      1.9.2 game/eng_6e6f0.c
-0x6EF50 -
+0x6EF50 game/tgiosortcache 1.9.2 game/tgiosortcache.c
 0x6F004 game/tgiohash                       1.9.2 game/tgiohash.c
 0x702B8 -
 0x19A258 game/application                 1.9.2 game/application.c
