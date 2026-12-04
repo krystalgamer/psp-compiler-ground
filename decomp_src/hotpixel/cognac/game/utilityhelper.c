@@ -39,6 +39,10 @@ typedef std::pair<const int, UtilityHelper::ErrorCode> ErrorPair;
 typedef std::_Rb_tree<int, ErrorPair, std::_Select1st<ErrorPair>, std::less<int>, std::allocator<ErrorPair> > ErrorTree;
 extern ErrorTree::iterator errorFind(void *, const int &) throw() __asm__("_ZNSt8_Rb_treeIiSt4pairIKiN6cognac13UtilityHelper9ErrorCodeEESt10_Select1stIS5_ESt4lessIiESaIS5_EE4findERS1_");
 }
+using cognac::ErrorTree;
+using cognac::ErrorPair;
+template <> ErrorTree::iterator ErrorTree::lower_bound(const int &);
+template <> ErrorTree::iterator ErrorTree::insert_unique(ErrorTree::iterator, const ErrorPair &);
 extern template class zs::util::Singleton<cognac::UtilityHelper>;
 using namespace cognac;
 
@@ -93,7 +97,55 @@ int UtilityHelper::utilityToSceErrorCode(ErrorCode code)
     zs::PspZslideLog::getInstance()->log(D_002EA7A4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA6D8, 0x62, fn_utilityToSce, D_002EA77C, code);
     return 0;
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper17_initErrorCodeMapEv);
+void UtilityHelper::_initErrorCodeMap()
+{
+    errorMap[0x0] = (ErrorCode)0;
+    errorMap[0x1] = (ErrorCode)1;
+    errorMap[0x2] = (ErrorCode)2;
+    errorMap[0x80110301] = (ErrorCode)3;
+    errorMap[0x80110381] = (ErrorCode)4;
+    errorMap[0x80110341] = (ErrorCode)5;
+    errorMap[0x801103C1] = (ErrorCode)6;
+    errorMap[0x80110302] = (ErrorCode)7;
+    errorMap[0x80110382] = (ErrorCode)8;
+    errorMap[0x80110342] = (ErrorCode)9;
+    errorMap[0x801103C2] = (ErrorCode)10;
+    errorMap[0x80110383] = (ErrorCode)11;
+    errorMap[0x80110384] = (ErrorCode)12;
+    errorMap[0x80110344] = (ErrorCode)13;
+    errorMap[0x80110305] = (ErrorCode)14;
+    errorMap[0x80110385] = (ErrorCode)15;
+    errorMap[0x80110345] = (ErrorCode)16;
+    errorMap[0x801103C5] = (ErrorCode)17;
+    errorMap[0x80110306] = (ErrorCode)18;
+    errorMap[0x80110386] = (ErrorCode)19;
+    errorMap[0x801103C6] = (ErrorCode)20;
+    errorMap[0x80110307] = (ErrorCode)21;
+    errorMap[0x80110347] = (ErrorCode)22;
+    errorMap[0x801103C7] = (ErrorCode)23;
+    errorMap[0x80110308] = (ErrorCode)24;
+    errorMap[0x80110388] = (ErrorCode)25;
+    errorMap[0x80110348] = (ErrorCode)26;
+    errorMap[0x801103C8] = (ErrorCode)27;
+    errorMap[0x8011030B] = (ErrorCode)28;
+    errorMap[0x8011038B] = (ErrorCode)29;
+    errorMap[0x8011034B] = (ErrorCode)30;
+    errorMap[0x801103CB] = (ErrorCode)31;
+    errorMap[0x80110309] = (ErrorCode)32;
+    errorMap[0x80110321] = (ErrorCode)33;
+    errorMap[0x80110322] = (ErrorCode)34;
+    errorMap[0x80110323] = (ErrorCode)35;
+    errorMap[0x80110324] = (ErrorCode)36;
+    errorMap[0x80110325] = (ErrorCode)37;
+    errorMap[0x80110326] = (ErrorCode)38;
+    errorMap[0x80110327] = (ErrorCode)39;
+    errorMap[0x80110328] = (ErrorCode)40;
+    errorMap[0x80110329] = (ErrorCode)41;
+    errorMap[0x8011032A] = (ErrorCode)42;
+    errorMap[0x8011032B] = (ErrorCode)43;
+    errorMap[0x8011032C] = (ErrorCode)44;
+    errorMap[0x8011032D] = (ErrorCode)45;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
