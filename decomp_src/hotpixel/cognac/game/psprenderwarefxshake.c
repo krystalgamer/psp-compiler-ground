@@ -4,6 +4,10 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "fxbase.h"
+extern "C" {
+double sqrt(double);
+extern const float D_002E312C, D_002E3130;
+}
 namespace cognac {
 class PspRenderwareFXShake : public RenderwareFX {
 public:
@@ -11,6 +15,7 @@ public:
     virtual void unapply();
     virtual void apply();
     virtual void process(void *);
+    void goTo(float, float, float);
     float p10,p14,p18,p1C,p20,p24,p28;
 };
 }
@@ -40,7 +45,21 @@ void PspRenderwareFXShake::unapply()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShake7processEPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShake4goToEfff);
+namespace cognac {
+void PspRenderwareFXShake::goTo(float x, float y, float dur)
+{
+    float dx = x * D_002E312C - p18;
+    float dy = y * D_002E312C - p1C;
+    float len = sqrt(dx * dx + dy * dy);
+    if (len != 0) {
+        float s = dur * D_002E312C;
+        float inv = D_002E3130 / len;
+        p24 = s * dx * inv;
+        p28 = s * dy * inv;
+        p20 = dur > 0 ? len / dur : 0;
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _GLOBAL__I__ZN6cognac20PspRenderwareFXShakeC2Efff);
 

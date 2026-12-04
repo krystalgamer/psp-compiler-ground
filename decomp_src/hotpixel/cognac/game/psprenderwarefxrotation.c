@@ -4,6 +4,13 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "fxbase.h"
+extern "C" {
+double sin(double);
+void *memcpy(void *, const void *, unsigned);
+void sceVfpuMatrix4RotZ(float *, const float *, float);
+extern const float D_002E86C8, D_002E86CC;
+extern const double D_002E86D0, D_002E86D8;
+}
 namespace cognac {
 class PspRenderwareFXRotation : public RenderwareFX {
 public:
@@ -38,7 +45,20 @@ void PspRenderwareFXRotation::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxrotation", _ZN6cognac23PspRenderwareFXRotation7processEPv);
+namespace cognac {
+void PspRenderwareFXRotation::process(void *p)
+{
+    float m[16];
+    float ts = getTimeScale();
+    double start = p10;
+    double s = (sin(p1C * D_002E86C8 / D_002E86CC) + D_002E86D0) * D_002E86D8;
+    float angle = (float)(start + s * (p14 - p10));
+    angle = angle * D_002E86C8 / D_002E86CC;
+    p1C = p1C + p18 * ts;
+    sceVfpuMatrix4RotZ(m, (float *)p, angle);
+    memcpy(p, m, 0x40);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxrotation", _GLOBAL__I__ZN6cognac23PspRenderwareFXRotationC2Efff);
 
