@@ -4,6 +4,7 @@
 #include "common.h"
 #include <iostream>
 #include <list>
+#include <algorithm>
 #include <map>
 #include <string>
 #include "zs_singleton.h"
@@ -56,6 +57,7 @@ public:
     EntryMap entries;
     bool b14;
 };
+struct NoParent { bool operator()(CacheObject *o) const { return !o->hasParent(); } };
 typedef std::pair<const std::string, Cache::CacheEntry> EntryPair;
 typedef std::_Rb_tree<std::string, EntryPair, std::_Select1st<EntryPair>, std::less<std::string>, std::allocator<EntryPair> > EntryTree;
 extern EntryTree::iterator entryFind(void *, const std::string &) throw() __asm__("_ZNSt8_Rb_treeISsSt4pairIKSsN6cognac5Cache10CacheEntryEESt10_Select1stIS5_ESt4lessISsESaIS5_EE4findERS1_");
@@ -108,7 +110,24 @@ Cache::~Cache()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache9addObjectEPNS_11CacheObjectE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache9removeUrlERKSs);
+int Cache::removeUrl(const std::string &url)
+{
+    Lock l(mutex);
+    EntryTree::iterator it = entryFind(&entries, url);
+    EntryTree::iterator end = entries.end();
+    if (it == end) {
+        zs::PspZslideLog::getInstance()->log(D_00308FE8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00308EEC, 0x61, fn_removeUrl, D_00308F34, url.c_str());
+        return 0x65;
+    }
+    std::list<CacheObject *>::iterator li = it->second.objects.begin();
+    for (; li != it->second.objects.end(); ++li) {
+        if (!(*li)->hasParent()) {
+            doRemoveCacheObject(it, *li);
+            return 0;
+        }
+    }
+    return 0x65;
+}
 int Cache::removeObject(CacheObject *o)
 {
     Lock l(mutex);
