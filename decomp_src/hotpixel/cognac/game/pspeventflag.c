@@ -102,7 +102,22 @@ void PspEventFlag::waitEvent(int bits)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspeventflag", _ZN6cognac12PspEventFlag9pollEventEi);
+namespace cognac {
+bool PspEventFlag::pollEvent(int bits)
+{
+    int r = sceKernelPollEventFlag(evid, bits, 0, 0);
+    bool ok = false;
+    if (r == (int)0x800201AF)
+        goto done;
+    ok = true;
+    if (r == 0)
+        goto done;
+    ZLOG(D_002EB738, 0x52, ef_poll_func, name.c_str(), r);
+    ok = false;
+done:
+    return ok;
+}
+}
 
 namespace cognac {
 void PspEventFlag::clearEvent(int bits)
