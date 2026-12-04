@@ -53,7 +53,7 @@ struct ParticlesProps { char pad0[8]; float mass; float maxSpeed; float *speeds;
 class Particles {
 public:
     _object o;
-    char pad08[8];
+    const char *name08, *name0c;
     RpAtomic *atomic;
     char pad14[8];
     _object *pixelTexturePath;
@@ -546,7 +546,12 @@ _object *Particles::particles_get_particle_speed(Particles *p, _object *idx)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_set_particle_speedEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles14particles_reprEPS0_);
+namespace cognac {
+_object *Particles::particles_repr(Particles *p)
+{
+    return PyString_FromFormat(D_0031383C, p, p->name08 ? p->name08 : D_0031388C, p->name0c ? p->name0c : D_0031388C);
+}
+}
 
 namespace cognac {
 void *Particles::getPositions()
