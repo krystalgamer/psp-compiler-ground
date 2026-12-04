@@ -5,9 +5,17 @@
 #include <istream>
 #include <ostream>
 #include <string>
+#include <vector>
+#include <map>
 namespace cognac {
 template <class T> void serialize(std::iostream &, T &);
 template <class T> void unserialize(std::istream &, T &);
+struct ChapterData {
+    int pad[2];
+};
+struct GameData {
+    long long pad[1];
+};
 class Property {
 public:
     virtual ~Property();
@@ -148,6 +156,48 @@ public:
         virtual int write(std::iostream &) const;
         virtual int read(std::istream &);
         long long value;
+    };
+    class CognitiveProfileProp : public Property {
+    public:
+        virtual ~CognitiveProfileProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::vector<float> value;
+    };
+    class CognitiveHistoryProp : public Property {
+    public:
+        virtual ~CognitiveHistoryProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::vector<float> value;
+    };
+    class ChapterProp : public Property {
+    public:
+        virtual ~ChapterProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::map<int, ChapterData> value;
+    };
+    class GameProp : public Property {
+    public:
+        virtual ~GameProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::map<int, GameData> value;
+    };
+    class UnlockedItemsProp : public Property {
+    public:
+        virtual ~UnlockedItemsProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::map<std::string, char> value;
+    };
+    class UnlockedChaptersProp : public Property {
+    public:
+        virtual ~UnlockedChaptersProp();
+        virtual int write(std::iostream &) const;
+        virtual int read(std::istream &);
+        std::map<std::string, int> value;
     };
 };
 }
@@ -542,27 +592,103 @@ int GameProfile::creationDateProp::read(std::istream &s)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile11ChapterProp5writeERSd);
+int GameProfile::ChapterProp::write(std::iostream &s) const
+{
+    unsigned n = value.size();
+    serialize(s, n);
+    if (s.fail())
+        return 0x192;
+    for (std::map<int, ChapterData>::const_iterator i = value.begin(); i != value.end(); ++i) {
+        serialize(s, i->first);
+        serialize(s, i->second);
+        if (s.fail())
+            return 0x192;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterProp4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile17UnlockedItemsProp5writeERSd);
+int GameProfile::UnlockedItemsProp::write(std::iostream &s) const
+{
+    unsigned n = value.size();
+    serialize(s, n);
+    if (s.fail())
+        return 0x192;
+    for (std::map<std::string, char>::const_iterator i = value.begin(); i != value.end(); ++i) {
+        serialize(s, i->first);
+        serialize(s, i->second);
+        if (s.fail())
+            return 0x192;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsProp4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile8GameProp5writeERSd);
+int GameProfile::GameProp::write(std::iostream &s) const
+{
+    unsigned n = value.size();
+    serialize(s, n);
+    if (s.fail())
+        return 0x192;
+    for (std::map<int, GameData>::const_iterator i = value.begin(); i != value.end(); ++i) {
+        serialize(s, i->first);
+        serialize(s, i->second);
+        if (s.fail())
+            return 0x192;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GameProp4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile20UnlockedChaptersProp5writeERSd);
+int GameProfile::UnlockedChaptersProp::write(std::iostream &s) const
+{
+    unsigned n = value.size();
+    serialize(s, n);
+    if (s.fail())
+        return 0x192;
+    for (std::map<std::string, int>::const_iterator i = value.begin(); i != value.end(); ++i) {
+        serialize(s, i->first);
+        serialize(s, i->second);
+        if (s.fail())
+            return 0x192;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersProp4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile20CognitiveProfileProp5writeERSd);
+int GameProfile::CognitiveProfileProp::write(std::iostream &s) const
+{
+    unsigned n = value.size();
+    serialize(s, n);
+    if (s.fail())
+        return 0x192;
+    for (std::vector<float>::const_iterator i = value.begin(); i != value.end(); ++i) {
+        serialize(s, *i);
+        if (s.fail())
+            return 0x192;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfileProp4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZNK6cognac11GameProfile20CognitiveHistoryProp5writeERSd);
+int GameProfile::CognitiveHistoryProp::write(std::iostream &s) const
+{
+    unsigned n = value.size();
+    serialize(s, n);
+    if (s.fail())
+        return 0x192;
+    for (std::vector<float>::const_iterator i = value.begin(); i != value.end(); ++i) {
+        serialize(s, *i);
+        if (s.fail())
+            return 0x192;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryProp4readERSi);
 
