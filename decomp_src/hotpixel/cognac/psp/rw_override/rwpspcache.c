@@ -139,7 +139,18 @@ void _rwStateCache_DepthWrite(void)
     _rwPspCache.dirty &= ~0x80;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_TexFilter);
+void _rwStateCache_TexFilter(void)
+{
+    unsigned t = _rwPspCache.texFilter;
+    int min = t + 1;
+    if (t < 3)
+        min = t - 1;
+    int mag = ~t & 1;
+    RwPspDLTexFilter(min, mag);
+    _rwPspCache.curTexFilterMin = min;
+    _rwPspCache.curTexFilterMag = mag;
+    _rwPspCache.dirty &= ~0x100;
+}
 
 void _rwStateCache_BlendMode(void)
 {
