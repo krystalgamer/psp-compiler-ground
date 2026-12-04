@@ -16,7 +16,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge5closeEi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge13getHandleTypeEi);
+extern int *_ZN6cognac10LibcBridge7getFileEi(void *, int);
+int _ZN6cognac10LibcBridge13getHandleTypeEi(void *self, int h) {
+    int *f = _ZN6cognac10LibcBridge7getFileEi(self, h);
+    int r = 0;
+    if (f)
+        r = *f;
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge7sceOpenERKSsi);
 

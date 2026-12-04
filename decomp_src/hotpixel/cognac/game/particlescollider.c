@@ -36,7 +36,9 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25ParticlesCollisionChecker22checkPossibleCollisionEj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZNK6cognac17ParticlesCollider25ParticlesCollisionChecker14getCurrentRectEv);
+char *_ZNK6cognac17ParticlesCollider25ParticlesCollisionChecker14getCurrentRectEv(char *self) {
+    return self + 0x10;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider16getCollisionGridEPNS_9ParticlesE);
 
