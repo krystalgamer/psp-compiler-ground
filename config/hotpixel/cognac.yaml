@@ -179,7 +179,7 @@ segments:
       - [0x4389C, c, psp/rw_override/rtpng/png/pngpread]
       - [0x45720, c, psp/rw_override/rtpng/png/pngrutil]
       - [0x49A94, c, game/badaligntest]
-      - [0x54510, asm, asm/text_54410]
+      - [0x54510, c, game/badaligntest_tail0]
       - [0x54670, c, game/badaligntest_tail]
       - [0x54D28, c, game/badaligntest_tail_pair]
       - [0x54E2C, c, game/badaligntest_tail2]

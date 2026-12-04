@@ -115,6 +115,7 @@ game/libcbridge_tail2                        1.9.2           game/libcbridge_tai
 psp/rw_override/rtpng/png/pngpread           1.9.2           psp/rw_override/rtpng/png/pngpread.c
 psp/rw_override/rtpng/png/pngrutil           1.9.2           psp/rw_override/rtpng/png/pngrutil.c
 game/badaligntest                            1.9.2           game/badaligntest.c
+game/badaligntest_tail0                      1.9.2           game/badaligntest_tail0.c
 game/badaligntest_tail                       1.9.2           game/badaligntest_tail.c
 game/badaligntest_tail_pair                  1.9.2           game/badaligntest_tail_pair.c
 game/badaligntest_tail2                      1.9.2           game/badaligntest_tail2.c
