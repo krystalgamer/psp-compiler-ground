@@ -3,6 +3,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <string>
 struct TgioCacheEntry {
     int hash, p4;
     const char *name;
@@ -181,7 +182,15 @@ extern "C" int tgIoOpen(const char *path, int flags, int mode)
     return sceIoOpen(path, flags, mode);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z10isPathFromSsSs);
+bool isPathFrom(std::string path, std::string prefix)
+{
+    int p = prefix.find(':');
+    if (p > 0) {
+        std::string dev(prefix, 0, p);
+        return dev == path;
+    }
+    return false;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoStat);
 
