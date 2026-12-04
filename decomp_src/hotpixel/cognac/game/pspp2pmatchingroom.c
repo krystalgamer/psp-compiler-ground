@@ -52,6 +52,7 @@ extern "C" { extern const char D_002EA960[], D_002EA994[], D_002EA9C8[], D_002EA
 extern "C" { extern const char D_002EACC4[], D_002EACEC[], D_002EAD24[], D_002EAD5C[]; extern const char fn_setMode[] __asm__("_ZZN6cognac18PspP2pMatchingRoom7setModeEbE8__func__"); int sceUtilityGetSystemParamString(int, char *, int); int sceNetAdhocMatchingSetHelloOpt(int, int, void *); }
 extern "C" { extern const char D_002EAE5C[], D_002EAE98[], D_002EAEB0[]; extern const char fn_refusePeer[] __asm__("_ZZN6cognac18PspP2pMatchingRoom10refusePeerEvE8__func__"); int sceNetAdhocMatchingCancelTarget(int, SceNetEtherAddr *); }
 namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); int getMatchingRoomState(); void setMatchingRoomState(unsigned); bool checkNetModules(); bool notifyObserver(char *); static void resetEventFlag(); char pad[0x20]; }; }
+template <> cognac::PspP2pNetwork *zs::util::Singleton<cognac::PspP2pNetwork>::instance_ __attribute__((weak));
 extern "C" { extern const char D_002EB064[], D_002EB08C[], D_002EAAE4[]; extern const char fn_debugPrintMap[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13debugPrintMapEvE8__func__"); }
 extern "C" { extern const char D_002EA898[], D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
 namespace cognac {
@@ -180,7 +181,30 @@ int PspP2pMatchingRoom::stopMatching()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10handlerP2pEiiP15SceNetEtherAddriPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7connectEv);
+namespace cognac {
+int PspP2pMatchingRoom::connect()
+{
+    if (PspP2pNetwork::getInstance()->getMatchingRoomState() != 8) {
+        zs::PspZslideLog::getInstance()->log(D_002EAB3C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0xE1, fn_connect, D_002EA93C);
+        PspP2pNetwork::getInstance()->notifyObserver((char *)D_002EAB50);
+        return -1;
+    }
+    PspP2pNetwork::getInstance()->setMatchingRoomState(1);
+    if (!PspP2pNetwork::getInstance()->checkNetModules()) {
+        zs::PspZslideLog::getInstance()->log(D_002EAB60, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0xE9, fn_connect, D_002EA93C);
+        PspP2pNetwork::getInstance()->setMatchingRoomState(8);
+        return -1;
+    }
+    PspP2pNetwork::resetEventFlag();
+    int r = sceNetAdhocctlConnect(roomName);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAB7C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0xF4, fn_connect, D_002EA93C, r);
+        PspP2pNetwork::getInstance()->setMatchingRoomState(8);
+        return r;
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10disconnectEv);
 
