@@ -3,9 +3,12 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include <string>
 #include "zs_singleton.h"
+std::string threadName("cognac::BackgroundMusic::thread");
+std::string playFlagName("cognac::BackgroundMusic::modeflag");
 extern "C" { extern const float D_002DFCE8; extern const char D_002DFB0C[]; }
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -81,8 +84,6 @@ private:
 }
 extern "C" { extern const char D_002DF980[]; }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _Z41__static_initialization_and_destruction_0ii_59F4);
 
 namespace cognac {
 PspBackgroundMusicController::PspBackgroundMusicController()
@@ -225,23 +226,11 @@ void PspBackgroundMusicController::endOfThreadCallback()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", __tcf_0_71B0);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _GLOBAL__I__ZN6cognac28PspBackgroundMusicControllerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _GLOBAL__D__ZN6cognac28PspBackgroundMusicControllerC2Ev);
-
-namespace cognac {
-class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
-public:
-    PspModulesManager();
-    virtual ~PspModulesManager();
-};
-}
-ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
-template <> void zs::util::Singleton<cognac::PspModulesManager>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_59F4\n_Z41__static_initialization_and_destruction_0ii_59F4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac28PspBackgroundMusicControllerC2Ev\n_GLOBAL__I__ZN6cognac28PspBackgroundMusicControllerC2Ev = _GLOBAL__I_threadName\n"
+            ".globl _GLOBAL__D__ZN6cognac28PspBackgroundMusicControllerC2Ev\n_GLOBAL__D__ZN6cognac28PspBackgroundMusicControllerC2Ev = _GLOBAL__D_threadName\n");
 }

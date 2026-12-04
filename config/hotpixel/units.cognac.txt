@@ -9,6 +9,7 @@ game/eng_3c08                                1.9.2           game/eng_3c08.c
 game/psplibwaveaudio                         1.9.2           game/psplibwaveaudio.c
 psp/rw_override/rtpng/zlib/crc32             1.9.2           psp/rw_override/rtpng/zlib/crc32.c
 game/pspbackgroundmusic                      1.9.2           game/pspbackgroundmusic.c
+game/pspbackgroundmusic_tail                 1.9.2           game/pspbackgroundmusic_tail.c
 game/pspmodulesmanager                       1.9.2           game/pspmodulesmanager.c
 game/pspmodulesmanager_tail                  1.9.2           game/pspmodulesmanager_tail.c
 game/eng_9110                                1.9.2           game/eng_9110.c

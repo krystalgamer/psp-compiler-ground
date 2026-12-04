@@ -237,6 +237,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x03B4C psp/rw_override/rtpng/png/pnggccrd       1.9.2 psp/rw_override/rtpng/png/pnggccrd.c
 0x05798 psp/rw_override/rtpng/zlib/crc32         1.9.2 psp/rw_override/rtpng/zlib/crc32.c
 0x059F4 game/pspbackgroundmusic 1.9.2 game/pspbackgroundmusic.c
+0x07290 game/pspbackgroundmusic_tail        1.9.2 game/pspbackgroundmusic_tail.c
 0x091CC game/pspLibSas 1.9.2 game/psplibsas_class.c
 0x0AD5C psp/rw_override/rwpspcache      1.9.2 psp/rw_override/rwpspcache.c
 0x0DBF4 psp/rw_override/rtpng/png/png            1.9.2 psp/rw_override/rtpng/png/png.c
@@ -351,7 +352,8 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 rodata 0x2DF140 psp/rw_override/rtpng/zlib/uncompr
 rodata 0x2DF148 asm/text_4F0
 rodata 0x2DF53C psp/rw_override/rtpng/zlib/crc32
-rodata 0x2DF93C asm/text_4F0
+rodata 0x2DF93C game/pspbackgroundmusic
+rodata 0x2DF980 asm/text_4F0
 rodata 0x2DFCD8 game/pspbackgroundmusic
 rodata 0x2DFCF0 asm/text_4F0
 rodata 0x2E109C psp/rw_override/rtpng/zlib/zutil
@@ -377,7 +379,8 @@ bss 0x3FEAA8 psp/rw_override/rtpng/zlib/uncompr
 bss 0x3FEAAC psp/rw_override/rtpng/png/pnggccrd
 bss 0x3FEAB0 game/eng_3c08
 bss 0x3FEAD4 psp/rw_override/rtpng/zlib/crc32
-bss 0x3FEAD8 -
+bss 0x3FEAD8 game/pspbackgroundmusic
+bss 0x3FEAE4 -
 bss 0x3FFDC4 psp/rw_override/rtpng/zlib/zutil
 bss 0x3FFDC8 psp/rw_override/rtpng/zlib/compress
 bss 0x3FFDCC psp/rw_override/rtpng/png/pngrio
