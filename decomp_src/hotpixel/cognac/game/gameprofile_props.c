@@ -8,14 +8,28 @@
 #include <vector>
 #include <map>
 namespace cognac {
-template <class T> void serialize(std::iostream &, T &);
-template <class T> void unserialize(std::istream &, T &);
+template <class T> void serialize(std::iostream &s, T &v) { s.write((const char *)&v, sizeof(T)); }
+template <class T> void unserialize(std::istream &s, T &v) { s.read((char *)&v, sizeof(T)); }
 struct ChapterData {
-    int pad[2];
+    int pad[7];
 };
 struct GameData {
-    long long pad[1];
+    long long pad[4];
 };
+template <> void serialize<const ChapterData>(std::iostream &, const ChapterData &);
+template <> void unserialize<ChapterData>(std::istream &, ChapterData &);
+template <> void serialize<const GameData>(std::iostream &, const GameData &);
+template <> void unserialize<GameData>(std::istream &, GameData &);
+template <> void serialize<const float>(std::iostream &, const float &);
+template <> void unserialize<float>(std::istream &, float &);
+template <> void serialize<const int>(std::iostream &, const int &);
+template <> void unserialize<int>(std::istream &, int &);
+template <> void serialize<const char>(std::iostream &, const char &);
+template <> void unserialize<char>(std::istream &, char &);
+template <> void serialize<const long long>(std::iostream &, const long long &);
+template <> void unserialize<long long>(std::istream &, long long &);
+template <> void serialize<unsigned>(std::iostream &, unsigned &);
+template <> void unserialize<unsigned>(std::istream &, unsigned &);
 class Property {
 public:
     virtual ~Property();
@@ -692,30 +706,19 @@ int GameProfile::CognitiveHistoryProp::write(std::iostream &s) const
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryProp4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKNS_11ChapterDataEEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeINS_11ChapterDataEEEvRSiRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKNS_8GameDataEEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeINS_8GameDataEEEvRSiRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKfEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIfEEvRSiRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKiEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIiEEvRSiRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKcEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIcEEvRSiRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIKxEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIxEEvRSiRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac9serializeIjEEvRSdRT_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11unserializeIjEEvRSiRT_);
+namespace cognac {
+template <> void serialize<const ChapterData>(std::iostream &s, const ChapterData &v) { s.write((const char *)&v, sizeof(ChapterData)); }
+template <> void unserialize<ChapterData>(std::istream &s, ChapterData &v) { s.read((char *)&v, sizeof(ChapterData)); }
+template <> void serialize<const GameData>(std::iostream &s, const GameData &v) { s.write((const char *)&v, sizeof(GameData)); }
+template <> void unserialize<GameData>(std::istream &s, GameData &v) { s.read((char *)&v, sizeof(GameData)); }
+template <> void serialize<const float>(std::iostream &s, const float &v) { s.write((const char *)&v, sizeof(float)); }
+template <> void unserialize<float>(std::istream &s, float &v) { s.read((char *)&v, sizeof(float)); }
+template <> void serialize<const int>(std::iostream &s, const int &v) { s.write((const char *)&v, sizeof(int)); }
+template <> void unserialize<int>(std::istream &s, int &v) { s.read((char *)&v, sizeof(int)); }
+template <> void serialize<const char>(std::iostream &s, const char &v) { s.write((const char *)&v, sizeof(char)); }
+template <> void unserialize<char>(std::istream &s, char &v) { s.read((char *)&v, sizeof(char)); }
+template <> void serialize<const long long>(std::iostream &s, const long long &v) { s.write((const char *)&v, sizeof(long long)); }
+template <> void unserialize<long long>(std::istream &s, long long &v) { s.read((char *)&v, sizeof(long long)); }
+template <> void serialize<unsigned>(std::iostream &s, unsigned &v) { s.write((const char *)&v, sizeof(unsigned)); }
+template <> void unserialize<unsigned>(std::istream &s, unsigned &v) { s.read((char *)&v, sizeof(unsigned)); }
+}
