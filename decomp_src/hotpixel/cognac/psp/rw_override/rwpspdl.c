@@ -245,7 +245,13 @@ void RwPspDLClutMode(int a, int b, int c, int d)
     PUT(INS(INS(INS(INS(0xC5000000, d, 16, 5), c, 8, 8), b, 2, 5), a, 0, 2));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexSlope);
+void RwPspDLTexSlope(float f)
+{
+    unsigned *p = g.list;
+    unsigned w = fbits(f) >> 8 | 0xD0000000;
+    *p++ = w;
+    g.list = p;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexScale);
 
