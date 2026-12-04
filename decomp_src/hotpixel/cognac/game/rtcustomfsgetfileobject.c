@@ -2,6 +2,19 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
+extern "C" int fclose(void *);
+namespace cognac {
+class LibcBridge : public zs::util::Singleton<LibcBridge> {
+public:
+    LibcBridge();
+    virtual ~LibcBridge();
+    int close(int);
+    char pad[0x5c];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
+using cognac::LibcBridge;
 struct RtFile {
     unsigned sizeLo;
     int posHi;
@@ -9,7 +22,9 @@ struct RtFile {
     int sizeHi;
     int p10, p14, p18, p1C;
     int status;
-    char pad[0x48 - 0x24];
+    char pad[0x40 - 0x24];
+    void *fp;
+    int fd;
 };
 struct RtFileSystem {
     int p0;
@@ -28,6 +43,7 @@ void RtCustomFSClose(RtFileSystem *);
 int RtCustomFSFSync(RtFile *, int);
 int RtCustomFSFileGetStatus(RtFile *);
 RtFile *RtCustomFSGetFileObject(RtFileSystem *, unsigned);
+bool RtCustomFSIsEOF(RtFile *);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z41__static_initialization_and_destruction_0ii_1A8198);
 
@@ -40,7 +56,17 @@ RtFile *RtCustomFSGetFileObject(RtFileSystem *fs, unsigned i)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z15RtCustomFSFOpenP12RtFileSystemP6RtFilePKcj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z16RtCustomFSFCloseP6RtFile);
+int RtCustomFSFClose(RtFile *f)
+{
+    if (f->fd != -1) {
+        LibcBridge::getInstance()->close(f->fd);
+        f->fd = -1;
+    } else if (f->fp) {
+        fclose(f->fp);
+        f->fp = 0;
+    }
+    f->status = 1;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z15RtCustomFSFReadP6RtFilePvj);
 
@@ -48,7 +74,16 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject",
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z21RtCustomFSSetPositionjP6RtFilei16RtFileSeekMethod);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z15RtCustomFSIsEOFP6RtFile);
+bool RtCustomFSIsEOF(RtFile *f)
+{
+    int a = f->posHi;
+    int b = f->sizeHi;
+    if (b < a)
+        return false;
+    if (a == b && f->sizeLo > f->posLo)
+        return false;
+    return true;
+}
 
 int RtCustomFSFSync(RtFile *f, int)
 {
