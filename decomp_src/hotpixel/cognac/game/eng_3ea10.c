@@ -17,6 +17,7 @@ int getUnlockAll();
 int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
+int getHeapFragmentationPercent();
 int getProcessMemoryUsage();
 void debugPrintf(const char *, ...);
 }
@@ -93,7 +94,11 @@ int cognac::getHeapKeepCost()
     return mi.keepcost;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac27getHeapFragmentationPercentEv);
+extern const float D_002E69FC;
+int cognac::getHeapFragmentationPercent()
+{
+    return (int)((float)(getTotalHeapSize() - getHeapUsage()) * D_002E69FC / (float)getTotalHeapSize());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12logHeapStatsEv);
 
