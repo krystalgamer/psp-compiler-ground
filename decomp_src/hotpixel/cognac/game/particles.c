@@ -39,6 +39,7 @@ extern _object _Py_NoneStruct;
 #define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
 extern PyTypeObject cognac_particles_type;
+extern int particlesInstancesCount;
 struct V3 { float x, y, z; };
 struct Particles;
 }
@@ -76,6 +77,7 @@ public:
     int activeCount, maxCount;
     char pad9c[0xA8 - 0x9c];
     int properties;
+    static _object *particles_new(_typeobject *, _object *, _object *);
     static _object *particles_repr(Particles *);
     static int particles_traverse(Particles *, int (*)(_object *, void *), void *);
     static int particles_clear(Particles *);
@@ -221,7 +223,53 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles17particles_deallocEPS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles13particles_newEP11_typeobjectP7_objectS4_);
+namespace cognac {
+_object *Particles::particles_new(_typeobject *type, _object *args, _object *kw)
+{
+    /* STAND-IN: raw field offsets (field names unknown) */
+    particlesInstancesCount++;
+    Particles *p = (Particles *)type->tp_alloc(type, 0);
+    *(int *)((char *)p + 0xB4) = 0;
+    *(int *)((char *)p + 0x10) = 0;
+    *(int *)((char *)p + 0x14) = 0;
+    *(int *)((char *)p + 0x18) = 0;
+    *(int *)((char *)p + 0x1C) = 0;
+    *(int *)((char *)p + 0x20) = 0;
+    *(int *)((char *)p + 0x24) = 0;
+    *(int *)((char *)p + 0x28) = 0;
+    *(int *)((char *)p + 0x2C) = 0;
+    *(int *)((char *)p + 0x30) = 0;
+    *(int *)((char *)p + 0x40) = 0;
+    *(int *)((char *)p + 0x44) = 0;
+    *(int *)((char *)p + 0x48) = 0;
+    *(int *)((char *)p + 0x4C) = 0;
+    *(int *)((char *)p + 0x50) = 0;
+    *(char *)((char *)p + 0x7C) = 0;
+    *(int *)((char *)p + 0x80) = 0;
+    *(char *)((char *)p + 0x3D) = 0;
+    *(int *)((char *)p + 0x84) = 0;
+    *(int *)((char *)p + 0x88) = 0;
+    *(int *)((char *)p + 0x54) = 0;
+    *(int *)((char *)p + 0xAC) = 0;
+    *(int *)((char *)p + 0x8C) = 0;
+    *(int *)((char *)p + 0x90) = 0;
+    *(int *)((char *)p + 0x9C) = 0;
+    *(int *)((char *)p + 0xA0) = 0;
+    *(int *)((char *)p + 0x58) = 0;
+    *(int *)((char *)p + 0x5C) = 0;
+    *(int *)((char *)p + 0x60) = 0;
+    *(int *)((char *)p + 0x64) = 0;
+    *(int *)((char *)p + 0x68) = 0;
+    *(int *)((char *)p + 0x6C) = 0;
+    *(int *)((char *)p + 0x70) = 0;
+    *(int *)((char *)p + 0x74) = 0;
+    *(char *)((char *)p + 0xA4) = 1;
+    *(int *)((char *)p + 0x78) = 0;
+    *(int *)((char *)p + 0xB0) = 0;
+    *(char *)((char *)p + 0xB8) = 0;
+    return &p->o;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles25particles_init_from_imageEPS0_P7RwImage);
 
