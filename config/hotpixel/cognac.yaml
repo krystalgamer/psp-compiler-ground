@@ -187,6 +187,7 @@ segments:
       - [0x6319C, c, game/pspp2pmatchingroom]
       - [0x66EB0, asm, asm/text_66DB0]
       - [0x67A90, c, game/eng_67990]
+      - [0x67B4C, c, game/eng_67a4c]
       - [0x68124, c, psp/rw_override/rtpng/png/pngvcrd]
       - [0x681E0, c, psp/rw_override/rtpng/png/pngread]
       - [0x6A24C, c, game/pspeventflag]
@@ -1160,6 +1161,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42C20C, name: psp/rw_override/rtpng/zlib/inffast }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C210, name: game/pspp2pmatchingroom }
       - { start: 0x3FEB70, type: bss, vram: 0x42C23C, name: bss_42C23C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C250, name: game/eng_67990 }
+      - { start: 0x3FEB70, type: bss, vram: 0x42C254, name: bss_42C254 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C278, name: psp/rw_override/rtpng/png/pngvcrd }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C27C, name: psp/rw_override/rtpng/png/pngread }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C280, name: game/pspeventflag }

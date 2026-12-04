@@ -112,6 +112,7 @@ game/utilityhelper_tail                      1.9.2           game/utilityhelper_
 psp/rw_override/rtpng/zlib/inffast           1.9.2           psp/rw_override/rtpng/zlib/inffast.c
 game/pspp2pmatchingroom                      1.9.2           game/pspp2pmatchingroom.c
 game/eng_67990                               1.9.2           game/eng_67990.c
+game/eng_67a4c                               1.9.2           game/eng_67a4c.c
 psp/rw_override/rtpng/png/pngvcrd            1.9.2           psp/rw_override/rtpng/png/pngvcrd.c
 psp/rw_override/rtpng/png/pngread            1.9.2           psp/rw_override/rtpng/png/pngread.c
 game/pspeventflag                            1.9.2           game/pspeventflag.c

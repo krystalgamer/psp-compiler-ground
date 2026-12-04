@@ -408,6 +408,8 @@ bss 0x42AC78 game/eng_3ea10
 bss 0x42C20C psp/rw_override/rtpng/zlib/inffast
 bss 0x42C210 game/pspp2pmatchingroom
 bss 0x42C23C -
+bss 0x42C250 game/eng_67990
+bss 0x42C254 -
 bss 0x42C278 psp/rw_override/rtpng/png/pngvcrd
 bss 0x42C27C psp/rw_override/rtpng/png/pngread
 bss 0x42C280 game/pspeventflag
@@ -575,6 +577,7 @@ bss 0x4360E0 -
 0x60800 game/utilityhelper                  1.9.2 game/utilityhelper.c
 0x626D8 game/utilityhelper_tail             1.9.2 game/utilityhelper_tail.c
 0x67990 game/eng_67990                      1.9.2 game/eng_67990.c
+0x67A4C game/eng_67a4c                      1.9.2 game/eng_67a4c.c
 0x6E6F0 game/eng_6e6f0                      1.9.2 game/eng_6e6f0.c
 0x6EF50 -
 0x6F004 game/tgiohash                       1.9.2 game/tgiohash.c
