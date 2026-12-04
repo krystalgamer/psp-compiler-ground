@@ -260,7 +260,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z24sortedEn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger10printLeaksEPKc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19getEntryFromHashMapEj);
+LeakLogger::LogEntry *LeakLogger::getEntryFromHashMap(unsigned key)
+{
+    LeakLoggerGuard g;
+    const unsigned &k = key; /* STAND-IN: reference alias reproduces the original argument setup order */
+    HashTree::iterator it = hashFind(this, k);
+    if (it == hashMap.end())
+        return 0;
+    return it->second;
+}
 void LeakLogger::addEntryIntoHashMap(unsigned key, LogEntry *e)
 {
     LeakLoggerGuard g;
