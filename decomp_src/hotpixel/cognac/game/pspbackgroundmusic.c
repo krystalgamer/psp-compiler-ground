@@ -214,4 +214,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _GLO
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _GLOBAL__D__ZN6cognac28PspBackgroundMusicControllerC2Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN2zs4util9SingletonIN6cognac17PspModulesManagerENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+namespace cognac {
+class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
+public:
+    PspModulesManager();
+    virtual ~PspModulesManager();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspModulesManager);
+template <> void zs::util::Singleton<cognac::PspModulesManager>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
