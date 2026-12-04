@@ -21,6 +21,11 @@ extern const char D_003153CC[], D_003153E4[], D_00315430[], D_00315448[], D_0031
 extern _object _Py_TrueStruct, _Py_ZeroStruct;
 long PyInt_AsLong(_object *);
 extern PyTypeObject PyInt_Type;
+int PyModule_AddIntConstant(_object *, const char *, long);
+_object *PyInt_FromLong(long);
+int PyDict_SetItemString(_object *, const char *, _object *);
+int PyArg_ParseTuple(_object *, const char *, ...);
+extern const char D_003154EC[];
 extern const char fn_getKeyConst[] __asm__("_ZZNK6cognac12InputManager6getKeyElE8__func___3153C4");
 extern const char fn_getKey[] __asm__("_ZZN6cognac12InputManager6getKeyElE8__func__");
 }
@@ -34,6 +39,7 @@ public:
 };
 }
 #define Py_None (&_Py_NoneStruct)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 #define PyInt_Check(op) (_PyExt_GetObjType(op) == &PyInt_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyInt_Type))
 #define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
@@ -46,7 +52,9 @@ public:
     };
     InputManager();
     virtual ~InputManager();
+    enum State { STATE_0 };
     void update();
+    bool isKeyInState(long, State) const;
     KeyState &getKey(long);
     const KeyState &getKey(long) const;
     float autoRepeatRate;
@@ -134,7 +142,19 @@ _object *inputmanager_keyWentUp(_object *, _object *v)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _Z25inputmanager_isKeyInStateP7_objectS0_);
+_object *inputmanager_isKeyInState(_object *, _object *args)
+{
+    long k = 0;
+    int st = 0;
+    if (!PyArg_ParseTuple(args, D_003154EC, &k, &st))
+        return 0;
+    if (InputManager::getInstance()->isKeyInState(k, (InputManager::State)st)) {
+        Py_INCREF(&_Py_TrueStruct);
+        return &_Py_TrueStruct;
+    }
+    Py_INCREF(&_Py_ZeroStruct);
+    return &_Py_ZeroStruct;
+}
 
 _object *inputmanager_setAutorepeat(_object *, _object *v)
 {
@@ -180,7 +200,13 @@ _object *inputmanager_update(_object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _Z6setKeyP7_objectS0_Pcl);
+void setKey(_object *module, _object *dict, char *name, long value)
+{
+    PyModule_AddIntConstant(module, name, value);
+    _object *v = PyInt_FromLong(value);
+    PyDict_SetItemString(dict, name, v);
+    Py_DECREF(v);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _ZN6cognac22initInputManagerModuleEv);
 
