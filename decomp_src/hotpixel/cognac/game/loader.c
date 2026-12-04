@@ -55,6 +55,7 @@ public:
     virtual void shutdown();
 };
 }
+extern template class zs::util::Singleton<cognac::Loader>;
 using namespace cognac;
 
 void Loader::init()
@@ -65,11 +66,9 @@ void Loader::shutdown()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _ZN6cognac6LoaderD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _ZN6cognac6LoaderD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _ZN6cognac6LoaderD0Ev);
+Loader::~Loader()
+{
+}
 
 void Loader::load(CacheObject &co)
 {
