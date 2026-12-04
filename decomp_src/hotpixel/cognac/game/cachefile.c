@@ -16,6 +16,7 @@ public:
     CacheFile(Buffer *, const char *);
     virtual ~CacheFile();
     int seekAbs(long);
+    void close();
     Buffer *buffer;
     int pos;
     std::string name;
@@ -28,11 +29,10 @@ CacheFile::CacheFile(Buffer *b, const char *n) : buffer(b), pos(0), name(n), clo
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFileD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFileD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFileD0Ev);
+CacheFile::~CacheFile()
+{
+    close();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFile4readEPvj);
 
