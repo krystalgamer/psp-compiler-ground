@@ -105,6 +105,8 @@ rodata 0x30AA88 game/renderwarefx
 rodata 0x30AA9C -
 rodata 0x30ADE8 game/renderware
 rodata 0x30AE0C -
+rodata 0x30E858 game/string_construct_it
+rodata 0x30E884 -
 rodata 0x3120FC game/leaklogger
 rodata 0x312110 -
 rodata 0x313744 game/particles
@@ -303,9 +305,9 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x1ACBD0 game/renderware 1.9.2 game/renderware.c
 0x1AD8C0 game/cognac_module 1.9.2 game/cognac_module.c
 0x1B6358 game/savedatamanager_tail3 1.9.2 game/savedatamanager_tail3.c
-0x1B6458 -
+0x1B6458 game/collisiontest_f 1.9.2 game/collisiontest_f.c
 0x1B652C game/memstickmanager_tail6 1.9.2 game/memstickmanager_tail6.c
-0x1B65EC -
+0x1B65EC game/string_construct_it 1.9.2 game/string_construct_it.c
 # cognac::CacheObject, PspUmdManager
 0x1AB38C game/cacheobject 1.9.2 game/cacheobject.c
 0x5DF80 game/pspumdmanager 1.9.2 game/pspumdmanager.c
