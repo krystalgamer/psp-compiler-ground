@@ -80,6 +80,12 @@ struct ColorObj {
 struct RwV2d {
     float x, y;
 };
+class Renderware {
+public:
+    static Renderware *getInstance();
+    char pad0[0x24];
+    float f24;
+};
 extern int imageInstancesCount;
 struct Image {
     _object o;
@@ -117,7 +123,7 @@ void Rt2dBrushSetUV(void *, const RwV2d *, const RwV2d *, const RwV2d *, const R
 void Rt2dBrushSetRGBA(void *, const void *, const void *, const void *, const void *);
 _object *Py_BuildValue(const char *, ...);
 extern const char D_0030A0D8[], D_0030A390[];
-extern const float D_0030A458;
+extern const float D_0030A458, D_0030A430;
 extern const RwV2d uv_notFlipped[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE14g_uvNotFlipped");
 extern const RwV2d uv_flippedXY[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE13g_uvFlippedXY");
 extern const RwV2d uv_flippedX[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE12g_uvFlippedX");
@@ -180,7 +186,37 @@ void image_dealloc(Image *im)
     imageInstancesCount--;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z9image_newP11_typeobjectP7_objectS2_);
+_object *image_new(_typeobject *type, _object *, _object *)
+{
+    imageInstancesCount++;
+    Image *im = (Image *)type->tp_alloc(type, 0);
+    im->isVisible = 1;
+    im->w0c = 0;
+    im->tex08 = 0;
+    im->tex58 = 0;
+    im->tex68 = 0;
+    im->brush = 0;
+    *(int *)im->pad30 = 0;
+    im->w20 = 0;
+    im->w24 = 0;
+    im->w28 = 0;
+    im->w2c = 0;
+    im->shape14 = 0;
+    im->shape64 = 0;
+    im->shape74 = 0;
+    im->x = 0;
+    im->y = 0;
+    im->angle = 0;
+    im->z = Renderware::getInstance()->f24;
+    im->pad78 = 1;
+    im->flag54 = 0;
+    im->flag55 = 0;
+    im->scaleX = D_0030A430;
+    im->scaleY = D_0030A430;
+    im->flipX = 0;
+    im->flipY = 0;
+    return &im->o;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac22image_textureFromImageEP7RwImagePKc);
 
