@@ -366,9 +366,24 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z9PspSystemiPvS_i);
 
+struct RwStream;
+extern "C" RwStream *RwStreamWriteReal(RwStream *, const float *, unsigned);
+extern "C" RwStream *RwStreamReadReal(RwStream *, float *, unsigned);
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z21_rwPspMipmapSlopeReadP8RwStreamiPvii);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z22_rwPspMipmapSlopeWriteP8RwStreamiPKvii);
+extern "C++" RwStream *_rwPspMipmapSlopeWrite(RwStream *stream, int, const void *tex, int, int size)
+{
+    if (tex) {
+        char *ras = *(char **)tex;
+        if (ras && size) {
+            float f = *(float *)(ras + _rwPspRasterExtOffset + 0x60);
+            if (!RwStreamWriteReal(stream, &f, 4))
+                stream = 0;
+            return stream;
+        }
+    }
+    return 0;
+}
 
 extern "C++" int _rwPspMipmapSlopeGetSize(const void *tex, int, int)
 {
