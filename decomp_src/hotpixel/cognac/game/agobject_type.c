@@ -64,7 +64,51 @@ _object *agobject_new(_typeobject *type, _object *args, _object *kw)
     return (_object *)s;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z13agobject_initPN6cognac8AGObjectEP7_objectS3_);
+extern "C" char *kwlist_agobject[] __asm__("_ZZ13agobject_initPN6cognac8AGObjectEP7_objectS3_E6kwlist");
+extern "C" const char D_0031207C[], D_00312084[], D_0031208C[], D_003120D4[];
+struct AGV2 { _object o; float x, y; };
+static inline _object *newLike(_object *like) { _object *n = _PyObject_New(like->ob_type); n->ob_refcnt++; return n; }
+
+int agobject_init(AGObject *s, _object *args, _object *kw)
+{
+    _object *a = 0, *b = 0, *c = 0, *t = 0;
+    s->w1c = 0x1E0;
+    s->w20 = 0x110;
+    s->w14 = 0;
+    s->w18 = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0031207C, kwlist_agobject, &a, &b, &c, &t)) {
+        PyErr_Format(PyExc_ValueError, D_003120D4);
+        return -1;
+    }
+    if (a) {
+        Py_XDECREF(s->p08);
+        AGV2 *n = (AGV2 *)newLike(a);
+        s->p08 = (_object *)n;
+        n->x = ((AGV2 *)a)->x;
+        n->y = ((AGV2 *)a)->y;
+    }
+    if (b) {
+        Py_XDECREF(s->p0c);
+        AGV2 *n = (AGV2 *)newLike(b);
+        s->p0c = (_object *)n;
+        n->x = ((AGV2 *)b)->x;
+        n->y = ((AGV2 *)b)->y;
+    }
+    if (c) {
+        Py_XDECREF(s->p10);
+        AGV2 *n = (AGV2 *)newLike(c);
+        s->p10 = (_object *)n;
+        n->x = ((AGV2 *)c)->x;
+        n->y = ((AGV2 *)c)->y;
+    }
+    if (t) {
+        if (!PyArg_ParseTuple(t, D_00312084, &s->w14, &s->w18, &s->w1c, &s->w20)) {
+            PyErr_Format(PyExc_ValueError, D_0031208C);
+            return -1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z13agobject_movePN6cognac8AGObjectE);
 
