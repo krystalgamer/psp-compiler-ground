@@ -1,10 +1,34 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+extern "C" const float D_002E5B68;
+namespace pspvideo {
+extern bool g_cancelVideoFlag;
+}
+namespace cognac {
+extern float videoVolume;
+float pspGetVideoVolume();
+void pspSetVideoVolume(float);
+void videoCancelCallback(void *);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _Z41__static_initialization_and_destruction_0ii_35B10);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac17pspSetVideoVolumeEf);
+void cognac::pspSetVideoVolume(float v)
+{
+    if (v > D_002E5B68)
+        videoVolume = D_002E5B68;
+    else if (v < 0.0f)
+        videoVolume = 0.0f;
+    else
+        videoVolume = v;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac17pspGetVideoVolumeEv);
+float cognac::pspGetVideoVolume()
+{
+    return videoVolume;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac14mallocForVideoEj);
 
@@ -14,7 +38,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac12f
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac22pspPlayFullscreenVideoEPKcb);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac19videoCancelCallbackEPv);
+void cognac::videoCancelCallback(void *)
+{
+    pspvideo::g_cancelVideoFlag = true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac11doPlayVideoEPKcb);
 

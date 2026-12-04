@@ -1,12 +1,32 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+namespace cognac {
+float pspGetVideoVolume();
+void pspSetVideoVolume(float);
+void pspPlayFullscreenVideo(const char *, bool);
+float getVideoVolume();
+void setVideoVolume(float);
+void playVideo(const char *, bool);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _Z41__static_initialization_and_destruction_0ii_600C4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _ZN6cognac9playVideoEPKcb);
+void cognac::playVideo(const char *f, bool b)
+{
+    pspPlayFullscreenVideo(f, b);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _ZN6cognac14setVideoVolumeEf);
+void cognac::setVideoVolume(float v)
+{
+    pspSetVideoVolume(v);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _ZN6cognac14getVideoVolumeEv);
+float cognac::getVideoVolume()
+{
+    return pspGetVideoVolume();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _GLOBAL__I__ZN6cognac9playVideoEPKcb);
 
