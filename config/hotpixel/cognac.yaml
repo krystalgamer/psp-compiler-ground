@@ -771,7 +771,7 @@ segments:
       - [0x2A58B8, c, newlib/libc/reent/readr]
       - [0x2A5920, c, newlib/libm/math/s_isinf]
       - [0x2A5954, c, newlib/libc/stdio/vfprintf/__sprint_2]
-      - [0x2A6A48, asm, asm/text_2A6948]
+      - [0x2A6A48, c, crtend]
       - { start: 0x2A6AA0, type: asm, name: fini, linker_section: .fini }
       - { start: 0x2A6ABC, type: asm, name: sceStub, linker_section: .sceStub.text }
       - { start: 0x2A7204, type: prxpad, order: .text }
