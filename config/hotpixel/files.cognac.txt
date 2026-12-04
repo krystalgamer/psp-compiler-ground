@@ -542,6 +542,7 @@ bss 0x4360E0 -
 0x2E4D8 -
 0x2EEB0 game/savedatamanager                1.9.2 game/savedatamanager.c
 0x30B90 game/savedatamanager_tail           1.9.2 game/savedatamanager_tail.c
+0x30BC8 game/savedatamanager_tail2          1.9.2 game/savedatamanager_tail2.c
 0x30ED8 game/psprenderwarefxmosaic          1.9.2 game/psprenderwarefxmosaic.c
 0x31410 game/psprenderwarefxmosaic_tail     1.9.2 game/psprenderwarefxmosaic_tail.c
 0x31470 game/inputmanager                   1.9.2 game/inputmanager.c

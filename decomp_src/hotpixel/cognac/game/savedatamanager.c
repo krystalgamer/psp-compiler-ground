@@ -52,11 +52,18 @@ public:
     bool hasReturnedValue();
 };
 }
+extern template class zs::util::Singleton<cognac::SaveDataManager>;
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerC1Ev);
+SaveDataManager::SaveDataManager() : loadBuf(0), loadSize(0)
+{
+    char *c = (char *)this;
+    c[4] = 0;
+    *(char **)(c + 0x561C) = new char[0x1EF0];
+    *(char **)(c + 0x5620) = new char[0xA0000];
+    *(char **)(c + 0x5624) = new char[0x190];
+    *(char **)(c + 0x56C8) = new char[0x5A0];
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerD2Ev);
 

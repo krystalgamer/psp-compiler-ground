@@ -131,6 +131,7 @@ segments:
       - [0x2E5D8, asm, asm/text_2E4D8]
       - [0x2EFB0, c, game/savedatamanager]
       - [0x30C90, c, game/savedatamanager_tail]
+      - [0x30CC8, c, game/savedatamanager_tail2]
       - [0x30DB0, c, psp/rw_override/rtpng/png/pngwio]
       - [0x30FD8, c, game/psprenderwarefxmosaic]
       - [0x31510, c, game/psprenderwarefxmosaic_tail]
