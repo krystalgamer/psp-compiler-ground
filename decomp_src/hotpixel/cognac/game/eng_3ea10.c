@@ -16,6 +16,8 @@ int getUnlockAll();
 int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
+int getProcessMemoryUsage();
+void debugPrintf(const char *, ...);
 }
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -97,7 +99,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac27g
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12logHeapStatsEv);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac21getProcessMemoryUsageEv);
-
 void cognac::initMemoryLog()
 {
     FILE *f = fopen(D_002E6A9C, D_002E6AB0);
@@ -134,7 +135,20 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac19d
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac22debugCloseAllOpenFilesEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac11debugPrintfEPKcz);
+extern "C" int vsnprintf(char *, unsigned, const char *, __builtin_va_list);
+extern "C" unsigned strlen(const char *);
+extern "C" void sceKernelPrintf(const char *);
+extern "C" char debugPrintfBuffer[0x1000] __asm__("_ZZN6cognac11debugPrintfEPKczE6buffer");
+void cognac::debugPrintf(const char *fmt, ...)
+{
+    __builtin_va_list ap;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(debugPrintfBuffer, 0xFFF, fmt, ap);
+    unsigned n = strlen(debugPrintfBuffer);
+    debugPrintfBuffer[n] = '\n';
+    debugPrintfBuffer[n + 1] = 0;
+    sceKernelPrintf(debugPrintfBuffer);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _GLOBAL__I__ZN6cognac13getDisplayFPSEv);
 
