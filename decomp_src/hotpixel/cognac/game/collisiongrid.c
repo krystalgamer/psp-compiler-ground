@@ -1,4 +1,28 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+namespace cognac {
+struct CollisionCellNode {
+    int object, next;
+};
+class CollisionGrid {
+public:
+    int getCellCount(unsigned, unsigned);
+    int findPowerOfTwoExponent(unsigned);
+    void getColRow(int, int, unsigned &, unsigned &);
+    int left, top;
+    int p8, pC;
+    unsigned cols, rows;
+    unsigned width, height;
+    int shiftX, shiftY;
+    int p28;
+    CollisionCellNode *nodes;
+    char pad30[0x44 - 0x30];
+    int **cells;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _Z41__static_initialization_and_destruction_0ii_1BB220);
 
@@ -18,11 +42,46 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid4dumpEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid12getCellCountEjj);
+int CollisionGrid::getCellCount(unsigned x, unsigned y)
+{
+    int idx = cells[y][x];
+    int n = 0;
+    if (idx >= 0) {
+        do {
+            CollisionCellNode *nd = &nodes[idx];
+            n++;
+            idx = nd->next;
+        } while (idx >= 0);
+    }
+    return n;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid22findPowerOfTwoExponentEj);
+int CollisionGrid::findPowerOfTwoExponent(unsigned v)
+{
+    for (int i = 0; i < 32; i++) {
+        if (v & (1 << i))
+            return i;
+    }
+    return -1;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid9getColRowEiiRjS1_);
+void CollisionGrid::getColRow(int x, int y, unsigned &col, unsigned &row)
+{
+    int dx = x - left;
+    if (dx <= 0)
+        col = 0;
+    else if ((unsigned)dx >= width)
+        col = cols - 1;
+    else
+        col = dx >> shiftX;
+    int dy = top - y;
+    if (dy <= 0)
+        row = 0;
+    else if ((unsigned)dy >= height)
+        row = rows - 1;
+    else
+        row = dy >> shiftY;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _GLOBAL__I__ZN6cognac13CollisionGridC2Eiijjjj);
 
