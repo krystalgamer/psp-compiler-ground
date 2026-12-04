@@ -224,6 +224,7 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 cst4 0x2EA458-0x2EA468 game/cognacinput
 cst4 0x2E1BA8-0x2E1BB0 game/psprenderwarefxnegative
 cst4 0x2E86C0-0x2E86C8 game/psprenderwarefxrotation
+cst4 0x2E8D38-0x2E8D40 game/psplibwave
 cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 
 # zlib 1.1.3 and libpng 1.0.12 objects of RenderWare's rtpng (cognac src/psp/rw_override/rtpng), built as C++
@@ -428,6 +429,8 @@ rodata 0x2E1BA8 game/psprenderwarefxnegative
 rodata 0x2E1BB0 asm/text_4F0
 rodata 0x2E86C0 game/psprenderwarefxrotation
 rodata 0x2E86C8 asm/text_4F0
+rodata 0x2E8D38 game/psplibwave
+rodata 0x2E8D40 asm/text_4F0
 rodata 0x2EA170 game/psprenderwarefxmirror
 rodata 0x2EA188 asm/text_4F0
 rodata 0x2EA458 game/cognacinput

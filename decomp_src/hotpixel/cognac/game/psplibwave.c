@@ -1,5 +1,6 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 extern "C" {
@@ -32,6 +33,8 @@ public:
 namespace cognac {
 class PspLibWave {
 public:
+    PspLibWave();
+    virtual ~PspLibWave();
     int stopSound(int);
     int stopAllSounds();
     float getSoundMasterVolume(int);
@@ -41,7 +44,6 @@ public:
     int findFreeVoice(bool &);
     void setSoundMasterVolume(int, float);
     void setLogLevel(int);
-    void *vptr;
     bool inited;
     char pad5[3];
     int p8, pC;
@@ -52,9 +54,9 @@ using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _Z41__static_initialization_and_destruction_0ii_57114);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveC1Ev);
+PspLibWave::PspLibWave() : inited(false), p8(0), pC(8), vol1(1.0f), vol0(1.0f)
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveD2Ev);
 

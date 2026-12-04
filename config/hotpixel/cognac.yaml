@@ -741,6 +741,8 @@ segments:
       - [0x2E804C, rodata, asm/rodata_2E7F4C]
       - [0x2E87C0, .rodata, game/psprenderwarefxrotation]
       - [0x2E87C8, rodata, asm/rodata_2E86C8]
+      - [0x2E8E38, .rodata, game/psplibwave]
+      - [0x2E8E40, rodata, asm/rodata_2E8D40]
       - [0x2E9444, .rodata, psp/rw_override/rtpng/png/pngwrite]
       - [0x2E9884, rodata, asm/rodata_2E9784]
       - [0x2EA270, .rodata, game/psprenderwarefxmirror]
