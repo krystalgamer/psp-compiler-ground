@@ -32,6 +32,8 @@ public:
     MemStickManager();
     virtual ~MemStickManager();
     int init();
+    bool isMemoryStickInserted();
+    bool checkMemStickCallback();
     int close(int);
     int erase(char *);
     int open(char *, int);
@@ -91,7 +93,10 @@ using namespace cognac;
 namespace cognac {
 class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
 public:
+    CallbackHandler();
     virtual ~CallbackHandler();
+    bool isMemoryStickInserted();
+    char pad[0x28];
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
@@ -176,7 +181,10 @@ int MemStickManager::erase(char *path)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager21isMemoryStickInsertedEv);
+bool MemStickManager::isMemoryStickInserted()
+{
+    return CallbackHandler::getInstance()->isMemoryStickInserted();
+}
 
 void MemStickManager::setMemoryStickNew(bool b)
 {
@@ -193,7 +201,17 @@ void MemStickManager::setMemStickCallback(bool (*cb)(bool))
     callback = cb;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager21checkMemStickCallbackEv);
+bool MemStickManager::checkMemStickCallback()
+{
+    bool ret = true;
+    if (isMemoryStickInserted() != inserted) {
+        if (callback) {
+            inserted = isMemoryStickInserted();
+            ret = callback(inserted);
+        }
+    }
+    return ret;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager7listDirEPcS1_RSt4listISsSaISsEE);
 
