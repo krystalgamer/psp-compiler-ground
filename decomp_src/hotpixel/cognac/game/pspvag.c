@@ -31,9 +31,9 @@ ZS_SINGLETON_INSTANCE(cognac::CacheFacade);
 template <> void zs::util::Singleton<cognac::CacheFacade>::destroyInstance();
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvag", _ZN6cognac6PspVagC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspvag", _ZN6cognac6PspVagC1Ev);
+PspVag::PspVag() : owned(false), data(0), f10(0)
+{
+}
 
 PspVag::~PspVag()
 {
