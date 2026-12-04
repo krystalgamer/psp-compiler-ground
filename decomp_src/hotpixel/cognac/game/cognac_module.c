@@ -102,7 +102,7 @@ extern char *kw_unlockEverything[] __asm__("_ZZ23cognac_unlockEverythingP7_objec
 extern char *kw_setVideoVolume[] __asm__("_ZZ21cognac_setVideoVolumeP7_objectS0_S0_E6kwlist");
 }
 namespace zs {
-enum LogLevel { LOG_LEVEL_0 = 0 };
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
 public:
     enum LogOutput { LOG_OUT_1 = 1 };
@@ -150,6 +150,8 @@ public:
     int update();
     bool hasReturnedError();
     bool hasReturnedValue();
+    bool hasReturnedUserIdList();
+    void getUserIdList(std::list<std::string> &, std::list<tm> &);
     bool hasReturnedFileList();
     void getFileList(std::list<std::string> &);
     void deleteLoadBuffer();
@@ -1117,7 +1119,33 @@ _object *cognac_SDU_GetFileList(_object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z24cognac_SDU_GetUserIdListP7_object);
+extern "C" const char D_0030D99C[], D_0030D9AC[], D_0030D9C4[], D_0030D228[], D_0030D0B0[];
+extern "C" int sprintf(char *, const char *, ...);
+extern const char fn_GetUserIdList[] __asm__("_ZZ24cognac_SDU_GetUserIdListP7_objectE8__func__");
+_object *cognac_SDU_GetUserIdList(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedUserIdList()) {
+        _object *list = PyList_New(0);
+        std::list<std::string> ids;
+        std::list<tm> dates;
+        SaveDataManager::getInstance()->getUserIdList(ids, dates);
+        std::list<std::string>::iterator it(0);
+        std::list<tm>::iterator dt(0);
+        for (it = ids.begin(), dt = dates.begin(); it != ids.end() && dt != dates.end(); ++it, ++dt) {
+            zs::PspZslideLog::getInstance()->log(D_0030D99C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030D228, 0x5BF, fn_GetUserIdList, D_0030D0B0, it->c_str());
+            char *buf = new char[0x40];
+            sprintf(buf, D_0030D9AC, dt->tm_year, dt->tm_mon, dt->tm_mday, dt->tm_hour, dt->tm_min);
+            _object *o = Py_BuildValue(D_0030D9C4, it->c_str(), buf);
+            delete[] buf;
+            PyList_Append(list, o);
+            Py_DECREF(o);
+        }
+        return list;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_SDU_GetFreeSizeP7_object);
 
