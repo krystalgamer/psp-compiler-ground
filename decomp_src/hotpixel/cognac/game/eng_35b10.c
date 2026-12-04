@@ -2,10 +2,27 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
 extern "C" const float D_002E5B68;
 namespace pspvideo {
 extern bool g_cancelVideoFlag;
 }
+namespace cognac {
+class PspVolatileMemManager : public zs::util::Singleton<PspVolatileMemManager> {
+public:
+    PspVolatileMemManager();
+    virtual ~PspVolatileMemManager();
+    void *alloc(unsigned);
+    void release(void *);
+    void *allocAligned(int, unsigned);
+    char pad[0x2C];
+};
+void *mallocForVideo(unsigned);
+void freeForVideo(void *);
+void *memalignForVideo(int, unsigned);
+}
+ZS_SINGLETON_INSTANCE(cognac::PspVolatileMemManager);
+template <> void zs::util::Singleton<cognac::PspVolatileMemManager>::destroyInstance();
 namespace cognac {
 extern float videoVolume;
 float pspGetVideoVolume();
@@ -30,11 +47,20 @@ float cognac::pspGetVideoVolume()
     return videoVolume;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac14mallocForVideoEj);
+void *cognac::mallocForVideo(unsigned n)
+{
+    return PspVolatileMemManager::getInstance()->alloc(n);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac16memalignForVideoEij);
+void *cognac::memalignForVideo(int a, unsigned n)
+{
+    return PspVolatileMemManager::getInstance()->allocAligned(a, n);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac12freeForVideoEPv);
+void cognac::freeForVideo(void *p)
+{
+    PspVolatileMemManager::getInstance()->release(p);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac22pspPlayFullscreenVideoEPKcb);
 
