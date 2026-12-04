@@ -429,7 +429,32 @@ int application_init(Application *a, _object *args, _object *kw)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application20application_initImplEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac20application_traverseEPNS_11ApplicationEPFiP7_objectPvES4_);
+#define PY_VISIT(op) do { if (op) { int vret = visit((_object *)(op), arg); if (vret) return vret; } } while (0)
+namespace cognac {
+int application_traverse(Application *a, int (*visit)(_object *, void *), void *arg)
+{
+    PY_VISIT(a->currentSubApplication);
+    PY_VISIT(a->nextSubApplication);
+    PY_VISIT(a->dict);
+    PY_VISIT(a->o18);
+    PY_VISIT(a->o14);
+    if (a->bindings) {
+        for (StateMap::iterator i = ((StateMap *)a->bindings)->begin(); i != ((StateMap *)a->bindings)->end(); ++i) {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                PY_VISIT(j->second);
+        }
+    }
+    if (a->savedBindings) {
+        for (StateMap::iterator i = ((StateMap *)a->savedBindings)->begin(); i != ((StateMap *)a->savedBindings)->end(); ++i) {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                PY_VISIT(j->second);
+        }
+    }
+    return 0;
+}
+}
 
 namespace cognac { int application_clear(Application *); }
 #define PY_CLEAR(op) do { if (op) { _object *_t = (_object *)(op); (op) = 0; Py_DECREF(_t); } } while (0)

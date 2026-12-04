@@ -4,6 +4,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <vector>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -45,12 +46,23 @@ extern "C" {
 extern _object *D_003FA958;
 extern const char D_00310100[];
 }
-namespace cognac { struct ParticlesStrategyColorAnim { _object o; }; }
+namespace cognac { struct ParticlesStrategyColorAnim { _object o; std::vector<float> *v8; _object *c0, *c1, *c2, *c3, *c4; }; }
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac34particles_strategy_color_anim_initEPNS_26ParticlesStrategyColorAnimEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac37particles_strategy_color_anim_deallocEPNS_26ParticlesStrategyColorAnimE);
+namespace cognac {
+void particles_strategy_color_anim_dealloc(ParticlesStrategyColorAnim *s)
+{
+    delete s->v8;
+    Py_XDECREF(s->c0);
+    Py_XDECREF(s->c1);
+    Py_XDECREF(s->c2);
+    Py_XDECREF(s->c3);
+    Py_XDECREF(s->c4);
+    s->o.ob_type->tp_free(s);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_color_anim_type", _ZN6cognac45particles_strategy_color_anim_visit_particlesEPNS_26ParticlesStrategyColorAnimEP7_object);
 
