@@ -74,7 +74,13 @@ int particles_strategy_black_hole_clear(ParticlesStrategyBlackHole *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac37particles_strategy_black_hole_deallocEPNS_26ParticlesStrategyBlackHoleE);
+namespace cognac {
+void particles_strategy_black_hole_dealloc(ParticlesStrategyBlackHole *s)
+{
+    _object *cb = s->cb; if (cb) { s->cb = 0; Py_DECREF(cb); } if (s->cb2) { _object *c = s->cb2; s->cb2 = 0; Py_DECREF(c); }
+    s->o.ob_type->tp_free(s);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac45particles_strategy_black_hole_visit_particlesEPNS_26ParticlesStrategyBlackHoleEP7_object);
 
