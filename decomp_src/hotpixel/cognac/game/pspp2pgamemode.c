@@ -56,6 +56,7 @@ public:
     void clearData();
     int disconnectFromGame();
     int createGame();
+    int joinGame();
     void setGroupNameFromNetAddress(SceNetEtherAddr *);
     void setGroupName(char *);
     void init();
@@ -194,7 +195,39 @@ int PspP2pGameMode::createGame()
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode8joinGameEv);
+extern "C" {
+int sceNetEtherNtostr(SceNetEtherAddr *, char *);
+int sceNetAdhocctlJoinEnterGameMode(const char *, SceNetEtherAddr *, unsigned, int);
+extern const char D_002E8920[], D_002E8944[], D_002E8968[];
+extern const char fn_joinGame[] __asm__("_ZZN6cognac14PspP2pGameMode8joinGameEvE8__func__");
+}
+int PspP2pGameMode::joinGame()
+{
+    if (PspP2pNetwork::getInstance()->getGameModeState() != 8) {
+        zs::PspZslideLog::getInstance()->log(D_002E8920, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x88, fn_joinGame, D_002E884C);
+        PspP2pNetwork::getInstance()->notifyObserver((char *)D_002E8860);
+        return -1;
+    }
+    if (!PspP2pNetwork::getInstance()->checkNetModules()) {
+        zs::PspZslideLog::getInstance()->log(D_002E88F8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x8F, fn_joinGame, D_002E884C);
+        PspP2pNetwork::getInstance()->setMatchingRoomState(8);
+        return -1;
+    }
+    PspP2pNetwork::getInstance()->setGameModeState(1);
+    SceNetEtherAddr *peer = PspP2pMatchingRoom::getInstance()->getPeerAddr();
+    char name[32];
+    sceNetEtherNtostr(peer, name);
+    zs::PspZslideLog::getInstance()->log(D_002E8944, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E878C, 0x99, fn_joinGame, D_002E8788, name);
+    setGroupNameFromNetAddress(peer);
+    init();
+    PspP2pNetwork::resetEventFlag();
+    int r = sceNetAdhocctlJoinEnterGameMode(groupName, (SceNetEtherAddr *)((char *)this + 0x12), 10000000, 0);
+    if (r >= 0)
+        return 0;
+    zs::PspZslideLog::getInstance()->log(D_002E8968, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xA6, fn_joinGame, D_002E884C, r);
+    PspP2pNetwork::getInstance()->setGameModeState(8);
+    return -1;
+}
 
 extern "C" { int sceNetAdhocctlExitGameMode(); extern const char D_002E89B8[], D_002E89D0[], D_002E89E8[]; }
 extern "C" const char fn_disconnectFromGame[] __asm__("_ZZN6cognac14PspP2pGameMode18disconnectFromGameEvE8__func__");
