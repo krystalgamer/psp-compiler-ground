@@ -1,3 +1,5 @@
-#include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/newlib/libc/stdlib/mallocr/_malloc_stats_r", _malloc_stats_r);
+/* upstream: newlib-1.12.0/newlib/libc/stdlib/mallocr.c (unmodified) */
+/* cflags: -O2 -fno-builtin */
+#define INTERNAL_NEWLIB
+#define DEFINE_MALLOC_STATS
+#include "libc/stdlib/mallocr.c"
