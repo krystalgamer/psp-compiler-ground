@@ -1,4 +1,24 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
+namespace cognac {
+float frame_getLastFrameDuration();
+class InputManager : public zs::util::Singleton<InputManager> {
+public:
+    struct KeyState {
+        bool pressed, b1, wentDown, wentUp, autorepeat;
+        float time;
+        KeyState();
+        void updateAutoRepeat(bool);
+    };
+    InputManager();
+    virtual ~InputManager();
+    void updateKey(KeyState &, bool);
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _Z41__static_initialization_and_destruction_0ii_1A6244);
 
@@ -12,7 +32,27 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12In
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager6updateEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager9updateKeyERNS0_8KeyStateEb);
+void InputManager::updateKey(KeyState &k, bool down)
+{
+    bool prev = k.pressed;
+    if (down) {
+        k.pressed = true;
+        if (k.autorepeat) {
+            k.time = k.time + frame_getLastFrameDuration();
+            k.updateAutoRepeat(prev);
+        } else
+            k.wentDown = !prev;
+    } else {
+        k.time = 0;
+        k.pressed = false;
+        k.wentDown = false;
+        k.b1 = false;
+        if (prev)
+            k.wentUp = true;
+        else
+            k.wentUp = false;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager11getKeyStateEl);
 
