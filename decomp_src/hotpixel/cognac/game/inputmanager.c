@@ -4,16 +4,32 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <map>
+#include "zs_singleton.h"
+namespace cognac {
+class InputManager : public zs::util::Singleton<InputManager> {
+public:
+    struct KeyState {
+        bool pressed, b1, wentDown, wentUp, autorepeat;
+        float time;
+    };
+    InputManager();
+    virtual ~InputManager();
+    void initKeyStateMap();
+    int pad4[2];
+    std::map<long, KeyState> keys;
+};
+}
+extern template class zs::util::Singleton<cognac::InputManager>;
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager", _ZN6cognac12InputManagerC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager", _ZN6cognac12InputManagerC1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager", _ZN6cognac12InputManagerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager", _ZN6cognac12InputManagerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager", _ZN6cognac12InputManagerD0Ev);
+InputManager::~InputManager()
+{
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
