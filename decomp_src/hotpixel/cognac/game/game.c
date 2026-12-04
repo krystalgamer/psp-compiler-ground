@@ -8,7 +8,7 @@ struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
 struct _object { int ob_refcnt; _typeobject *ob_type; };
 extern "C" {
-extern _object _Py_NoneStruct, _Py_ZeroStruct;
+extern _object _Py_NoneStruct, _Py_ZeroStruct, _Py_TrueStruct;
 _object *PyInt_FromLong(long);
 _object *PyFloat_FromDouble(float);
 float PyFloat_AsDouble(_object *);
@@ -16,11 +16,12 @@ _object *PyObject_GetAttrString(_object *, const char *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 _typeobject *_PyExt_GetObjType(_object *);
 extern "C" int PyList_Insert(_object *, int, _object *);
-extern const char D_003144B8[], D_00314484[], D_003149BC[], D_00314428[], D_00314158[], D_003141B0[], D_00314380[], D_003143D0[], D_003149E4[];
+extern const char D_003144B8[], D_00314484[], D_003149BC[], D_00314428[], D_00314158[], D_003141B0[], D_00314380[], D_003143D0[], D_003149E4[], D_0031423C[], D_0031455C[], D_00314D50[], D_0031426C[];
 extern const float D_00314E0C, D_00314E20;
 extern const char D_003144D4[], D_00314CF8[], D_003149B8[], D_00314E04[], D_00313CB8[];
 }
 #define Py_None (&_Py_NoneStruct)
+#define Py_True (&_Py_TrueStruct)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 #define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
@@ -37,13 +38,13 @@ public:
     char pad3c[4];
     _object *o40;
     _object *flag44;
-    char pad48[4];
+    _object *o48;
     _object *o4c;
-    char pad50[4];
+    _object *o50;
     _object *o54, *o58;
     _object *o5c;
     _object *o60;
-    char pad64[4];
+    _object *o64;
     _object *o68;
     _object *o6c;
     char pad70[4];
@@ -278,7 +279,22 @@ _object *game_lose(Game *g, _object *)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z14game_initTimerPN6cognac4GameEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_endIntroPN6cognac4GameEP7_object);
+_object *game_endIntro(Game *g, _object *)
+{
+    if (g->state == 0) {
+        g->state = 1;
+        if (!g->applyGlobalParxSetting(g->o4c, g->o50))
+            return 0;
+        if (!g->applyGlobalParxSetting(g->o58, g->o64))
+            return 0;
+        _object *r = PyObject_CallMethod(g, D_0031423C, D_003149BC);
+        if (!r)
+            return 0;
+        Py_DECREF(r);
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z19game_afterSubUpdatePN6cognac4GameEP7_objectS3_);
 
