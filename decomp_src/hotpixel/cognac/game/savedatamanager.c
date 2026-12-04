@@ -208,7 +208,16 @@ void SaveDataManager::setReadBuffer(char *src, int n)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20set_VisualsAndSoundsEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager16set_newdata_itemEv);
+void SaveDataManager::set_newdata_item()
+{
+    char *c = (char *)this;
+    *(char **)(c + 0x5608) = _icon_new;
+    *(char **)(c + 0x560C) = D_000032FB;
+    *(char **)(c + 0x5610) = D_000032FB;
+    *(const char **)(c + 0x5618) = D_002E4F58;
+    *(int *)(c + 0x5614) = 0;
+    *(char **)(c + 0x55CC) = c + 0x5608;
+}
 
 void SaveDataManager::set_titleAndUserId(char *userId)
 {
