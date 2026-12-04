@@ -9,7 +9,7 @@
 #include "zs_singleton.h"
 struct _object;
 struct _object;
-struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0xA0 - 0x1C]; void (*tp_free)(void *); };
 struct _object { int ob_refcnt; _typeobject *ob_type; };
 extern "C" {
 extern _object _Py_NoneStruct, _Py_TrueStruct, _Py_ZeroStruct;
@@ -72,7 +72,7 @@ public:
     _object *dict;
     char pad14[8];
     bool flag1C; char pad1d[7]; void *bindings, *savedBindings;
-    static _object *mediaBankClass;
+    static _object *mediaBankClass; static int instanceCount;
     int doUpdate();
     int updateSubApps();
 };
@@ -523,7 +523,33 @@ bool Application::fakeCurrentFrame()
     return true;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac19application_deallocEPNS_11ApplicationE);
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" const char D_00308C10[], D_00308C64[], D_00308C68[], D_00308C7C[];
+extern const char fn_application_dealloc[] __asm__("_ZZN6cognac19application_deallocEPNS_11ApplicationEE8__func__");
+namespace cognac { void application_clear(Application *); void application_dealloc(Application *); }
+void cognac::application_dealloc(cognac::Application *a)
+{
+    application_clear(a);
+    delete (StateMap *)a->bindings;
+    a->bindings = 0;
+    delete (StateMap *)a->savedBindings;
+    a->savedBindings = 0;
+    if (Application::instanceCount == 0) {
+        zs::PspZslideLog::getInstance()->log(D_00308C64, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00308C10, 0x4FF, fn_application_dealloc, D_00308C68, D_00308C7C);
+    } else if (--Application::instanceCount == 0) {
+        Application::stringOsdClass = 0;
+        Application::mediaBankClass = 0;
+    }
+    ((_object *)a)->ob_type->tp_free(a);
+}
 
 _object *application_deleteCurrentSubApplication(Application *a)
 {
