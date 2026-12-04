@@ -37,18 +37,36 @@ struct LeakLoggerGuard {
             gs_LeakLoggerMutex.unlock();
     }
 };
+extern "C" const char D_00312110[], D_003124F4[], D_00312130[], D_00312170[];
+extern "C" const char fn_addEntry[] __asm__("_ZZN10LeakLogger19addEntryIntoHashMapEjPNS_8LogEntryEE8__func__");
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
 extern bool gs_bCalledFromLeakLoggerInternalFunction;
 class LeakLogger {
 public:
     struct LogEntry {
         std::string container, caller;
         int line;
+        char pad0c[0x14];
+        int *refCountPtr;
     };
     std::map<unsigned, LogEntry *> hashMap;
     LogEntry *getEntryFromHashMap(unsigned);
     void setPythonObjectTraceback(const void *);
     void setPythonTracebackInEntry(LogEntry *);
     void setBreakAllocNum(int);
+    void setPythonReferenceCounterPtr(const void *, int *);
+    LogEntry *alloc(const char *, const char *, int, const void *, int, int *);
+    void pyAlloc(const void *, int);
+    void removeEntryFromHashMap(unsigned);
+    void addEntryIntoHashMap(unsigned, LogEntry *);
     void setAllocLineNum(const void *, int);
     void setAllocContainerName(const void *, const char *);
     void setAllocCallerName(const void *, const char *);
@@ -67,6 +85,7 @@ public:
 };
 typedef std::pair<const unsigned, LeakLogger::LogEntry *> HashPair;
 typedef std::_Rb_tree<unsigned, HashPair, std::_Select1st<HashPair>, std::less<unsigned>, std::allocator<HashPair> > HashTree;
+extern std::pair<HashTree::iterator, bool> hashInsert(void *, const HashPair &) __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE13insert_uniqueERKS5_");
 extern HashTree::iterator hashFind(void *, const unsigned &) throw() __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_");
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z41__static_initialization_and_destruction_0ii_1CA6BC);
@@ -168,13 +187,30 @@ void LeakLogger::setPythonObjectTraceback(const void *obj)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7pyAllocEPKvi);
+void LeakLogger::pyAlloc(const void *obj, int size)
+{
+    LeakLoggerGuard g;
+    if (pythonLog) {
+        LogEntry *e = alloc(D_00312110, D_00312110, 0, obj, size, 0);
+        setPythonTracebackInEntry(e);
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger25setPythonTracebackInEntryEPNS_8LogEntryE);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19setPythonObjectTypeEPKvPKcP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger28setPythonReferenceCounterPtrEPKvPi);
+void LeakLogger::setPythonReferenceCounterPtr(const void *obj, int *p)
+{
+    LeakLoggerGuard g;
+    if (!gs_bCalledFromLeakLoggerInternalFunction && gs_bLeakLoggerEnabled) {
+        gs_bCalledFromLeakLoggerInternalFunction = true;
+        LogEntry *e = getEntryFromHashMap((unsigned)obj);
+        if (e)
+            e->refCountPtr = p;
+        gs_bCalledFromLeakLoggerInternalFunction = false;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger12getTypeStatsERKSsRiS2_S2_);
 
@@ -185,9 +221,24 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z24sortedEn
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger10printLeaksEPKc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19getEntryFromHashMapEj);
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19addEntryIntoHashMapEjPNS_8LogEntryE);
+void LeakLogger::addEntryIntoHashMap(unsigned key, LogEntry *e)
+{
+    LeakLoggerGuard g;
+    if (e && key) {
+        if (getEntryFromHashMap(key))
+            zs::PspZslideLog::getInstance()->log(D_003124F4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00312130, 0x2F0, fn_addEntry, D_00312170, key);
+        else
+            hashInsert(this, HashPair(key, e));
+    }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger22removeEntryFromHashMapEj);
+void LeakLogger::removeEntryFromHashMap(unsigned key)
+{
+    LeakLoggerGuard g;
+    HashTree::iterator it = hashFind(this, key);
+    if (it != hashMap.end())
+        hashMap.erase(it);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger5resetEv);
 
