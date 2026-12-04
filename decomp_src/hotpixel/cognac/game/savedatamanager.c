@@ -5,6 +5,9 @@
 #include <iostream>
 #include "zs_singleton.h"
 #include <string>
+#include <list>
+template <> std::list<tm>::iterator std::list<tm>::insert(std::list<tm>::iterator, const tm &);
+template <> std::list<std::string>::iterator std::list<std::string>::insert(std::list<std::string>::iterator, const std::string &);
 extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
@@ -86,6 +89,9 @@ public:
     char pad4[0x55D8 - 0x5088 - sizeof(SaveParams)];
     FreeInfo *freeInfo;
     void getFreeSize(int &, std::string &);
+    void getInfo(std::string &, std::string &, std::string &);
+    void getFileList(std::list<std::string> &);
+    void getUserIdList(std::list<std::string> &, std::list<tm> &);
     void getUserDirNameList();
     void set_newdata_item();
     void show_freeSize();
@@ -178,9 +184,38 @@ void SaveDataManager::getLoadBuffer(char **buf, int &size, char **a, char **b)
         *a = (char *)f5054;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager11getFileListERSt4listISsSaISsEE);
+void SaveDataManager::getFileList(std::list<std::string> &out)
+{
+    if (state == 0xC) {
+        FileLists *l = *(FileLists **)((char *)this + 0x5600);
+        if (l) {
+            char *a = l->b;
+            if (a) {
+                for (unsigned i = 0; i < l->n1; i++)
+                    out.push_back(std::string(a + i * 0x50 + 0x40));
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager13getUserIdListERSt4listISsSaISsEERS1_I2tmSaIS5_EE);
+void SaveDataManager::getUserIdList(std::list<std::string> &names, std::list<tm> &times)
+{
+    if (state == 0xB) {
+        UserIdList *l = *(UserIdList **)((char *)this + 0x55FC);
+        for (unsigned i = 0; i < l->count; i++) {
+            unsigned off = i * 0x48;
+            char *e = (char *)(off + (unsigned)l->items);
+            tm t;
+            t.tm_mday = *(unsigned short *)(e + 0x28);
+            t.tm_mon = *(unsigned short *)(e + 0x26);
+            t.tm_year = *(unsigned short *)(e + 0x24);
+            t.tm_hour = *(unsigned short *)(e + 0x2A);
+            t.tm_min = *(unsigned short *)(e + 0x2C);
+            times.push_back(t);
+            names.push_back(std::string(l->items + off + 0x34));
+        }
+    }
+}
 
 void SaveDataManager::getFreeSize(int &size, std::string &name)
 {
@@ -191,7 +226,12 @@ void SaveDataManager::getFreeSize(int &size, std::string &name)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager7getInfoERSsS1_S1_);
+void SaveDataManager::getInfo(std::string &a, std::string &b, std::string &c)
+{
+    a = params.title;
+    b = params.sub;
+    c = params.detail;
+}
 
 int SaveDataManager::getErrorCode()
 {
