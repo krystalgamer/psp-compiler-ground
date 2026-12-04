@@ -131,7 +131,12 @@ void RwPspDLTexProjMapMode(int a)
     g.mapA = m;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexFunc);
+void RwPspDLTexFunc(int a, int b)
+{
+    PUT(INS(INS(INS(0xC9000000, EXT(g.w88, 0, 1), 16, 1), b, 8, 1), a, 0, 3));
+    g.texFuncB = b;
+    g.texFuncA = a;
+}
 
 void RwPspDLFrontFace(int f)
 {
@@ -176,7 +181,12 @@ void RwPspDLTexFilter(int a, int b)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexImage);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLClutLoad);
+void RwPspDLClutLoad(int a, unsigned b)
+{
+    PUT((b & 0xFFFFFF) | 0xB0000000);
+    PUT((EXT(b, 24, 4) << 16) | 0xB1000000);
+    PUT(a | 0xC4000000);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexMode);
 
@@ -230,7 +240,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDispBuffer);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDepthBuffer);
+void RwPspDLDepthBuffer(unsigned a, unsigned b)
+{
+    PUT((a & 0xFFFFFF) | 0x9E000000);
+    PUT(((EXT(a, 24, 4) << 16) | b) | 0x9F000000);
+    g.depthBuf = a;
+    g.depthBufW = b;
+}
 
 void RwPspDLClearColor(int c)
 {
@@ -286,9 +302,18 @@ void RwPspDLDepthMask(int m)
     PUT(m | 0xE7000000);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLPixelMask);
+void RwPspDLPixelMask(unsigned m)
+{
+    PUT((m & 0xFFFFFF) | 0xE8000000);
+    PUT((m >> 24) | 0xE9000000);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLColorFunc);
+void RwPspDLColorFunc(int a, unsigned b, unsigned c)
+{
+    PUT(a | 0xD8000000);
+    PUT((b & 0xFFFFFF) | 0xD9000000);
+    PUT((c & 0xFFFFFF) | 0xDA000000);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetDither);
 
