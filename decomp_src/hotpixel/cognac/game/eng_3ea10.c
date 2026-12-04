@@ -10,7 +10,18 @@ struct mallinfo {
     int arena, ordblks, smblks, hblks, hblkhd, usmblks, fsmblks, uordblks, fordblks, keepcost;
 };
 extern "C" struct mallinfo mallinfo();
+class CognacParams {
+public:
+    CognacParams();
+    virtual ~CognacParams();
+    bool b4, b5, b6, b7, b8, b9, bA, bB, bC, bD;
+    int numArgs;
+    char **args;
+    char *stdoutLog, *stderrLog;
+};
+int parseArgs(int, char **, CognacParams &);
 namespace cognac {
+int cognac_main(int, char **);
 int getExtendedLogging();
 int getDisplayHeap();
 int getUnlockAll();
@@ -19,6 +30,7 @@ int getTotalHeapSize();
 int getHeapKeepCost();
 void logBriefMemoryInfo();
 void debugPrintOpenFiles();
+int runCognac(int, char **);
 void debugCloseAllOpenFiles();
 void logHeapStats();
 void logMemory();
@@ -55,6 +67,8 @@ void *malloc(unsigned);
 void free(void *);
 extern const char D_002E6D7C[], D_002E6D9C[], D_002E6DB4[];
 extern const char fn_debugCloseAllOpenFiles[] __asm__("_ZZN6cognac22debugCloseAllOpenFilesEvE8__func__");
+extern const char D_002E6CC0[], D_002E6CC8[], D_002E6CD4[];
+extern const char fn_runCognac[] __asm__("_ZZN6cognac9runCognacEiPPcE8__func__");
 extern const char D_002E6BE0[], D_002E6AD4[], D_002E6BC0[], D_002E6BC8[];
 int snprintf(char *, unsigned, const char *, ...);
 int sceKernelTotalFreeMemSize();
