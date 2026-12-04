@@ -89,7 +89,27 @@ void particles_strategy_boundaries_dealloc(ParticlesStrategyBoundaries *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac34particles_strategy_boundaries_initEPNS_27ParticlesStrategyBoundariesEP7_objectS3_);
+namespace cognac {
+int particles_strategy_boundaries_init(ParticlesStrategyBoundaries *s, _object *args, _object *kw)
+{
+    s->f10 = D_0030FD54;
+    s->f0c = 0;
+    s->f18 = D_0030FD58;
+    s->f14 = 0;
+    s->cb = 0;
+    s->b1c = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030FC38, kwlist_bounds, &s->f0c, &s->f10, &s->f14, &s->f18, &s->cb, &s->b1c))
+        return -1;
+    if (!s->cb)
+        s->cb = Py_None;
+    else if (!PyCallable_Check(s->cb) && s->cb != Py_None) {
+        PyErr_Format(PyExc_TypeError, D_0030FC40);
+        return -1;
+    }
+    Py_INCREF(s->cb);
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac45particles_strategy_boundaries_visit_particlesEPNS_27ParticlesStrategyBoundariesEP7_object);
 
