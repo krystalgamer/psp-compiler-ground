@@ -4,6 +4,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <string>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -50,6 +51,7 @@ _object *RwTextureRead(const char *, const char *);
 #define PyInt_Check(op) (_PyExt_GetObjType(op) == &PyInt_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyInt_Type))
 extern "C" { extern const char D_0030A170[], D_0030A18C[], D_0030A1B0[], D_0030A1CC[], D_0030A1F0[], D_0030A20C[], D_0030A2CC[], D_0030A2EC[], D_0030A318[], D_0030A338[], D_0030A230[], D_0030A250[], D_0030A0E0[], D_0030A100[], D_0030A128[], D_0030A148[], D_0030A278[], D_0030A29C[]; }
 extern "C" const char D_0030A0D4[];
+extern "C" const char D_00309EC4[], D_00309E80[], D_00309E48[], D_00309E24[], D_00309DEC[], D_00309DB4[], D_00309D68[], D_00309D1C[], D_00309CD0[], D_00309C7C[], D_00309CB8[];
 extern "C" char *image_move_kwlist[] __asm__("_ZZ10image_movePN6cognac5ImageEP7_objectS3_E6kwlist");
 extern "C" char *image_scale_kwlist[] __asm__("_ZZ11image_scalePN6cognac5ImageEP7_objectS3_E6kwlist");
 extern "C" char *image_setPosition_kwlist[] __asm__("_ZZ17image_setPositionPN6cognac5ImageEP7_objectS3_E6kwlist");
@@ -132,7 +134,31 @@ extern const RwV2d uv_flippedY[4] __asm__("_ZZ14refreshBrushUVPN6cognac5ImageEE1
 using namespace cognac;
 void refreshBrushUV(Image *);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z20RasterFormatToStringi);
+std::string RasterFormatToString(int fmt)
+{
+    int t = fmt & 0xF00;
+    if (t == 0x100)
+        return std::string(D_00309EC4);
+    if (t == 0x200)
+        return std::string(D_00309E80);
+    if (t == 0x300)
+        return std::string(D_00309E48);
+    if (t == 0x400)
+        return std::string(D_00309E24);
+    if (t == 0x500)
+        return std::string(D_00309DEC);
+    if (t == 0x600)
+        return std::string(D_00309DB4);
+    if (t == 0x700)
+        return std::string(D_00309D68);
+    if (t == 0x800)
+        return std::string(D_00309D1C);
+    if (t == 0x900)
+        return std::string(D_00309CD0);
+    if (t == 0xA00)
+        return std::string(D_00309C7C);
+    return std::string(D_00309CB8);
+}
 
 void ImageFormatToRasterFormat(RwImage *img, int &depth, int &fmt)
 {
@@ -456,6 +482,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A40D0\n_Z41__static_initialization_and_destruction_0ii_1A40D0 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac19imageInstancesCountE\n_GLOBAL__I__ZN6cognac19imageInstancesCountE = _GLOBAL__I__Z20RasterFormatToStringi__asm\n"
-            ".globl _GLOBAL__D__ZN6cognac19imageInstancesCountE\n_GLOBAL__D__ZN6cognac19imageInstancesCountE = _GLOBAL__D__Z20RasterFormatToStringi__asm\n");
+            ".globl _GLOBAL__I__ZN6cognac19imageInstancesCountE\n_GLOBAL__I__ZN6cognac19imageInstancesCountE = _GLOBAL__I__Z20RasterFormatToStringi\n"
+            ".globl _GLOBAL__D__ZN6cognac19imageInstancesCountE\n_GLOBAL__D__ZN6cognac19imageInstancesCountE = _GLOBAL__D__Z20RasterFormatToStringi\n");
 }
