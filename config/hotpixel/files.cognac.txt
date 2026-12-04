@@ -218,6 +218,7 @@ dataunit Python/frozen 1.9.2 Python/frozen.c
 cst8 0x2EE7D8-0x2EE7F8 Objects/longobject
 cst4 0x2EE7F8-0x2EE808 Objects/longobject
 cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
+cst4 0x2EA458-0x2EA468 game/cognacinput
 
 # zlib 1.1.3 and libpng 1.0.12 objects of RenderWare's rtpng (cognac src/psp/rw_override/rtpng), built as C++
 # (<iostream> included: each has a static ios_base::Init); game code between them stays asm (`ADDR -` ends the object before it)
@@ -415,6 +416,8 @@ bss 0x42BC90 -
 rodata 0x2E0D8C psp/rw_override/rtpng/png/png
 rodata 0x2EA41C psp/rw_override/rtpng/png/pngmem
 rodata 0x2EA43C asm/text_4F0
+rodata 0x2EA458 game/cognacinput
+rodata 0x2EA468 asm/text_4F0
 bss 0x3FFDC0 psp/rw_override/rtpng/png/png
 bss 0x42C1D8 psp/rw_override/rtpng/png/pngmem
 bss 0x42C1DC -

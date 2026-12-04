@@ -748,6 +748,8 @@ segments:
       - [0x2E9884, rodata, asm/rodata_2E9784]
       - [0x2EA51C, .rodata, psp/rw_override/rtpng/png/pngmem]
       - [0x2EA53C, rodata, asm/rodata_2EA43C]
+      - [0x2EA558, .rodata, game/cognacinput]
+      - [0x2EA568, rodata, asm/rodata_2EA468]
       - [0x2EA950, .rodata, psp/rw_override/rtpng/zlib/inffast]
       - [0x2EA984, rodata, asm/rodata_2EA884]
       - [0x2EB2C8, .rodata, psp/rw_override/rtpng/png/pngread]
