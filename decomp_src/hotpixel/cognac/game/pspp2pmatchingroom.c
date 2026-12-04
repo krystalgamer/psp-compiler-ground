@@ -47,6 +47,7 @@ struct PeerData { const void *addr; char pad[0x158]; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" { extern const char D_002EB064[], D_002EB08C[], D_002EAAE4[]; extern const char fn_debugPrintMap[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13debugPrintMapEvE8__func__"); }
 extern "C" { extern const char D_002EA898[], D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
 namespace cognac {
 class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> {
@@ -62,6 +63,7 @@ public:
     int stopMatching();
     bool hasPeer();
     bool isPeer(SceNetEtherAddr *);
+    void debugPrintMap();
     bool removePeerByAddress(SceNetEtherAddr *);
     const std::string *getPeerNameByAddress(SceNetEtherAddr *);
     static std::queue<int> matchingEvent;
@@ -243,7 +245,12 @@ SceNetEtherAddr *PspP2pMatchingRoom::getPeerAddr()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom6updateEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom13debugPrintMapEv);
+void PspP2pMatchingRoom::debugPrintMap()
+{
+    for (std::map<std::string, PeerData>::iterator it = peers.begin(); it != peers.end(); ++it)
+        zs::PspZslideLog::getInstance()->log(D_002EB064, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002EA8E4, 0x2AE, fn_debugPrintMap, D_002EAAE4, it->first.c_str(), it->second.addr);
+    zs::PspZslideLog::getInstance()->log(D_002EB08C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002EA8E4, 0x2B0, fn_debugPrintMap, D_002EAAE4);
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
