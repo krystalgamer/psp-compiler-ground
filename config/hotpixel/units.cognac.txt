@@ -27,6 +27,7 @@ game/p2pnetwork_init                         1.9.2           game/p2pnetwork_ini
 game/callbackhandler                         1.9.2           game/callbackhandler.c
 game/createplaymodeflag                      1.9.2           game/createplaymodeflag.c
 game/psprenderwarefxscale                    1.9.2           game/psprenderwarefxscale.c
+game/psprenderwarefxscale_tail               1.9.2           game/psprenderwarefxscale_tail.c
 psp/rw_override/rtpng/png/pngget             1.9.2           psp/rw_override/rtpng/png/pngget.c
 psp/rw_override/rtpng/png/pngerror           1.9.2           psp/rw_override/rtpng/png/pngerror.c
 psp/rw_override/rtpng/png/pngrtran           1.9.2           psp/rw_override/rtpng/png/pngrtran.c

@@ -92,6 +92,7 @@ segments:
       - [0x169E4, asm, asm/text_168E4]
       - [0x16BF4, c, game/createplaymodeflag]
       - [0x17684, c, game/psprenderwarefxscale]
+      - [0x17BFC, c, game/psprenderwarefxscale_tail]
       - [0x17C5C, c, psp/rw_override/rtpng/png/pngget]
       - [0x18A08, c, psp/rw_override/rtpng/png/pngerror]
       - [0x18D68, c, psp/rw_override/rtpng/png/pngrtran]
@@ -1028,6 +1029,7 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x3FFE38, name: bss_3FFE38 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE40, name: game/createplaymodeflag }
       - { start: 0x3FEB70, type: bss, vram: 0x3FFE44, name: bss_3FFE44 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x427F00, name: game/psprenderwarefxscale }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F04, name: psp/rw_override/rtpng/png/pngget }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F08, name: psp/rw_override/rtpng/png/pngerror }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F0C, name: psp/rw_override/rtpng/png/pngrtran }

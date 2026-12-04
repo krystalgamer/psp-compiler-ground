@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 namespace cognac {
 class PspRenderwareFXScale : public RenderwareFX {
@@ -16,8 +17,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _Z41__static_initialization_and_destruction_0ii_17584);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleC2Effffffff);
 
@@ -39,10 +38,11 @@ void PspRenderwareFXScale::unapply()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScale7processEPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _GLOBAL__I__ZN6cognac20PspRenderwareFXScaleC2Effffffff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _GLOBAL__D__ZN6cognac20PspRenderwareFXScaleC2Effffffff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_17584\n_Z41__static_initialization_and_destruction_0ii_17584 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac20PspRenderwareFXScaleC2Effffffff\n_GLOBAL__I__ZN6cognac20PspRenderwareFXScaleC2Effffffff = _GLOBAL__I__ZN6cognac20PspRenderwareFXScaleC2Effffffff__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac20PspRenderwareFXScaleC2Effffffff\n_GLOBAL__D__ZN6cognac20PspRenderwareFXScaleC2Effffffff = _GLOBAL__D__ZN6cognac20PspRenderwareFXScaleC2Effffffff__asm\n");
+}

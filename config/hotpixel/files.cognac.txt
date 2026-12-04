@@ -506,6 +506,7 @@ bss 0x4360E0 -
 0x14720 -
 0x16AF4 game/createplaymodeflag             1.9.2 game/createplaymodeflag.c
 0x17584 game/psprenderwarefxscale           1.9.2 game/psprenderwarefxscale.c
+0x17AFC game/psprenderwarefxscale_tail      1.9.2 game/psprenderwarefxscale_tail.c
 0x1F950 game/psprenderwarefxshake           1.9.2 game/psprenderwarefxshake.c
 0x1FE54 game/_open_1fe54                    1.9.2 game/_open_1fe54.c
 0x21CC4 game/eng_21cc4                      1.9.2 game/eng_21cc4.c
@@ -749,5 +750,6 @@ bss 0x42AC7C -
 bss 0x42BC94 -
 bss 0x42F2C8 game/rtcustomfsgetfileobject
 bss 0x42F2CC -
+bss 0x427F00 game/psprenderwarefxscale
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -
