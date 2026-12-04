@@ -224,7 +224,11 @@ void PspBackgroundMusicController::endOfThreadCallback()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", __tcf_0_71B0);
+/* __tcf_0: atexit destructor of the function-local static `bgm` of getInstance() */
+void tcf_bgm()
+{
+    gBgm.~PspBackgroundMusicController();
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
