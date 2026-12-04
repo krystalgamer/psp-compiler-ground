@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 struct ScePspFMatrix4;
 namespace cognac {
@@ -33,31 +34,29 @@ void setDisplaySetFrameBufferCallback(void (*)(unsigned long *, unsigned long *,
 void setViewMatrixCallback(void (*)(ScePspFMatrix4 &));
 void setProjectionMatrixCallback(void (*)(ScePspFMatrix4 &));
 }
-extern cognac::SwapBufferParam swap_param __asm__("_ZZN6cognac18swapBufferCallbackEPmmmmE5param");
-extern cognac::DisplaySetFrameBufferParam disp_param __asm__("_ZZN6cognac29displaySetFrameBufferCallbackEPmS0_mmE5param");
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_67a4c", _Z41__static_initialization_and_destruction_0ii_67A4C);
 
 void cognac::swapBufferCallback(unsigned long *a, unsigned long b, unsigned long c, unsigned long d)
 {
     if (RenderwareFXManager::getInstance()->getSwapBufferFx()) {
-        swap_param.a = a;
-        swap_param.b = b;
-        swap_param.c = c;
-        swap_param.d = d;
-        RenderwareFXManager::getInstance()->getSwapBufferFx()->process(&swap_param);
+        static SwapBufferParam param;
+        param.a = a;
+        param.b = b;
+        param.c = c;
+        param.d = d;
+        RenderwareFXManager::getInstance()->getSwapBufferFx()->process(&param);
     }
 }
 
 void cognac::displaySetFrameBufferCallback(unsigned long *a, unsigned long *b, unsigned long c, unsigned long d)
 {
     if (RenderwareFXManager::getInstance()->getDisplaySetFrameBufferFx()) {
-        disp_param.a = a;
-        disp_param.b = b;
-        disp_param.c = c;
-        disp_param.d = d;
-        RenderwareFXManager::getInstance()->getDisplaySetFrameBufferFx()->process(&disp_param);
+        static DisplaySetFrameBufferParam param;
+        param.a = a;
+        param.b = b;
+        param.c = c;
+        param.d = d;
+        RenderwareFXManager::getInstance()->getDisplaySetFrameBufferFx()->process(&param);
     }
 }
 
@@ -105,6 +104,11 @@ void PspRenderwareFXManager::setSwapBufferFx(RenderwareFX *fx)
     setSwapBufferCallback(fx ? swapBufferCallback : 0);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_67a4c", _GLOBAL__I__ZN6cognac18swapBufferCallbackEPmmmm);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_67a4c", _GLOBAL__D__ZN6cognac18swapBufferCallbackEPmmmm);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_67A4C\n_Z41__static_initialization_and_destruction_0ii_67A4C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac18swapBufferCallbackEPmmmm\n"
+            ".globl _GLOBAL__D__ZN6cognac18swapBufferCallbackEPmmmm\n");
+}
