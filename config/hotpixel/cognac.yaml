@@ -1173,7 +1173,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2DC, name: game/fatcacheobject }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2E0, name: game/renderwarefx }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2E4, name: game/cacheobject }
-      - { start: 0x3FEB70, type: bss, vram: 0x42F2E8, name: bss_42F2E8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F2E8, name: game/leaklogger_enable }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F324, name: game/soundenginecreationpolicy }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F328, name: game/renderwarefxmanagercreationpolicy }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F32C, name: game/soundimpl }

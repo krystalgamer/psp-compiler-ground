@@ -2,9 +2,12 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 struct _object;
 class LeakLogger {
 public:
+    LeakLogger();
+    ~LeakLogger();
     static void enable(bool);
     static int isEnabled();
     void alloc(const char *, const char *, int, const void *, int, int *);
@@ -18,10 +21,9 @@ public:
     void reset();
     void enablePythonLog(bool);
     int isPythonLogEnabled();
+    char pad[0x38];
 };
-extern LeakLogger gs_TheLeakLogger;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_enable", _Z41__static_initialization_and_destruction_0ii_1AC4A0);
+LeakLogger gs_TheLeakLogger;
 
 extern "C" void LeakLogger_Enable(int e)
 {
@@ -88,6 +90,11 @@ extern "C" void LeakLogger_Reset()
     gs_TheLeakLogger.reset();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_enable", _GLOBAL__I_LeakLogger_Enable);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_enable", _GLOBAL__D_LeakLogger_Enable);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AC4A0\n_Z41__static_initialization_and_destruction_0ii_1AC4A0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_LeakLogger_Enable\n_GLOBAL__I_LeakLogger_Enable = _GLOBAL__I_gs_TheLeakLogger\n"
+            ".globl _GLOBAL__D_LeakLogger_Enable\n_GLOBAL__D_LeakLogger_Enable = _GLOBAL__D_gs_TheLeakLogger\n");
+}

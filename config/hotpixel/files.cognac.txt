@@ -671,7 +671,7 @@ bss 0x42F2BC -
 bss 0x42F2C0 game/buffer
 bss 0x42F2C4 game/keystate
 bss 0x42F2E4 game/cacheobject
-bss 0x42F2E8 -
+bss 0x42F2E8 game/leaklogger_enable
 bss 0x42F330 game/renderware
 bss 0x42F334 -
 bss 0x42F3DC game/particles_strategy_sprite_revert_type
