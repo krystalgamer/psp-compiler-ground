@@ -33,6 +33,8 @@ game/psprenderwarefxscalebounce              1.9.2           game/psprenderwaref
 game/psprenderwarefxscalebounce_tail         1.9.2           game/psprenderwarefxscalebounce_tail.c
 game/pspvag                                  1.9.2           game/pspvag.c
 game/pspvag_tail                             1.9.2           game/pspvag_tail.c
+game/cachefacade_tail                        1.9.2           game/cachefacade_tail.c
+game/cachefacade_tail2                       1.9.2           game/cachefacade_tail2.c
 psp/rw_override/rtpng/png/pngwtran           1.9.2           psp/rw_override/rtpng/png/pngwtran.c
 game/getoriginalargv                         1.9.2           game/getoriginalargv.c
 game/getoriginalargv_tail                    1.9.2           game/getoriginalargv_tail.c

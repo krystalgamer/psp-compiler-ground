@@ -539,7 +539,8 @@ bss 0x4360E0 -
 0x09110 game/eng_9110                       1.9.2 game/eng_9110.c
 0x0F740 game/pspvag                         1.9.2 game/pspvag.c
 0x102D0 game/pspvag_tail                    1.9.2 game/pspvag_tail.c
-0x10324 -
+0x10324 game/cachefacade_tail 1.9.2 game/cachefacade_tail.c
+0x1035C game/cachefacade_tail2 1.9.2 game/cachefacade_tail2.c
 0x10E70 game/getoriginalargv                1.9.2 game/getoriginalargv.c
 0x12714 game/getoriginalargv_tail 1.9.2 game/getoriginalargv_tail.c
 0x12AA8 game/eng_12aa8                      1.9.2 game/eng_12aa8.c
