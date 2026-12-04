@@ -8,7 +8,10 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_002E4FDC[], D_002E5030[], D_002E5024[];
+extern const char D_002E4FDC[], D_002E5030[], D_002E5024[], D_002E5034[], D_002E4F58[];
+extern char _icon0[], _icon1[], _pic1[], _snd0[], _icon_new[];
+extern char D_00003E3C[], D_0002A000[], D_0000F54F[], D_000032FB[];
+extern char PspVagD1[] __asm__("_ZN6cognac6PspVagD1Ev");
 namespace cognac {
 struct FreeInfo {
     int a, b, size;
@@ -38,6 +41,10 @@ public:
     FreeInfo *freeInfo;
     void getFreeSize(int &, std::string &);
     void getUserDirNameList();
+    void set_newdata_item();
+    void set_VisualsAndSounds();
+    void set_titleAndUserId(char *) __attribute__((noinline)); /* STAND-IN: original does not inline it into set_param_list_files */
+    void set_param_list_files(char *);
     void setUserDirNameList();
     void getLoadBuffer(char **, int &, char **, char **);
     void setReadBuffer(char *, int);
@@ -192,7 +199,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager16set_newdata_itemEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager18set_titleAndUserIdEPc);
+void SaveDataManager::set_titleAndUserId(char *userId)
+{
+    const char *title = D_002E4FDC;
+    const char *u = D_002E5034;
+    if (userId)
+        u = userId;
+    int n = strlen(title);
+    memcpy((char *)this + 0x5044, title, n);
+    ((char *)(n + (unsigned)this))[0x5044] = 0;
+    n = strlen(u);
+    memcpy((char *)this + 0x5054, u, n);
+    ((char *)(n + (unsigned)this))[0x5054] = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20set_param_list_filesEPc);
 
