@@ -10,6 +10,7 @@
 #include <queue>
 #include <map>
 #include <string>
+#include <list>
 #include <algorithm>
 
 namespace zs {
@@ -61,6 +62,7 @@ public:
     int stopMatching();
     bool hasPeer();
     bool isPeer(SceNetEtherAddr *);
+    bool removePeerByAddress(SceNetEtherAddr *);
     const std::string *getPeerNameByAddress(SceNetEtherAddr *);
     static std::queue<int> matchingEvent;
     void setPlaylistParams(int, int, char, int, float, std::vector<unsigned short> &);
@@ -84,6 +86,7 @@ private:
 }
 extern template class zs::util::Singleton<cognac::PspP2pMatchingRoom>;
 extern template class std::_Rb_tree<std::string, std::pair<const std::string, cognac::PeerData>, std::_Select1st<std::pair<const std::string, cognac::PeerData> >, std::less<std::string>, std::allocator<std::pair<const std::string, cognac::PeerData> > >;
+namespace cognac { struct AddrEq { SceNetEtherAddr *a; bool operator()(const std::pair<const std::string, PeerData> &p) const { return memcmp(p.second.addr, a, 6) == 0; } }; }
 using namespace cognac;
 std::queue<int> PspP2pMatchingRoom::matchingEvent;
 
@@ -184,9 +187,23 @@ bool PspP2pMatchingRoom::isPeer(SceNetEtherAddr *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7addPeerEPcRNS_8PeerDataE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom19removePeerByAddressEP15SceNetEtherAddr);
+bool PspP2pMatchingRoom::removePeerByAddress(SceNetEtherAddr *a)
+{
+    bool removed = false;
+    if (a) {
+        std::list<std::string> keys;
+        AddrEq eq; eq.a = a;
+        std::map<std::string, PeerData>::iterator it = std::find_if(peers.begin(), peers.end(), eq);
+        for (; it != peers.end(); ++it)
+            keys.push_back(it->first);
+        for (std::list<std::string>::iterator k = keys.begin(); k != keys.end(); ++k) {
+            peers.erase(*k);
+            removed = true;
+        }
+    }
+    return removed;
+}
 
-namespace cognac { struct AddrEq { SceNetEtherAddr *a; bool operator()(const std::pair<const std::string, PeerData> &p) const { return memcmp(p.second.addr, a, 6) == 0; } }; }
 const std::string *PspP2pMatchingRoom::getPeerNameByAddress(SceNetEtherAddr *a)
 {
     if (!a)
