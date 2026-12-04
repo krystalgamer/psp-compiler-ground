@@ -58,6 +58,7 @@ public:
     CollisionGrid *getCollisionGrid(Particles *);
     void update();
     int removeAllCollidableParticles();
+    int removeCollidableParticles(Particles *);
     void updateCollidableParticles(CollidableParticles *);
     CollidableMap collidables;
 };
@@ -81,7 +82,18 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider24scaleCollidableParticlesEPNS_9ParticlesEf);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25removeCollidableParticlesEPNS_9ParticlesE);
+int ParticlesCollider::removeCollidableParticles(Particles *p)
+{
+    CollidableMap::iterator it = collidableFind(&collidables, p);
+    if (it != collidables.end()) {
+        if (it->second.grid)
+            delete it->second.grid;
+        Py_DECREF(it->second.obj);
+        collidables.erase(it);
+        return 0;
+    }
+    return -1;
+}
 
 int ParticlesCollider::removeAllCollidableParticles()
 {
