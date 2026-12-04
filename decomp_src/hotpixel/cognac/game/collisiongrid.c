@@ -48,9 +48,21 @@ template <> void std::vector<unsigned>::_M_fill_insert(UIter, unsigned, const un
 template <> void std::vector<CollisionCellNode>::_M_insert_aux(__gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >, const CollisionCellNode &);
 template <> __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> > std::vector<CollisionCellNode>::erase(__gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >, __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridC2Eiijjjj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridC1Eiijjjj);
+CollisionGrid::CollisionGrid(int l, int t, unsigned cw, unsigned ch, unsigned c, unsigned r) : left(l), top(t), p8(cw), pC(ch), cols(c), rows(r)
+{
+    cells = new int *[r];
+    for (unsigned i = 0; i < r; i++) {
+        int *row = new int[c];
+        for (unsigned j = 0; j < c; j++)
+            row[j] = -1;
+        cells[i] = row;
+    }
+    shiftX = findPowerOfTwoExponent(p8);
+    shiftY = findPowerOfTwoExponent(pC);
+    p28 = 0;
+    width = c * cw;
+    height = r * ch;
+}
 
 CollisionGrid::~CollisionGrid()
 {
