@@ -3,6 +3,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include "zs_singleton.h"
 extern "C" {
 int sceKernelCreateEventFlag(const char *, int, unsigned, void *);
 int sceKernelDeleteEventFlag(int);
@@ -80,7 +81,37 @@ extern "C" void clearPlayMode(int id, unsigned bits)
         zs::PspZslideLog::getInstance()->log(D_002E2C44, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E2BA4, 0xB4, pm_clear_func, D_002E2C70, r);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", at3_bgm_play);
+struct SceBGMArg { const char *file; int evid; };
+void init_atrac3plus(const char *);
+void play_atrac3plus(SceBGMArg *);
+extern "C" int sceKernelExitThread(int);
+namespace cognac {
+class PspUmdManager : public zs::util::Singleton<PspUmdManager> {
+public:
+    PspUmdManager();
+    virtual ~PspUmdManager();
+    void setCwdForThisThread();
+    char pad[0xc];
+};
+class PspBackgroundMusicController {
+public:
+    static PspBackgroundMusicController *getInstance();
+    void endOfThreadCallback();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
+extern "C" int at3_bgm_play(unsigned, SceBGMArg **parg)
+{
+    cognac::PspUmdManager::getInstance()->setCwdForThisThread();
+    SceBGMArg *a = *parg;
+    init_atrac3plus(a->file);
+    setPlayMode(a->evid, 1);
+    waitPlayMode(a->evid, 6);
+    play_atrac3plus(a);
+    cognac::PspBackgroundMusicController::getInstance()->endOfThreadCallback();
+    sceKernelExitThread(0);
+    return 0;
+}
 
 extern "C" int at3_bgm_play_end(int stop)
 {
