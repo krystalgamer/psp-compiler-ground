@@ -235,5 +235,20 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL__D__ZN6cognac9PspLibSasC2Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN2zs4util9SingletonIN6cognac15PspLibWaveAudioENS0_21DefaultCreationPolicyIS3_EEE15destroyInstanceEv);
+namespace cognac {
+class PspLibWaveAudio : public zs::util::Singleton<PspLibWaveAudio> {
+public:
+    PspLibWaveAudio();
+    virtual ~PspLibWaveAudio();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspLibWaveAudio);
+template <> void zs::util::Singleton<cognac::PspLibWaveAudio>::destroyInstance()
+{
+    if (instance_) {
+        delete instance_;
+        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
+    }
+    instance_ = 0;
+}
 
