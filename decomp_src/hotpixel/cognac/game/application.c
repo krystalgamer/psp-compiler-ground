@@ -30,6 +30,9 @@ _object *PyTuple_New(int);
 _object *PyDict_New();
 _object *PyObject_Call(_object *, _object *, _object *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
+_object *PyDict_GetItem(_object *, _object *);
+_object *PyTuple_New(int);
+_object *PyObject_Call(_object *, _object *, _object *);
 extern const char D_003089F4[], D_003089D8[];
 extern const char D_00308A54[], D_00308A5C[];
 extern char *kw_playSound[] __asm__("_ZZ21application_playSoundPN6cognac11ApplicationEP7_objectS3_E6kwlist");
@@ -65,8 +68,10 @@ public:
     int pad[2];
     _object *currentSubApplication;
     _object *nextSubApplication;
-    char pad10[0xC];
+    _object *dict;
+    char pad14[8];
     bool flag1C;
+    static _object *mediaBankClass;
     int doUpdate();
     int updateSubApps();
 };
@@ -339,7 +344,20 @@ _object *application_updateInputs(Application *a)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application12getMediaImplEP7_objectS2_);
+extern "C" const char D_00308648[], D_003089DC[];
+_object *Application::getMediaImpl(_object *key, _object *arg)
+{
+    _object *item = PyDict_GetItem(dict, key);
+    if (item) {
+        _object *args = PyTuple_New(0);
+        _object *media = PyObject_Call(mediaBankClass, args, 0);
+        Py_DECREF(args);
+        _object *r = PyObject_CallMethod(media, D_00308648, D_003089DC, item, Py_None, arg);
+        Py_DECREF(media);
+        return r;
+    }
+    RET_NONE;
+}
 
 _object *application_getMedia(Application *a, _object *args, _object *kw)
 {
