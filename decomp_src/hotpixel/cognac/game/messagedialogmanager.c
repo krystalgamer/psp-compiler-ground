@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 #include <algorithm>
 extern "C" void *memset(void *, int, unsigned);
@@ -47,9 +48,8 @@ public:
     void setCommonParams(int);
 };
 }
+extern template class zs::util::Singleton<cognac::MessageDialogManager>;
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _Z41__static_initialization_and_destruction_0ii_22A94);
 
 MessageDialogManager::MessageDialogManager()
 {
@@ -127,15 +127,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _Z
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager19getLastDialogAnswerEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _GLOBAL__I__ZN6cognac20MessageDialogManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _GLOBAL__D__ZN6cognac20MessageDialogManagerC2Ev);
-
-template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_22A94\n_Z41__static_initialization_and_destruction_0ii_22A94 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac20MessageDialogManagerC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac20MessageDialogManagerC2Ev\n");
 }

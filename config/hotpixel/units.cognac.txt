@@ -17,6 +17,8 @@ game/pspmodulesmanager_tail2                 1.9.2           game/pspmodulesmana
 game/pspmodulesmanager_tail3                 1.9.2           game/pspmodulesmanager_tail3.c
 game/eng_9110                                1.9.2           game/eng_9110.c
 game/psplibsas_class                         1.9.2           game/psplibsas_class.c
+game/psplibsas_class_tail                    1.9.2           game/psplibsas_class_tail.c
+game/psplibsas_class_tail2                   1.9.2           game/psplibsas_class_tail2.c
 psp/rw_override/rwpspcache                   1.9.2           psp/rw_override/rwpspcache.c
 psp/rw_override/rtpng/png/png                1.9.2           psp/rw_override/rtpng/png/png.c
 psp/rw_override/rtpng/zlib/zutil             1.9.2           psp/rw_override/rtpng/zlib/zutil.c
@@ -49,6 +51,7 @@ game/eng_21cc4                               1.9.2           game/eng_21cc4.c
 game/eng_21d80                               1.9.2           game/eng_21d80.c
 psp/rw_override/rtpng/zlib/infutil           1.9.2           psp/rw_override/rtpng/zlib/infutil.c
 game/messagedialogmanager                    1.9.2           game/messagedialogmanager.c
+game/messagedialogmanager_tail               1.9.2           game/messagedialogmanager_tail.c
 psp/rw_override/rtpng/zlib/deflate           1.9.2           psp/rw_override/rtpng/zlib/deflate.c
 game/pspvolatilemem                          1.9.2           game/pspvolatilemem.c
 game/psprenderwarefxblur                     1.9.2           game/psprenderwarefxblur.c

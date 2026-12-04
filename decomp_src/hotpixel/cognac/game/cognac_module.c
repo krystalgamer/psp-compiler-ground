@@ -239,6 +239,7 @@ class SoundEngine;
 struct SoundEngineCreationPolicy {
     static SoundEngine *createInstance();
 };
+extern template class zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy>;
 class SoundEngine : public zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy> {
 public:
     virtual ~SoundEngine();

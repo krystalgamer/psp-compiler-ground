@@ -239,6 +239,8 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x059F4 game/pspbackgroundmusic 1.9.2 game/pspbackgroundmusic.c
 0x07290 game/pspbackgroundmusic_tail        1.9.2 game/pspbackgroundmusic_tail.c
 0x091CC game/pspLibSas 1.9.2 game/psplibsas_class.c
+0x0ACD0 game/psplibsas_class_tail           1.9.2 game/psplibsas_class_tail.c
+0x0AD24 game/psplibsas_class_tail2          1.9.2 game/psplibsas_class_tail2.c
 0x0AD5C psp/rw_override/rwpspcache      1.9.2 psp/rw_override/rwpspcache.c
 0x0DBF4 psp/rw_override/rtpng/png/png            1.9.2 psp/rw_override/rtpng/png/png.c
 0x0E790 psp/rw_override/rtpng/zlib/zutil         1.9.2 psp/rw_override/rtpng/zlib/zutil.c
@@ -394,7 +396,7 @@ bss 0x427F08 psp/rw_override/rtpng/png/pngerror
 bss 0x427F0C psp/rw_override/rtpng/png/pngrtran
 bss 0x427F10 game/psprenderwarefxshake
 bss 0x428F58 psp/rw_override/rtpng/zlib/infutil
-bss 0x428F5C -
+bss 0x428F5C game/messagedialogmanager
 bss 0x429EA8 psp/rw_override/rtpng/zlib/adler32
 bss 0x429EAC psp/rw_override/rtpng/zlib/inftrees
 bss 0x429EB0 psp/rw_override/rtpng/zlib/infcodes
@@ -534,6 +536,7 @@ bss 0x4360E0 -
 0x21CC4 game/eng_21cc4                      1.9.2 game/eng_21cc4.c
 0x21D80 game/eng_21d80                      1.9.2 game/eng_21d80.c
 0x22A94 game/messagedialogmanager           1.9.2 game/messagedialogmanager.c
+0x230A4 game/messagedialogmanager_tail         1.9.2 game/messagedialogmanager_tail.c
 0x26ADC game/psprenderwarefxblur            1.9.2 game/psprenderwarefxblur.c
 0x27470 game/psprenderwarefxblur_tail       1.9.2 game/psprenderwarefxblur_tail.c
 0x274D0 game/eng_274d0                      1.9.2 game/eng_274d0.c
@@ -833,7 +836,8 @@ bss 0x42A430 game/savedatamanager
 bss 0x42F3D8 game/eng_1b66d0
 bss 0x3FEB38 game/pspmodulesmanager
 bss 0x3FEB3C game/eng_9110
-bss 0x3FEB40 -
+bss 0x3FEB40 game/psplibsas_class
+bss 0x3FEB44 -
 bss 0x42BC84 game/libcbridge
 bss 0x427F24 -
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst

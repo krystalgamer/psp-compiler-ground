@@ -4,6 +4,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 
 namespace zs {
@@ -45,6 +46,7 @@ class SoundEngine;
 struct SoundEngineCreationPolicy {
     static SoundEngine *createInstance();
 };
+extern template class zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy>;
 class SoundEngine : public zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy> {
 public:
     virtual ~SoundEngine() {}
@@ -120,8 +122,6 @@ int sceSasExit();
 extern const char D_002E0790[];
 extern const char fn_shutdown[] __asm__("_ZZN6cognac9PspLibSas8shutdownEvE8__func__");
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _Z41__static_initialization_and_destruction_0ii_91CC);
 
 namespace cognac {
 PspLibSas::PspLibSas() : f4(0), f8(0), fC(0x100), f10(0), f14(0), f18(0), f1c(0), sema(-1), f24(false), f28(2), groupCount(staticVoiceGroupSizes), groupBase(staticVoiceGroupPositions), masterVolumes(staticVoiceGroupMasterVolumes), f38(20000), logLevel(0)
@@ -290,16 +290,11 @@ float PspLibSas::getSoundMasterVolume(int i)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas15soundThreadProcEjPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL__I__ZN6cognac9PspLibSasC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _GLOBAL__D__ZN6cognac9PspLibSasC2Ev);
-
-template <> void zs::util::Singleton<cognac::PspLibWaveAudio>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_91CC\n_Z41__static_initialization_and_destruction_0ii_91CC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac9PspLibSasC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac9PspLibSasC2Ev\n");
 }
-
