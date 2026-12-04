@@ -54,6 +54,12 @@ struct FreeInfo {
     int a, b, size;
     char name[1];
 };
+struct SaveParams {
+    char title[0x80], sub[0x80], detail[0x80];
+    char pad[0x500 - 0x180];
+    char kind;
+    char pad2[3];
+};
 class SaveDataManager : public zs::util::Singleton<SaveDataManager> {
 public:
     SaveDataManager();
@@ -74,7 +80,8 @@ public:
     char *loadBuf;
     unsigned loadSize;
     int dataSize;
-    char pad4[0x55D8 - 0x5088];
+    SaveParams params;
+    char pad4[0x55D8 - 0x5088 - sizeof(SaveParams)];
     FreeInfo *freeInfo;
     void getFreeSize(int &, std::string &);
     void getUserDirNameList();
@@ -82,6 +89,7 @@ public:
     void show_freeSize();
     void show_systemFileParam();
     void show_userId_list();
+    void set_params(char *, char *, char *);
     void set_param_listload(int);
     int getErrorCode();
     void show_list_files_result();
@@ -257,7 +265,14 @@ void SaveDataManager::getUserDirNameList()
     c[0x5055] = 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager10set_paramsEPcS1_S1_);
+void SaveDataManager::set_params(char *a, char *b, char *d)
+{
+    SaveParams *p = &params;
+    memcpy(p->title, a, strlen(a));
+    memcpy(p->sub, b, strlen(b));
+    memcpy(p->detail, d, strlen(d));
+    p->kind = 5;
+}
 
 void SaveDataManager::setReadBuffer(char *src, int n)
 {
