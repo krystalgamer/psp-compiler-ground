@@ -737,7 +737,7 @@ bss 0x42F5F0 -
 bss 0x43A900 gcc-3.3.6/gcc/unwind-dw2-fde
 bss 0x43A910 -
 bss 0x42A4A8 game/eng_3944c
-bss 0x42A4AC -
+bss 0x42A4AC game/pspp2pnetwork
 bss 0x3FEAD0 game/psplibwaveaudio
 bss 0x3FEAA0 game/psppowerobserver
 bss 0x3FEAA4 game/psploader

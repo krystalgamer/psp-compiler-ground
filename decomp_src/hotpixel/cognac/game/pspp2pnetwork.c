@@ -4,10 +4,11 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 
 #include "zs_singleton.h"
 #include <set>
-#include <deque>
+#include <queue>
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
 typedef _typeobject PyTypeObject;
@@ -75,7 +76,8 @@ public:
     static int eventFlag;
     static int stateFlag;
     static int errorCode;
-    static std::deque<int> events;
+    static bool isBusy;
+    static std::queue<int> events;
     _object *getErrorCode();
     void addObserver(_object *);
     void removeObserver(_object *);
@@ -101,8 +103,6 @@ private:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _Z41__static_initialization_and_destruction_0ii_39554);
 
 namespace cognac {
 PspP2pNetwork::PspP2pNetwork()
@@ -134,14 +134,14 @@ void PspP2pNetwork::onStandBy()
 namespace cognac {
 void PspP2pNetwork::onSuspend()
 {
-    events.push_back(6);
+    events.push(6);
 }
 }
 
 namespace cognac {
 void PspP2pNetwork::onResume()
 {
-    events.push_back(7);
+    events.push(7);
 }
 }
 
@@ -210,6 +210,14 @@ void PspP2pNetwork::setGameModeState(unsigned s)
         zs::PspZslideLog::getInstance()->log(D_002E63A8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0x6C, fn_setGameMode, D_002E6384);
     gameModeState = s;
 }
+}
+
+namespace cognac {
+int PspP2pNetwork::errorCode;
+int PspP2pNetwork::eventFlag;
+int PspP2pNetwork::stateFlag;
+bool PspP2pNetwork::isBusy;
+std::queue<int> PspP2pNetwork::events;
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork4initEv);
@@ -295,6 +303,11 @@ bool PspP2pNetwork::notifyObserver(char *name)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _GLOBAL__I__ZN6cognac13PspP2pNetwork9errorCodeE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _GLOBAL__D__ZN6cognac13PspP2pNetwork9errorCodeE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_39554\n_Z41__static_initialization_and_destruction_0ii_39554 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac13PspP2pNetwork9errorCodeE\n"
+            ".globl _GLOBAL__D__ZN6cognac13PspP2pNetwork9errorCodeE\n");
+}

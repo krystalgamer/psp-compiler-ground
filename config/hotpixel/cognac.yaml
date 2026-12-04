@@ -1110,7 +1110,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42A49C, name: game/eng_3903c }
       - { start: 0x3FEB70, type: bss, vram: 0x42A4A0, name: bss_42A4A0 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A4A8, name: game/eng_3944c }
-      - { start: 0x3FEB70, type: bss, vram: 0x42A4AC, name: bss_42A4AC }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A4AC, name: game/pspp2pnetwork }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A4E8, name: game/platformfactory }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A4EC, name: game/psprenderwarefxcyclicscroll }
       - { start: 0x3FEB70, type: bss, vram: 0x42A4F0, name: bss_42A4F0 }
