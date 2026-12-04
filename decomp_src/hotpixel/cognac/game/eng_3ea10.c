@@ -97,7 +97,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac27g
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12logHeapStatsEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac21getProcessMemoryUsageEv);
+int cognac::getProcessMemoryUsage()
+{
+    struct mallinfo mi;
+    mi = mallinfo();
+    return mi.uordblks;
+}
 void cognac::initMemoryLog()
 {
     CogFile *f = cog_fopen(D_002E6A9C, D_002E6AB0);
