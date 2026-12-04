@@ -1,4 +1,24 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+extern "C" void *memcpy(void *, const void *, unsigned);
+struct Buffer {
+    char *getData() const;
+    int getSize() const;
+};
+namespace cognac {
+class CacheFile {
+public:
+    int seekAbs(long);
+    void *vptr;
+    Buffer *buffer;
+    int pos;
+    void *name;
+    bool closed;
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _Z41__static_initialization_and_destruction_0ii_1A9F20);
 
@@ -14,7 +34,20 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9Ca
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFile4readEPvj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFile7seekAbsEl);
+int CacheFile::seekAbs(long p)
+{
+    int r = -1;
+    if (!closed) {
+        if (p < 0)
+            pos = 0;
+        else if (buffer->getSize() < p)
+            pos = buffer->getSize();
+        else
+            pos = p;
+        r = pos;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cachefile", _ZN6cognac9CacheFile5closeEv);
 

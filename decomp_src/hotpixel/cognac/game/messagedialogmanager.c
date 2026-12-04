@@ -1,8 +1,10 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
+#pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "zs_singleton.h"
+extern "C" void *memset(void *, int, unsigned);
 namespace cognac {
 class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
 public:
@@ -11,19 +13,29 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::UtilityHelper);
 template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance();
+namespace cognac {
+class MessageDialogManager : public zs::util::Singleton<MessageDialogManager> {
+public:
+    MessageDialogManager();
+    virtual ~MessageDialogManager();
+    bool flag;
+    char pad[0x248 - 8];
+    int state;
+};
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _Z41__static_initialization_and_destruction_0ii_22A94);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManagerC2Ev);
+MessageDialogManager::MessageDialogManager()
+{
+    flag = false;
+    memset((char *)this + 8, 0, 0x244);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManagerC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManagerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManagerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManagerD0Ev);
+MessageDialogManager::~MessageDialogManager()
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager5startENS_13UtilityHelper9ErrorCodeEi);
 
@@ -47,7 +59,3 @@ template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance()
     }
     instance_ = 0;
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN2zs4util9SingletonIN6cognac20MessageDialogManagerENS0_21DefaultCreationPolicyIS3_EEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN2zs4util9SingletonIN6cognac20MessageDialogManagerENS0_21DefaultCreationPolicyIS3_EEED0Ev);
