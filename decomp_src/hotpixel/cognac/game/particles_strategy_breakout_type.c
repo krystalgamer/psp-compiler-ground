@@ -52,7 +52,19 @@ struct ParticlesStrategyBreakOut : ParticlesStrategyCentralForce { _object *m1c;
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac32particles_strategy_breakout_initEPNS_25ParticlesStrategyBreakOutEP7_objectS3_);
+namespace cognac {
+int particles_strategy_breakout_init(ParticlesStrategyBreakOut *s, _object *a, _object *k)
+{
+    particles_strategy_central_force_init(s, a, k);
+    s->w20 = 0;
+    s->w24 = 0;
+    s->w28 = 0;
+    s->w2c = 0;
+    s->w30 = 0;
+    s->m1c = 0;
+    return 0;
+}
+}
 
 namespace cognac {
 int particles_strategy_breakout_traverse(ParticlesStrategyBreakOut *s, int (*visit)(_object *, void *), void *arg)
@@ -104,6 +116,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1E3734\n_Z41__static_initialization_and_destruction_0ii_1E3734 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac39cognac_particles_strategy_breakout_typeE\n_GLOBAL__I__ZN6cognac39cognac_particles_strategy_breakout_typeE = _GLOBAL__I__ZN6cognac32particles_strategy_breakout_initEPNS_25ParticlesStrategyBreakOutEP7_objectS3___asm\n"
-            ".globl _GLOBAL__D__ZN6cognac39cognac_particles_strategy_breakout_typeE\n_GLOBAL__D__ZN6cognac39cognac_particles_strategy_breakout_typeE = _GLOBAL__D__ZN6cognac32particles_strategy_breakout_initEPNS_25ParticlesStrategyBreakOutEP7_objectS3___asm\n");
+            ".globl _GLOBAL__I__ZN6cognac39cognac_particles_strategy_breakout_typeE\n_GLOBAL__I__ZN6cognac39cognac_particles_strategy_breakout_typeE = _GLOBAL__I__ZN6cognac32particles_strategy_breakout_initEPNS_25ParticlesStrategyBreakOutEP7_objectS3_\n"
+            ".globl _GLOBAL__D__ZN6cognac39cognac_particles_strategy_breakout_typeE\n_GLOBAL__D__ZN6cognac39cognac_particles_strategy_breakout_typeE = _GLOBAL__D__ZN6cognac32particles_strategy_breakout_initEPNS_25ParticlesStrategyBreakOutEP7_objectS3_\n");
 }
