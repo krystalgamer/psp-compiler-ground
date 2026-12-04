@@ -17,6 +17,7 @@ psp/rw_override/rtpng/png/png                1.9.2           psp/rw_override/rtp
 psp/rw_override/rtpng/zlib/zutil             1.9.2           psp/rw_override/rtpng/zlib/zutil.c
 psp/rw_override/rtpng/zlib/compress          1.9.2           psp/rw_override/rtpng/zlib/compress.c
 psp/rw_override/rtpng/png/pngrio             1.9.2           psp/rw_override/rtpng/png/pngrio.c
+game/psprenderwarefxscalebounce              1.9.2           game/psprenderwarefxscalebounce.c
 game/pspvag                                  1.9.2           game/pspvag.c
 psp/rw_override/rtpng/png/pngwtran           1.9.2           psp/rw_override/rtpng/png/pngwtran.c
 game/getoriginalargv                         1.9.2           game/getoriginalargv.c

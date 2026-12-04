@@ -43,3 +43,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _G
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _GLOBAL__D__ZN6cognac20PspRenderwareFXScaleC2Effffffff);
 
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleD0Ev);

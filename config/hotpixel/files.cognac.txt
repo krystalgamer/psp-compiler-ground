@@ -101,10 +101,13 @@ rodata 0x307B74 Objects/rangeobject
 rodata 0x307CEC Objects/setobject
 rodata 0x307E90 Python/getcompiler
 rodata 0x307EB8 asm/text_19A258
+rodata 0x30AA88 game/renderwarefx
+rodata 0x30AA9C asm/text_19A258
 rodata 0x30ADE8 game/renderware
 rodata 0x30AE0C asm/text_19A258
 rodata 0x313744 game/particles
 rodata 0x313764 asm/text_19A258
+cst4 0x30AA88-0x30AA9C game/renderwarefx
 cst4 0x30ADE8-0x30AE0C game/renderware
 rodata 0x367560 libgu
 rodata 0x3679DC fpu
@@ -235,7 +238,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x0E790 psp/rw_override/rtpng/zlib/zutil         1.9.2 psp/rw_override/rtpng/zlib/zutil.c
 0x0E8B4 psp/rw_override/rtpng/zlib/compress      1.9.2 psp/rw_override/rtpng/zlib/compress.c
 0x0EA44 psp/rw_override/rtpng/png/pngrio         1.9.2 psp/rw_override/rtpng/png/pngrio.c
-0x0EC00 -
+0x0EC00 game/psprenderwarefxscalebounce 1.9.2 game/psprenderwarefxscalebounce.c
 0x10394 psp/rw_override/rtpng/png/pngwtran       1.9.2 psp/rw_override/rtpng/png/pngwtran.c
 0x14780 game/callbackhandler 1.9.2 game/callbackhandler.c
 0x168E4 -
@@ -494,27 +497,21 @@ bss 0x4360E0 -
 0x12714 -
 0x12AA8 game/eng_12aa8                      1.9.2 game/eng_12aa8.c
 0x12F60 game/psprenderwarefxnegative        1.9.2 game/psprenderwarefxnegative.c
-0x131AC -
 0x1320C game/p2pnetwork_init                1.9.2 game/p2pnetwork_init.c
 0x14720 -
 0x16AF4 game/createplaymodeflag             1.9.2 game/createplaymodeflag.c
 0x17584 game/psprenderwarefxscale           1.9.2 game/psprenderwarefxscale.c
-0x17AFC -
 0x1F950 game/psprenderwarefxshake           1.9.2 game/psprenderwarefxshake.c
-0x1FDF4 -
 0x1FE54 game/_open_1fe54                    1.9.2 game/_open_1fe54.c
 0x21CC4 game/eng_21cc4                      1.9.2 game/eng_21cc4.c
 0x22A94 game/messagedialogmanager           1.9.2 game/messagedialogmanager.c
 0x26ADC game/psprenderwarefxblur            1.9.2 game/psprenderwarefxblur.c
-0x27470 -
 0x274D0 game/eng_274d0                      1.9.2 game/eng_274d0.c
 0x277B8 game/psprenderwarefxwavediformation 1.9.2 game/psprenderwarefxwavediformation.c
-0x27BFC -
 0x2D35C game/pspprofilerdata                1.9.2 game/pspprofilerdata.c
 0x2E4D8 -
 0x2EEB0 game/savedatamanager                1.9.2 game/savedatamanager.c
 0x30ED8 game/psprenderwarefxmosaic          1.9.2 game/psprenderwarefxmosaic.c
-0x31410 -
 0x31470 game/inputmanager                   1.9.2 game/inputmanager.c
 0x35B10 game/eng_35b10                      1.9.2 game/eng_35b10.c
 0x37530 -
@@ -522,7 +519,6 @@ bss 0x4360E0 -
 0x3944C game/eng_3944c                      1.9.2 game/eng_3944c.c
 0x3CDE4 game/platformfactory                1.9.2 game/platformfactory.c
 0x3CF00 game/psprenderwarefxcyclicscroll    1.9.2 game/psprenderwarefxcyclicscroll.c
-0x3D6C0 -
 0x3EA10 game/eng_3ea10                      1.9.2 game/eng_3ea10.c
 0x3FAD8 game/eng_3fad8                      1.9.2 game/eng_3fad8.c
 0x3FDD8 game/libcbridge                     1.9.2 game/libcbridge.c
@@ -530,13 +526,11 @@ bss 0x4360E0 -
 0x49994 game/badaligntest                   1.9.2 game/badaligntest.c
 0x54410 -
 0x54F60 game/psprenderwarefxrotation        1.9.2 game/psprenderwarefxrotation.c
-0x55324 -
 0x57114 game/psplibwave                     1.9.2 game/psplibwave.c
 0x57E00 game/setswapbuffercallback          1.9.2 game/setswapbuffercallback.c
 0x57F1C game/eng_57f1c                      1.9.2 game/eng_57f1c.c
 0x5D51C game/pspmutex                       1.9.2 game/pspmutex.c
 0x5EAE4 game/psprenderwarefxmirror          1.9.2 game/psprenderwarefxmirror.c
-0x5EE30 -
 0x5EE90 game/ultodp_5ee90                   1.9.2 game/ultodp_5ee90.c
 0x5FB68 game/cognacinput                    1.9.2 game/cognacinput.c
 0x5FF4C game/renderware_fs                  1.9.2 game/renderware_fs.c

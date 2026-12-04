@@ -45,3 +45,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscro
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _GLOBAL__D__ZN6cognac27PspRenderwareFXCyclicScrollC2EfNS0_14EScrollingTypeEf);
 
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _ZN6cognac27PspRenderwareFXCyclicScrollD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _ZN6cognac27PspRenderwareFXCyclicScrollD0Ev);

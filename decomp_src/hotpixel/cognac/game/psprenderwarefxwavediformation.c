@@ -47,3 +47,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediform
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _GLOBAL__D__ZN6cognac30PspRenderwareFXWaveDiformationC2Efff);
 
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _ZN6cognac30PspRenderwareFXWaveDiformationD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _ZN6cognac30PspRenderwareFXWaveDiformationD0Ev);

@@ -44,3 +44,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative",
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _GLOBAL__D__ZN6cognac23PspRenderwareFXNegativeC2Ev);
 
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegativeD1Ev);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegativeD0Ev);
