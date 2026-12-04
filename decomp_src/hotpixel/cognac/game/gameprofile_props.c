@@ -18,10 +18,40 @@ namespace cognac {
 template <class T> void serialize(std::iostream &s, T &v) { s.write((const char *)&v, sizeof(T)); }
 template <class T> void unserialize(std::istream &s, T &v) { s.read((char *)&v, sizeof(T)); }
 struct ChapterData {
-    int pad[7];
+    bool f0, f1, f2, f3, f4, f5, f6, f7, f8;
+    int w[4];
+    ChapterData()
+    {
+        f0 = false;
+        f1 = false;
+        f2 = false;
+        f3 = false;
+        f4 = false;
+        f5 = false;
+        f6 = false;
+        f7 = false;
+        f8 = false;
+        w[0] = 0;
+        w[1] = 0;
+        w[2] = 0;
+        w[3] = 0;
+    }
 };
 struct GameData {
-    long long pad[4];
+    long long a, b;
+    int c, d, e;
+    bool f, g, h, i;
+    GameData()
+    {
+        a = 0;
+        b = 0;
+        c = 0;
+        d = 0;
+        e = 0;
+        f = false;
+        g = false;
+        h = false;
+    }
 };
 template <> void serialize<const ChapterData>(std::iostream &, const ChapterData &);
 template <> void unserialize<ChapterData>(std::istream &, ChapterData &);
@@ -765,7 +795,23 @@ int GameProfile::ChapterProp::write(std::iostream &s) const
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile11ChapterProp4readERSi);
+int GameProfile::ChapterProp::read(std::istream &s)
+{
+    unsigned n = 0;
+    unserialize(s, n);
+    if (s.fail() || s.eof())
+        return 0x192;
+    for (unsigned i = 0; i < n; i++) {
+        int key;
+        unserialize(s, key);
+        ChapterData d;
+        unserialize(s, d);
+        if (s.fail() || s.eof())
+            return 0x192;
+        value.insert(std::pair<const int, ChapterData>(key, d));
+    }
+    return 0;
+}
 
 int GameProfile::UnlockedItemsProp::write(std::iostream &s) const
 {
@@ -782,7 +828,23 @@ int GameProfile::UnlockedItemsProp::write(std::iostream &s) const
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile17UnlockedItemsProp4readERSi);
+int GameProfile::UnlockedItemsProp::read(std::istream &s)
+{
+    unsigned n = 0;
+    unserialize(s, n);
+    if (s.fail() || s.eof())
+        return 0x192;
+    for (unsigned i = 0; i < n; i++) {
+        std::string key;
+        char c;
+        unserialize(s, key);
+        unserialize(s, c);
+        if (s.fail() || s.eof())
+            return 0x192;
+        value.insert(std::pair<const std::string, char>(key, c));
+    }
+    return 0;
+}
 
 int GameProfile::GameProp::write(std::iostream &s) const
 {
@@ -799,7 +861,23 @@ int GameProfile::GameProp::write(std::iostream &s) const
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile8GameProp4readERSi);
+int GameProfile::GameProp::read(std::istream &s)
+{
+    unsigned n = 0;
+    unserialize(s, n);
+    if (s.fail() || s.eof())
+        return 0x192;
+    for (unsigned i = 0; i < n; i++) {
+        int key;
+        unserialize(s, key);
+        GameData d;
+        unserialize(s, d);
+        if (s.fail() || s.eof())
+            return 0x192;
+        value.insert(std::pair<const int, GameData>(key, d));
+    }
+    return 0;
+}
 
 int GameProfile::UnlockedChaptersProp::write(std::iostream &s) const
 {
@@ -816,7 +894,23 @@ int GameProfile::UnlockedChaptersProp::write(std::iostream &s) const
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20UnlockedChaptersProp4readERSi);
+int GameProfile::UnlockedChaptersProp::read(std::istream &s)
+{
+    unsigned n = 0;
+    unserialize(s, n);
+    if (s.fail() || s.eof())
+        return 0x192;
+    for (unsigned i = 0; i < n; i++) {
+        std::string key;
+        int c;
+        unserialize(s, key);
+        unserialize(s, c);
+        if (s.fail() || s.eof())
+            return 0x192;
+        value.insert(std::pair<const std::string, int>(key, c));
+    }
+    return 0;
+}
 
 int GameProfile::CognitiveProfileProp::write(std::iostream &s) const
 {
@@ -832,7 +926,21 @@ int GameProfile::CognitiveProfileProp::write(std::iostream &s) const
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveProfileProp4readERSi);
+int GameProfile::CognitiveProfileProp::read(std::istream &s)
+{
+    unsigned n = 0;
+    unserialize(s, n);
+    if (s.fail() || s.eof())
+        return 0x192;
+    for (int i = 0; i < (int)n; i++) {
+        float f;
+        unserialize(s, f);
+        if (s.fail() || s.eof())
+            return 0x192;
+        value.push_back(f);
+    }
+    return 0;
+}
 
 int GameProfile::CognitiveHistoryProp::write(std::iostream &s) const
 {
@@ -848,7 +956,21 @@ int GameProfile::CognitiveHistoryProp::write(std::iostream &s) const
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_props", _ZN6cognac11GameProfile20CognitiveHistoryProp4readERSi);
+int GameProfile::CognitiveHistoryProp::read(std::istream &s)
+{
+    unsigned n = 0;
+    unserialize(s, n);
+    if (s.fail() || s.eof())
+        return 0x192;
+    for (int i = 0; i < (int)n; i++) {
+        float f;
+        unserialize(s, f);
+        if (s.fail() || s.eof())
+            return 0x192;
+        value.push_back(f);
+    }
+    return 0;
+}
 
 namespace cognac {
 template <> void serialize<const ChapterData>(std::iostream &s, const ChapterData &v) { s.write((const char *)&v, sizeof(ChapterData)); }
