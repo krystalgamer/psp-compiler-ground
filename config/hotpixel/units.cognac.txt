@@ -292,6 +292,10 @@ game/vector3d_type                           1.9.2           game/vector3d_type.
 game/color_type                              1.9.2           game/color_type.c
 game/particles_strategy_friction_type        1.9.2           game/particles_strategy_friction_type.c
 game/gameprofile_binding                     1.9.2           game/gameprofile_binding.c
+game/gameprofile_binding_tail_a              1.9.2           game/gameprofile_binding_tail_a.c
+game/gameprofile_binding_tail_b              1.9.2           game/gameprofile_binding_tail_b.c
+game/gameprofile_binding_tail_c              1.9.2           game/gameprofile_binding_tail_c.c
+game/gameprofile_binding_tail_d              1.9.2           game/gameprofile_binding_tail_d.c
 game/particles_strategy_simple_scroll_type   1.9.2           game/particles_strategy_simple_scroll_type.c
 game/particles_strategy_central_gravity_type 1.9.2           game/particles_strategy_central_gravity_type.c
 game/particles_strategy_emitter_type         1.9.2           game/particles_strategy_emitter_type.c
