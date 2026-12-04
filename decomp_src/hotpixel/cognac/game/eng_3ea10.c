@@ -18,6 +18,7 @@ int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
 void logBriefMemoryInfo();
+void debugPrintOpenFiles();
 void logHeapStats();
 void logMemory();
 int getHeapFragmentationPercent();
@@ -46,6 +47,11 @@ int cog_fclose(CogFile *) __asm__("fclose");
 extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
 extern const char D_002E6A14[];
 extern const char fn_logHeapStats[] __asm__("_ZZN6cognac12logHeapStatsEvE8__func__");
+extern const char D_002E6D04[], D_002E6D34[], D_002E6D38[], D_002E6D40[], D_002E6D50[];
+extern const char fn_debugPrintOpenFiles[] __asm__("_ZZN6cognac19debugPrintOpenFilesEvE8__func__");
+int sceIoGetFdList(int *, int, int *);
+void *malloc(unsigned);
+void free(void *);
 extern const char D_002E6BE0[], D_002E6AD4[], D_002E6BC0[], D_002E6BC8[];
 int snprintf(char *, unsigned, const char *, ...);
 int sceKernelTotalFreeMemSize();
@@ -180,7 +186,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13r
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9runCognacEiPPc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac19debugPrintOpenFilesEv);
+void cognac::debugPrintOpenFiles()
+{
+    int *fds = (int *)malloc(0x200);
+    if (!fds) {
+        zs::PspZslideLog::getInstance()->log(D_002E6D40, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6A48, 0x114, fn_debugPrintOpenFiles, D_002E6D50);
+        return;
+    }
+    int count = 0;
+    int n = sceIoGetFdList(fds, 0x80, &count);
+    zs::PspZslideLog::getInstance()->log(D_002E6D04, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x11A, fn_debugPrintOpenFiles, D_002E6A44, count);
+    for (int i = 0; i < n; i++)
+        zs::PspZslideLog::getInstance()->log(D_002E6D34, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x11D, fn_debugPrintOpenFiles, D_002E6A44, fds[i]);
+    zs::PspZslideLog::getInstance()->log(D_002E6D38, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x11F, fn_debugPrintOpenFiles, D_002E6A44);
+    free(fds);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac22debugCloseAllOpenFilesEv);
 
