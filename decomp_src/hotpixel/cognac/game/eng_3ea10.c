@@ -17,11 +17,44 @@ int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
 }
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+struct FILE;
+struct _reent {
+    int e;
+    FILE *in, *out, *err;
+};
+extern "C" {
+_reent *__getreent();
+FILE *fopen(const char *, const char *);
+int fprintf(FILE *, const char *, ...);
+int fclose(FILE *);
+extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
+extern const char fn_enableMemoryLog[] __asm__("_ZZN6cognac15enableMemoryLogEbE8__func__");
+}
+namespace cognac {
+extern volatile bool memoryLogEnabled;
+void initMemoryLog();
+void enableMemoryLog(bool);
+int isMemoryLogEnabled();
+void initLibcIO();
+int getDisplayFPS();
+}
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _Z41__static_initialization_and_destruction_0ii_3EA10);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13getDisplayFPSEv);
+int cognac::getDisplayFPS()
+{
+    return sceKernelGetGPI() & 2;
+}
 
 int cognac::getExtendedLogging()
 {
@@ -65,17 +98,33 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12l
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac21getProcessMemoryUsageEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13initMemoryLogEv);
+void cognac::initMemoryLog()
+{
+    FILE *f = fopen(D_002E6A9C, D_002E6AB0);
+    fprintf(f, D_002E6AB4);
+    fclose(f);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9logMemoryEv);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac18logBriefMemoryInfoEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac15enableMemoryLogEb);
+void cognac::enableMemoryLog(bool)
+{
+    memoryLogEnabled = !memoryLogEnabled;
+    zs::PspZslideLog::getInstance()->log(D_002E6C20, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0xCD, fn_enableMemoryLog, D_002E6A44, memoryLogEnabled ? D_002E6C10 : D_002E6C34);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac18isMemoryLogEnabledEv);
+int cognac::isMemoryLogEnabled()
+{
+    int b = memoryLogEnabled; return b;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac10initLibcIOEv);
+void cognac::initLibcIO()
+{
+    fprintf(__getreent()->out, D_002E6C40);
+    fprintf(__getreent()->err, D_002E6C58);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13runPythonFileEPKc);
 
