@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 struct stat;
 namespace cognac {
@@ -47,8 +48,6 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", _Z41__static_initialization_and_destruction_0ii_1FE54);
 
 extern "C" int _open(const char *path, int flags, ...)
 {
@@ -150,15 +149,11 @@ extern "C" int zslide_sigprocmask()
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", _GLOBAL__I_zslide_open);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/_open_1fe54", _GLOBAL__D_zslide_open);
-
-template <> void zs::util::Singleton<cognac::LibcBridge>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1FE54\n_Z41__static_initialization_and_destruction_0ii_1FE54 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_zslide_open\n_GLOBAL__I_zslide_open = _GLOBAL__I__open\n"
+            ".globl _GLOBAL__D_zslide_open\n_GLOBAL__D_zslide_open = _GLOBAL__D__open\n");
 }

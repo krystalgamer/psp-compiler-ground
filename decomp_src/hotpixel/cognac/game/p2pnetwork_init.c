@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 struct _object;
 struct _typeobject;
@@ -76,8 +77,6 @@ template <> void zs::util::Singleton<cognac::PspP2pNetwork>::destroyInstance();
 template <> void zs::util::Singleton<cognac::PspP2pMatchingRoom>::destroyInstance();
 template <> void zs::util::Singleton<cognac::PspP2pGameMode>::destroyInstance();
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z41__static_initialization_and_destruction_0ii_1320C);
 
 _object *p2pnetwork_init(_object *)
 {
@@ -217,19 +216,11 @@ _object *p2pnetwork_disconnectFromGame(_object *)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZN6cognac14initp2pnetworkEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _GLOBAL__I__ZN6cognac14initp2pnetworkEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _GLOBAL__D__ZN6cognac14initp2pnetworkEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZNSt6vectorItSaItEE7reserveEj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _ZNSt6vectorItSaItEE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPtS1_EERKt);
-
-template <> void zs::util::Singleton<cognac::PspP2pGameMode>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1320C\n_Z41__static_initialization_and_destruction_0ii_1320C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac14initp2pnetworkEv\n_GLOBAL__I__ZN6cognac14initp2pnetworkEv = _GLOBAL__I__Z15p2pnetwork_initP7_object\n"
+            ".globl _GLOBAL__D__ZN6cognac14initp2pnetworkEv\n_GLOBAL__D__ZN6cognac14initp2pnetworkEv = _GLOBAL__D__Z15p2pnetwork_initP7_object\n");
 }

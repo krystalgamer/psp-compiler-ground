@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 extern "C" {
 int sceUtilityLoadModule(int);
@@ -51,8 +52,6 @@ ZS_SINGLETON_INSTANCE(cognac::PspP2pMatchingRoom);
 template <> void zs::util::Singleton<cognac::PspP2pMatchingRoom>::destroyInstance();
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _Z41__static_initialization_and_destruction_0ii_72E4);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManagerC1Ev);
@@ -94,50 +93,11 @@ int PspModulesManager::netUnload()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager14loadAllModulesEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _GLOBAL__I__ZN6cognac17PspModulesManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _GLOBAL__D__ZN6cognac17PspModulesManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE8_M_eraseEPSt13_Rb_tree_nodeIS2_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE11lower_boundERS1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE13insert_uniqueESt17_Rb_tree_iteratorIS2_RS2_PS2_ERKS2_);
-
-template <> void zs::util::Singleton<cognac::PspP2pNetwork>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_72E4\n_Z41__static_initialization_and_destruction_0ii_72E4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac17PspModulesManagerC2Ev\n_GLOBAL__I__ZN6cognac17PspModulesManagerC2Ev = _GLOBAL__I__ZN6cognac17PspModulesManagerC2Ev__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac17PspModulesManagerC2Ev\n_GLOBAL__D__ZN6cognac17PspModulesManagerC2Ev = _GLOBAL__D__ZN6cognac17PspModulesManagerC2Ev__asm\n");
 }
-
-template <> void zs::util::Singleton<cognac::PspP2pMatchingRoom>::destroyInstance()
-{
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
-}
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE13insert_uniqueERKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt22_Rb_tree_base_iterator12_M_decrementEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN2zs4util9SingletonIN6cognac17PspModulesManagerENS0_21DefaultCreationPolicyIS3_EEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN2zs4util9SingletonIN6cognac17PspModulesManagerENS0_21DefaultCreationPolicyIS3_EEED0Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE4findERS1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE9_M_insertEPSt18_Rb_tree_node_baseSA_RKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZSt18_Rb_tree_rebalancePSt18_Rb_tree_node_baseRS0_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE14_M_create_nodeERKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZSt20_Rb_tree_rotate_leftPSt18_Rb_tree_node_baseRS0_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZSt21_Rb_tree_rotate_rightPSt18_Rb_tree_node_baseRS0_);

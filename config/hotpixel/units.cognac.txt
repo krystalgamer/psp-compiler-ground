@@ -10,6 +10,7 @@ game/psplibwaveaudio                         1.9.2           game/psplibwaveaudi
 psp/rw_override/rtpng/zlib/crc32             1.9.2           psp/rw_override/rtpng/zlib/crc32.c
 game/pspbackgroundmusic                      1.9.2           game/pspbackgroundmusic.c
 game/pspmodulesmanager                       1.9.2           game/pspmodulesmanager.c
+game/pspmodulesmanager_tail                  1.9.2           game/pspmodulesmanager_tail.c
 game/eng_9110                                1.9.2           game/eng_9110.c
 game/psplibsas_class                         1.9.2           game/psplibsas_class.c
 psp/rw_override/rwpspcache                   1.9.2           psp/rw_override/rwpspcache.c
@@ -20,12 +21,14 @@ psp/rw_override/rtpng/png/pngrio             1.9.2           psp/rw_override/rtp
 game/psprenderwarefxscalebounce              1.9.2           game/psprenderwarefxscalebounce.c
 game/psprenderwarefxscalebounce_tail         1.9.2           game/psprenderwarefxscalebounce_tail.c
 game/pspvag                                  1.9.2           game/pspvag.c
+game/pspvag_tail                             1.9.2           game/pspvag_tail.c
 psp/rw_override/rtpng/png/pngwtran           1.9.2           psp/rw_override/rtpng/png/pngwtran.c
 game/getoriginalargv                         1.9.2           game/getoriginalargv.c
 game/eng_12aa8                               1.9.2           game/eng_12aa8.c
 game/psprenderwarefxnegative                 1.9.2           game/psprenderwarefxnegative.c
 game/psprenderwarefxnegative_tail            1.9.2           game/psprenderwarefxnegative_tail.c
 game/p2pnetwork_init                         1.9.2           game/p2pnetwork_init.c
+game/p2pnetwork_init_tail                    1.9.2           game/p2pnetwork_init_tail.c
 game/callbackhandler                         1.9.2           game/callbackhandler.c
 game/createplaymodeflag                      1.9.2           game/createplaymodeflag.c
 game/psprenderwarefxscale                    1.9.2           game/psprenderwarefxscale.c
@@ -36,6 +39,7 @@ psp/rw_override/rtpng/png/pngrtran           1.9.2           psp/rw_override/rtp
 game/psprenderwarefxshake                    1.9.2           game/psprenderwarefxshake.c
 game/psprenderwarefxshake_tail               1.9.2           game/psprenderwarefxshake_tail.c
 game/_open_1fe54                             1.9.2           game/_open_1fe54.c
+game/_open_1fe54_tail                        1.9.2           game/_open_1fe54_tail.c
 psp/rw_override/rtpng/zlib/gzio              1.9.2           psp/rw_override/rtpng/zlib/gzio.c
 game/eng_21cc4                               1.9.2           game/eng_21cc4.c
 psp/rw_override/rtpng/zlib/infutil           1.9.2           psp/rw_override/rtpng/zlib/infutil.c
@@ -246,6 +250,7 @@ game/soundimpl                               1.9.2           game/soundimpl.c
 game/renderware                              1.9.2           game/renderware.c
 game/cognac_module                           1.9.2           game/cognac_module.c
 game/eng_1b66d0                              1.9.2           game/eng_1b66d0.c
+game/eng_1b66d0_tail                         1.9.2           game/eng_1b66d0_tail.c
 game/particles_strategy_sprite_revert_type   1.9.2           game/particles_strategy_sprite_revert_type.c
 game/camera_type                             1.9.2           game/camera_type.c
 game/label                                   1.9.2           game/label.c

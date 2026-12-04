@@ -496,8 +496,10 @@ bss 0x4360E0 -
 0x0445C -
 0x050E8 game/psplibwaveaudio                1.9.2 game/psplibwaveaudio.c
 0x072E4 game/pspmodulesmanager              1.9.2 game/pspmodulesmanager.c
+0x08948 game/pspmodulesmanager_tail         1.9.2 game/pspmodulesmanager_tail.c
 0x09110 game/eng_9110                       1.9.2 game/eng_9110.c
 0x0F740 game/pspvag                         1.9.2 game/pspvag.c
+0x102D0 game/pspvag_tail                    1.9.2 game/pspvag_tail.c
 0x10324 -
 0x10E70 game/getoriginalargv                1.9.2 game/getoriginalargv.c
 0x12714 -
@@ -505,6 +507,7 @@ bss 0x4360E0 -
 0x12F60 game/psprenderwarefxnegative        1.9.2 game/psprenderwarefxnegative.c
 0x131AC game/psprenderwarefxnegative_tail   1.9.2 game/psprenderwarefxnegative_tail.c
 0x1320C game/p2pnetwork_init                1.9.2 game/p2pnetwork_init.c
+0x144A0 game/p2pnetwork_init_tail           1.9.2 game/p2pnetwork_init_tail.c
 0x14720 -
 0x16AF4 game/createplaymodeflag             1.9.2 game/createplaymodeflag.c
 0x17584 game/psprenderwarefxscale           1.9.2 game/psprenderwarefxscale.c
@@ -512,6 +515,7 @@ bss 0x4360E0 -
 0x1F950 game/psprenderwarefxshake           1.9.2 game/psprenderwarefxshake.c
 0x1FDF4 game/psprenderwarefxshake_tail      1.9.2 game/psprenderwarefxshake_tail.c
 0x1FE54 game/_open_1fe54                    1.9.2 game/_open_1fe54.c
+0x20808 game/_open_1fe54_tail               1.9.2 game/_open_1fe54_tail.c
 0x21CC4 game/eng_21cc4                      1.9.2 game/eng_21cc4.c
 0x22A94 game/messagedialogmanager           1.9.2 game/messagedialogmanager.c
 0x26ADC game/psprenderwarefxblur            1.9.2 game/psprenderwarefxblur.c
@@ -590,6 +594,7 @@ bss 0x4360E0 -
 0x1AC888 game/renderwarefxmanagercreationpolicy 1.9.2 game/renderwarefxmanagercreationpolicy.c
 0x1ACAA4 game/soundimpl                      1.9.2 game/soundimpl.c
 0x1B66D0 game/eng_1b66d0                     1.9.2 game/eng_1b66d0.c
+0x1B70D4 game/eng_1b66d0_tail                1.9.2 game/eng_1b66d0_tail.c
 0x1BB220 game/collisiongrid                  1.9.2 game/collisiongrid.c
 0x1BBD18 game/collisiongrid_tail             1.9.2 game/collisiongrid_tail.c
 0x1BC28C -
@@ -786,12 +791,15 @@ bss 0x428F74 -
 bss 0x42A4F0 -
 bss 0x42C1CC game/psprenderwarefxmirror
 bss 0x42A43C -
-bss 0x3FFE30 -
+bss 0x3FFE30 game/p2pnetwork_init
 bss 0x42BCC0 game/psprenderwarefxrotation
-bss 0x3FFDD4 -
-bss 0x427F14 -
+bss 0x3FFDD4 game/pspvag
+bss 0x427F14 game/_open_1fe54
 bss 0x429724 game/psprenderwarefxwavediformation
 bss 0x429728 -
 bss 0x42A430 game/savedatamanager
+bss 0x42F3D8 game/eng_1b66d0
+bss 0x3FEB38 game/pspmodulesmanager
+bss 0x3FEB3C -
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -

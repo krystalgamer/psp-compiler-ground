@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 struct _object;
 struct _typeobject;
@@ -71,8 +72,6 @@ _object *initcollider();
 ZS_SINGLETON_INSTANCE(cognac::ParticlesCollider);
 template <> void zs::util::Singleton<cognac::ParticlesCollider>::destroyInstance();
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _Z41__static_initialization_and_destruction_0ii_1B66D0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _ZN6cognac21collider_addParticlesEP7_objectS1_S1_);
 
@@ -155,15 +154,11 @@ void cognac::particlesCollisionCallbackBuildList(unsigned a, unsigned b, _object
     Py_XDECREF(tup);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _GLOBAL__I__ZN6cognac12initcolliderEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1b66d0", _GLOBAL__D__ZN6cognac12initcolliderEv);
-
-template <> void zs::util::Singleton<cognac::ParticlesCollider>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1B66D0\n_Z41__static_initialization_and_destruction_0ii_1B66D0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac12initcolliderEv\n_GLOBAL__I__ZN6cognac12initcolliderEv = _GLOBAL__I__ZN6cognac21collider_addParticlesEP7_objectS1_S1___asm\n"
+            ".globl _GLOBAL__D__ZN6cognac12initcolliderEv\n_GLOBAL__D__ZN6cognac12initcolliderEv = _GLOBAL__D__ZN6cognac21collider_addParticlesEP7_objectS1_S1___asm\n");
 }

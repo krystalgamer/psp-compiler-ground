@@ -71,6 +71,7 @@ segments:
       - [0x5898, c, psp/rw_override/rtpng/zlib/crc32]
       - [0x5AF4, c, game/pspbackgroundmusic]
       - [0x73E4, c, game/pspmodulesmanager]
+      - [0x8A48, c, game/pspmodulesmanager_tail]
       - [0x9210, c, game/eng_9110]
       - [0x92CC, c, game/psplibsas_class]
       - [0xAE5C, c, psp/rw_override/rwpspcache]
@@ -81,6 +82,7 @@ segments:
       - [0xED00, c, game/psprenderwarefxscalebounce]
       - [0xF78C, c, game/psprenderwarefxscalebounce_tail]
       - [0xF840, c, game/pspvag]
+      - [0x103D0, c, game/pspvag_tail]
       - [0x10424, asm, asm/text_10324]
       - [0x10494, c, psp/rw_override/rtpng/png/pngwtran]
       - [0x10F70, c, game/getoriginalargv]
@@ -89,6 +91,7 @@ segments:
       - [0x13060, c, game/psprenderwarefxnegative]
       - [0x132AC, c, game/psprenderwarefxnegative_tail]
       - [0x1330C, c, game/p2pnetwork_init]
+      - [0x145A0, c, game/p2pnetwork_init_tail]
       - [0x14820, asm, asm/text_14720]
       - [0x14880, c, game/callbackhandler]
       - [0x169E4, asm, asm/text_168E4]
@@ -101,6 +104,7 @@ segments:
       - [0x1FA50, c, game/psprenderwarefxshake]
       - [0x1FEF4, c, game/psprenderwarefxshake_tail]
       - [0x1FF54, c, game/_open_1fe54]
+      - [0x20908, c, game/_open_1fe54_tail]
       - [0x2095C, c, psp/rw_override/rtpng/zlib/gzio]
       - [0x21DC4, c, game/eng_21cc4]
       - [0x22948, c, psp/rw_override/rtpng/zlib/infutil]
@@ -326,6 +330,7 @@ segments:
       - [0x1AD9C0, c, game/cognac_module]
       - [0x1B6458, asm, asm/text_1B6358]
       - [0x1B67D0, c, game/eng_1b66d0]
+      - [0x1B71D4, c, game/eng_1b66d0_tail]
       - [0x1B7228, c, game/particles_strategy_sprite_revert_type]
       - [0x1B767C, c, game/camera_type]
       - [0x1B7D84, c, game/label]
@@ -1036,6 +1041,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD0, name: game/psplibwaveaudio }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD4, name: psp/rw_override/rtpng/zlib/crc32 }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAD8, name: bss_3FEAD8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FEB38, name: game/pspmodulesmanager }
+      - { start: 0x3FEB70, type: bss, vram: 0x3FEB3C, name: bss_3FEB3C }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEB80, name: psp/rw_override/rwpspcache }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEB84, name: bss_3FEB84 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDC0, name: psp/rw_override/rtpng/png/png }
@@ -1043,12 +1050,12 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDC8, name: psp/rw_override/rtpng/zlib/compress }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDCC, name: psp/rw_override/rtpng/png/pngrio }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDD0, name: game/psprenderwarefxscalebounce }
-      - { start: 0x3FEB70, type: bss, vram: 0x3FFDD4, name: bss_3FFDD4 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FFDD4, name: game/pspvag }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDD8, name: psp/rw_override/rtpng/png/pngwtran }
       - { start: 0x3FEB70, type: bss, vram: 0x3FFDDC, name: bss_3FFDDC }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE28, name: game/eng_12aa8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE2C, name: game/psprenderwarefxnegative }
-      - { start: 0x3FEB70, type: bss, vram: 0x3FFE30, name: bss_3FFE30 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FFE30, name: game/p2pnetwork_init }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE34, name: game/callbackhandler }
       - { start: 0x3FEB70, type: bss, vram: 0x3FFE38, name: bss_3FFE38 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFE40, name: game/createplaymodeflag }
@@ -1058,7 +1065,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x427F08, name: psp/rw_override/rtpng/png/pngerror }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F0C, name: psp/rw_override/rtpng/png/pngrtran }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F10, name: game/psprenderwarefxshake }
-      - { start: 0x3FEB70, type: bss, vram: 0x427F14, name: bss_427F14 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x427F14, name: game/_open_1fe54 }
       - { start: 0x3FEB70, type: .bss, vram: 0x427F18, name: psp/rw_override/rtpng/zlib/gzio }
       - { start: 0x3FEB70, type: bss, vram: 0x427F1C, name: bss_427F1C }
       - { start: 0x3FEB70, type: .bss, vram: 0x428F58, name: psp/rw_override/rtpng/zlib/infutil }
@@ -1172,6 +1179,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F32C, name: game/soundimpl }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F330, name: game/renderware }
       - { start: 0x3FEB70, type: bss, vram: 0x42F334, name: bss_42F334 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F3D8, name: game/eng_1b66d0 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F3DC, name: game/particles_strategy_sprite_revert_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F3E0, name: game/camera_type }
       - { start: 0x3FEB70, type: bss, vram: 0x42F3E4, name: bss_42F3E4 }
