@@ -72,6 +72,7 @@ game/psprenderwarefxmosaic                   1.9.2           game/psprenderwaref
 game/psprenderwarefxmosaic_tail              1.9.2           game/psprenderwarefxmosaic_tail.c
 game/inputmanager                            1.9.2           game/inputmanager.c
 game/inputmanager_tail                       1.9.2           game/inputmanager_tail.c
+game/inputmanager_tail2                      1.9.2           game/inputmanager_tail2.c
 psp/rw_override/rtpng/png/pngwutil           1.9.2           psp/rw_override/rtpng/png/pngwutil.c
 game/eng_35b10                               1.9.2           game/eng_35b10.c
 game/eng_3903c                               1.9.2           game/eng_3903c.c

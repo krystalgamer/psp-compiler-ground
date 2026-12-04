@@ -549,6 +549,7 @@ bss 0x4360E0 -
 0x31410 game/psprenderwarefxmosaic_tail     1.9.2 game/psprenderwarefxmosaic_tail.c
 0x31470 game/inputmanager                   1.9.2 game/inputmanager.c
 0x31AF0 game/inputmanager_tail              1.9.2 game/inputmanager_tail.c
+0x31B4C game/inputmanager_tail2                1.9.2 game/inputmanager_tail2.c
 0x35B10 game/eng_35b10                      1.9.2 game/eng_35b10.c
 0x37530 -
 0x3903C game/eng_3903c                      1.9.2 game/eng_3903c.c

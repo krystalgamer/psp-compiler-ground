@@ -1,8 +1,3 @@
 #include "common.h"
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_tail", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE8_M_eraseEPSt13_Rb_tree_nodeIS5_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_tail", _ZN2zs4util9SingletonIN6cognac12InputManagerENS0_21DefaultCreationPolicyIS3_EEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_tail", _ZN2zs4util9SingletonIN6cognac12InputManagerENS0_21DefaultCreationPolicyIS3_EEED0Ev);
-

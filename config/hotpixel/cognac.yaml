@@ -139,6 +139,7 @@ segments:
       - [0x31510, c, game/psprenderwarefxmosaic_tail]
       - [0x31570, c, game/inputmanager]
       - [0x31BF0, c, game/inputmanager_tail]
+      - [0x31C4C, c, game/inputmanager_tail2]
       - [0x31C84, c, psp/rw_override/rtpng/png/pngwutil]
       - [0x35C10, c, game/eng_35b10]
       - [0x37630, asm, asm/text_37530]
