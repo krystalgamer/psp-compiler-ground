@@ -1,18 +1,70 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include <algorithm>
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+struct _object { int ob_refcnt; _typeobject *ob_type; };
+extern "C" {
+extern _object _Py_NoneStruct, _Py_ZeroStruct;
+_object *PyInt_FromLong(long);
+_object *PyFloat_FromDouble(float);
+_object *PyObject_CallMethod(_object *, const char *, const char *, ...);
+_typeobject *_PyExt_GetObjType(_object *);
+extern const char D_003144B8[], D_00314484[], D_003149BC[];
+extern const float D_00314E0C;
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+namespace cognac {
+float frame_getLastFrameDuration();
+class Application : public _object {
+public:
+    char pad0[0x3c];
+    _object *flag44;
+    char pad1[0x38];
+};
+void application_dealloc(Application *);
+class Game : public Application {
+public:
+    float t80, introDuration, p88, p8c, p90, speedFactor, speedScale, p9c, pa0, runningTime, introTime;
+    int pac, pb0, pb4, pb8, state;
+    bool updateIntro();
+    bool updateRunning();
+    int _computeScaledSpeedFactor();
+};
+}
+using namespace cognac;
+_object *game_clear(Game *);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z41__static_initialization_and_destruction_0ii_1D6988);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game12addConstantsEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z24game_emptyNoArgsFunctionPN6cognac4GameE);
+_object *game_emptyNoArgsFunction(Game *)
+{
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_traversePN6cognac4GameEPFiP7_objectPvES4_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_clearPN6cognac4GameE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z12game_deallocPN6cognac4GameE);
+void game_dealloc(Game *g)
+{
+    game_clear(g);
+    application_dealloc(g);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game25_computeScaledSpeedFactorEv);
+int Game::_computeScaledSpeedFactor()
+{
+    if (0.0f < speedScale)
+        speedFactor = (speedFactor - D_00314E0C) * speedScale + D_00314E0C;
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game21_createOutroAnimationEffP7_objectS2_);
 
@@ -30,9 +82,30 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_pausePN6c
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z11game_resumePN6cognac4GameE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game11updateIntroEv);
+bool Game::updateIntro()
+{
+    float t = introTime + frame_getLastFrameDuration();
+    introTime = t;
+    if (introDuration <= t) {
+        _object *r = PyObject_CallMethod(this, D_003144B8, D_003149BC);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+    }
+    return true;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game13updateRunningEv);
+bool Game::updateRunning()
+{
+    runningTime = runningTime + frame_getLastFrameDuration();
+    if (flag44 == &_Py_ZeroStruct) {
+        _object *r = PyObject_CallMethod(this, D_00314484, D_003149BC);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+    }
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22updateOutroAnimAndParxEP7_objectS2_);
 
@@ -42,9 +115,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game18u
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z11game_updatePN6cognac4GameE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z12getGameStatePN6cognac4GameE);
+_object *getGameState(Game *g)
+{
+    return PyInt_FromLong(g->state);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z9game_quitPN6cognac4GameE);
+_object *game_quit(Game *g)
+{
+    g->state = 4;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_abortPN6cognac4GameE);
 
@@ -68,11 +149,22 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z16game_updateTim
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_endOutroPN6cognac4GameEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z21game_getRemainingTimePN6cognac4GameEP7_object);
+_object *game_getRemainingTime(Game *g, _object *)
+{
+    return PyFloat_FromDouble(std::max(g->t80 - g->runningTime, 0.0f));
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z23game_returnToIntroStatePN6cognac4GameEP7_object);
+_object *game_returnToIntroState(Game *g, _object *)
+{
+    g->state = 0;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z19game_getElapsedTimePN6cognac4GameEP7_object);
+_object *game_getElapsedTime(Game *g, _object *)
+{
+    return PyFloat_FromDouble(std::min(g->t80, g->runningTime));
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _GLOBAL__I__ZN6cognac4Game14gameInitKwListE);
 

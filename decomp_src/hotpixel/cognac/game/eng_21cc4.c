@@ -1,4 +1,47 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+namespace cognac {
+class LockObject {
+public:
+    virtual void lock();
+    virtual void unlock();
+};
+class PspMutex : public LockObject {
+public:
+    char pad[0xc];
+};
+class Lock {
+public:
+    Lock(LockObject *);
+    ~Lock();
+    LockObject *obj;
+};
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1, LOG_LEVEL_2 = 2, LOG_LEVEL_3 = 3, LOG_LEVEL_4 = 4 };
+class PspZslideLog {
+public:
+    void init();
+    void shutdown();
+    void writeToConsole(const char *, unsigned);
+    LogLevel getLogVerbosity();
+    void setLogVerbosity(LogLevel);
+    static PspZslideLog *getInstance();
+    int pad0;
+    LogLevel verbosity;
+    char pad1[0x10];
+    cognac::PspMutex mutex;
+};
+void initLog();
+void shutdownLog();
+LogLevel getLogVerbosity();
+void setLogVerbosity(LogLevel);
+void incrementLogVerbosity();
+void decrementLogVerbosity();
+}
+using namespace zs;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _Z41__static_initialization_and_destruction_0ii_21CC4);
 
@@ -8,17 +51,35 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", func_00021D60
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _Z41__static_initialization_and_destruction_0ii_21D80);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs7initLogEv);
+void zs::initLog()
+{
+    PspZslideLog::getInstance()->init();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs11shutdownLogEv);
+void zs::shutdownLog()
+{
+    PspZslideLog::getInstance()->shutdown();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs15setLogVerbosityENS_8LogLevelE);
+void zs::setLogVerbosity(LogLevel l)
+{
+    PspZslideLog::getInstance()->setLogVerbosity(l);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs15getLogVerbosityEv);
+LogLevel zs::getLogVerbosity()
+{
+    return PspZslideLog::getInstance()->getLogVerbosity();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs21incrementLogVerbosityEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs21decrementLogVerbosityEv);
+void zs::decrementLogVerbosity()
+{
+    int v = PspZslideLog::getInstance()->getLogVerbosity();
+    LogLevel n = (LogLevel)(v - 1);
+    if (v > 0)
+        PspZslideLog::getInstance()->setLogVerbosity(n);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLogC2Ev);
 
@@ -36,7 +97,8 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog10writeToLogENS0_9LogOutputEPKcj);
 
-void _ZN2zs12PspZslideLog14writeToConsoleEPKcj(void) {
+void PspZslideLog::writeToConsole(const char *, unsigned)
+{
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog19appendToMemStickLogEPKcj);
@@ -45,9 +107,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog8shutdownEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog15setLogVerbosityENS_8LogLevelE);
+void PspZslideLog::setLogVerbosity(LogLevel v)
+{
+    cognac::Lock l(&mutex);
+    verbosity = v;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog15getLogVerbosityEv);
+LogLevel PspZslideLog::getLogVerbosity()
+{
+    cognac::Lock l(&mutex);
+    return verbosity;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog11getInstanceEv);
 
