@@ -171,7 +171,23 @@ void label_dealloc(Label *l)
     labelInstancesCount--;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z9label_newP11_typeobjectP7_objectS2_);
+_object *label_new(PyTypeObject *type, _object *, _object *)
+{
+    labelInstancesCount++;
+    Label *l = (Label *)type->tp_alloc(type, 0);
+    l->x = 0;
+    l->y = 0;
+    l->text = new std::string;
+    l->fontName = D_0030F3A4;
+    l->f30 = 1;
+    l->f31 = 0;
+    l->f3a = 0;
+    l->f3b = 1;
+    l->f50 = 1;
+    l->path = 0;
+    l->brush = 0;
+    return &l->o;
+}
 
 int label_init(Label *l, _object *a, _object *)
 {
