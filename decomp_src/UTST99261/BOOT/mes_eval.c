@@ -502,39 +502,7 @@ unsigned int mes_eval_to_index(EvCtx *ctx, int v)
 }
 
 
-/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
-int mes_eval_get_var(struct EvCtx *ctx, EvSc *s, unsigned int id__p) {
-    int v;
-    int obj;
-
-    register unsigned int id asm("$18");
-    id = id__p;
-    for (; s != NULL; s = s->next) {
-        obj = s->obj;
-        switch (s->type) {
-        case 1:
-            if (s->flag == 0 && M2C_FIELD(*(void **)obj, int *, 4) == 3) {
-                v = mes_eval_object_get(ctx, (int)s, id);
-                if (v != 0x20) {
-                    return v;
-                }
-            }
-            break;
-        case 2:
-            v = mes_eval_object_get(ctx, obj, id);
-            if (v != 0x20) {
-                return v;
-            }
-            break;
-        case 3:
-            if (obj == id) {
-                return s->value;
-            }
-            break;
-        }
-    }
-    return mes_eval_object_get(ctx, M2C_FIELD(ctx, int *, 0xC), id);
-}
+INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_get_var);
 
 int mes_eval_get_base(struct EvCtx *ctx, EvSc *s, unsigned int id) {
     int obj;
@@ -563,46 +531,7 @@ int mes_eval_get_base(struct EvCtx *ctx, EvSc *s, unsigned int id) {
 }
 
 
-/* STAND-IN: params/locals pinned to the orig's s-registers and entry copy order (alloc priority not reproducible naturally) */
-void mes_eval_set_var(struct EvCtx *ctx0, EvSc *s__p, unsigned int id__p, int val0) {
-    struct EvCtx *ctx;
-    int val;
-    int obj;
-
-    register EvSc * s asm("$16");
-    register unsigned int id asm("$19");
-    ctx = ctx0;
-    s = s__p;
-    id = id__p;
-    val = val0;
-
-    for (; s != NULL; s = s->next) {
-        obj = s->obj;
-        switch (s->type) {
-        case 1:
-            if (s->flag == 0 && M2C_FIELD(*(void **)obj, int *, 4) == 3) {
-                if (mes_eval_object_get(ctx, (int)s, id) != 0x20) {
-                    if (mes_eval_object_set((int)ctx, (int)s, id, val, 2) != 0)
-                        return;
-                }
-            }
-            break;
-        case 2:
-            if (mes_eval_object_get(ctx, obj, id) != 0x20) {
-                if (mes_eval_object_put((int)ctx, obj, id, val) != 0)
-                    return;
-            }
-            break;
-        case 3:
-            if (obj == id) {
-                s->value = val;
-                return;
-            }
-            break;
-        }
-    }
-    mes_eval_object_set((int)ctx, M2C_FIELD(ctx, int *, 0xC), id, val, 2);
-}
+INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_set_var);
 
 void mes_eval_def_var(EvCtx *ctx, EvSc *s, unsigned int id)
 {

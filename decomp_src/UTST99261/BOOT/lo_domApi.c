@@ -262,73 +262,7 @@ void initNoneContent(void *arg0) {
 }
 
 /* diff18: box/text s1<->s2 swap; needs pointer-typed getBodyBox result (body var) for branch prediction */
-/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
-void initTextContent(void *box, void *node, char *text) {
-    DOMString s;
-    int *t;
-    char *buf;
-    int len;
-    int n;
-    register char * out asm("$18");
-    int i;
-    int j;
-    int sp = 0;
-    char c;
-    DOMChar *str;
-    void *body;
-
-    body = (void *)getBodyBox(box);
-    if (body != 0) {
-        t = MEM_malloc(0, 0x14);
-        if (t != 0) {
-            t[0] = 0;
-            t[1] = 0;
-            t[2] = 0;
-            t[3] = 0;
-            t[4] = 0;
-            M2C_FIELD(box, int **, 0x20) = t;
-            M2C_FIELD(box, short *, 0x38) = 9;
-            if (text != 0) {
-                len = strlen(text);
-            } else {
-                CharacterData_getData(&s, node);
-                n = s.len;
-                str = s.str;
-                buf = MEM_malloc(0, n * 3 + 1);
-                if (buf == 0) {
-                    return;
-                }
-                len = ucs2ToUtf8(buf, str, n);
-                buf[len] = 0;
-                out = MEM_malloc(0, len + 1);
-                if (out == 0) {
-                    t[0] = (int)buf;
-                    t[3] = len;
-                    return;
-                }
-                j = 0;
-                for (i = 0; i < len; i++) {
-                    c = buf[i];
-                    if (((c == ' ') | (c == '\t')) || ((c == '\r') | (c == '\n'))) {
-                        if (sp == 0) {
-                            out[j++] = ' ';
-                            sp = 1;
-                        }
-                    } else {
-                        out[j++] = c;
-                        sp = 0;
-                    }
-                }
-                out[j] = 0;
-                len = j;
-                MEM_free(0, buf);
-                text = out;
-            }
-            t[0] = (int)text;
-            t[3] = len;
-        }
-    }
-}
+INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_domApi", initTextContent);
 
 void initPreTextContent(void *box, void *node) {
     DOMString s;

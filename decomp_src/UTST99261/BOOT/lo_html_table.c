@@ -395,35 +395,7 @@ BOX *html_TD_inner(void *node, BOX *tr, BOX *last, BOX *box) {
 }
 
 
-/* STAND-IN: some locals pinned to the orig's s-registers (global-alloc priority order not reproducible by natural source) */
-BOX *html_CAPTION(void *node, BOX *parent, BOX *prev)
-{
-    register BOX * box asm("$17");
-    BOX *table;
-
-    box = createBox(node, 1);
-    if (box == NULL)
-        return NULL;
-    box->display = 0;
-    box->html = 0x12;
-    initNoneContent(box, node);
-    table = getTableBox(parent);
-    if (table != NULL && table->next == NULL) {
-        parent = table->parent;
-        linkBoxNoTableCheck(box, parent, table);
-        box->parent = table;
-        initBoxProperty(box);
-        box->parent = parent;
-    } else {
-        linkBoxNoTableCheck(box, parent, prev);
-        initBoxProperty(box);
-    }
-    box->width = getContainingBlockWidth(parent);
-    box->style->unk6F = 2;
-    applyCSSExtStyleSheetToBox(node, box);
-    applyCSSInlinePropertyToBox(node, box);
-    return box;
-}
+INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_html_table", html_CAPTION);
 
 BOX *html_TABLE(void *node) {
     BOX *outer;
