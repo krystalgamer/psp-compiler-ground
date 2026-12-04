@@ -69,7 +69,7 @@ public:
         int line;
         int f0c, f10;
         std::string s14;
-        char pad18[8];
+        int size, f1c;
         int *refCountPtr;
         char pad24[0xc];
     };
@@ -80,6 +80,7 @@ public:
     ~LeakLogger();
     void reset();
     LogEntry *getEntryFromHashMap(unsigned);
+    void getTypeStats(const std::string &, int &, int &, int &);
     void setPythonObjectTraceback(const void *);
     void setPythonTracebackInEntry(LogEntry *);
     void setBreakAllocNum(int);
@@ -236,7 +237,22 @@ void LeakLogger::setPythonReferenceCounterPtr(const void *obj, int *p)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger12getTypeStatsERKSsRiS2_S2_);
+void LeakLogger::getTypeStats(const std::string &type, int &count, int &size, int &refs)
+{
+    LeakLoggerGuard g;
+    count = 0;
+    size = 0;
+    refs = 0;
+    for (unsigned i = 0; i < v0c.size(); i++) {
+        LogEntry *e = v0c[i];
+        if (e && e->s14 == type) {
+            count++;
+            size += e->size;
+            if (e->refCountPtr)
+                refs += *e->refCountPtr;
+        }
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7deallocEPKv);
 
