@@ -24,6 +24,7 @@ public:
     _object *_getClass(const std::string &, const std::string &, const std::string &);
     virtual ~PythonModuleManager();
     std::map<std::string, _object *> modules;
+    std::map<std::string, _object *> classes;
     _object *getModuleAttr(const std::string &, const std::string &);
 };
 }
@@ -75,7 +76,20 @@ _object *PythonModuleManager::getClass(const std::string &name)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager8getClassERKSsS2_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager9_getClassERKSsS2_S2_);
+namespace cognac {
+_object *PythonModuleManager::_getClass(const std::string &full, const std::string &name, const std::string &lower)
+{
+    std::map<std::string, _object *>::iterator it = classes.find(full);
+    std::map<std::string, _object *>::iterator e = classes.end();
+    if (it != e)
+        return it->second;
+    _object *c = getModuleAttr(lower, name);
+    if (!c)
+        return 0;
+    classes[full] = c;
+    return c;
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
