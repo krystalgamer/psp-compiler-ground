@@ -9,7 +9,9 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_002E5138[], D_002E4F04[];
+extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[];
+extern const char fn_show_userId_list[] __asm__("_ZZN6cognac15SaveDataManager16show_userId_listEvE8__func__");
+extern const char fn_show_systemFileParam[] __asm__("_ZZN6cognac15SaveDataManager20show_systemFileParamEvE8__func__");
 extern const char fn_show_freeSize[] __asm__("_ZZN6cognac15SaveDataManager13show_freeSizeEvE8__func__");
 extern const char D_002E4FDC[], D_002E5030[], D_002E5024[], D_002E5034[], D_002E4F58[];
 extern char _icon0[], _icon1[], _pic1[], _snd0[], _icon_new[];
@@ -25,6 +27,11 @@ public:
 };
 }
 namespace cognac {
+struct UserIdList {
+    int pad;
+    unsigned count;
+    char *items;
+};
 struct FreeInfo {
     int a, b, size;
     char name[1];
@@ -55,6 +62,8 @@ public:
     void getUserDirNameList();
     void set_newdata_item();
     void show_freeSize();
+    void show_systemFileParam();
+    void show_userId_list();
     void set_VisualsAndSounds();
     void set_titleAndUserId(char *) __attribute__((noinline)); /* STAND-IN: original does not inline it into set_param_list_files */
     void set_param_list_files(char *);
@@ -249,7 +258,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager22show_list_files_resultEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager16show_userId_listEv);
+void SaveDataManager::show_userId_list()
+{
+    if (state == 0xB) {
+        UserIdList *l = *(UserIdList **)((char *)this + 0x55FC);
+        zs::PspZslideLog::getInstance()->log(D_002E50F8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x23E, fn_show_userId_list, D_002E4F58, l->count);
+        for (unsigned i = 0; i < l->count; i++)
+            zs::PspZslideLog::getInstance()->log(D_002E5114, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x241, fn_show_userId_list, D_002E4F58, l->items + i * 0x48 + 0x34);
+    }
+}
 
 void SaveDataManager::show_freeSize()
 {
@@ -257,7 +274,12 @@ void SaveDataManager::show_freeSize()
         zs::PspZslideLog::getInstance()->log(D_002E5138, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x24A, fn_show_freeSize, D_002E4F58, freeInfo->name);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20show_systemFileParamEv);
+void SaveDataManager::show_systemFileParam()
+{
+    zs::PspZslideLog::getInstance()->log(D_002E5168, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x251, fn_show_systemFileParam, D_002E4F58, (char *)this + 0x5088);
+    zs::PspZslideLog::getInstance()->log(D_002E5180, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x252, fn_show_systemFileParam, D_002E4F58, (char *)this + 0x5108);
+    zs::PspZslideLog::getInstance()->log(D_002E5190, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x253, fn_show_systemFileParam, D_002E4F58, (char *)this + 0x5188);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager6updateEv);
 
