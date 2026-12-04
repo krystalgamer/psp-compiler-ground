@@ -1561,7 +1561,22 @@ _object *cognac_clearFontCache(_object* p0)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_collisionTestP7_objectS0_S0_);
+extern "C" const char D_0030DB7C[], D_0030DB84[];
+extern "C" char *kw_collisionTest[] __asm__("_ZZ20cognac_collisionTestP7_objectS0_S0_E6kwlist");
+namespace cognac { template <class T> int collisionTest(T, T, T, T, T); }
+_object *cognac_collisionTest(_object *, _object *a, _object *k)
+{
+    float r = 0;
+    float x, y, w, h;
+    if (!PyArg_ParseTupleAndKeywords(a, k, D_0030DB7C, kw_collisionTest, &x, &y, &w, &h, &r))
+        return 0;
+    try {
+        return PyBool_FromLong(cognac::collisionTest<float>(x, y, w, h, r));
+    } catch (std::exception e) {
+        PyErr_SetString(PyExc_ValueError, D_0030DB84);
+        return 0;
+    }
+}
 
 _object *cognac_getDate(_object *, _object *)
 {
