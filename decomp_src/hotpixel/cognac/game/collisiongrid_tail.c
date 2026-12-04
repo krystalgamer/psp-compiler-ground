@@ -15,6 +15,7 @@ public:
 typedef cognac::CollisionGrid::CollisionCellNode CollisionCellNode;
 typedef __gnu_cxx::__normal_iterator<unsigned *, std::vector<unsigned> > UIter;
 typedef __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> > NIter;
+template <> void std::vector<CollisionCellNode>::_M_insert_aux(NIter, const CollisionCellNode &);
 template <> UIter std::vector<unsigned>::erase(UIter, UIter);
 template <> NIter std::vector<CollisionCellNode>::erase(NIter, NIter);
 
@@ -28,7 +29,36 @@ template <> UIter std::vector<unsigned>::erase(UIter first, UIter last)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIjSaIjEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPjS1_EEjRKj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
+template <> void std::vector<CollisionCellNode>::_M_insert_aux(NIter position, const CollisionCellNode &x)
+{
+    if (_M_finish != _M_end_of_storage) {
+        _Construct(_M_finish, *(_M_finish - 1));
+        ++_M_finish;
+        CollisionCellNode x_copy = x;
+        copy_backward(position, iterator(_M_finish - 2), iterator(_M_finish - 1));
+        *position = x_copy;
+    } else {
+        const size_type old_size = size();
+        const size_type len = old_size != 0 ? 2 * old_size : 1;
+        iterator new_start(_M_allocate(len));
+        iterator new_finish(new_start);
+        try {
+            new_finish = uninitialized_copy(iterator(_M_start), position, new_start);
+            _Construct(new_finish.base(), x);
+            ++new_finish;
+            new_finish = uninitialized_copy(position, iterator(_M_finish), new_finish);
+        } catch (...) {
+            _Destroy(new_start, new_finish);
+            _M_deallocate(new_start.base(), len);
+            throw;
+        }
+        _Destroy(begin(), end());
+        _M_deallocate(_M_start, _M_end_of_storage - _M_start);
+        _M_start = new_start.base();
+        _M_finish = new_finish.base();
+        _M_end_of_storage = new_start.base() + len;
+    }
+}
 
 template <> NIter std::vector<CollisionCellNode>::erase(NIter first, NIter last)
 {
