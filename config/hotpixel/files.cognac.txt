@@ -313,7 +313,7 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x1B7128 game/particles_strategy_sprite_revert_type 1.9.2 game/particles_strategy_sprite_revert_type.c
 0x1B757C game/camera_type 1.9.2 game/camera_type.c
 0x1B7C84 game/label 1.9.2 game/label.c
-0x1B92C4 -
+0x1B92C4 game/label_tail 1.9.2 game/label_tail.c
 0x1B9D70 game/particles_strategy_random_type 1.9.2 game/particles_strategy_random_type.c
 0x1BA074 game/point_type 1.9.2 game/point_type.c
 0x1BA264 game/particles_strategy_central_force_type 1.9.2 game/particles_strategy_central_force_type.c

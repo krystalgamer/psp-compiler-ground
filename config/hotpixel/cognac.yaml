@@ -351,7 +351,7 @@ segments:
       - [0x1B7228, c, game/particles_strategy_sprite_revert_type]
       - [0x1B767C, c, game/camera_type]
       - [0x1B7D84, c, game/label]
-      - [0x1B93C4, asm, asm/text_1B92C4]
+      - [0x1B93C4, c, game/label_tail]
       - [0x1B9E70, c, game/particles_strategy_random_type]
       - [0x1BA174, c, game/point_type]
       - [0x1BA364, c, game/particles_strategy_central_force_type]
