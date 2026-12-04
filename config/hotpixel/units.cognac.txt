@@ -8,6 +8,7 @@ game/memstickmanager_tail4                   1.9.2           game/memstickmanage
 game/memstickmanager_tail5                   1.9.2           game/memstickmanager_tail5.c
 game/psppowerobserver                        1.9.2           game/psppowerobserver.c
 game/psploader                               1.9.2           game/psploader.c
+game/psploader_tail                          1.9.2           game/psploader_tail.c
 psp/rw_override/rtpng/zlib/uncompr           1.9.2           psp/rw_override/rtpng/zlib/uncompr.c
 psp/rw_override/rtpng/png/pnggccrd           1.9.2           psp/rw_override/rtpng/png/pnggccrd.c
 game/eng_3c08                                1.9.2           game/eng_3c08.c

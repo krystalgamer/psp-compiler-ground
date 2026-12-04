@@ -528,7 +528,7 @@ bss 0x4360E0 -
 0x019E8 game/memstickmanager_tail5 1.9.2 game/memstickmanager_tail5.c
 0x01A48 game/psppowerobserver               1.9.2 game/psppowerobserver.c
 0x01B1C game/psploader                      1.9.2 game/psploader.c
-0x0362C -
+0x0362C game/psploader_tail 1.9.2 game/psploader_tail.c
 0x03C08 game/eng_3c08                       1.9.2 game/eng_3c08.c
 0x0445C -
 0x050E8 game/psplibwaveaudio                1.9.2 game/psplibwaveaudio.c

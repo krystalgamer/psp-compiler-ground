@@ -65,7 +65,7 @@ segments:
       - [0x1AE8, c, game/memstickmanager_tail5]
       - [0x1B48, c, game/psppowerobserver]
       - [0x1C1C, c, game/psploader]
-      - [0x372C, asm, asm/text_362C]
+      - [0x372C, c, game/psploader_tail]
       - [0x3AE4, c, psp/rw_override/rtpng/zlib/uncompr]
       - [0x3C4C, c, psp/rw_override/rtpng/png/pnggccrd]
       - [0x3D08, c, game/eng_3c08]
