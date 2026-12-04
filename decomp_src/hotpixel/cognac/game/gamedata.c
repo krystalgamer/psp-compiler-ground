@@ -1,14 +1,37 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include <string>
+#include <map>
+#include <vector>
+namespace cognac {
+class Property;
+struct GameData {
+    long long a, b;
+    int c, d, e;
+    bool f, g, h;
+    GameData();
+};
+struct ChapterData {
+    bool b0, b1, b2, b3, b4, b5, b6, b7, b8;
+    int c, d, e, f;
+    ChapterData();
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _Z41__static_initialization_and_destruction_0ii_1E5CEC);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac8GameDataC2Ev);
+GameData::GameData()
+    : a(0), b(0), c(0), d(0), e(0), f(0), g(0), h(0)
+{
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac8GameDataC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11ChapterDataC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11ChapterDataC1Ev);
+ChapterData::ChapterData()
+    : b0(0), b1(0), b2(0), b3(0), b4(0), b5(0), b6(0), b7(0), b8(0), c(0), d(0), e(0), f(0)
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfileC2Ev);
 
@@ -34,22 +57,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _GLOBAL__I__ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _GLOBAL__D__ZN6cognac11GameProfile8revisionE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt6vectorIPN6cognac8PropertyESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
+template void std::vector<cognac::Property *>::_M_insert_aux(__gnu_cxx::__normal_iterator<cognac::Property **, std::vector<cognac::Property *> >, cognac::Property *const &);
+template void std::vector<cognac::Property *>::push_back(cognac::Property *const &);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt6vectorIPN6cognac8PropertyESaIS2_EE9push_backERKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeIiSt4pairIKiN6cognac11ChapterDataEESt10_Select1stIS4_ESt4lessIiESaIS4_EE8_M_eraseEPSt13_Rb_tree_nodeIS4_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeIiSt4pairIKiN6cognac11ChapterDataEESt10_Select1stIS4_ESt4lessIiESaIS4_EE5clearEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeISsSt4pairIKSscESt10_Select1stIS2_ESt4lessISsESaIS2_EE8_M_eraseEPSt13_Rb_tree_nodeIS2_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeISsSt4pairIKSscESt10_Select1stIS2_ESt4lessISsESaIS2_EE5clearEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeIiSt4pairIKiN6cognac8GameDataEESt10_Select1stIS4_ESt4lessIiESaIS4_EE8_M_eraseEPSt13_Rb_tree_nodeIS4_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeIiSt4pairIKiN6cognac8GameDataEESt10_Select1stIS4_ESt4lessIiESaIS4_EE5clearEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeISsSt4pairIKSsiESt10_Select1stIS2_ESt4lessISsESaIS2_EE8_M_eraseEPSt13_Rb_tree_nodeIS2_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNSt8_Rb_treeISsSt4pairIKSsiESt10_Select1stIS2_ESt4lessISsESaIS2_EE5clearEv);
+template void std::_Rb_tree<int, std::pair<const int, ChapterData>, std::_Select1st<std::pair<const int, ChapterData> >, std::less<int>, std::allocator<std::pair<const int, ChapterData> > >::_M_erase(std::_Rb_tree_node<std::pair<const int, ChapterData> > *);
+template void std::_Rb_tree<int, std::pair<const int, ChapterData>, std::_Select1st<std::pair<const int, ChapterData> >, std::less<int>, std::allocator<std::pair<const int, ChapterData> > >::clear();
+template void std::_Rb_tree<std::string, std::pair<const std::string, char>, std::_Select1st<std::pair<const std::string, char> >, std::less<std::string>, std::allocator<std::pair<const std::string, char> > >::_M_erase(std::_Rb_tree_node<std::pair<const std::string, char> > *);
+template void std::_Rb_tree<std::string, std::pair<const std::string, char>, std::_Select1st<std::pair<const std::string, char> >, std::less<std::string>, std::allocator<std::pair<const std::string, char> > >::clear();
+template void std::_Rb_tree<int, std::pair<const int, GameData>, std::_Select1st<std::pair<const int, GameData> >, std::less<int>, std::allocator<std::pair<const int, GameData> > >::_M_erase(std::_Rb_tree_node<std::pair<const int, GameData> > *);
+template void std::_Rb_tree<int, std::pair<const int, GameData>, std::_Select1st<std::pair<const int, GameData> >, std::less<int>, std::allocator<std::pair<const int, GameData> > >::clear();
+template void std::_Rb_tree<std::string, std::pair<const std::string, int>, std::_Select1st<std::pair<const std::string, int> >, std::less<std::string>, std::allocator<std::pair<const std::string, int> > >::_M_erase(std::_Rb_tree_node<std::pair<const std::string, int> > *);
+template void std::_Rb_tree<std::string, std::pair<const std::string, int>, std::_Select1st<std::pair<const std::string, int> >, std::less<std::string>, std::allocator<std::pair<const std::string, int> > >::clear();
