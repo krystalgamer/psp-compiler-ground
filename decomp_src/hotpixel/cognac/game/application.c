@@ -58,6 +58,7 @@ public:
     bool updateInputs();
     void disableBindings();
     void restoreBindings();
+    void resetBindingsMap();
     bool setNextSubApplicationImpl(_object *);
     bool deleteCurrentSubApplication();
     void startLoopsProfiling();
@@ -70,7 +71,7 @@ public:
     _object *nextSubApplication;
     _object *dict;
     char pad14[8];
-    bool flag1C;
+    bool flag1C; char pad1d[7]; void *bindings, *savedBindings;
     static _object *mediaBankClass;
     int doUpdate();
     int updateSubApps();
@@ -451,9 +452,35 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac1
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application13clearBindingsEb);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application15disableBindingsEv);
+typedef std::map<cognac::InputManager::State, ObjMap> StateMap;
+void cognac::Application::disableBindings()
+{
+    if (savedBindings && savedBindings != bindings) {
+        for (StateMap::iterator i = ((StateMap *)savedBindings)->begin(); i != ((StateMap *)savedBindings)->end(); ++i) {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                Py_DECREF(j->second);
+        }
+        delete (StateMap *)savedBindings;
+    }
+    savedBindings = bindings;
+    resetBindingsMap();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application15restoreBindingsEv);
+void cognac::Application::restoreBindings()
+{
+    if (savedBindings) {
+        for (StateMap::iterator i = ((StateMap *)bindings)->begin(); i != ((StateMap *)bindings)->end(); ++i)
+        {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                Py_DECREF(j->second);
+        }
+        delete (StateMap *)bindings;
+        bindings = savedBindings;
+        savedBindings = 0;
+    }
+}
 
 bool Application::fakeCurrentFrame()
 {
