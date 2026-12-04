@@ -4,7 +4,9 @@
 #include "common.h"
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
+#include <vector>
 extern "C" unsigned strlen(const char *);
 namespace cognac {
 class LockObject {
@@ -69,6 +71,11 @@ public:
         int *refCountPtr;
     };
     std::map<unsigned, LogEntry *> hashMap;
+    std::vector<void *> v0c;
+    std::set<std::string> s18;
+    LeakLogger();
+    ~LeakLogger();
+    void reset();
     LogEntry *getEntryFromHashMap(unsigned);
     void setPythonObjectTraceback(const void *);
     void setPythonTracebackInEntry(LogEntry *);
@@ -88,7 +95,7 @@ public:
     void enablePythonLog(bool);
     int getAllocCount() const;
     int getAllocatedObjectsNum() const;
-    char pad0[0x28 - sizeof(std::map<unsigned, LogEntry *>)];
+    int f24;
     int allocCount;
     int breakAllocNum;
     int objectsNum;
@@ -99,13 +106,19 @@ typedef std::_Rb_tree<unsigned, HashPair, std::_Select1st<HashPair>, std::less<u
 extern std::pair<HashTree::iterator, bool> hashInsert(void *, const HashPair &) __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE13insert_uniqueERKS5_");
 extern HashTree::iterator hashFind(void *, const unsigned &) throw() __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_");
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerC2Ev);
+LeakLogger::LeakLogger() : allocCount(0), breakAllocNum(-1), objectsNum(0), pythonLog(false)
+{
+    LeakLoggerGuard g;
+    gs_bLeakLoggerReady = true;
+    f24 = 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerD1Ev);
+LeakLogger::~LeakLogger()
+{
+    LeakLoggerGuard g;
+    gs_bLeakLoggerReady = false;
+    reset();
+}
 
 void LeakLogger::setBreakAllocNum(int n)
 {
