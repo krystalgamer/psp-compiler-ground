@@ -88,6 +88,7 @@ void initMemoryLog();
 void enableMemoryLog(bool);
 int isMemoryLogEnabled();
 void initLibcIO();
+void runPythonFile(const char *);
 int getDisplayFPS();
 }
 using namespace cognac;
@@ -199,7 +200,21 @@ void cognac::initLibcIO()
     cog_fprintf(cog_getreent()->err, D_002E6C58);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac13runPythonFileEPKc);
+void runPythonFile(const char *);
+extern "C" int PyRun_SimpleFile(CogFile *, const char *);
+extern "C" const char D_002E6C80[], D_002E6C84[], D_002E6C94[], D_002E6CA4[];
+extern "C" const char fn_runPythonFile[] __asm__("_ZZN6cognac13runPythonFileEPKcE8__func__");
+void cognac::runPythonFile(const char *path)
+{
+    CogFile *f = cog_fopen(path, D_002E6C80);
+    if (!f) {
+        zs::PspZslideLog::getInstance()->log(D_002E6C94, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6A48, 0xE3, fn_runPythonFile, D_002E6CA4);
+    } else {
+        zs::PspZslideLog::getInstance()->log(D_002E6C84, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0xE7, fn_runPythonFile, D_002E6A44, path);
+        PyRun_SimpleFile(f, path);
+        cog_fclose(f);
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9runCognacEiPPc);
 
