@@ -5,17 +5,33 @@
 #include <string>
 #include "zs_singleton.h"
 struct _object;
-struct _typeobject;
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
 struct _object { int ob_refcnt; _typeobject *ob_type; };
 extern "C" {
 extern _object _Py_NoneStruct, _Py_TrueStruct, _Py_ZeroStruct;
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+int PyObject_IsInstance(_object *, _typeobject *);
+int PyErr_SetString(_object *, const char *);
+extern _object *PyExc_TypeError;
+_typeobject *_PyExt_GetObjType(_object *);
+extern const char D_00308920[], D_00308818[], D_00307FFC[], D_00308060[];
+_object *PyObject_CallMethod(_object *, const char *, const char *, ...);
+extern const char D_003089F4[], D_003089D8[];
+extern char *kw_getMedia[] __asm__("_ZZ20application_getMediaPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+extern char *kw_clearBindings[] __asm__("_ZZ25application_clearBindingsPN6cognac11ApplicationEP7_objectS3_E6kwlist");
 }
 #define Py_None (&_Py_NoneStruct)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 namespace cognac {
+extern _typeobject cognac_application_type;
 class Application {
 public:
     int mainLoop();
+    _object *getMediaImpl(_object *, _object *);
+    void clearBindings(bool);
     bool updateInputs();
     void disableBindings();
     void restoreBindings();
@@ -130,7 +146,17 @@ _object *application_main(Application *a)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application25setNextSubApplicationImplEP7_object);
+bool Application::setNextSubApplicationImpl(_object *o)
+{
+    if (!PyObject_IsInstance(o, &cognac_application_type)) {
+        PyErr_SetString(PyExc_TypeError, D_00308920);
+        return false;
+    }
+    Py_XDECREF(nextSubApplication);
+    nextSubApplication = o;
+    Py_INCREF(o);
+    return true;
+}
 
 _object *application_setNextSubApplication(Application *a, _object *o)
 {
@@ -161,7 +187,14 @@ _object *application_getCurrentSubApplication(Application *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z16application_bindPN6cognac11ApplicationEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z25application_clearBindingsPN6cognac11ApplicationEP7_objectS3_);
+_object *application_clearBindings(Application *a, _object *args, _object *kw)
+{
+    bool all = false;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_003089D8, kw_clearBindings, &all))
+        return 0;
+    a->clearBindings(all);
+    RET_NONE;
+}
 
 _object *application_disableBindings(Application *a)
 {
@@ -184,7 +217,14 @@ _object *application_updateInputs(Application *a)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application12getMediaImplEP7_objectS2_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z20application_getMediaPN6cognac11ApplicationEP7_objectS3_);
+_object *application_getMedia(Application *a, _object *args, _object *kw)
+{
+    _object *name;
+    _object *flag = &_Py_ZeroStruct;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_003089F4, kw_getMedia, &name, &flag))
+        return 0;
+    return a->getMediaImpl(name, flag);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z25application_playSoundImplPN6cognac11ApplicationEPcP7_objectS4_S4_S4_);
 
