@@ -16,13 +16,19 @@ _object *PyObject_GetAttrString(_object *, const char *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 _typeobject *_PyExt_GetObjType(_object *);
 int PyList_Insert(_object *, int, _object *);
+int PyModule_AddIntConstant(_object *, const char *, long);
+_object *PyList_New(int);
+_object *PyString_FromString(const char *);
+int PyList_Append(_object *, _object *);
+int PyModule_AddObject(_object *, const char *, _object *);
+extern const char D_003145D4[], D_003145E0[], D_003145F0[], D_003145FC[], D_00314608[], D_00314618[], D_00314624[], D_00314638[], D_00314644[];
 long PySequence_Index(_object *, _object *);
 _object *PySeqIter_New(_object *);
 _object *PyIter_Next(_object *);
 void PyErr_SetString(_object *, const char *);
 extern _object *PyExc_Exception;
 extern const char D_00314CC0[];
-extern const char D_003144B8[], D_00314484[], D_003149BC[], D_00314428[], D_00314158[], D_003141B0[], D_00314380[], D_003143D0[], D_003149E4[], D_0031423C[], D_0031455C[], D_00314D50[], D_0031426C[];
+extern const char D_003144B8[], D_00314484[], D_003149BC[], D_00314428[], D_00314158[], D_003141B0[], D_00314380[], D_003143D0[], D_003149E4[], D_0031423C[], D_0031455C[], D_00314D50[], D_0031426C[], D_00314518[];
 extern const float D_00314E0C, D_00314E20;
 extern const char D_003144D4[], D_00314CF8[], D_003149B8[], D_00314E04[], D_00313CB8[];
 }
@@ -78,6 +84,8 @@ public:
     bool endGame();
     bool bindPauseFunction();
     bool addOutroAnimation(_object *);
+    static void addConstants(_object *);
+    static const char *gameInitKwList[];
     bool applyGlobalParxSetting(_object *, _object *);
     int _computeScaledSpeedFactor();
 };
@@ -86,7 +94,30 @@ using namespace cognac;
 _object *game_clear(Game *);
 _object *game_endOutro(Game *, _object *);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game12addConstantsEP7_object);
+void Game::addConstants(_object *mod)
+{
+    PyModule_AddIntConstant(mod, D_003145D4, 0);
+    PyModule_AddIntConstant(mod, D_003145E0, 1);
+    PyModule_AddIntConstant(mod, D_003145F0, 2);
+    PyModule_AddIntConstant(mod, D_003145FC, 3);
+    PyModule_AddIntConstant(mod, D_00314608, 4);
+    PyModule_AddIntConstant(mod, D_00314618, 5);
+    PyModule_AddIntConstant(mod, D_00314624, 6);
+    PyModule_AddIntConstant(mod, D_00314638, 7);
+    unsigned n = 0;
+    const char **p = gameInitKwList;
+    do {
+        p++;
+        n++;
+    } while (*p);
+    _object *list = PyList_New(0);
+    for (unsigned i = 0; i < n; i++) {
+        _object *s = PyString_FromString(gameInitKwList[i]);
+        PyList_Append(list, s);
+        Py_DECREF(s);
+    }
+    PyModule_AddObject(mod, D_00314644, list);
+}
 
 _object *game_emptyNoArgsFunction(Game *)
 {
@@ -171,7 +202,30 @@ bool Game::updateRunning()
     return true;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22updateOutroAnimAndParxEP7_objectS2_);
+bool Game::updateOutroAnimAndParx(_object *seq, _object *extra)
+{
+    _object *it = PySeqIter_New(seq);
+    if (!it) {
+        PyErr_SetString(PyExc_Exception, D_00314CC0);
+        return false;
+    }
+    _object *item;
+    while ((item = PyIter_Next(it))) {
+        _object *r = PyObject_CallMethod(item, D_00314518, D_003149BC);
+        Py_DECREF(item);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+    }
+    Py_DECREF(it);
+    if (extra != Py_None) {
+        _object *r = PyObject_CallMethod(extra, D_00314518, D_003149BC);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+    }
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game11updateOutroEv);
 bool Game::updateTransitionIn()
@@ -344,6 +398,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1D6988\n_Z41__static_initialization_and_destruction_0ii_1D6988 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac4Game14gameInitKwListE\n_GLOBAL__I__ZN6cognac4Game14gameInitKwListE = _GLOBAL__I__ZN6cognac4Game12addConstantsEP7_object__asm\n"
-            ".globl _GLOBAL__D__ZN6cognac4Game14gameInitKwListE\n_GLOBAL__D__ZN6cognac4Game14gameInitKwListE = _GLOBAL__D__ZN6cognac4Game12addConstantsEP7_object__asm\n");
+            ".globl _GLOBAL__I__ZN6cognac4Game14gameInitKwListE\n_GLOBAL__I__ZN6cognac4Game14gameInitKwListE = _GLOBAL__I__ZN6cognac4Game12addConstantsEP7_object\n"
+            ".globl _GLOBAL__D__ZN6cognac4Game14gameInitKwListE\n_GLOBAL__D__ZN6cognac4Game14gameInitKwListE = _GLOBAL__D__ZN6cognac4Game12addConstantsEP7_object\n");
 }
