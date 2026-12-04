@@ -114,7 +114,35 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindHash);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindCacheCollide);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoFindFile);
+extern "C" TgioCacheEntry *tgIoFindFile(const char *path)
+{
+    TgioCache *c = tgIoCurrentCache;
+    TgioCacheEntry *entries;
+    int hi, lo;
+    unsigned h;
+    if (!c)
+        goto none;
+    entries = c->entries;
+    if (!entries)
+        goto none;
+    hi = c->count;
+    lo = 0;
+    h = tgio_hash(path);
+    if (hi < 0)
+        goto none;
+    do {
+        int mid = (lo + hi) >> 1;
+        TgioCacheEntry *e = (TgioCacheEntry *)(mid * 12 + (int)entries);
+        if ((unsigned)e->hash == h)
+            return e;
+        if (h < (unsigned)e->hash)
+            hi = mid - 1;
+        else
+            lo = mid + 1;
+    } while (lo <= hi);
+none:
+    return 0;
+}
 
 extern "C" TgioCache *tgIoGetCache()
 {
