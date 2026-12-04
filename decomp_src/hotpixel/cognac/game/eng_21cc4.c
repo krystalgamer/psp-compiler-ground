@@ -28,6 +28,7 @@ public:
     void writeToConsole(const char *, unsigned);
     LogLevel getLogVerbosity();
     void setLogVerbosity(LogLevel);
+    PspZslideLog();
     static PspZslideLog *getInstance();
     int pad0;
     LogLevel verbosity;
@@ -42,6 +43,11 @@ void incrementLogVerbosity();
 void decrementLogVerbosity();
 }
 using namespace zs;
+inline void *operator new(unsigned, void *p) { return p; }
+extern "C" int atexit(void (*)());
+extern PspZslideLog gLog __asm__("_ZZN2zs12PspZslideLog11getInstanceEvE3log");
+extern char gLogGuard __asm__("_ZGVZN2zs12PspZslideLog11getInstanceEvE3log");
+extern "C" void tcf_log() __asm__("__tcf_0_227D8");
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _Z41__static_initialization_and_destruction_0ii_21CC4);
 
@@ -71,7 +77,14 @@ LogLevel zs::getLogVerbosity()
     return PspZslideLog::getInstance()->getLogVerbosity();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs21incrementLogVerbosityEv);
+void zs::incrementLogVerbosity()
+{
+    int v = PspZslideLog::getInstance()->getLogVerbosity();
+    if (v < 4) {
+        LogLevel n = (LogLevel)(v + 1);
+        PspZslideLog::getInstance()->setLogVerbosity(n);
+    }
+}
 
 void zs::decrementLogVerbosity()
 {
@@ -119,7 +132,15 @@ LogLevel PspZslideLog::getLogVerbosity()
     return verbosity;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog11getInstanceEv);
+PspZslideLog *PspZslideLog::getInstance()
+{
+    if (!gLogGuard) {
+        new (&gLog) PspZslideLog;
+        gLogGuard = 1;
+        atexit(tcf_log);
+    }
+    return &gLog;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", __tcf_0_227D8);
 
