@@ -19,6 +19,7 @@ int getTotalHeapSize();
 int getHeapKeepCost();
 void logBriefMemoryInfo();
 void debugPrintOpenFiles();
+void debugCloseAllOpenFiles();
 void logHeapStats();
 void logMemory();
 int getHeapFragmentationPercent();
@@ -52,6 +53,8 @@ extern const char fn_debugPrintOpenFiles[] __asm__("_ZZN6cognac19debugPrintOpenF
 int sceIoGetFdList(int *, int, int *);
 void *malloc(unsigned);
 void free(void *);
+extern const char D_002E6D7C[], D_002E6D9C[], D_002E6DB4[];
+extern const char fn_debugCloseAllOpenFiles[] __asm__("_ZZN6cognac22debugCloseAllOpenFilesEvE8__func__");
 extern const char D_002E6BE0[], D_002E6AD4[], D_002E6BC0[], D_002E6BC8[];
 int snprintf(char *, unsigned, const char *, ...);
 int sceKernelTotalFreeMemSize();
@@ -202,7 +205,25 @@ void cognac::debugPrintOpenFiles()
     free(fds);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac22debugCloseAllOpenFilesEv);
+void cognac::debugCloseAllOpenFiles()
+{
+    int *fds = (int *)malloc(0x200);
+    if (!fds) {
+        zs::PspZslideLog::getInstance()->log(D_002E6D40, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6A48, 0x12B, fn_debugCloseAllOpenFiles, D_002E6D50);
+        return;
+    }
+    int count = 0;
+    int n = sceIoGetFdList(fds, 0x80, &count);
+    zs::PspZslideLog::getInstance()->log(D_002E6D7C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x131, fn_debugCloseAllOpenFiles, D_002E6A44, count);
+    for (int i = 0; i < n; i++) {
+        if (sceIoClose(fds[i]) < 0)
+            zs::PspZslideLog::getInstance()->log(D_002E6D9C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x136, fn_debugCloseAllOpenFiles, D_002E6A44, fds[i]);
+        else
+            zs::PspZslideLog::getInstance()->log(D_002E6DB4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x13A, fn_debugCloseAllOpenFiles, D_002E6A44, fds[i]);
+    }
+    zs::PspZslideLog::getInstance()->log(D_002E6D38, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x13D, fn_debugCloseAllOpenFiles, D_002E6A44);
+    free(fds);
+}
 
 extern "C" int vsnprintf(char *, unsigned, const char *, __builtin_va_list);
 extern "C" unsigned strlen(const char *);
