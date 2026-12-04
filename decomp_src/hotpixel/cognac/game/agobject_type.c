@@ -68,7 +68,24 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z13agobj
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z13agobject_movePN6cognac8AGObjectE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z18agobject_collisionPN6cognac8AGObjectEP7_object);
+extern "C" { float sqrtf(float); _object *Py_BuildValue(const char *, ...); extern _object _Py_TrueStruct, _Py_ZeroStruct; extern const char D_003120EC[]; extern const float D_003120F4, D_003120F8; }
+struct AGPos { _object o; float x, y; };
+struct AGRadius { _object o; float r; };
+_object *agobject_collision(AGObject *a, _object *other)
+{
+    AGObject *b = (AGObject *)other;
+    AGPos *pa = (AGPos *)a->p08;
+    AGPos *pb = (AGPos *)b->p08;
+    AGRadius *ra = (AGRadius *)a->p10;
+    AGRadius *rb = (AGRadius *)b->p10;
+    float dx = pa->x - pb->x;
+    float dy = pa->y - pb->y;
+    float d = sqrtf(dx * dx + dy * dy);
+    float sum = ra->r * D_003120F4 + rb->r * D_003120F4 - D_003120F8;
+    if (d < sum)
+        return Py_BuildValue(D_003120EC, &_Py_TrueStruct);
+    return Py_BuildValue(D_003120EC, &_Py_ZeroStruct);
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
