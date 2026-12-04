@@ -60,7 +60,17 @@ extern const char fn_point_print[] __asm__("_ZZ11point_printPN6cognac5PointEE8__
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/point_type", _Z10point_initPN6cognac5PointEP7_objectS3_);
+int point_init(Point *p, _object *args, _object *)
+{
+    float x = 0, y = 0;
+    p->x = 0;
+    p->y = 0;
+    if (PyArg_ParseTuple(args, D_0030F84C, &x, &y)) {
+        p->x = x;
+        p->y = y;
+    }
+    return 0;
+}
 
 _object *point_print(Point *p)
 {
@@ -83,6 +93,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1BA074\n_Z41__static_initialization_and_destruction_0ii_1BA074 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac17cognac_point_typeE\n_GLOBAL__I__ZN6cognac17cognac_point_typeE = _GLOBAL__I__Z10point_initPN6cognac5PointEP7_objectS3___asm\n"
-            ".globl _GLOBAL__D__ZN6cognac17cognac_point_typeE\n_GLOBAL__D__ZN6cognac17cognac_point_typeE = _GLOBAL__D__Z10point_initPN6cognac5PointEP7_objectS3___asm\n");
+            ".globl _GLOBAL__I__ZN6cognac17cognac_point_typeE\n_GLOBAL__I__ZN6cognac17cognac_point_typeE = _GLOBAL__I__Z10point_initPN6cognac5PointEP7_objectS3_\n"
+            ".globl _GLOBAL__D__ZN6cognac17cognac_point_typeE\n_GLOBAL__D__ZN6cognac17cognac_point_typeE = _GLOBAL__D__Z10point_initPN6cognac5PointEP7_objectS3_\n");
 }
