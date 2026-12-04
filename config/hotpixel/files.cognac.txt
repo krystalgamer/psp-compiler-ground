@@ -631,7 +631,7 @@ bss 0x4360E0 -
 0x1BC28C -
 0x1CA6BC game/leaklogger                     1.9.2 game/leaklogger.c
 0x1CDA80 game/leaklogger_tail                1.9.2 game/leaklogger_tail.c
-0x1CE10C -
+0x1CE10C game/leaklogger_tail2 1.9.2 game/leaklogger_tail2.c
 0x1CEAD4 game/particlescollider              1.9.2 game/particlescollider.c
 0x1CF9EC game/particlescollider_tail         1.9.2 game/particlescollider_tail.c
 0x1CFB40 -
