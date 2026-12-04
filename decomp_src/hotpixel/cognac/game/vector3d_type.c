@@ -41,11 +41,15 @@ extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
 struct Particles;
 }
+#define PyInt_Check(op) (_PyExt_GetObjType(op) == &PyInt_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyInt_Type))
 #define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
 struct RwV3d { float x, y, z; };
 extern "C" {
+extern char *vector3d_init_kwlist[] __asm__("_ZZ13vector3d_initPN6cognac8Vector3dEP7_objectS3_E6kwlist");
+void *memcpy(void *, const void *, unsigned);
 float RwV3dLength(const RwV3d *);
 float RwV3dNormalize(RwV3d *, const RwV3d *);
+extern const char D_003104D8[], D_003104E0[], D_00310514[];
 extern const char D_003105E4[], D_00310610[], D_00310648[], D_00310534[], D_003105C0[];
 }
 namespace cognac {
@@ -54,7 +58,30 @@ struct Vector3d { _object o; RwV3d v; };
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z13vector3d_initPN6cognac8Vector3dEP7_objectS3_);
+int vector3d_init(Vector3d *self, _object *args, _object *kw)
+{
+    self->v.x = 0;
+    self->v.y = 0;
+    self->v.z = 0;
+    _object *obj = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_003104D8, vector3d_init_kwlist, &obj, &self->v.y, &self->v.z)) {
+        PyErr_Format(PyExc_TypeError, D_00310514);
+        return -1;
+    }
+    if (obj) {
+        if (obj->ob_type == &cognac_vector3d_type)
+            memcpy(&self->v, &((Vector3d *)obj)->v, sizeof(RwV3d));
+        else if (PyFloat_Check(obj))
+            self->v.x = PyFloat_AsDouble(obj);
+        else if (PyInt_Check(obj))
+            self->v.x = PyInt_AsLong(obj);
+        else {
+            PyErr_Format(PyExc_TypeError, D_003104E0);
+            return -1;
+        }
+    }
+    return 0;
+}
 
 _object *vector3d_normalize(Vector3d *a)
 {
@@ -180,6 +207,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1BF368\n_Z41__static_initialization_and_destruction_0ii_1BF368 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac20cognac_vector3d_typeE\n_GLOBAL__I__ZN6cognac20cognac_vector3d_typeE = _GLOBAL__I__Z13vector3d_initPN6cognac8Vector3dEP7_objectS3___asm\n"
-            ".globl _GLOBAL__D__ZN6cognac20cognac_vector3d_typeE\n_GLOBAL__D__ZN6cognac20cognac_vector3d_typeE = _GLOBAL__D__Z13vector3d_initPN6cognac8Vector3dEP7_objectS3___asm\n");
+            ".globl _GLOBAL__I__ZN6cognac20cognac_vector3d_typeE\n_GLOBAL__I__ZN6cognac20cognac_vector3d_typeE = _GLOBAL__I__Z13vector3d_initPN6cognac8Vector3dEP7_objectS3_\n"
+            ".globl _GLOBAL__D__ZN6cognac20cognac_vector3d_typeE\n_GLOBAL__D__ZN6cognac20cognac_vector3d_typeE = _GLOBAL__D__Z13vector3d_initPN6cognac8Vector3dEP7_objectS3_\n");
 }
