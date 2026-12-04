@@ -326,7 +326,31 @@ _object *game_abort(Game *g)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game17addOutroAnimationEP7_object);
+bool Game::addOutroAnimation(_object *seq)
+{
+    int idx = 0;
+    if (o58 != Py_None) {
+        idx = PySequence_Index(o74, o58);
+        if (pauseFlagD0)
+            idx++;
+    }
+    _object *it = PySeqIter_New(seq);
+    if (!it) {
+        PyErr_SetString(PyExc_Exception, D_00314CC0);
+        return false;
+    }
+    _object *item;
+    while ((item = PyIter_Next(it))) {
+        int r = PyList_Insert(o74, idx++, item);
+        Py_DECREF(item);
+        if (r < 0) {
+            Py_DECREF(it);
+            return false;
+        }
+    }
+    Py_DECREF(it);
+    return true;
+}
 
 bool Game::applyGlobalParxSetting(_object *a, _object *b)
 {
