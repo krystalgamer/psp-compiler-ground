@@ -303,7 +303,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z22_rwPspMipmapSlopeWriteP8RwStreamiPKvii);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z24_rwPspMipmapSlopeGetSizePKvii);
+extern "C++" int _rwPspMipmapSlopeGetSize(const void *tex, int, int)
+{
+    int r = 0;
+    if (tex) {
+        char *ras = *(char **)tex;
+        r = 4;
+        if (!ras || *(float *)(ras + _rwPspRasterExtOffset + 0x60) == _rwPspMipmapSlopeDefault)
+            r = 0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z21_rwPspRenderStateOpenv);
 
