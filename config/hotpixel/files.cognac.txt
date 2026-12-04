@@ -894,3 +894,4 @@ bss 0x42F20C -
 bss 0x42F398 game/cognac_module
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -
+0x40 crtbegin 1.9.2 crtbegin.c

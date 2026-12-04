@@ -1,4 +1,5 @@
 # unit                                     compiler        source
+crtbegin                                     1.9.2           crtbegin.c
 crt0                                         1.12.1.internal crt0.c
 game/memstickmanager                         1.9.2           game/memstickmanager.c
 game/memstickmanager_tail                    1.9.2           game/memstickmanager_tail.c
