@@ -22,6 +22,7 @@ class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
 public:
     enum ErrorCode { ERR_NONE = 0 };
     UtilityHelper();
+    void _initErrorCodeMap();
     virtual ~UtilityHelper();
     int getLanguageFlag();
     int sceToUtilityErrorCode(int);
@@ -36,9 +37,10 @@ extern ErrorTree::iterator errorFind(void *, const int &) throw() __asm__("_ZNSt
 extern template class zs::util::Singleton<cognac::UtilityHelper>;
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelperC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelperC1Ev);
+UtilityHelper::UtilityHelper() : languageFlag(2)
+{
+    _initErrorCodeMap();
+}
 
 UtilityHelper::~UtilityHelper()
 {
