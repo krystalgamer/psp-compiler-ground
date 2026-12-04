@@ -348,7 +348,8 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x1C080C game/gameprofile_binding 1.9.2 game/gameprofile_binding.c
 0x1C5A84 game/gameprofile_binding_tail_a 1.9.2 game/gameprofile_binding_tail_a.c
 0x1C66AC game/gameprofile_binding_tail_b 1.9.2 game/gameprofile_binding_tail_b.c
-0x1C7080 -
+0x1C7080 game/pythontype_gamedata 1.9.2 game/pythontype_gamedata.c
+0x1C7AC0 -
 0x1C7D08 game/strthunk_ss_d1 1.9.2 game/strthunk_ss_d1.c
 0x1C7D24 game/gameprofile_binding_tail_c 1.9.2 game/gameprofile_binding_tail_c.c
 0x1C86B0 -

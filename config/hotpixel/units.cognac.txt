@@ -337,6 +337,7 @@ game/particles_strategy_friction_type        1.9.2           game/particles_stra
 game/gameprofile_binding                     1.9.2           game/gameprofile_binding.c
 game/gameprofile_binding_tail_a              1.9.2           game/gameprofile_binding_tail_a.c
 game/gameprofile_binding_tail_b              1.9.2           game/gameprofile_binding_tail_b.c
+game/pythontype_gamedata                     1.9.2           game/pythontype_gamedata.c
 game/strthunk_ss_d1                          1.9.2           game/strthunk_ss_d1.c
 game/gameprofile_binding_tail_c              1.9.2           game/gameprofile_binding_tail_c.c
 game/strthunk_ss_d0                          1.9.2           game/strthunk_ss_d0.c
