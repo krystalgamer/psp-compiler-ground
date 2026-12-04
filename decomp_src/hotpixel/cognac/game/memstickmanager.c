@@ -8,16 +8,37 @@ extern "C" {
 int sceIoClose(int);
 int sceIoWrite(int, const void *, unsigned);
 int sceIoRemove(const char *);
+int sceIoMkdir(const char *, int);
+int sceIoOpen(const char *, int, int);
+int sceIoRead(int, void *, unsigned);
+long long sceIoLseek(int, long long, int);
+extern const char D_002DE764[], D_002DE784[], D_002DE794[];
+extern const char ms_shutdown_func[] __asm__("_ZZN6cognac15MemStickManager8shutdownEvE8__func__");
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
 }
 namespace cognac {
 extern bool inMemStickManager;
+extern int uidCB;
 class MemStickManager : public zs::util::Singleton<MemStickManager> {
 public:
     MemStickManager();
     virtual ~MemStickManager();
     int init();
     int close(int);
-    void erase(char *);
+    int erase(char *);
+    int open(char *, int);
+    int convertFlag(int);
+    int read(int, char **, int &);
+    int createDir(char *);
+    int shutdown();
     int write(int, char *, int);
     bool isMemoryStickNew();
     void setMemoryStickNew(bool);
@@ -45,6 +66,11 @@ public:
     class MemStickExceptionClose : public MemStickException {
     public:
         virtual ~MemStickExceptionClose() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionCreatDir : public MemStickException {
+    public:
+        virtual ~MemStickExceptionCreatDir() throw();
         virtual const char *what() const throw();
     };
     class MemStickExceptionErase : public MemStickException {
@@ -88,11 +114,40 @@ int MemStickManager::init()
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager8shutdownEv);
+int MemStickManager::shutdown()
+{
+    if (uidCB < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002DE764, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DE794, 0x55, ms_shutdown_func, D_002DE784);
+        return -1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager4openEPci);
+int MemStickManager::open(char *path, int flags)
+{
+    if (inMemStickManager)
+        return -1;
+    int fd = sceIoOpen(path, convertFlag(flags), 0x1FF);
+    if (fd < 0)
+        throw MemStickExceptionOpen();
+    return fd;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager4readEiPPcRi);
+int MemStickManager::read(int fd, char **buf, int &size)
+{
+    if (inMemStickManager)
+        return -1;
+    if (size == -1) {
+        sceIoLseek(fd, 0, 0);
+        size = sceIoLseek(fd, 0, 2);
+        sceIoLseek(fd, 0, 0);
+    }
+    *buf = new char[size];
+    int r = sceIoRead(fd, *buf, size);
+    if (r < 0)
+        throw MemStickExceptionRead();
+    return r;
+}
 
 int MemStickManager::write(int fd, char *buf, int len)
 {
@@ -113,7 +168,13 @@ int MemStickManager::close(int fd)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager5eraseEPc);
+int MemStickManager::erase(char *path)
+{
+    int r = sceIoRemove(path);
+    if (r < 0)
+        throw MemStickExceptionErase();
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager21isMemoryStickInsertedEv);
 
@@ -136,7 +197,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager7listDirEPcS1_RSt4listISsSaISsEE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager9createDirEPc);
+int MemStickManager::createDir(char *path)
+{
+    int r = sceIoMkdir(path, 0);
+    if (r < 0)
+        throw MemStickExceptionCreatDir();
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _GLOBAL__I__ZN6cognac5uidCBE);
 
