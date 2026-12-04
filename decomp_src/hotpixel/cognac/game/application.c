@@ -122,6 +122,13 @@ template <> ObjTree::~_Rb_tree();
 template <> void ObjTree::clear();
 template <> ObjTree::_Rb_tree(const ObjTree &);
 template <> ObjTree::_Link_type ObjTree::_M_copy(_Link_type, _Link_type);
+typedef std::_Rb_tree_node<StrPair> StrNode;
+typedef std::__simple_alloc<StrNode, std::__default_alloc_template<true, 0> > StrAlloc;
+typedef std::_List_base<_object *, std::allocator<_object *> > ObjListBase;
+template <> StrNode *StrAlloc::allocate(size_t);
+template <> void StrTree::clear();
+template <> void ObjListBase::__clear();
+template <> ObjList::iterator ObjList::insert(ObjList::iterator, _object *const &);
 //DECLS
 
 _object *application_emptyNoArgsFunction(Application *)
@@ -502,9 +509,24 @@ template <> ObjTree::iterator ObjTree::insert_unique(ObjTree::iterator __positio
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt14__simple_allocISt13_Rb_tree_nodeISt4pairIKSsP7_objectEESt24__default_alloc_templateILb1ELi0EEE8allocateEj);
+template <> StrNode *StrAlloc::allocate(size_t __n)
+{
+    StrNode *__ret = 0;
+    if (__n)
+        __ret = static_cast<StrNode *>(std::__default_alloc_template<true, 0>::allocate(__n * sizeof(StrNode)));
+    return __ret;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE5clearEv);
+template <> void StrTree::clear()
+{
+    if (_M_node_count != 0) {
+        _M_erase(_M_root());
+        _M_leftmost() = _M_header;
+        _M_root() = 0;
+        _M_rightmost() = _M_header;
+        _M_node_count = 0;
+    }
+}
 
 template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance()
 {
@@ -515,9 +537,28 @@ template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstan
     instance_ = 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt10_List_baseIP7_objectSaIS1_EE7__clearEv);
+template <> void ObjListBase::__clear()
+{
+    _List_node<_object *> *__cur = static_cast<_List_node<_object *> *>(_M_node->_M_next);
+    while (__cur != _M_node) {
+        _List_node<_object *> *__tmp = __cur;
+        __cur = static_cast<_List_node<_object *> *>(__cur->_M_next);
+        _Destroy(&__tmp->_M_data);
+        _M_put_node(__tmp);
+    }
+    _M_node->_M_next = _M_node;
+    _M_node->_M_prev = _M_node;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZNSt4listIP7_objectSaIS1_EE6insertESt14_List_iteratorIS1_RS1_PS1_ERKS1_);
+template <> ObjList::iterator ObjList::insert(ObjList::iterator __position, _object *const &__x)
+{
+    _Node *__tmp = _M_create_node(__x);
+    __tmp->_M_next = __position._M_node;
+    __tmp->_M_prev = __position._M_node->_M_prev;
+    __position._M_node->_M_prev->_M_next = __tmp;
+    __position._M_node->_M_prev = __tmp;
+    return __tmp;
+}
 
 template <> void StateTree::_M_erase(_Link_type __x)
 {
