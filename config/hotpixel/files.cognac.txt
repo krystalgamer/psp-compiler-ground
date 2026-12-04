@@ -109,6 +109,8 @@ rodata 0x3120FC game/leaklogger
 rodata 0x312110 asm/text_19A258
 rodata 0x313744 game/particles
 rodata 0x313764 asm/text_19A258
+rodata 0x316634 game/gamedata
+rodata 0x316644 asm/text_19A258
 cst4 0x30AA88-0x30AA9C game/renderwarefx
 cst4 0x30ADE8-0x30AE0C game/renderware
 rodata 0x367560 libgu
@@ -725,7 +727,8 @@ bss 0x42F5D8 game/asteroidgame_type
 bss 0x42F5DC game/particles_strategy_bound_central_force_type
 bss 0x42F5E0 game/graphicdisturber_type
 bss 0x42F5E4 game/particles_strategy_size_type
-bss 0x42F5E8 -
+bss 0x42F5E8 game/gamedata
+bss 0x42F5F0 -
 bss 0x43A900 gcc-3.3.6/gcc/unwind-dw2-fde
 bss 0x43A910 -
 bss 0x42A4A8 game/eng_3944c

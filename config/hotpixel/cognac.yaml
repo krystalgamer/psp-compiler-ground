@@ -892,6 +892,8 @@ segments:
       - [0x312210, rodata, asm/rodata_312110]
       - [0x313844, .rodata, game/particles]
       - [0x313864, rodata, asm/rodata_313764]
+      - [0x316734, .rodata, game/gamedata]
+      - [0x316744, rodata, asm/rodata_316644]
       - [0x367660, .rodata, libgu]
       - [0x367ADC, .rodata, fpu]
       - [0x367AFC, .rodata, triangle]
@@ -1237,7 +1239,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5DC, name: game/particles_strategy_bound_central_force_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5E0, name: game/graphicdisturber_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5E4, name: game/particles_strategy_size_type }
-      - { start: 0x3FEB70, type: bss, vram: 0x42F5E8, name: bss_42F5E8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F5E8, name: game/gamedata }
+      - { start: 0x3FEB70, type: bss, vram: 0x42F5F0, name: bss_42F5F0 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5F4, name: game/physicprofile }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5F8, name: game/eng_1eedfc }
       - { start: 0x3FEB70, type: bss, vram: 0x42F5FC, name: bss_42F5FC }

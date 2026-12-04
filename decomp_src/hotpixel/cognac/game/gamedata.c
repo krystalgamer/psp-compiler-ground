@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <string>
 #include <map>
 #include <vector>
@@ -18,10 +19,15 @@ struct ChapterData {
     int c, d, e, f;
     ChapterData();
 };
+class GameProfile {
+public:
+    static const int revision;
+    static std::string magic;
+};
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _Z41__static_initialization_and_destruction_0ii_1E5CEC);
+const int GameProfile::revision = 2;
+std::string GameProfile::magic("ZsHPXLpr");
 
 GameData::GameData()
     : a(0), b(0), c(0), d(0), e(0), f(0), g(0), h(0)
@@ -53,10 +59,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac9ser
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11unserializeISsEEvRSiRT_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _GLOBAL__I__ZN6cognac11GameProfile8revisionE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _GLOBAL__D__ZN6cognac11GameProfile8revisionE);
-
 template void std::vector<cognac::Property *>::_M_insert_aux(__gnu_cxx::__normal_iterator<cognac::Property **, std::vector<cognac::Property *> >, cognac::Property *const &);
 template void std::vector<cognac::Property *>::push_back(cognac::Property *const &);
 
@@ -68,3 +70,12 @@ template void std::_Rb_tree<int, std::pair<const int, GameData>, std::_Select1st
 template void std::_Rb_tree<int, std::pair<const int, GameData>, std::_Select1st<std::pair<const int, GameData> >, std::less<int>, std::allocator<std::pair<const int, GameData> > >::clear();
 template void std::_Rb_tree<std::string, std::pair<const std::string, int>, std::_Select1st<std::pair<const std::string, int> >, std::less<std::string>, std::allocator<std::pair<const std::string, int> > >::_M_erase(std::_Rb_tree_node<std::pair<const std::string, int> > *);
 template void std::_Rb_tree<std::string, std::pair<const std::string, int>, std::_Select1st<std::pair<const std::string, int> >, std::less<std::string>, std::allocator<std::pair<const std::string, int> > >::clear();
+
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1E5CEC\n_Z41__static_initialization_and_destruction_0ii_1E5CEC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac11GameProfile8revisionE\n"
+            ".globl _GLOBAL__D__ZN6cognac11GameProfile8revisionE\n");
+}
