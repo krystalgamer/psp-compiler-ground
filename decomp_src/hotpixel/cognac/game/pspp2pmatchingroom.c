@@ -47,6 +47,8 @@ struct PeerData { const void *addr; char pad[0x158]; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" { extern const char D_002EAE5C[], D_002EAE98[], D_002EAEB0[]; extern const char fn_refusePeer[] __asm__("_ZZN6cognac18PspP2pMatchingRoom10refusePeerEvE8__func__"); int sceNetAdhocMatchingCancelTarget(int, SceNetEtherAddr *); }
+namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); int getMatchingRoomState(); char pad[0x20]; }; }
 extern "C" { extern const char D_002EB064[], D_002EB08C[], D_002EAAE4[]; extern const char fn_debugPrintMap[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13debugPrintMapEvE8__func__"); }
 extern "C" { extern const char D_002EA898[], D_002EAC6C[], D_002EACA4[]; extern const char fn_setPlaylistParams[] __asm__("_ZZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEEE8__func__"); }
 namespace cognac {
@@ -64,6 +66,7 @@ public:
     bool hasPeer();
     bool isPeer(SceNetEtherAddr *);
     void debugPrintMap();
+    int refusePeer();
     bool removePeerByAddress(SceNetEtherAddr *);
     const std::string *getPeerNameByAddress(SceNetEtherAddr *);
     static std::queue<int> matchingEvent;
@@ -153,7 +156,28 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10acceptPeerEPc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10refusePeerEv);
+namespace cognac {
+int PspP2pMatchingRoom::refusePeer()
+{
+    if (PspP2pNetwork::getInstance()->getMatchingRoomState() != 2) {
+        zs::PspZslideLog::getInstance()->log(D_002EAEB0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x18B, fn_refusePeer, D_002EA93C);
+        return -1;
+    }
+    int r = sceNetAdhocMatchingCancelTarget(matchingId, &peerAddr);
+    if (r < 0) {
+        if (r == (int)0x8041080C) {
+            zs::PspZslideLog::getInstance()->log(D_002EAE98, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002EA8E4, 0x194, fn_refusePeer, D_002EAAE4);
+            removePeerByAddress(&peerAddr);
+        } else {
+            zs::PspZslideLog::getInstance()->log(D_002EAE5C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x199, fn_refusePeer, D_002EA93C, r);
+        }
+        resetPeer();
+        return -1;
+    }
+    resetPeer();
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom12getPeersListEv);
 
