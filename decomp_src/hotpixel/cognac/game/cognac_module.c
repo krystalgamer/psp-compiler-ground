@@ -3,6 +3,7 @@
 /* cognac python binding type */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <string>
 #include <exception>
 #include <list>
@@ -35,6 +36,20 @@ PyTypeObject *_PyExt_GetObjType(_object *);
 int PyType_IsSubtype(PyTypeObject *, PyTypeObject *);
 extern _object _Py_NoneStruct;
 }
+extern "C" const char D_0030D0B0[];
+bool g_bHandleFocus;
+extern "C" { int isSavingSequence; }
+namespace cognac { bool isEverythingUnlocked, isLivesInfinite; }
+_object *memoryStickInsertionCallback;
+/* function-local statics of the stubbed functions, laid out as the original bss */
+long long gd_cacheFileOpen __asm__("_ZGVZ20cognac_cacheFileOpenP7_objectS0_E14stringIoString");
+std::string currentPlayedMusic(D_0030D0B0);
+long long gd_readFromMS __asm__("_ZGVZ17cognac_readFromMSP7_objectS0_S0_E14stringIoString");
+long long gd_ext __asm__("_ZGVZ27cognac_listDownloadedMusicsP7_objectE3ext");
+int gd_cacheFileOpenStr __asm__("_ZZ20cognac_cacheFileOpenP7_objectS0_E14stringIoString");
+int rw_black[1] __asm__("_ZZN6cognac14cognac_rwClearEvE5black");
+int gd_readFromMSStr __asm__("_ZZ17cognac_readFromMSP7_objectS0_S0_E14stringIoString");
+int gd_extStr __asm__("_ZZ27cognac_listDownloadedMusicsP7_objectE3ext");
 #define Py_None (&_Py_NoneStruct)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
 #define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
@@ -46,7 +61,6 @@ struct Particles;
 }
 extern "C" {
 extern float soundMasterCoef;
-extern int isSavingSequence;
 extern unsigned char musicWasStopped;
 void PyExt_PrintArenaStats();
 }
@@ -87,7 +101,6 @@ void *malloc(unsigned);
 void PyExt_EnableLeakLogger();
 }
 namespace cognac {
-extern bool isLivesInfinite, isEverythingUnlocked;
 bool isMusicPlaying();
 void getMusicMasterVolume(float &);
 class Particles { public: _object *clone(); };
@@ -290,7 +303,6 @@ extern char *kw_stopProfilerSession[] __asm__("_ZZ26cognac_stopProfilerSessionP7
 extern char *kw_addNewProfilerSection[] __asm__("_ZZ28cognac_addNewProfilerSectionP7_objectS0_S0_E6kwlist");
 extern const char func_syncDraw[] __asm__("_ZZ15cognac_syncDrawP7_objectE8__func__");
 }
-extern std::string currentPlayedMusic;
 namespace cognac {
 unsigned frame_clock();
 void frame_sleep(float);
@@ -307,7 +319,6 @@ extern const char func_debugPrintInstances[] __asm__("_ZZ26cognac_debugPrintInst
 int PyRun_SimpleString(const char *);
 void PyExt_DisableLeakLoggerAndPrint();
 }
-extern bool g_bHandleFocus;
 namespace cognac {
 extern int imageInstancesCount, particlesInstancesCount, labelInstancesCount;
 void debugPrintf(const char *, ...);
@@ -321,7 +332,6 @@ extern char *kw_mduStartWithErrorCode[] __asm__("_ZZ28cognac_mduStartWithErrorCo
 extern char *kw_setMusicVolume[] __asm__("_ZZ21cognac_setMusicVolumeP7_objectS0_S0_E6kwlist");
 extern const float D_0030E890, D_0030E894;
 }
-extern _object *memoryStickInsertionCallback;
 namespace cognac {
 void setMusicVolume(float, float);
 }
@@ -357,7 +367,6 @@ int RwCameraBeginUpdate(void *);
 void RwCameraEndUpdate(void *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 extern const char D_0030B754[], D_0030D270[], D_0030D284[], D_0030D2AC[], D_0030D2F4[], D_0030D308[], D_0030D340[];
-extern const char rw_black[] __asm__("_ZZN6cognac14cognac_rwClearEvE5black");
 extern const char func_rwClear[] __asm__("_ZZN6cognac14cognac_rwClearEvE8__func__");
 extern const char func_flip[] __asm__("_ZZN6cognac16cognac_flip_implEvE8__func__");
 extern const char func_render[] __asm__("_ZZN6cognac18cognac_render_implEP7_objectS1_E8__func__");
@@ -388,8 +397,6 @@ namespace cognac {
 void playMusic(const std::string &, float, float);
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z41__static_initialization_and_destruction_0ii_1AD8C0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_setKeyStateOverrideP7_objectS0_);
 
@@ -1764,6 +1771,11 @@ bool cognac_memoryStickInsertionCallback(bool inserted)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", __tcf_0_1B62A4);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _GLOBAL__I_g_bHandleFocus);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _GLOBAL__D_g_bHandleFocus);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AD8C0\n_Z41__static_initialization_and_destruction_0ii_1AD8C0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_g_bHandleFocus\n"
+            ".globl _GLOBAL__D_g_bHandleFocus\n");
+}
