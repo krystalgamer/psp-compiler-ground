@@ -818,7 +818,8 @@ bss 0x429728 -
 bss 0x42A430 game/savedatamanager
 bss 0x42F3D8 game/eng_1b66d0
 bss 0x3FEB38 game/pspmodulesmanager
-bss 0x3FEB3C -
+bss 0x3FEB3C game/eng_9110
+bss 0x3FEB40 -
 bss 0x42BC84 game/libcbridge
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -

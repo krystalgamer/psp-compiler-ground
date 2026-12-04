@@ -1053,7 +1053,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD8, name: game/pspbackgroundmusic }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAE4, name: bss_3FEAE4 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEB38, name: game/pspmodulesmanager }
-      - { start: 0x3FEB70, type: bss, vram: 0x3FEB3C, name: bss_3FEB3C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FEB3C, name: game/eng_9110 }
+      - { start: 0x3FEB70, type: bss, vram: 0x3FEB40, name: bss_3FEB40 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEB80, name: psp/rw_override/rwpspcache }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEB84, name: bss_3FEB84 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FFDC0, name: psp/rw_override/rtpng/png/png }
