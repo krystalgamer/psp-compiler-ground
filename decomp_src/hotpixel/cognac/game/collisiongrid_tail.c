@@ -4,7 +4,17 @@
 #include "common.h"
 #include <vector>
 #include <algorithm>
+namespace cognac {
+class CollisionGrid {
+public:
+    struct CollisionCellNode {
+        int object, next;
+    };
+};
+}
+typedef cognac::CollisionGrid::CollisionCellNode CollisionCellNode;
 typedef __gnu_cxx::__normal_iterator<unsigned *, std::vector<unsigned> > UIter;
+typedef __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> > NIter;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIjSaIjEE5eraseEN9__gnu_cxx17__normal_iteratorIPjS1_EES5_);
 
@@ -23,7 +33,20 @@ template <> UIter fill_n<UIter, unsigned, unsigned>(UIter first, unsigned n, con
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6cognac13CollisionGrid17CollisionCellNodeESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
+namespace std {
+template <> NIter __uninitialized_copy_aux<NIter, NIter>(NIter first, NIter last, NIter result, __false_type)
+{
+    NIter cur = result;
+    try {
+        for (; first != last; ++first, ++cur)
+            _Construct(&*cur, *first);
+        return cur;
+    } catch (...) {
+        _Destroy(result, cur);
+        throw;
+    }
+}
+}
 
 namespace std {
 template <> void fill<UIter, unsigned>(UIter first, UIter last, const unsigned &v)
