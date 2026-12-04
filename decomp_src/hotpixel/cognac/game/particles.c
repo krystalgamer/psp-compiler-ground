@@ -55,9 +55,9 @@ public:
     _object o;
     const char *name08, *name0c;
     RpAtomic *atomic;
-    char pad14[8];
+    _object *o14, *o18;
     _object *pixelTexturePath;
-    char pad20[4];
+    _object *o20;
     ParticlesProps *props;
     float x, y, z, uniformScale;
     char pad38[8];
@@ -77,6 +77,8 @@ public:
     char pad9c[0xA8 - 0x9c];
     int properties;
     static _object *particles_repr(Particles *);
+    static int particles_traverse(Particles *, int (*)(_object *, void *), void *);
+    static int particles_clear(Particles *);
     static _object *particles_get_constant_size(Particles *);
     static _object *particles_translate_system(Particles *, _object *, _object *);
     static _object *particles_get_particle_speed(Particles *, _object *);
@@ -160,9 +162,60 @@ namespace cognac { float frame_getLastFrameTime(); }
 extern "C" { extern const char D_00313834[]; }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4_);
+namespace cognac {
+int Particles::particles_traverse(Particles *p, int (*visit)(_object *, void *), void *arg)
+{
+    if (p->o14) {
+        int err = visit(p->o14, arg);
+        if (err)
+            return err;
+    }
+    if (p->o18) {
+        int err = visit(p->o18, arg);
+        if (err)
+            return err;
+    }
+    if (p->pixelTexturePath) {
+        int err = visit(p->pixelTexturePath, arg);
+        if (err)
+            return err;
+    }
+    if (p->o20) {
+        int err = visit(p->o20, arg);
+        if (err)
+            return err;
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles15particles_clearEPS0_);
+namespace cognac {
+int Particles::particles_clear(Particles *p)
+{
+    _object *t;
+    t = p->o14;
+    if (t) {
+        p->o14 = 0;
+        Py_DECREF(t);
+    }
+    t = p->o18;
+    if (t) {
+        p->o18 = 0;
+        Py_DECREF(t);
+    }
+    t = p->pixelTexturePath;
+    if (t) {
+        p->pixelTexturePath = 0;
+        Py_DECREF(t);
+    }
+    t = p->o20;
+    if (t) {
+        p->o20 = 0;
+        Py_DECREF(t);
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles5cloneEv);
 
@@ -626,6 +679,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1CFF60\n_Z41__static_initialization_and_destruction_0ii_1CFF60 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac23particlesInstancesCountE\n_GLOBAL__I__ZN6cognac23particlesInstancesCountE = _GLOBAL__I__ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4___asm\n"
-            ".globl _GLOBAL__D__ZN6cognac23particlesInstancesCountE\n_GLOBAL__D__ZN6cognac23particlesInstancesCountE = _GLOBAL__D__ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4___asm\n");
+            ".globl _GLOBAL__I__ZN6cognac23particlesInstancesCountE\n_GLOBAL__I__ZN6cognac23particlesInstancesCountE = _GLOBAL__I__ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4_\n"
+            ".globl _GLOBAL__D__ZN6cognac23particlesInstancesCountE\n_GLOBAL__D__ZN6cognac23particlesInstancesCountE = _GLOBAL__D__ZN6cognac9Particles18particles_traverseEPS0_PFiP7_objectPvES4_\n");
 }
