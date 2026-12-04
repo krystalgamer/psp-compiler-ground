@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 namespace cognac {
 class PspRenderwareFXNegative : public RenderwareFX {
@@ -15,8 +16,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _Z41__static_initialization_and_destruction_0ii_12F60);
 
 namespace cognac {
 PspRenderwareFXNegative::PspRenderwareFXNegative() : RenderwareFX(30.0f)
@@ -54,10 +53,11 @@ void PspRenderwareFXNegative::process(void *p)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _GLOBAL__I__ZN6cognac23PspRenderwareFXNegativeC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _GLOBAL__D__ZN6cognac23PspRenderwareFXNegativeC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegativeD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxnegative", _ZN6cognac23PspRenderwareFXNegativeD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_12F60\n_Z41__static_initialization_and_destruction_0ii_12F60 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac23PspRenderwareFXNegativeC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac23PspRenderwareFXNegativeC2Ev\n");
+}

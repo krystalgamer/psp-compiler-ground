@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 #include <string>
 struct stat { char pad0[0x10]; long st_size; char pad1[0x40 - 0x14]; };
@@ -56,8 +57,6 @@ public:
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _Z41__static_initialization_and_destruction_0ii_1A3A74);
-
 void Loader::init()
 {
 }
@@ -107,10 +106,11 @@ void Loader::sync(const std::string &)
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _GLOBAL__I__ZN6cognac6Loader4initEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _GLOBAL__D__ZN6cognac6Loader4initEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _ZN2zs4util9SingletonIN6cognac6LoaderENS0_21DefaultCreationPolicyIS3_EEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/loader", _ZN2zs4util9SingletonIN6cognac6LoaderENS0_21DefaultCreationPolicyIS3_EEED0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A3A74\n_Z41__static_initialization_and_destruction_0ii_1A3A74 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac6Loader4initEv\n"
+            ".globl _GLOBAL__D__ZN6cognac6Loader4initEv\n");
+}

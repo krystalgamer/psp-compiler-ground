@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <vector>
 extern "C" {
 int strcmp(const char *, const char *);
@@ -56,8 +57,6 @@ using namespace fatFileMaker;
 typedef std::vector<FatFile::FatFileHeaderEntry> EV;
 template <> void EV::_M_insert_aux(EV::iterator, const FatFile::FatFileHeaderEntry &);
 EV::iterator erase_stub(EV *, EV::iterator, EV::iterator) __asm__("_ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_");
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _Z41__static_initialization_and_destruction_0ii_1DF4F8);
 
 namespace fatFileMaker {
 FatFile::FatFile()
@@ -226,12 +225,11 @@ void FatFile::setAppendMode(bool b)
     appendMode = b;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _GLOBAL__I__ZN12fatFileMaker7FatFileC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _GLOBAL__D__ZN12fatFileMaker7FatFileC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN12fatFileMaker7FatFile18FatFileHeaderEntryESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1DF4F8\n_Z41__static_initialization_and_destruction_0ii_1DF4F8 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN12fatFileMaker7FatFileC2Ev\n"
+            ".globl _GLOBAL__D__ZN12fatFileMaker7FatFileC2Ev\n");
+}

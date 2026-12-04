@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <string>
 extern "C" {
 int sceKernelCreateMutex(const char *, unsigned, int, void *);
@@ -47,8 +48,6 @@ extern "C" const char mtx_lock_func[] __asm__("_ZZN6cognac8PspMutex4lockEvE8__fu
 extern "C" const char mtx_unlock_func[] __asm__("_ZZN6cognac8PspMutex6unlockEvE8__func__");
 #define ZLOG(fmt, line, func, str, ...) zs::PspZslideLog::getInstance()->log(fmt, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E9974, line, func, str, __VA_ARGS__)
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmutex", _Z41__static_initialization_and_destruction_0ii_5D51C);
 
 namespace cognac {
 PspMutex::PspMutex(const std::string &n, bool autoCreate, bool rec) : name(n), mutex(-1), recursive(rec)
@@ -122,10 +121,11 @@ void PspMutex::unlock()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmutex", _GLOBAL__I__ZN6cognac8PspMutexC2ERKSsbb);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmutex", _GLOBAL__D__ZN6cognac8PspMutexC2ERKSsbb);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmutex", _ZN6cognac10LockObjectD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmutex", _ZN6cognac10LockObjectD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_5D51C\n_Z41__static_initialization_and_destruction_0ii_5D51C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac8PspMutexC2ERKSsbb\n"
+            ".globl _GLOBAL__D__ZN6cognac8PspMutexC2ERKSsbb\n");
+}

@@ -1,0 +1,6 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider_tail", _ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider_tail", _ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE13insert_uniqueERKS7_);
+

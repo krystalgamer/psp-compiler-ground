@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 namespace cognac {
 class PspRenderwareFXWaveDiformation : public RenderwareFX {
@@ -15,8 +16,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _Z41__static_initialization_and_destruction_0ii_277B8);
 
 namespace cognac {
 PspRenderwareFXWaveDiformation::PspRenderwareFXWaveDiformation(float a,float b,float c) : RenderwareFX(c)
@@ -43,10 +42,11 @@ void PspRenderwareFXWaveDiformation::unapply()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _ZN6cognac30PspRenderwareFXWaveDiformation7processEPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _GLOBAL__I__ZN6cognac30PspRenderwareFXWaveDiformationC2Efff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _GLOBAL__D__ZN6cognac30PspRenderwareFXWaveDiformationC2Efff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _ZN6cognac30PspRenderwareFXWaveDiformationD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _ZN6cognac30PspRenderwareFXWaveDiformationD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_277B8\n_Z41__static_initialization_and_destruction_0ii_277B8 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac30PspRenderwareFXWaveDiformationC2Efff\n"
+            ".globl _GLOBAL__D__ZN6cognac30PspRenderwareFXWaveDiformationC2Efff\n");
+}

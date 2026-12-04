@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 #include <map>
 struct _object;
@@ -91,8 +92,6 @@ inline InputManager::KeyState &InputManager::getKey(long k)
 }
 ZS_SINGLETON_INSTANCE(cognac::InputManager);
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _Z41__static_initialization_and_destruction_0ii_1E0EDC);
 
 _object *inputmanager_isKeyPressed(_object *, _object *v)
 {
@@ -210,8 +209,11 @@ void setKey(_object *module, _object *dict, char *name, long value)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _ZN6cognac22initInputManagerModuleEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _GLOBAL__I__Z6setKeyP7_objectS0_Pcl);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _GLOBAL__D__Z6setKeyP7_objectS0_Pcl);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/inputmanager_iskeypressed", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE4findERS1_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1E0EDC\n_Z41__static_initialization_and_destruction_0ii_1E0EDC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__Z6setKeyP7_objectS0_Pcl\n_GLOBAL__I__Z6setKeyP7_objectS0_Pcl = _GLOBAL__I__Z25inputmanager_isKeyPressedP7_objectS0_\n"
+            ".globl _GLOBAL__D__Z6setKeyP7_objectS0_Pcl\n_GLOBAL__D__Z6setKeyP7_objectS0_Pcl = _GLOBAL__D__Z25inputmanager_isKeyPressedP7_objectS0_\n");
+}

@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
@@ -59,8 +60,6 @@ public:
 ZS_SINGLETON_INSTANCE(cognac::CognacInput);
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _Z41__static_initialization_and_destruction_0ii_1A6244);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager8KeyStateC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager8KeyStateC1Ev);
@@ -111,16 +110,11 @@ void InputManager::setKeyStateOverride(_object *fn)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager15initKeyStateMapEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _GLOBAL__I__ZN6cognac12InputManager8KeyStateC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _GLOBAL__D__ZN6cognac12InputManager8KeyStateC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE11lower_boundERS1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE13insert_uniqueESt17_Rb_tree_iteratorIS5_RS5_PS5_ERKS5_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE13insert_uniqueERKS5_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE9_M_insertEPSt18_Rb_tree_node_baseSD_RKS5_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE14_M_create_nodeERKS5_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A6244\n_Z41__static_initialization_and_destruction_0ii_1A6244 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac12InputManager8KeyStateC2Ev\n_GLOBAL__I__ZN6cognac12InputManager8KeyStateC2Ev = _GLOBAL__I__ZN6cognac12InputManager8KeyStateC2Ev__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac12InputManager8KeyStateC2Ev\n_GLOBAL__D__ZN6cognac12InputManager8KeyStateC2Ev = _GLOBAL__D__ZN6cognac12InputManager8KeyStateC2Ev__asm\n");
+}

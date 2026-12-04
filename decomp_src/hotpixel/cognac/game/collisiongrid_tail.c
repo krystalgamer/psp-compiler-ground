@@ -1,0 +1,16 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIjSaIjEE5eraseEN9__gnu_cxx17__normal_iteratorIPjS1_EES5_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIjSaIjEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPjS1_EEjRKj);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjjET_S7_T0_RKT1_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6cognac13CollisionGrid17CollisionCellNodeESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjEvT_S7_RKT0_);
+

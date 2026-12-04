@@ -1,6 +1,9 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _Z41__static_initialization_and_destruction_0ii_1A8BE0);
+#include <iostream>
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager3getERKSs);
 
@@ -12,20 +15,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager9_getClassERKSsS2_S2_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE11lower_boundERS1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZSt9transformIN9__gnu_cxx17__normal_iteratorIPKcSsEENS1_IPcSsEEPFiiEET0_T_SA_S9_T1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE13insert_uniqueESt17_Rb_tree_iteratorIS4_RS4_PS4_ERKS4_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE13insert_uniqueERKS4_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE4findERS1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE9_M_insertEPSt18_Rb_tree_node_baseSC_RKS4_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZNSt8_Rb_treeISsSt4pairIKSsP7_objectESt10_Select1stIS4_ESt4lessISsESaIS4_EE14_M_create_nodeERKS4_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A8BE0\n_Z41__static_initialization_and_destruction_0ii_1A8BE0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs\n_GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs = _GLOBAL__I__ZN6cognac19PythonModuleManager3getERKSs__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs\n_GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs = _GLOBAL__D__ZN6cognac19PythonModuleManager3getERKSs__asm\n");
+}

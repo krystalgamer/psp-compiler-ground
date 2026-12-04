@@ -1,0 +1,8 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile_tail", _ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile_tail", _ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile_tail", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN12fatFileMaker7FatFile18FatFileHeaderEntryESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
+

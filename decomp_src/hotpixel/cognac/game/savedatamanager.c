@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 #include <string>
 extern "C" unsigned strlen(const char *);
@@ -52,8 +53,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _Z41__static_initialization_and_destruction_0ii_2EEB0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerC2Ev);
 
@@ -225,14 +224,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager6updateEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _GLOBAL__I__ZN6cognac15SaveDataManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _GLOBAL__D__ZN6cognac15SaveDataManagerC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN2zs4util9SingletonIN6cognac15SaveDataManagerENS0_21DefaultCreationPolicyIS3_EEED1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN2zs4util9SingletonIN6cognac15SaveDataManagerENS0_21DefaultCreationPolicyIS3_EEED0Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZNSt4listI2tmSaIS0_EE6insertESt14_List_iteratorIS0_RS0_PS0_ERKS0_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZNSt4listI2tmSaIS0_EE14_M_create_nodeERKS0_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_2EEB0\n_Z41__static_initialization_and_destruction_0ii_2EEB0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac15SaveDataManagerC2Ev\n_GLOBAL__I__ZN6cognac15SaveDataManagerC2Ev = _GLOBAL__I__ZN6cognac15SaveDataManagerC2Ev__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac15SaveDataManagerC2Ev\n_GLOBAL__D__ZN6cognac15SaveDataManagerC2Ev = _GLOBAL__D__ZN6cognac15SaveDataManagerC2Ev__asm\n");
+}

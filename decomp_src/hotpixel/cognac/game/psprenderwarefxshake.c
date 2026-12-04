@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 extern "C" {
 double sqrt(double);
@@ -23,8 +24,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _Z41__static_initialization_and_destruction_0ii_1F950);
 
 namespace cognac {
 PspRenderwareFXShake::PspRenderwareFXShake(float a,float b,float c) : RenderwareFX(c), p10(a), p14(b), p18(0), p1C(0), p20(0), p24(0), p28(0)
@@ -82,10 +81,11 @@ void PspRenderwareFXShake::goTo(float x, float y, float dur)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _GLOBAL__I__ZN6cognac20PspRenderwareFXShakeC2Efff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _GLOBAL__D__ZN6cognac20PspRenderwareFXShakeC2Efff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShakeD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxshake", _ZN6cognac20PspRenderwareFXShakeD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1F950\n_Z41__static_initialization_and_destruction_0ii_1F950 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac20PspRenderwareFXShakeC2Efff\n"
+            ".globl _GLOBAL__D__ZN6cognac20PspRenderwareFXShakeC2Efff\n");
+}

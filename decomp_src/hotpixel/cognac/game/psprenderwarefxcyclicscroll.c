@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 namespace cognac {
 class PspRenderwareFXCyclicScroll : public RenderwareFX {
@@ -16,8 +17,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _Z41__static_initialization_and_destruction_0ii_3CF00);
 
 namespace cognac {
 PspRenderwareFXCyclicScroll::PspRenderwareFXCyclicScroll(float a,EScrollingType t,float b) : RenderwareFX(b), p10(t), p18(a), p1C(0), p14(0)
@@ -41,10 +40,11 @@ void PspRenderwareFXCyclicScroll::unapply()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _ZN6cognac27PspRenderwareFXCyclicScroll7processEPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _GLOBAL__I__ZN6cognac27PspRenderwareFXCyclicScrollC2EfNS0_14EScrollingTypeEf);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _GLOBAL__D__ZN6cognac27PspRenderwareFXCyclicScrollC2EfNS0_14EScrollingTypeEf);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _ZN6cognac27PspRenderwareFXCyclicScrollD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxcyclicscroll", _ZN6cognac27PspRenderwareFXCyclicScrollD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_3CF00\n_Z41__static_initialization_and_destruction_0ii_3CF00 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac27PspRenderwareFXCyclicScrollC2EfNS0_14EScrollingTypeEf\n"
+            ".globl _GLOBAL__D__ZN6cognac27PspRenderwareFXCyclicScrollC2EfNS0_14EScrollingTypeEf\n");
+}

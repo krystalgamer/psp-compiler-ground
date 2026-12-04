@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 namespace cognac {
 class PspRenderwareFXMosaic : public RenderwareFX {
@@ -15,8 +16,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _Z41__static_initialization_and_destruction_0ii_30ED8);
 
 namespace cognac {
 PspRenderwareFXMosaic::PspRenderwareFXMosaic(float a,float b,float c,float d) : RenderwareFX(d), p10(a), p14(b), p18(c)
@@ -40,10 +39,11 @@ void PspRenderwareFXMosaic::unapply()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _ZN6cognac21PspRenderwareFXMosaic7processEPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _GLOBAL__I__ZN6cognac21PspRenderwareFXMosaicC2Effff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _GLOBAL__D__ZN6cognac21PspRenderwareFXMosaicC2Effff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _ZN6cognac21PspRenderwareFXMosaicD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _ZN6cognac21PspRenderwareFXMosaicD0Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_30ED8\n_Z41__static_initialization_and_destruction_0ii_30ED8 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac21PspRenderwareFXMosaicC2Effff\n"
+            ".globl _GLOBAL__D__ZN6cognac21PspRenderwareFXMosaicC2Effff\n");
+}

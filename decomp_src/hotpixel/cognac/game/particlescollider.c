@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <map>
 #include "zs_singleton.h"
 namespace cognac {
@@ -51,8 +52,6 @@ extern CollidableTree::iterator collidableFind(void *, Particles *const &) throw
 }
 ZS_SINGLETON_INSTANCE(cognac::ParticlesCollider);
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _Z41__static_initialization_and_destruction_0ii_1CEAD4);
 
 ParticlesCollider::ParticlesCollider()
 {
@@ -124,10 +123,11 @@ CollisionGrid *ParticlesCollider::getCollisionGrid(Particles *p)
     return g;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _GLOBAL__I__ZN6cognac17ParticlesColliderC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _GLOBAL__D__ZN6cognac17ParticlesColliderC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE8_M_eraseEPSt13_Rb_tree_nodeIS7_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE13insert_uniqueERKS7_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1CEAD4\n_Z41__static_initialization_and_destruction_0ii_1CEAD4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac17ParticlesColliderC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac17ParticlesColliderC2Ev\n");
+}

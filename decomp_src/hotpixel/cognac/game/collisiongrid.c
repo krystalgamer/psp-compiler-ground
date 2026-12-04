@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <vector>
 extern "C" {
 int printf(const char *, ...);
@@ -44,8 +45,6 @@ template <> UIter std::vector<unsigned>::erase(UIter, UIter);
 template <> void std::vector<unsigned>::_M_fill_insert(UIter, unsigned, const unsigned &);
 template <> void std::vector<CollisionCellNode>::_M_insert_aux(__gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >, const CollisionCellNode &);
 template <> __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> > std::vector<CollisionCellNode>::erase(__gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >, __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _Z41__static_initialization_and_destruction_0ii_1BB220);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridC2Eiijjjj);
 
@@ -135,20 +134,11 @@ void CollisionGrid::getColRow(int x, int y, unsigned &col, unsigned &row)
         row = dy >> shiftY;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _GLOBAL__I__ZN6cognac13CollisionGridC2Eiijjjj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _GLOBAL__D__ZN6cognac13CollisionGridC2Eiijjjj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZNSt6vectorIjSaIjEE5eraseEN9__gnu_cxx17__normal_iteratorIPjS1_EES5_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZNSt6vectorIjSaIjEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPjS1_EEjRKj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZSt6fill_nIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjjET_S7_T0_RKT1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZSt24__uninitialized_copy_auxIN9__gnu_cxx17__normal_iteratorIPN6cognac13CollisionGrid17CollisionCellNodeESt6vectorIS4_SaIS4_EEEES9_ET0_T_SB_SA_12__false_type);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZSt4fillIN9__gnu_cxx17__normal_iteratorIPjSt6vectorIjSaIjEEEEjEvT_S7_RKT0_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1BB220\n_Z41__static_initialization_and_destruction_0ii_1BB220 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac13CollisionGridC2Eiijjjj\n_GLOBAL__I__ZN6cognac13CollisionGridC2Eiijjjj = _GLOBAL__I__ZN6cognac13CollisionGridC2Eiijjjj__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac13CollisionGridC2Eiijjjj\n_GLOBAL__D__ZN6cognac13CollisionGridC2Eiijjjj = _GLOBAL__D__ZN6cognac13CollisionGridC2Eiijjjj__asm\n");
+}
