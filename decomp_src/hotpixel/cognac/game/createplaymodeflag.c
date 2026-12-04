@@ -8,6 +8,11 @@ int sceKernelDeleteEventFlag(int);
 int sceKernelSetEventFlag(int, unsigned);
 int sceKernelClearEventFlag(int, unsigned);
 int sceKernelWaitEventFlag(int, unsigned, unsigned, unsigned *, unsigned *);
+int sceKernelPollEventFlag(int, unsigned, unsigned, unsigned *);
+void strFileRetryReadBreak();
+extern const char D_002E2C08[], D_002E2C98[], D_002E2CB8[];
+extern const char pm_check_func[] __asm__("_ZZ13checkPlayModeE8__func__");
+extern const char at3_func[] __asm__("_ZZ16at3_bgm_play_endE8__func__");
 extern const char D_002E2B78[], D_002E2BA4[], D_002E2BF4[], D_002E2C44[], D_002E2C70[];
 extern const char pm_set_func[] __asm__("_ZZ11setPlayModeE8__func__");
 extern const char pm_clear_func[] __asm__("_ZZ13clearPlayModeE8__func__");
@@ -46,7 +51,17 @@ extern "C" void setPlayMode(int id, unsigned bits)
         zs::PspZslideLog::getInstance()->log(D_002E2B78, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E2BA4, 0x90, pm_set_func, D_002E2BF4, r);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", checkPlayMode);
+extern "C" int checkPlayMode(int id, unsigned bits)
+{
+    unsigned out;
+    int result = 0;
+    int r = sceKernelPollEventFlag(id, bits, 1, &out);
+    if (r == 0)
+        result = 1;
+    else if (r < 0 && r != (int)0x800201AF)
+        zs::PspZslideLog::getInstance()->log(D_002E2C08, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E2BA4, 0xA1, pm_check_func, D_002E2BF4, r);
+    return result;
+}
 
 extern "C" int waitPlayMode(int id, unsigned bits)
 {
@@ -63,7 +78,6 @@ extern "C" void clearPlayMode(int id, unsigned bits)
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", at3_bgm_play);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", at3_bgm_play_end);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", resetEndFlag);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z15init_atrac3plusPKc);
