@@ -43,6 +43,7 @@ public:
     bool flag;
     char pad[0x248 - 8];
     int state;
+    int getLastDialogAnswer();
     int start(const char *, int, int);
     int start(UtilityHelper::ErrorCode, int);
     void setCommonParams(int);
@@ -125,7 +126,18 @@ void MessageDialogManager::setCommonParams(int type)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager6updateEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager19getLastDialogAnswerEv);
+int MessageDialogManager::getLastDialogAnswer()
+{
+    switch (state) {
+    case 1:
+        return 1;
+    case 2:
+        return 0;
+    case 0:
+    default:
+        return 2;
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
