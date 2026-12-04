@@ -3,8 +3,17 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "zs_singleton.h"
+#include <string>
+extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" int sprintf(char *, const char *, ...);
+extern const char D_002E4FDC[], D_002E5030[], D_002E5024[];
 namespace cognac {
+struct FreeInfo {
+    int a, b, size;
+    char name[1];
+};
 class SaveDataManager : public zs::util::Singleton<SaveDataManager> {
 public:
     SaveDataManager();
@@ -19,10 +28,20 @@ public:
     int errorCode;
     char pad1[0x5038 - 0x5028];
     int state;
-    char pad2[0x507C - 0x503C];
+    char pad2[0x5054 - 0x503C];
+    int f5054[6];
+    int f506C[4];
     char *loadBuf;
     unsigned loadSize;
-    int loadFlag;
+    int dataSize;
+    char pad4[0x55D8 - 0x5088];
+    FreeInfo *freeInfo;
+    void getFreeSize(int &, std::string &);
+    void getUserDirNameList();
+    void setUserDirNameList();
+    void getLoadBuffer(char **, int &, char **, char **);
+    void setReadBuffer(char *, int);
+    bool hasReturnedValue();
 };
 }
 using namespace cognac;
@@ -39,7 +58,22 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager16hasReturnedValueEv);
+bool SaveDataManager::hasReturnedValue()
+{
+    if (dataSize) {
+        int s = state;
+        if (s == 2 || s == 4)
+            return true;
+        if (s == 0x10)
+            return true;
+        if (s == 3)
+            return true;
+        if (s == 5)
+            return true;
+    }
+    deleteLoadBuffer();
+    return false;
+}
 
 bool SaveDataManager::hasReturnedFileList()
 {
@@ -61,13 +95,28 @@ bool SaveDataManager::hasReturnedError()
     return (unsigned)errorCode >= 2;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager13getLoadBufferEPPcRiS2_S2_);
+void SaveDataManager::getLoadBuffer(char **buf, int &size, char **a, char **b)
+{
+    *buf = loadBuf;
+    if (b)
+        *b = (char *)f506C;
+    size = dataSize;
+    if (a)
+        *a = (char *)f5054;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager11getFileListERSt4listISsSaISsEE);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager13getUserIdListERSt4listISsSaISsEERS1_I2tmSaIS5_EE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager11getFreeSizeERiRSs);
+void SaveDataManager::getFreeSize(int &size, std::string &name)
+{
+    if (state == 8) {
+        FreeInfo *p = freeInfo;
+        size = p->size;
+        name.assign(p->name, strlen(p->name));
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager7getInfoERSsS1_S1_);
 
@@ -105,13 +154,39 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager18set_param_listsaveEPciS1_S1_S1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager18setUserDirNameListEv);
+void SaveDataManager::setUserDirNameList()
+{
+    char *c = (char *)this;
+    for (int i = 0; i < 20; i++)
+        sprintf(c + 5 + i * 20, D_002E5024, i);
+    *(char **)(c + 0x5068) = c + 5;
+    c[0x195] = 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager18getUserDirNameListEv);
+void SaveDataManager::getUserDirNameList()
+{
+    char *c = (char *)this;
+    memcpy(c + 0x5044, D_002E4FDC, 9);
+    c[0x504D] = 0;
+    memcpy(c + 0x5054, D_002E5030, 1);
+    *(char **)(c + 0x55FC) = c + 0x56BC;
+    *(int *)(c + 0x56C4) = *(int *)(c + 0x56C8);
+    *(int *)(c + 0x56BC) = 0x14;
+    c[0x5055] = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager10set_paramsEPcS1_S1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager13setReadBufferEPci);
+void SaveDataManager::setReadBuffer(char *src, int n)
+{
+    if (!loadBuf) {
+        loadBuf = new char[n];
+        loadSize = n;
+        memset(loadBuf, 0, n);
+        memcpy(loadBuf, src, n);
+        dataSize = n;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20set_VisualsAndSoundsEv);
 
