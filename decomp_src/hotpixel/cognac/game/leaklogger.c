@@ -2,6 +2,9 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <map>
+#include <string>
+extern "C" unsigned strlen(const char *);
 namespace cognac {
 class LockObject {
 public:
@@ -34,8 +37,21 @@ struct LeakLoggerGuard {
             gs_LeakLoggerMutex.unlock();
     }
 };
+extern bool gs_bCalledFromLeakLoggerInternalFunction;
 class LeakLogger {
 public:
+    struct LogEntry {
+        std::string container, caller;
+        int line;
+    };
+    std::map<unsigned, LogEntry *> hashMap;
+    LogEntry *getEntryFromHashMap(unsigned);
+    void setPythonObjectTraceback(const void *);
+    void setPythonTracebackInEntry(LogEntry *);
+    void setBreakAllocNum(int);
+    void setAllocLineNum(const void *, int);
+    void setAllocContainerName(const void *, const char *);
+    void setAllocCallerName(const void *, const char *);
     static bool isReady();
     static bool isEnabled();
     static void enable(bool);
@@ -43,12 +59,15 @@ public:
     void enablePythonLog(bool);
     int getAllocCount() const;
     int getAllocatedObjectsNum() const;
-    char pad0[0x28];
+    char pad0[0x28 - sizeof(std::map<unsigned, LogEntry *>)];
     int allocCount;
-    int pad2c;
+    int breakAllocNum;
     int objectsNum;
     bool pythonLog;
 };
+typedef std::pair<const unsigned, LeakLogger::LogEntry *> HashPair;
+typedef std::_Rb_tree<unsigned, HashPair, std::_Select1st<HashPair>, std::less<unsigned>, std::allocator<HashPair> > HashTree;
+extern HashTree::iterator hashFind(void *, const unsigned &) throw() __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_");
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z41__static_initialization_and_destruction_0ii_1CA6BC);
 
@@ -60,7 +79,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerD1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger16setBreakAllocNumEi);
+void LeakLogger::setBreakAllocNum(int n)
+{
+    LeakLoggerGuard g;
+    if (!gs_bCalledFromLeakLoggerInternalFunction && gs_bLeakLoggerEnabled) {
+        breakAllocNum = n;
+        gs_bCalledFromLeakLoggerInternalFunction = false;
+    }
+}
 
 void LeakLogger::enable(bool e)
 {
@@ -104,15 +130,43 @@ int LeakLogger::getAllocatedObjectsNum() const
     return objectsNum;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger21setAllocContainerNameEPKvPKc);
+void LeakLogger::setAllocContainerName(const void *addr, const char *name)
+{
+    LeakLoggerGuard g;
+    LogEntry *e = getEntryFromHashMap((unsigned)addr);
+    if (e)
+        e->container = name;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger18setAllocCallerNameEPKvPKc);
+void LeakLogger::setAllocCallerName(const void *addr, const char *name)
+{
+    LeakLoggerGuard g;
+    LogEntry *e = getEntryFromHashMap((unsigned)addr);
+    if (e)
+        e->caller = name;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger15setAllocLineNumEPKvi);
+void LeakLogger::setAllocLineNum(const void *addr, int line)
+{
+    LeakLoggerGuard g;
+    LogEntry *e = getEntryFromHashMap((unsigned)addr);
+    if (e)
+        e->line = line;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger5allocEPKcS1_iPKviPi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger24setPythonObjectTracebackEPKv);
+void LeakLogger::setPythonObjectTraceback(const void *obj)
+{
+    LeakLoggerGuard g;
+    if (!gs_bCalledFromLeakLoggerInternalFunction && gs_bLeakLoggerEnabled) {
+        gs_bCalledFromLeakLoggerInternalFunction = true;
+        LogEntry *e = getEntryFromHashMap((unsigned)obj);
+        if (e)
+            setPythonTracebackInEntry(e);
+        gs_bCalledFromLeakLoggerInternalFunction = false;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7pyAllocEPKvi);
 
@@ -131,7 +185,6 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z24sortedEn
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger10printLeaksEPKc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19getEntryFromHashMapEj);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19addEntryIntoHashMapEjPNS_8LogEntryE);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger22removeEntryFromHashMapEj);
