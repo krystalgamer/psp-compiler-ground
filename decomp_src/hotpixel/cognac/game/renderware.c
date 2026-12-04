@@ -33,6 +33,7 @@ public:
     virtual void doShutdown();
     void enableLogs(bool);
     static bool isInitialized();
+    static Renderware *getInstance();
     RwV3d *getCameraDefaultPos();
     RwV3d *getCameraPos();
     float getScreenAspectRatio();
@@ -170,7 +171,21 @@ void *zRealloc(void *p, unsigned n, unsigned) { return realloc(p, n); }
 void *zCalloc(unsigned a, unsigned b, unsigned) { return calloc(a, b); }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", _ZN6cognac10Renderware11getInstanceEv);
+struct PlaceTag {};
+inline void *operator new(unsigned, void *p, PlaceTag) { return p; }
+extern "C" int atexit(void (*)());
+extern Renderware gRwInstance __asm__("_ZZN6cognac10Renderware11getInstanceEvE8instance");
+extern char gRwGuard __asm__("_ZGVZN6cognac10Renderware11getInstanceEvE8instance");
+extern "C" void tcf_rw() __asm__("__tcf_0_1AD86C");
+Renderware *Renderware::getInstance()
+{
+    if (!gRwGuard) {
+        new (&gRwInstance, PlaceTag()) Renderware;
+        gRwGuard = 1;
+        atexit(tcf_rw);
+    }
+    return &gRwInstance;
+}
 
 namespace cognac {
 Renderware::Renderware()
@@ -469,7 +484,10 @@ void Renderware::clearTemporaryRefs()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderware", __tcf_0_1AD86C);
+extern "C" void tcf_rw()
+{
+    gRwInstance.~Renderware();
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));

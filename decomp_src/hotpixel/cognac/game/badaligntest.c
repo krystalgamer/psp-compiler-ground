@@ -58,12 +58,14 @@ public:
 class InteractiveMenu {
 public:
     InteractiveMenu();
+    static InteractiveMenu *getInstance();
     virtual void run() = 0;
     virtual ~InteractiveMenu();
     char pad[12];
 };
 class InteractiveMenuImpl : public InteractiveMenu {
 public:
+    InteractiveMenuImpl();
     virtual void run();
     virtual ~InteractiveMenuImpl();
     void doRunPlaybox();
@@ -89,6 +91,11 @@ public:
     bool exit;
 };
 using namespace cognac;
+inline void *operator new(unsigned, void *p) { return p; }
+extern "C" int atexit(void (*)());
+extern InteractiveMenuImpl gIm __asm__("_ZZN15InteractiveMenu11getInstanceEvE19interactiveMenuImpl");
+extern char gImGuard __asm__("_ZGVZN15InteractiveMenu11getInstanceEvE19interactiveMenuImpl");
+extern "C" void tcf_im() __asm__("__tcf_0_543B0");
 ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
 ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
 
@@ -209,7 +216,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19Inter
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN19InteractiveMenuImplC1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _ZN15InteractiveMenu11getInstanceEv);
+InteractiveMenu *InteractiveMenu::getInstance()
+{
+    if (!gImGuard) {
+        new (&gIm) InteractiveMenuImpl;
+        gImGuard = 1;
+        atexit(tcf_im);
+    }
+    return &gIm;
+}
 
 InteractiveMenu::InteractiveMenu()
 {
@@ -223,7 +238,10 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z6ioTestv
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z16mallocStressTesti);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", __tcf_0_543B0);
+extern "C" void tcf_im()
+{
+    gIm.~InteractiveMenuImpl();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _GLOBAL__I__Z12badAlignTestv);
 

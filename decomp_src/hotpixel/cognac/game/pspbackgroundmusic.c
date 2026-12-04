@@ -48,6 +48,7 @@ public:
 class PspBackgroundMusicController {
 public:
     PspBackgroundMusicController();
+    static PspBackgroundMusicController *getInstance();
     void endOfThreadCallback();
     void getMusicMasterVolume(float &);
     bool isPlaying();
@@ -92,7 +93,21 @@ PspBackgroundMusicController::PspBackgroundMusicController()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController11getInstanceEv);
+struct PlaceTag {};
+inline void *operator new(unsigned, void *p, PlaceTag) { return p; }
+extern "C" int atexit(void (*)());
+extern PspBackgroundMusicController gBgm __asm__("_ZZN6cognac28PspBackgroundMusicController11getInstanceEvE3bgm");
+extern char gBgmGuard __asm__("_ZGVZN6cognac28PspBackgroundMusicController11getInstanceEvE3bgm");
+extern "C" void tcf_bgm() __asm__("__tcf_0_71B0");
+PspBackgroundMusicController *PspBackgroundMusicController::getInstance()
+{
+    if (!gBgmGuard) {
+        new (&gBgm, PlaceTag()) PspBackgroundMusicController;
+        gBgmGuard = 1;
+        atexit(tcf_bgm);
+    }
+    return &gBgm;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController4initEv);
 
