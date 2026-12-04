@@ -23,15 +23,35 @@ public:
 }
 namespace cognac {
 class CacheObject;
-struct PspLoader {
-    char p0[4];
-    char box[8];
+class Loader {
+public:
+    virtual ~Loader();
+};
+class PspEventFlag {
+public:
+    ~PspEventFlag();
+    int h;
+};
+struct PspMessageBox {
+    ~PspMessageBox()
+    {
+        if (count > 0)
+            release();
+    }
+    void release() __asm__("_ZN6cognac13PspMessageBoxIPNS_11CacheObjectEE7releaseEv");
+    std::string name;
+    int count;
+};
+class PspLoader : public Loader {
+public:
+    virtual ~PspLoader();
+    PspMessageBox box;
     int thread;
     int fd;
     std::string path;
     int size;
     char p1c[0x24 - 0x1c];
-    char flag[4];
+    PspEventFlag flag;
     void shutdown();
     int load(CacheObject &);
     void closeFile();
@@ -47,11 +67,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9Ps
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderC1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderD2Ev);
+namespace cognac {
+PspLoader::~PspLoader()
+{
+    shutdown();
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderD0Ev);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader4initEv);
 
@@ -60,8 +82,8 @@ void PspLoader::shutdown()
 {
     if (thread > 0) {
         sceKernelDeleteThread(thread);
-        cog_flag_release(flag);
-        cog_box_release(box);
+        cog_flag_release(&flag);
+        cog_box_release(&box);
         thread = -1;
     }
 }
@@ -70,8 +92,8 @@ void PspLoader::shutdown()
 namespace cognac {
 int PspLoader::load(CacheObject &o)
 {
-    cog_flag_clear(flag, 1);
-    cog_box_send(box, &o);
+    cog_flag_clear(&flag, 1);
+    cog_box_send(&box, &o);
     return 0;
 }
 }
