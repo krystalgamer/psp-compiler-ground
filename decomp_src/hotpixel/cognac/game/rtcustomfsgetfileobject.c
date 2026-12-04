@@ -4,6 +4,9 @@
 #include "common.h"
 #include "zs_singleton.h"
 extern "C" int fclose(void *);
+extern "C" int fseek(void *, long, int);
+extern "C" long ftell(void *);
+extern "C" unsigned fread(void *, unsigned, unsigned, void *);
 extern "C" unsigned fwrite(const void *, unsigned, unsigned, void *);
 extern "C" const char D_0030A75C[], D_0030A694[], D_0030A700[];
 extern "C" const char fn_fwrite[] __asm__("_ZZ16RtCustomFSFWriteP6RtFilePKvjE8__func__");
@@ -17,6 +20,7 @@ public:
 };
 }
 struct stat { char pad[0x40]; };
+enum RtFileSeekMethod { RTFILE_SEEK_BEGIN = 1, RTFILE_SEEK_CUR, RTFILE_SEEK_END };
 extern "C" const char *_rtGetFileNameFromDeviceName(const char *);
 extern "C" int _rtFSBuildFileName(char *, int, const char *, const char *, char);
 extern "C" const char D_0030A680[];
@@ -26,6 +30,8 @@ public:
     LibcBridge();
     virtual ~LibcBridge();
     int close(int);
+    int read(int, void *, unsigned);
+    int lseek(int, long, int);
     int stat(const char *, struct stat *);
     char pad[0x5c];
 };
@@ -34,9 +40,9 @@ ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
 using cognac::LibcBridge;
 struct RtFile {
     unsigned sizeLo;
-    int posHi;
-    unsigned posLo;
     int sizeHi;
+    unsigned posLo;
+    int posHi;
     int p10, p14, p18, p1C;
     int status;
     char pad[0x40 - 0x24];
@@ -85,7 +91,24 @@ int RtCustomFSFClose(RtFile *f)
     f->status = 1;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z15RtCustomFSFReadP6RtFilePvj);
+unsigned RtCustomFSFRead(RtFile *f, void *buf, unsigned n)
+{
+    unsigned r = 0;
+    if (f->status != 2)
+        return 0;
+    if (f->p18 != 0) {
+        f->status = 3;
+    } else {
+        f->status = 3;
+        if (f->fd != -1)
+            r = LibcBridge::getInstance()->read(f->fd, buf, n);
+        else if (f->fp)
+            r = fread(buf, 1, n, f->fp);
+        f->posLo += r;
+        f->status = 2;
+    }
+    return r;
+}
 
 unsigned RtCustomFSFWrite(RtFile *f, const void *buf, unsigned n)
 {
@@ -105,11 +128,10 @@ unsigned RtCustomFSFWrite(RtFile *f, const void *buf, unsigned n)
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z21RtCustomFSSetPositionjP6RtFilei16RtFileSeekMethod);
-
 bool RtCustomFSIsEOF(RtFile *f)
 {
-    int a = f->posHi;
-    int b = f->sizeHi;
+    int a = f->sizeHi;
+    int b = f->posHi;
     if (b < a)
         return false;
     if (a == b && f->sizeLo > f->posLo)
