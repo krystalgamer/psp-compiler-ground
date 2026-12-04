@@ -248,7 +248,24 @@ void *_rwDeviceGetHandle(void) { return dGPspDevice; }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspRenderStateSet);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspRenderStateGet);
+extern float _rwPspStateTexSlope, _rwPspStateTexLevelOffset;
+int RpPspRenderStateGet(int state, float *out)
+{
+    switch (state) {
+    case 2:
+        *out = _rwPspStateTexLevelOffset;
+        break;
+    case 3:
+        *out = _rwPspStateTexSlope;
+        break;
+    case 1:
+    case 4:
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern float _rwPspMipmapSlopeDefault;
 float RpPspTextureSetDefaultMipmapSlope(float s) { _rwPspMipmapSlopeDefault = s; return s; }
