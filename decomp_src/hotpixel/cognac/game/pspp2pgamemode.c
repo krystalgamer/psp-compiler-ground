@@ -54,6 +54,7 @@ public:
     _object *getPlayerDict();
     void clearData();
     void setGroupName(char *);
+    void init();
 private:
     char groupName[0x14];
     _object *playerDict;
@@ -118,7 +119,26 @@ _object *PspP2pGameMode::getPeerDict()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode4initEv);
+struct SceNetEtherAddr { unsigned char data[6]; };
+extern "C" void *memcpy(void *, const void *, unsigned);
+namespace cognac {
+class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> {
+public:
+    PspP2pMatchingRoom();
+    virtual ~PspP2pMatchingRoom();
+    SceNetEtherAddr *getPeerAddr();
+    SceNetEtherAddr *getPlayerAddr();
+    char pad[0x288 - 4];
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PspP2pMatchingRoom);
+namespace cognac {
+void PspP2pGameMode::init()
+{
+    memcpy((char *)this + 0xC, PspP2pMatchingRoom::getInstance()->getPlayerAddr(), 6);
+    memcpy((char *)this + 0x12, PspP2pMatchingRoom::getInstance()->getPeerAddr(), 6);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode26setGroupNameFromNetAddressEP15SceNetEtherAddr);
 
