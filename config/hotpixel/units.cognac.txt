@@ -336,7 +336,11 @@ game/particles_strategy_friction_type        1.9.2           game/particles_stra
 game/gameprofile_binding                     1.9.2           game/gameprofile_binding.c
 game/gameprofile_binding_tail_a              1.9.2           game/gameprofile_binding_tail_a.c
 game/gameprofile_binding_tail_b              1.9.2           game/gameprofile_binding_tail_b.c
+game/strthunk_ss_d1                          1.9.2           game/strthunk_ss_d1.c
 game/gameprofile_binding_tail_c              1.9.2           game/gameprofile_binding_tail_c.c
+game/strthunk_ss_d0                          1.9.2           game/strthunk_ss_d0.c
+game/strthunk_sd_d1                          1.9.2           game/strthunk_sd_d1.c
+game/strthunk_sd_d0                          1.9.2           game/strthunk_sd_d0.c
 game/gameprofile_binding_tail_d              1.9.2           game/gameprofile_binding_tail_d.c
 game/particles_strategy_simple_scroll_type   1.9.2           game/particles_strategy_simple_scroll_type.c
 game/particles_strategy_central_gravity_type 1.9.2           game/particles_strategy_central_gravity_type.c

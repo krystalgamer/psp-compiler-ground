@@ -349,8 +349,14 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x1C5A84 game/gameprofile_binding_tail_a 1.9.2 game/gameprofile_binding_tail_a.c
 0x1C66AC game/gameprofile_binding_tail_b 1.9.2 game/gameprofile_binding_tail_b.c
 0x1C7080 -
+0x1C7D08 game/strthunk_ss_d1 1.9.2 game/strthunk_ss_d1.c
 0x1C7D24 game/gameprofile_binding_tail_c 1.9.2 game/gameprofile_binding_tail_c.c
 0x1C86B0 -
+0x1C8908 game/strthunk_ss_d0 1.9.2 game/strthunk_ss_d0.c
+0x1C8924 -
+0x1C89D0 game/strthunk_sd_d1 1.9.2 game/strthunk_sd_d1.c
+0x1C89EC -
+0x1C8AA8 game/strthunk_sd_d0 1.9.2 game/strthunk_sd_d0.c
 0x1C8AC4 game/gameprofile_binding_tail_d 1.9.2 game/gameprofile_binding_tail_d.c
 0x1C8D1C game/particles_strategy_simple_scroll_type 1.9.2 game/particles_strategy_simple_scroll_type.c
 0x1C9198 game/particles_strategy_central_gravity_type 1.9.2 game/particles_strategy_central_gravity_type.c
