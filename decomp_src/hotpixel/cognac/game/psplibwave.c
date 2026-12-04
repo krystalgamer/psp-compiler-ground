@@ -5,6 +5,17 @@
 extern "C" {
 int sceWaveAllStop();
 int sceWaveStop(int);
+int sceWaveEnd();
+int sceWaveSetVolume(int, int, int);
+extern const float D_002E8D44;
+extern const char D_002E8FE4[];
+extern const char fn_wave_setvol[] __asm__("_ZZN6cognac10PspLibWave20setSoundMasterVolumeEifE8__func__");
+int sceWaveGetStat(int);
+int sceWaveStart(int);
+extern const char D_002E8D54[], D_002E8DC8[], D_002E8DE8[];
+extern const char fn_wave_init[] __asm__("_ZZN6cognac10PspLibWave4initEvE8__func__");
+extern const char D_002E8E24[], D_002E8E38[], D_002E8DE4[], D_002E8E54[], D_002E8E04[];
+extern const char fn_wave_shutdown[] __asm__("_ZZN6cognac10PspLibWave8shutdownEvE8__func__");
 extern const char D_002E8FB0[], D_002E8D6C[], D_002E8DB8[];
 extern const char fn_wave_stop[] __asm__("_ZZN6cognac10PspLibWave4stopEiE8__func__");
 extern const float D_002E8D48;
@@ -25,9 +36,15 @@ public:
     int stopAllSounds();
     float getSoundMasterVolume(int);
     int stop(int);
+    void shutdown();
+    void init();
+    int findFreeVoice(bool &);
+    void setSoundMasterVolume(int, float);
     void setLogLevel(int);
     void *vptr;
-    int p4, p8, pC;
+    bool inited;
+    char pad5[3];
+    int p8, pC;
     float vol1, vol0;
 };
 }
@@ -45,9 +62,34 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave4initEv);
+void PspLibWave::init()
+{
+    if (!inited) {
+        if (sceWaveStart(16) != 0) {
+            zs::PspZslideLog::getInstance()->log(D_002E8D54, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x27, fn_wave_init, D_002E8DB8);
+        } else {
+            zs::PspZslideLog::getInstance()->log(D_002E8DC8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E8D6C, 0x2B, fn_wave_init, D_002E8DE4);
+            inited = true;
+            p8 = 0;
+        }
+    } else {
+        zs::PspZslideLog::getInstance()->log(D_002E8DE8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x34, fn_wave_init, D_002E8E04);
+    }
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave8shutdownEv);
+void PspLibWave::shutdown()
+{
+    if (inited) {
+        if (sceWaveEnd() != 0) {
+            zs::PspZslideLog::getInstance()->log(D_002E8E24, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x3F, fn_wave_shutdown, D_002E8DB8);
+        } else {
+            zs::PspZslideLog::getInstance()->log(D_002E8E38, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E8D6C, 0x44, fn_wave_shutdown, D_002E8DE4);
+            inited = false;
+        }
+    } else {
+        zs::PspZslideLog::getInstance()->log(D_002E8E54, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x4A, fn_wave_shutdown, D_002E8E04);
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave9playSoundERKNS_5SoundEibf);
 
@@ -75,9 +117,37 @@ int PspLibWave::stopAllSounds()
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave13findFreeVoiceERb);
+int PspLibWave::findFreeVoice(bool &busy)
+{
+    busy = false;
+    int voice = p8 + 1;
+    voice = voice % 6;
+    int tries = 6;
+    while (sceWaveGetStat(voice) == 1 && tries > 0) {
+        voice++;
+        voice %= 6;
+        tries--;
+    }
+    if (tries == 0)
+        busy = true;
+    return voice;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave20setSoundMasterVolumeEif);
+void PspLibWave::setSoundMasterVolume(int type, float v)
+{
+    switch (type) {
+    case 0:
+        vol0 = v;
+        break;
+    case 1:
+        vol1 = v;
+        if (sceWaveSetVolume(7, (int)(v * D_002E8D44), (int)(v * D_002E8D44)) != 0)
+            zs::PspZslideLog::getInstance()->log(D_002E8FE4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x112, fn_wave_setvol, D_002E8DB8);
+        if (sceWaveSetVolume(6, (int)(vol1 * D_002E8D44), (int)(vol1 * D_002E8D44)) != 0)
+            zs::PspZslideLog::getInstance()->log(D_002E8FE4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x119, fn_wave_setvol, D_002E8DB8);
+        break;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave20getSoundMasterVolumeEi);
 
