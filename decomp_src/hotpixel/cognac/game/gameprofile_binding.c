@@ -20,6 +20,7 @@ int PyObject_IsInstance(_object *, PyTypeObject *);
 extern _object *PyExc_NotImplementedError, *PyExc_ValueError;
 extern _object _Py_TrueStruct, _Py_ZeroStruct;
 _object *PyString_FromString(const char *);
+const char *PyString_AsString(_object *);
 _object *PyBool_FromLong(long);
 long PyInt_AsLong(_object *);
 int PyCallable_Check(_object *);
@@ -40,6 +41,7 @@ extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
 struct Particles;
 }
+#include <string>
 #include <vector>
 struct PyIntObject { _object o; long ival; };
 extern "C" {
@@ -68,7 +70,13 @@ struct GameProfile {
     int maxCountPlayed;
     char pad44[4];
     char autoSave;
-    char pad49[23];
+    char pad49[7];
+    std::string saveSlot;
+    void setSaveSlot(std::string v) { saveSlot = v; }
+    void setLanguage(std::string v) { language = v; }
+    char pad54[4];
+    std::string language;
+    char pad5c[4];
     float totalPlayedTime;
     char pad64[4];
     float totalPlayedTimePC;
@@ -242,13 +250,39 @@ int gameprofile_set_autoSave(GameProfileBinding *b, _object *v)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_saveSlotEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_saveSlot(GameProfileBinding *b)
+{
+    std::string s = b->p->saveSlot;
+    return PyString_FromString(s.c_str());
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_saveSlotEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_saveSlot(GameProfileBinding *b, _object *v)
+{
+    std::string s(PyString_AsString(v));
+    b->p->setSaveSlot(s);
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_get_languageEPNS_18GameProfileBindingE);
+namespace cognac {
+_object *gameprofile_get_language(GameProfileBinding *b)
+{
+    std::string s = b->p->language;
+    return PyString_FromString(s.c_str());
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac24gameprofile_set_languageEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+int gameprofile_set_language(GameProfileBinding *b, _object *v)
+{
+    std::string s(PyString_AsString(v));
+    b->p->setLanguage(s);
+    return 0;
+}
+}
 
 namespace cognac {
 _object *gameprofile_get_totalPlayedTime(GameProfileBinding *b)
