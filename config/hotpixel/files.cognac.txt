@@ -622,7 +622,7 @@ bss 0x4360E0 -
 0x702B8 -
 0x19A258 game/application                 1.9.2 game/application.c
 0x19DE08 game/application_tail                  1.9.2 game/application_tail.c
-0x19E9A8 -
+0x19E9A8 game/application_tail1 1.9.2 game/application_tail1.c
 0x19EB70 game/application_tail2 1.9.2 game/application_tail2.c
 0x19EBA8 game/application_tail3 1.9.2 game/application_tail3.c
 0x19EF5C game/memcpy_19ef5c                  1.9.2 game/memcpy_19ef5c.c

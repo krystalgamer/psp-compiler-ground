@@ -331,7 +331,7 @@ segments:
       - [0x19A34C, c, Python/getcompiler]
       - [0x19A358, c, game/application]
       - [0x19DF08, c, game/application_tail]
-      - [0x19EAA8, asm, asm/text_19E9A8]
+      - [0x19EAA8, c, game/application_tail1]
       - [0x19EC70, c, game/application_tail2]
       - [0x19ECA8, c, game/application_tail3]
       - [0x19F05C, c, game/memcpy_19ef5c]
