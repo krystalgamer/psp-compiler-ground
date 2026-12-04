@@ -25,7 +25,7 @@ struct PlayArg {
     int atracId;
     int fileId;
     int pad[3];
-    int endFlag;
+    volatile int endFlag;
 };
 extern PlayArg gPlayArg;
 }
@@ -82,8 +82,21 @@ extern "C" void clearPlayMode(int id, unsigned bits)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", at3_bgm_play);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", at3_bgm_play_end);
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", resetEndFlag);
+extern "C" int at3_bgm_play_end(int stop)
+{
+    strFileRetryReadBreak();
+    if (stop) {
+        gPlayArg.endFlag = 0x100;
+        zs::PspZslideLog::getInstance()->log(D_002E2C98, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E2BA4, 0x1D8, at3_func, D_002E2CB8);
+    } else {
+        gPlayArg.endFlag = -1;
+    }
+    return 0;
+}
+extern "C" void resetEndFlag()
+{
+    gPlayArg.endFlag = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z15init_atrac3plusPKc);
 
