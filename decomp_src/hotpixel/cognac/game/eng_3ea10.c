@@ -18,6 +18,7 @@ int getHeapUsage();
 int getTotalHeapSize();
 int getHeapKeepCost();
 void logBriefMemoryInfo();
+void logHeapStats();
 void logMemory();
 int getHeapFragmentationPercent();
 int getProcessMemoryUsage();
@@ -43,6 +44,8 @@ CogFile *cog_fopen(const char *, const char *) __asm__("fopen");
 int cog_fprintf(CogFile *, const char *, ...) __asm__("fprintf");
 int cog_fclose(CogFile *) __asm__("fclose");
 extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
+extern const char D_002E6A14[];
+extern const char fn_logHeapStats[] __asm__("_ZZN6cognac12logHeapStatsEvE8__func__");
 extern const char D_002E6BE0[], D_002E6AD4[], D_002E6BC0[], D_002E6BC8[];
 int snprintf(char *, unsigned, const char *, ...);
 int sceKernelTotalFreeMemSize();
@@ -107,13 +110,16 @@ int cognac::getHeapKeepCost()
     return mi.keepcost;
 }
 
-extern const float D_002E69FC;
+extern const float D_002E69FC, D_002E6A00;
 int cognac::getHeapFragmentationPercent()
 {
     return (int)((float)(getTotalHeapSize() - getHeapUsage()) * D_002E69FC / (float)getTotalHeapSize());
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac12logHeapStatsEv);
+void cognac::logHeapStats()
+{
+    zs::PspZslideLog::getInstance()->log(D_002E6A14, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x7A, fn_logHeapStats, D_002E6A44, getHeapUsage(), getTotalHeapSize(), getHeapKeepCost(), (int)((float)(getTotalHeapSize() - getHeapUsage()) * D_002E6A00 / (float)getTotalHeapSize()));
+}
 
 int cognac::getProcessMemoryUsage()
 {
