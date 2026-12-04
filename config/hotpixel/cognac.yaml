@@ -360,6 +360,7 @@ segments:
       - [0x1C9B6C, c, game/particles_strategy_black_hole_type]
       - [0x1CA148, c, game/agobject_type]
       - [0x1CA7BC, c, game/leaklogger]
+      - [0x1CDB80, c, game/leaklogger_tail]
       - [0x1CE20C, asm, asm/text_1CE10C]
       - [0x1CEBD4, c, game/particlescollider]
       - [0x1CFAEC, c, game/particlescollider_tail]
@@ -887,6 +888,8 @@ segments:
       - [0x30AB9C, rodata, asm/rodata_30AA9C]
       - [0x30AEE8, .rodata, game/renderware]
       - [0x30AF0C, rodata, asm/rodata_30AE0C]
+      - [0x3121FC, .rodata, game/leaklogger]
+      - [0x312210, rodata, asm/rodata_312110]
       - [0x313844, .rodata, game/particles]
       - [0x313864, rodata, asm/rodata_313764]
       - [0x367660, .rodata, libgu]
@@ -1207,6 +1210,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F51C, name: game/particles_strategy_black_hole_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F520, name: game/agobject_type }
       - { start: 0x3FEB70, type: bss, vram: 0x42F524, name: bss_42F524 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F538, name: game/leaklogger }
+      - { start: 0x3FEB70, type: bss, vram: 0x42F550, name: bss_42F550 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F554, name: game/particlescollider }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F558, name: game/particles }
       - { start: 0x3FEB70, type: bss, vram: 0x42F55C, name: bss_42F55C }

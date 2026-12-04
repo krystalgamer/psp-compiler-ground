@@ -105,6 +105,8 @@ rodata 0x30AA88 game/renderwarefx
 rodata 0x30AA9C asm/text_19A258
 rodata 0x30ADE8 game/renderware
 rodata 0x30AE0C asm/text_19A258
+rodata 0x3120FC game/leaklogger
+rodata 0x312110 asm/text_19A258
 rodata 0x313744 game/particles
 rodata 0x313764 asm/text_19A258
 cst4 0x30AA88-0x30AA9C game/renderwarefx
@@ -599,6 +601,7 @@ bss 0x4360E0 -
 0x1BBD18 game/collisiongrid_tail             1.9.2 game/collisiongrid_tail.c
 0x1BC28C -
 0x1CA6BC game/leaklogger                     1.9.2 game/leaklogger.c
+0x1CDA80 game/leaklogger_tail                1.9.2 game/leaklogger_tail.c
 0x1CE10C -
 0x1CEAD4 game/particlescollider              1.9.2 game/particlescollider.c
 0x1CF9EC game/particlescollider_tail         1.9.2 game/particlescollider_tail.c
@@ -699,6 +702,8 @@ bss 0x42F518 game/particles_strategy_pulse_type
 bss 0x42F51C game/particles_strategy_black_hole_type
 bss 0x42F520 game/agobject_type
 bss 0x42F524 -
+bss 0x42F538 game/leaklogger
+bss 0x42F550 -
 bss 0x42F558 game/particles
 bss 0x42F55C -
 bss 0x42F560 game/particles_strategy_central_spring_type

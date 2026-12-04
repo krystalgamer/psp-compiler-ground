@@ -275,6 +275,7 @@ game/particles_strategy_pulse_type           1.9.2           game/particles_stra
 game/particles_strategy_black_hole_type      1.9.2           game/particles_strategy_black_hole_type.c
 game/agobject_type                           1.9.2           game/agobject_type.c
 game/leaklogger                              1.9.2           game/leaklogger.c
+game/leaklogger_tail                         1.9.2           game/leaklogger_tail.c
 game/particlescollider                       1.9.2           game/particlescollider.c
 game/particlescollider_tail                  1.9.2           game/particlescollider_tail.c
 game/particles                               1.9.2           game/particles.c

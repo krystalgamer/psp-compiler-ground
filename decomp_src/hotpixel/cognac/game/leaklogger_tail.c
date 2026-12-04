@@ -1,0 +1,18 @@
+#include "common.h"
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE8_M_eraseEPSt13_Rb_tree_nodeIS5_E);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE8_M_eraseEPSt13_Rb_tree_nodeISsE);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt6vectorIPN10LeakLogger8LogEntryESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE13insert_uniqueERKSs);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPPN10LeakLogger8LogEntryESt6vectorIS4_SaIS4_EEEEiPFbS4_S4_EEvT_SC_T0_T1_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE13insert_uniqueERKS5_);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger_tail", _ZNSt6vectorIPN10LeakLogger8LogEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
+

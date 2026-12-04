@@ -2,25 +2,32 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <map>
 #include <string>
 extern "C" unsigned strlen(const char *);
 namespace cognac {
 class LockObject {
 public:
-    virtual void lock();
-    virtual void unlock();
+    virtual ~LockObject() {}
+    virtual void lock() = 0;
+    virtual void unlock() = 0;
 };
 class PspMutex : public LockObject {
 public:
+    PspMutex(const std::string &, bool, bool);
+    virtual ~PspMutex();
+    void create();
+    void release();
     virtual void lock();
     virtual void unlock();
-    void create();
     char pad[0xc];
 };
 }
-extern bool gs_bLeakLoggerEnabled, gs_bLeakLoggerReady, gs_bLeakLoggerMutexCreated;
-extern cognac::PspMutex gs_LeakLoggerMutex;
+bool gs_bLeakLoggerEnabled, gs_bLeakLoggerReady;
+bool gs_bCalledFromLeakLoggerInternalFunction;
+cognac::PspMutex gs_LeakLoggerMutex("LeakLogger Mutex", false, true);
+bool gs_bLeakLoggerMutexCreated;
 struct LeakLoggerGuard {
     LeakLoggerGuard()
     {
@@ -48,7 +55,6 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-extern bool gs_bCalledFromLeakLoggerInternalFunction;
 struct PyStr { char pad[0x14]; char sval[1]; };
 struct PyCode { char pad[0x30]; PyStr *co_filename; PyStr *co_name; };
 struct PyFrame { char pad[0x10]; PyCode *f_code; char pad2[0x2c]; int f_lineno; };
@@ -92,8 +98,6 @@ typedef std::pair<const unsigned, LeakLogger::LogEntry *> HashPair;
 typedef std::_Rb_tree<unsigned, HashPair, std::_Select1st<HashPair>, std::less<unsigned>, std::allocator<HashPair> > HashTree;
 extern std::pair<HashTree::iterator, bool> hashInsert(void *, const HashPair &) __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE13insert_uniqueERKS5_");
 extern HashTree::iterator hashFind(void *, const unsigned &) throw() __asm__("_ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_");
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z41__static_initialization_and_destruction_0ii_1CA6BC);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLoggerC2Ev);
 
@@ -246,22 +250,11 @@ void LeakLogger::removeEntryFromHashMap(unsigned key)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger5resetEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _GLOBAL__I_gs_LeakLoggerMutex);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _GLOBAL__D_gs_LeakLoggerMutex);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE8_M_eraseEPSt13_Rb_tree_nodeIS5_E);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE8_M_eraseEPSt13_Rb_tree_nodeISsE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt6vectorIPN10LeakLogger8LogEntryESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE13insert_uniqueERKSs);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPPN10LeakLogger8LogEntryESt6vectorIS4_SaIS4_EEEEiPFbS4_S4_EEvT_SC_T0_T1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE4findERS1_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt8_Rb_treeIjSt4pairIKjPN10LeakLogger8LogEntryEESt10_Select1stIS5_ESt4lessIjESaIS5_EE13insert_uniqueERKS5_);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZNSt6vectorIPN10LeakLogger8LogEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1CA6BC\n_Z41__static_initialization_and_destruction_0ii_1CA6BC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_gs_LeakLoggerMutex\n_GLOBAL__I_gs_LeakLoggerMutex = _GLOBAL__I_gs_bLeakLoggerEnabled\n"
+            ".globl _GLOBAL__D_gs_LeakLoggerMutex\n_GLOBAL__D_gs_LeakLoggerMutex = _GLOBAL__D_gs_bLeakLoggerEnabled\n");
+}
