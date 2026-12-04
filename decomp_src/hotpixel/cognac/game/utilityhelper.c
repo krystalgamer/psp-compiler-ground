@@ -4,8 +4,11 @@
 #include "common.h"
 #include <iostream>
 #include <map>
+#include <string>
 #include <algorithm>
 #include "zs_singleton.h"
+extern "C" const char D_002EA694[], D_002EA69C[], D_002EA6A4[], D_002EA6AC[], D_002EA6B4[], D_002EA6BC[], D_002EA728[];
+extern "C" const char fn_setLanguage[] __asm__("_ZZN6cognac13UtilityHelper11setLanguageESsE8__func__");
 extern "C" const char D_002EA6D8[], D_002EA758[], D_002EA754[], D_002EA768[], D_002EA77C[], D_002EA7A4[];
 extern "C" const char fn_sceToUtility[] __asm__("_ZZN6cognac13UtilityHelper21sceToUtilityErrorCodeEiE8__func__");
 extern "C" const char fn_utilityToSce[] __asm__("_ZZN6cognac13UtilityHelper21utilityToSceErrorCodeENS0_9ErrorCodeEE8__func__");
@@ -26,6 +29,7 @@ public:
     void _initErrorCodeMap();
     virtual ~UtilityHelper();
     int getLanguageFlag();
+    void setLanguage(std::string);
     int sceToUtilityErrorCode(int);
     int utilityToSceErrorCode(ErrorCode);
     std::map<int, ErrorCode> errorMap;
@@ -47,7 +51,21 @@ UtilityHelper::~UtilityHelper()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper11setLanguageESs);
+void UtilityHelper::setLanguage(std::string lang)
+{
+    if (lang.compare(D_002EA694) == 0)
+        languageFlag = 2;
+    else if (lang.compare(D_002EA69C) == 0)
+        languageFlag = 1;
+    else if (lang.compare(D_002EA6A4) == 0)
+        languageFlag = 4;
+    else if (lang.compare(D_002EA6AC) == 0)
+        languageFlag = 3;
+    else if (lang.compare(D_002EA6B4) == 0)
+        languageFlag = 5;
+    else
+        zs::PspZslideLog::getInstance()->log(D_002EA6BC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA6D8, 0x2B, fn_setLanguage, D_002EA728, lang.c_str());
+}
 
 int UtilityHelper::getLanguageFlag()
 {
