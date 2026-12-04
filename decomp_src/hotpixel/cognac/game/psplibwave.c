@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include "zs_singleton.h"
 #include <iostream>
 extern "C" {
 int sceWaveAllStop();
@@ -32,7 +33,24 @@ public:
 };
 }
 namespace cognac {
-class PspLibWave {
+class SoundEngine;
+struct SoundEngineCreationPolicy {
+    static SoundEngine *createInstance();
+};
+class SoundEngine : public zs::util::Singleton<SoundEngine, SoundEngineCreationPolicy> {
+public:
+    virtual ~SoundEngine() {}
+    virtual void v2();
+    virtual void v3();
+    virtual int playSound(void *, int, bool, float, float);
+    virtual int setVoicePitch(int, float);
+    virtual int stopSound(int);
+    virtual int stopAllSounds();
+    virtual void setMasterVolume(int, float);
+    virtual float getMasterVolume(int);
+    virtual void setLogLevel(int);
+};
+class PspLibWave : public SoundEngine {
 public:
     PspLibWave();
     virtual ~PspLibWave();
@@ -57,11 +75,9 @@ PspLibWave::PspLibWave() : inited(false), p8(0), pC(8), vol1(1.0f), vol0(1.0f)
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWaveD0Ev);
+PspLibWave::~PspLibWave()
+{
+}
 
 void PspLibWave::init()
 {
