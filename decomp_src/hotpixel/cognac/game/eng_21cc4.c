@@ -10,6 +10,8 @@ public:
 };
 class PspMutex : public LockObject {
 public:
+    void create();
+    void release();
     char pad[0xc];
 };
 class Lock {
@@ -23,16 +25,22 @@ namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1, LOG_LEVEL_2 = 2, LOG_LEVEL_3 = 3, LOG_LEVEL_4 = 4 };
 class PspZslideLog {
 public:
+    enum LogOutput { LOG_OUT_1 = 1 };
     void init();
     void shutdown();
     void writeToConsole(const char *, unsigned);
+    void writeToKernelTTY(const char *, unsigned);
+    void writeToLog(LogOutput, const char *, unsigned);
+    void appendToMemStickLog(const char *, unsigned);
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
     LogLevel getLogVerbosity();
     void setLogVerbosity(LogLevel);
     PspZslideLog();
     static PspZslideLog *getInstance();
     int pad0;
     LogLevel verbosity;
-    char pad1[0x10];
+    int f8, fC;
+    char pad1[8];
     cognac::PspMutex mutex;
 };
 void initLog();
@@ -43,6 +51,13 @@ void incrementLogVerbosity();
 void decrementLogVerbosity();
 }
 using namespace zs;
+extern "C" {
+int sceKernelPrintf(const char *, ...);
+unsigned sceKernelGetGPI();
+extern const char D_002E3340[], D_002E32F4[], D_002E335C[], D_002E33A4[], D_002E3390[];
+extern const char fn_zl_init[] __asm__("_ZZN2zs12PspZslideLog4initEvE8__func__");
+extern const char fn_zl_shutdown[] __asm__("_ZZN2zs12PspZslideLog8shutdownEvE8__func__");
+}
 inline void *operator new(unsigned, void *p) { return p; }
 extern "C" int atexit(void (*)());
 extern PspZslideLog gLog __asm__("_ZZN2zs12PspZslideLog11getInstanceEvE3log");
@@ -104,11 +119,34 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLogD0Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog4initEv);
+void PspZslideLog::init()
+{
+    mutex.create();
+    f8 = -1;
+    fC = -1;
+    getInstance()->log(D_002E3340, LOG_OUT_1, LOG_LEVEL_1, D_002E32F4, 0x5F, fn_zl_init, D_002E335C);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog3logEPKcNS0_9LogOutputENS_8LogLevelES2_iS2_S2_z);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog10writeToLogENS0_9LogOutputEPKcj);
+void PspZslideLog::writeToLog(LogOutput, const char *s, unsigned n)
+{
+    cognac::Lock lock(&mutex);
+    switch (sceKernelGetGPI() & 0xC0) {
+    case 0:
+        writeToConsole(s, n);
+        break;
+    case 0x40:
+        writeToKernelTTY(s, n);
+        break;
+    case 0x80:
+        break;
+    case 0xC0:
+        writeToKernelTTY(s, n);
+        appendToMemStickLog(s, n);
+        break;
+    }
+}
 
 void PspZslideLog::writeToConsole(const char *, unsigned)
 {
@@ -116,9 +154,17 @@ void PspZslideLog::writeToConsole(const char *, unsigned)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog19appendToMemStickLogEPKcj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog16writeToKernelTTYEPKcj);
+void PspZslideLog::writeToKernelTTY(const char *s, unsigned n)
+{
+    cognac::Lock lock(&mutex);
+    sceKernelPrintf(D_002E3390, n, s);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21cc4", _ZN2zs12PspZslideLog8shutdownEv);
+void PspZslideLog::shutdown()
+{
+    getInstance()->log(D_002E33A4, LOG_OUT_1, LOG_LEVEL_1, D_002E32F4, 0xEE, fn_zl_shutdown, D_002E335C);
+    mutex.release();
+}
 
 void PspZslideLog::setLogVerbosity(LogLevel v)
 {
