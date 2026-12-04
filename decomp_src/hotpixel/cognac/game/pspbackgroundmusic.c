@@ -283,7 +283,11 @@ void PspBackgroundMusicController::waitForMusicEnd()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController9getVolumeERfS1_);
+void PspBackgroundMusicController::getVolume(float &l, float &r)
+{
+    l = volL * 3.0517578125e-05f;
+    r = volR * 3.0517578125e-05f;
+}
 
 namespace cognac {
 void PspBackgroundMusicController::getMusicMasterVolume(float &v)
