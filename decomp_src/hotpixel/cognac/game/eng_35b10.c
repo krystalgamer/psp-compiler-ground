@@ -17,12 +17,45 @@ public:
     void *allocAligned(int, unsigned);
     char pad[0x2C];
 };
+class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
+public:
+    CallbackHandler();
+    virtual ~CallbackHandler();
+    bool needsReboot() const;
+    char pad[0x28];
+};
 void *mallocForVideo(unsigned);
 void freeForVideo(void *);
 void *memalignForVideo(int, unsigned);
 }
 ZS_SINGLETON_INSTANCE(cognac::PspVolatileMemManager);
 template <> void zs::util::Singleton<cognac::PspVolatileMemManager>::destroyInstance();
+ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance();
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+struct SceMpeg;
+extern "C" {
+int sceMpegQueryStreamOffset(SceMpeg *, void *, int *);
+int sceMpegQueryStreamSize(void *, int *);
+extern const char D_002E5CB4[], D_002E5B78[], D_002E5C40[], D_002E5FE4[], D_002E600C[], D_002E6038[];
+extern const char fn_readHeader[] __asm__("_ZZN8pspvideo10readHeaderEP7SceMpegPNS_7StrFileEPiS4_E8__func__");
+}
+namespace pspvideo {
+struct StrFile;
+int strFileRead(StrFile *, void *, unsigned);
+long long strFileLseek(StrFile *, long long, int);
+int readHeader(SceMpeg *, StrFile *, int *, int *);
+int strFileReadNoRetry(StrFile *, void *, unsigned);
+int ringbufferCallBack(void *, int, void *);
+}
 namespace cognac {
 extern float videoVolume;
 float pspGetVideoVolume();
@@ -71,9 +104,52 @@ void cognac::videoCancelCallback(void *)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN6cognac11doPlayVideoEPKcb);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN8pspvideo18ringbufferCallBackEPviS0_);
+int pspvideo::ringbufferCallBack(void *pBuf, int iNum, void *cbData)
+{
+    int sectorSize = 2048;
+    int iReadSize = strFileReadNoRetry((StrFile *)cbData, pBuf, iNum * sectorSize);
+    if (cognac::CallbackHandler::getInstance()->needsReboot())
+        return -1;
+    if (iReadSize == (int)0x80210003 || iReadSize == (int)0x80210001)
+        return 0;
+    if (iReadSize % sectorSize != 0)
+        return -1;
+    return iReadSize / sectorSize;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN8pspvideo10readHeaderEP7SceMpegPNS_7StrFileEPiS4_);
+int pspvideo::readHeader(SceMpeg *pMpeg, StrFile *pStrFile, int *pFilesize, int *strOffset)
+{
+    int iReadSize, ret;
+    char stream_buf[2048];
+    if (strFileLseek(pStrFile, 0, 0) < 0) {
+        ret = -1;
+        goto term;
+    }
+    iReadSize = strFileRead(pStrFile, stream_buf, 2048);
+    if (iReadSize < 2048) {
+        zs::PspZslideLog::getInstance()->log(D_002E6038, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E5B78, 0x8A, fn_readHeader, D_002E5C40, iReadSize);
+        ret = -1;
+        goto term;
+    }
+    if (sceMpegQueryStreamOffset(pMpeg, stream_buf, strOffset) != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E600C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E5B78, 0x90, fn_readHeader, D_002E5C40);
+        ret = -1;
+        goto term;
+    }
+    if (sceMpegQueryStreamSize(stream_buf, pFilesize) != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E5FE4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E5B78, 0x96, fn_readHeader, D_002E5C40);
+        ret = -1;
+        goto term;
+    }
+    if (strFileLseek(pStrFile, 0, 0) < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E5CB4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E5B78, 0x9C, fn_readHeader, D_002E5C40);
+        ret = -1;
+        goto term;
+    }
+    ret = 0;
+term:
+    return ret;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_35b10", _ZN8pspvideo9playMovieEP7SceMpegP17SceMpegRingbufferPNS_16t_mpegStreamDataEPNS_15t_avSyncControlEi);
 
