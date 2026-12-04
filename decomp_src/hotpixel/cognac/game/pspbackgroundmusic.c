@@ -20,7 +20,7 @@ public:
 };
 }
 extern "C" {
-void at3_bgm_play_end(int);
+int at3_bgm_play_end(int);
 void DvdUmdIoTerm();
 extern const char D_002DF9F8[], D_002DFA54[], D_002DFBBC[], D_002DFC28[], D_002DFC84[], D_002DFC88[], D_002DFCB0[];
 extern const char fn_stop[] __asm__("_ZZN6cognac28PspBackgroundMusicController4stopEvE8__func__");
@@ -129,7 +129,19 @@ void PspBackgroundMusicController::setVolume(float l, float r)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspbackgroundmusic", _ZN6cognac28PspBackgroundMusicController4stopEv);
+namespace cognac {
+void PspBackgroundMusicController::stop()
+{
+    if (!initialized) {
+        zs::PspZslideLog::getInstance()->log(D_002DFBBC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DF9F8, 0xE1, fn_stop, D_002DFA54);
+        return;
+    }
+    at3_bgm_play_end(0);
+    playing = false;
+    if (PspUmdManager::getInstance()->getDataSource() == 1 && !startsWith(url, std::string(D_002DFB0C)))
+        DvdUmdIoTerm();
+}
+}
 
 namespace cognac {
 void PspBackgroundMusicController::stopMSMusic()
