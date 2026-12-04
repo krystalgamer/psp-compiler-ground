@@ -9,6 +9,8 @@ extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sceUtilityMsgDialogInitStart(void *);
 extern "C" const char fn_mdStart2[] __asm__("_ZZN6cognac20MessageDialogManager5startENS_13UtilityHelper9ErrorCodeEiE8__func__");
+extern "C" const char D_002E34A8[];
+extern "C" const char fn_mdCommon[] __asm__("_ZZN6cognac20MessageDialogManager15setCommonParamsEiE8__func__");
 extern "C" const char D_002E33F0[], D_002E3428[], D_002E3480[];
 extern "C" const char fn_mdStart[] __asm__("_ZZN6cognac20MessageDialogManager5startEPKciiE8__func__");
 namespace zs {
@@ -27,8 +29,8 @@ public:
     UtilityHelper();
     virtual ~UtilityHelper();
     int utilityToSceErrorCode(ErrorCode);
-    char pad[0x10];
-};
+    int getLanguageFlag();
+    char pad[0x10];};
 }
 ZS_SINGLETON_INSTANCE(cognac::UtilityHelper);
 template <> void zs::util::Singleton<cognac::UtilityHelper>::destroyInstance();
@@ -87,7 +89,39 @@ int MessageDialogManager::start(const char *msg, int n, int type)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager15setCommonParamsEi);
+void MessageDialogManager::setCommonParams(int type)
+{
+    char *c = (char *)this;
+    memset(c + 8, 0, 0x244);
+    *(int *)(c + 8) = 0x244;
+    *(int *)(c + 0xC) = UtilityHelper::getInstance()->getLanguageFlag();
+    *(int *)(c + 0x10) = 1;
+    *(int *)(c + 0x14) = 0x11;
+    *(int *)(c + 0x18) = 0x13;
+    *(int *)(c + 0x1C) = 0x12;
+    *(int *)(c + 0x20) = 0x10;
+    int v;
+    switch (type) {
+    case 1:
+        v = 1;
+        break;
+    case 3:
+        v = 0x10;
+        break;
+    case 5:
+        v = 0x100;
+        break;
+    case 0:
+    case 2:
+    case 4:
+        *(int *)(c + 0x244) = 0;
+        return;
+    default:
+        zs::PspZslideLog::getInstance()->log(D_002E34A8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E3428, 0x63, fn_mdCommon, D_002E3480);
+        return;
+    }
+    *(int *)(c + 0x244) = v;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager6updateEv);
 
