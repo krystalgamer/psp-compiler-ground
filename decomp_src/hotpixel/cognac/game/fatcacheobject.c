@@ -5,7 +5,10 @@
 #include "common.h"
 #include <iostream>
 #include <string>
-struct Buffer;
+struct Buffer {
+    virtual void v0();
+    virtual void release();
+};
 namespace cognac {
 class CacheObject {
 public:
@@ -33,11 +36,11 @@ FatCacheObject::FatCacheObject(const std::string &url) : CacheObject(url), buf(0
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObjectD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObjectD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObjectD0Ev);
+FatCacheObject::~FatCacheObject()
+{
+    if (buf)
+        buf->release();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatcacheobject", _ZN6cognac14FatCacheObject11onSetBufferEv);
 
