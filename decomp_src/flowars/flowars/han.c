@@ -25,13 +25,56 @@ char *strcpy(char *dst, const char *src);
 static void draw_han_font(int ax, int ay, int px, int py, int code, int color, float scale_x, float scale_y);
 static int draw_eng_font(int ax, int ay, int px, int py, int code, int color, float scale_x, float scale_y);
 void printhanln_scale(int ax, int ay, int color, char *str, float scale_x, float scale_y);
-int sceGimPictureActivate(SceGimPicture *picture);
+void sceGimPictureActivate(SceGimPicture *picture);
 void sceGuColor(unsigned int color);
 void sceGuSpriteMode(int a0, int a1, int a2, int a3);
 void sceGuDrawSprite(int x, int y, int z, int u, int v, int flip, int rotation);
 short int map_wansung_to_johab(unsigned char first, unsigned char last);
 
-INCLUDE_ASM("tmp/asm/flowars/flowars/nonmatchings/han", draw_han_font);
+static void draw_han_font(int ax, int ay, int px, int py, int code, int color, float scale_x, float scale_y)
+{
+	int cho, bcho;
+	int jung, bjung;
+	int jong, bjong;
+	int has_jong;
+	int x, y;
+
+//{
+	cho = (code >> 10) & 0x1F;
+	jung = (code >> 5) & 0x1F;
+	jong = code & 0x1F;
+	has_jong = (jong >= 2 && jong <= 29 && jong != 18);
+	if (has_jong) bcho = bul_cho2[jung]; else bcho = bul_cho1[jung];
+	bjung = bul_jung[cho];
+	if (has_jong && bjung != -1) bjung += 2;
+	bjong = bul_jong[jung];
+//}
+	sceGimPictureActivate(g_font_han);
+	sceGuSpriteMode(12, 12, 12, 12);
+	sceGuColor(color);
+	if (cho >= 2 && cho <= 20) {
+		x = cho * 12 - 24;
+		if (bcho == -1)
+			bcho = 0;
+		y = bcho * 12;
+		sceGuDrawSprite(ax + px * 6, ay + py * 12, 0, x, y, 0, 0);
+	}
+	if (jung >= 3 && jung <= 29) {
+		x = jung * 12 - 24;
+		if (bjung != -1) {
+			y = bjung * 12 + 96;
+			sceGuDrawSprite(ax + px * 6, ay + py * 12, 0, x, y, 0, 0);
+		}
+	}
+	if (jong >= 2 && jong <= 29) {
+		x = jong * 12 - 24;
+		if (bjong != -1) {
+			y = bjong * 12 + 144;
+			sceGuDrawSprite(ax + px * 6, ay + py * 12 + 1, 0, x, y, 0, 0);
+		}
+	}
+}
+
 
 static int draw_eng_font(int ax, int ay, int px, int py, int code, int color, float scale_x, float scale_y)
 {
