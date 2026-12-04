@@ -78,7 +78,7 @@ extern PyTypeObject cognac_color_type;
 }
 extern "C" {
 void Rt2dBrushSetRGBA(void *, const void *, const void *, const void *, const void *);
-extern const char D_0030F5B4[], D_0030F5D4[], D_0030F470[];
+extern const char D_0030F3A4[], D_0030F5B4[], D_0030F5D4[], D_0030F470[];
 extern char *kw_label_setPosition[] __asm__("_ZZ17label_setPositionPN6cognac5LabelEP7_objectS3_E6kwlist");
 extern char *kw_label_move[] __asm__("_ZZ10label_movePN6cognac5LabelEP7_objectS3_E6kwlist");
 }
