@@ -4,6 +4,11 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <vector>
+extern "C" {
+int strcmp(const char *, const char *);
+void free(void *);
+int close(int);
+}
 namespace fatFileMaker {
 class FatFile {
 public:
@@ -40,6 +45,8 @@ public:
 };
 }
 using namespace fatFileMaker;
+typedef std::vector<FatFile::FatFileHeaderEntry> EV;
+EV::iterator erase_stub(EV *, EV::iterator, EV::iterator) __asm__("_ZNSt6vectorIN12fatFileMaker7FatFile18FatFileHeaderEntryESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_");
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _Z41__static_initialization_and_destruction_0ii_1DF4F8);
 
@@ -61,13 +68,35 @@ void FatFile::attach(const void *data, unsigned size)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile4openEPKcNS0_9EOpenModeE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile5closeEv);
+void FatFile::close()
+{
+    if (fd != -1) {
+        if (openMode == OPEN_WRITE)
+            createFatFileContent();
+        ::close(fd);
+        fd = -1;
+        EV::iterator last = files.end();
+        erase_stub(&files, files.begin(), last);
+        if (content) {
+            free(content);
+            content = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile19initializeFilesListEPKcPKvj);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile20createFatFileContentEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZNK12fatFileMaker7FatFile23getSaveFilesCurrentSizeEv);
+unsigned FatFile::getSaveFilesCurrentSize() const
+{
+    unsigned r = 0;
+    if (files.size()) {
+        const FatFileHeaderEntry &e = files[files.size() - 1];
+        r = e.offset + e.size;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile7addFileEPKc);
 
@@ -76,9 +105,26 @@ unsigned FatFile::getFilesCount() const
     return files.size();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZNK12fatFileMaker7FatFile17getTotalFilesSizeEv);
+unsigned FatFile::getTotalFilesSize() const
+{
+    unsigned total = 0;
+    unsigned n = getFilesCount();
+    for (unsigned i = 0; i < n; i++)
+        total += getFileSize(i);
+    return total;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZNK12fatFileMaker7FatFile8findFileEPKc);
+int FatFile::findFile(const char *name) const
+{
+    int idx = -1;
+    for (unsigned i = 0; i < files.size(); i++) {
+        if (strcmp(name, files[i].name) == 0) {
+            idx = i;
+            break;
+        }
+    }
+    return idx;
+}
 
 unsigned FatFile::getFileSize(unsigned i) const
 {
