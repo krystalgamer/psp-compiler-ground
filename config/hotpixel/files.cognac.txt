@@ -454,6 +454,8 @@ rodata 0x2E35F0 psp/rw_override/rtpng/zlib/deflate
 rodata 0x2E3670 -
 rodata 0x2E4A4C psp/rw_override/rtpng/zlib/infblock
 rodata 0x2E4B34 -
+rodata 0x2E4D78 game/stringbuf_members
+rodata 0x2E4DA4 -
 rodata 0x2E7170 psp/rw_override/rtpng/png/pngpread
 rodata 0x2E7294 psp/rw_override/rtpng/png/pngrutil
 rodata 0x2E7F4C -
@@ -578,6 +580,7 @@ bss 0x4360E0 -
 0x2D35C game/pspprofilerdata                1.9.2 game/pspprofilerdata.c
 0x2E130 game/pspprofilerdata_tail           1.9.2 game/pspprofilerdata_tail.c
 0x2E4D8 -
+0x2E5E4 game/stringbuf_members 1.9.2 game/stringbuf_members.c
 0x2EEB0 game/savedatamanager                1.9.2 game/savedatamanager.c
 0x30B90 game/savedatamanager_tail           1.9.2 game/savedatamanager_tail.c
 0x30BC8 game/savedatamanager_tail2          1.9.2 game/savedatamanager_tail2.c
