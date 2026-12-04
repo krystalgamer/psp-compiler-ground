@@ -306,6 +306,7 @@ segments:
       - [0x1A22F0, c, game/cache_tail]
       - [0x1A2ACC, c, game/powerlocker]
       - [0x1A2F80, c, game/singletonmanager]
+      - [0x1A31B8, c, game/singletonmanager_tail]
       - [0x1A3308, c, game/cognacparams]
       - [0x1A3768, c, game/eng_1a3668]
       - [0x1A3B74, c, game/loader]
@@ -1167,6 +1168,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F258, name: game/cache }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F25C, name: game/powerlocker }
       - { start: 0x3FEB70, type: bss, vram: 0x42F260, name: bss_42F260 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F268, name: game/singletonmanager }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F274, name: game/cognacparams }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F278, name: game/eng_1a3668 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2B0, name: game/loader }

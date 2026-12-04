@@ -583,6 +583,7 @@ bss 0x4360E0 -
 0x1A21F0 game/cache_tail                     1.9.2 game/cache_tail.c
 0x1A29CC game/powerlocker                    1.9.2 game/powerlocker.c
 0x1A2E80 game/singletonmanager               1.9.2 game/singletonmanager.c
+0x1A30B8 game/singletonmanager_tail          1.9.2 game/singletonmanager_tail.c
 0x1A3208 game/cognacparams                   1.9.2 game/cognacparams.c
 0x1A3668 game/eng_1a3668                     1.9.2 game/eng_1a3668.c
 0x1A3A74 game/loader                         1.9.2 game/loader.c
@@ -747,6 +748,7 @@ bss 0x42BC7C game/eng_3fad8
 bss 0x42BC80 -
 bss 0x42F25C game/powerlocker
 bss 0x42F260 -
+bss 0x42F268 game/singletonmanager
 bss 0x42C200 game/eng_600c4
 bss 0x42C1E0 -
 bss 0x42A49C game/eng_3903c

@@ -227,6 +227,7 @@ game/cache                                   1.9.2           game/cache.c
 game/cache_tail                              1.9.2           game/cache_tail.c
 game/powerlocker                             1.9.2           game/powerlocker.c
 game/singletonmanager                        1.9.2           game/singletonmanager.c
+game/singletonmanager_tail                   1.9.2           game/singletonmanager_tail.c
 game/cognacparams                            1.9.2           game/cognacparams.c
 game/eng_1a3668                              1.9.2           game/eng_1a3668.c
 game/loader                                  1.9.2           game/loader.c
