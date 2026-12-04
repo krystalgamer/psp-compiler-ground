@@ -9,6 +9,7 @@
 namespace cognac {
 class Property;
 template <class T> void serialize(std::iostream &, T &);
+template <class T> void unserialize(std::istream &, T &);
 struct GameData {
     long long a, b;
     int c, d, e;
@@ -65,7 +66,19 @@ template <> void serialize<const std::string>(std::iostream &s, const std::strin
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11unserializeISsEEvRSiRT_);
+namespace cognac {
+template <> void unserialize<std::string>(std::istream &s, std::string &v)
+{
+    int n = 0;
+    s.read((char *)&n, 4);
+    char *buf = new char[n + 1];
+    s.read(buf, n);
+    buf[n] = 0;
+    std::string tmp(buf, n);
+    v = tmp;
+    delete[] buf;
+}
+}
 
 template void std::vector<cognac::Property *>::_M_insert_aux(__gnu_cxx::__normal_iterator<cognac::Property **, std::vector<cognac::Property *> >, cognac::Property *const &);
 template void std::vector<cognac::Property *>::push_back(cognac::Property *const &);
