@@ -59,6 +59,7 @@ public:
     int createGame();
     int joinGame();
     int sendMessage();
+    void initData();
     void setGroupNameFromNetAddress(SceNetEtherAddr *);
     void setGroupName(char *);
     void init();
@@ -250,7 +251,40 @@ int PspP2pGameMode::disconnectFromGame()
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode8initDataEv);
+extern "C" {
+int sceNetAdhocGameModeCreateMaster(void *, unsigned);
+int sceNetAdhocGameModeCreateReplica(SceNetEtherAddr *, void *, unsigned);
+_object *PyLong_FromLong(long);
+int PyDict_SetItem(_object *, _object *, _object *);
+extern const char D_002E8A64[], D_002E8A24[], D_002E8A40[];
+extern const char fn_initData[] __asm__("_ZZN6cognac14PspP2pGameMode8initDataEvE8__func__");
+}
+void PspP2pGameMode::initData()
+{
+    int r = sceNetAdhocGameModeCreateMaster(recvBuf->getData(), recvBuf->getSize());
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E8A64, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xCF, fn_initData, D_002E884C, r);
+    r = sceNetAdhocGameModeCreateReplica((SceNetEtherAddr *)((char *)this + 0x12), sendBuf->getData(), sendBuf->getSize());
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002E8A24, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0xD6, fn_initData, D_002E884C, D_002E8A40, r);
+    replicaId = r;
+    _object *a = PyLong_FromLong(0);
+    _object *b = PyLong_FromLong(-1);
+    PyDict_SetItem(playerDict, keys[0], a);
+    PyDict_SetItem(peerDict, keys[0], a);
+    PyDict_SetItem(playerDict, keys[1], a);
+    PyDict_SetItem(peerDict, keys[1], a);
+    PyDict_SetItem(playerDict, keys[2], a);
+    PyDict_SetItem(peerDict, keys[2], a);
+    PyDict_SetItem(playerDict, keys[3], a);
+    PyDict_SetItem(peerDict, keys[3], a);
+    PyDict_SetItem(playerDict, keys[4], b);
+    PyDict_SetItem(peerDict, keys[4], b);
+    PyDict_SetItem(playerDict, keys[5], a);
+    PyDict_SetItem(peerDict, keys[5], a);
+    Py_DECREF(a);
+    Py_DECREF(b);
+}
 
 namespace cognac {
 void PspP2pGameMode::clearData()
