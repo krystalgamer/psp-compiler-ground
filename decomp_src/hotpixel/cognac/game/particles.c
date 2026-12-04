@@ -11,6 +11,9 @@ struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
+_object *PyObject_GetAttrString(_object *, const char *);
+_object *PyObject_Repr(_object *);
+char *PyString_AsString(_object *);
 _object *PyInt_FromLong(long);
 int PyDict_SetItemString(_object *, const char *, _object *);
 _object *PyFloat_FromDouble(float);
@@ -40,13 +43,14 @@ extern _object _Py_NoneStruct;
 namespace cognac {
 extern PyTypeObject cognac_particles_type;
 extern int particlesInstancesCount;
+int getStrategyProperties(_object *);
 struct V3 { float x, y, z; };
 struct Particles;
 }
 #define PyFloat_Check(op) (_PyExt_GetObjType(op) == &PyFloat_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyFloat_Type))
 struct RpAtomic;
 enum RpPTankLockFlags { RPPTANKLOCKFLAG_DUMMY = 0 };
-extern "C" { extern int _rpPTankAtomicDataOffset; extern const char D_003135EC[], D_0031345C[], D_0031359C[], D_003135BC[], D_003136E0[], D_00313704[], D_003134AC[], D_003134CC[], D_003134FC[], D_0031351C[], D_0031354C[], D_0031356C[], D_00313478[], D_00313764[]; int RpPTankAtomicLock(RpAtomic *, void *, unsigned, RpPTankLockFlags); void RpPTankAtomicUnlock(RpAtomic *); }
+extern "C" { extern int _rpPTankAtomicDataOffset; extern const char D_00313960[], D_0031396C[], D_0031398C[], D_003135EC[], D_0031345C[], D_0031359C[], D_003135BC[], D_003136E0[], D_00313704[], D_003134AC[], D_003134CC[], D_003134FC[], D_0031351C[], D_0031354C[], D_0031356C[], D_00313478[], D_00313764[]; int RpPTankAtomicLock(RpAtomic *, void *, unsigned, RpPTankLockFlags); void RpPTankAtomicUnlock(RpAtomic *); }
 namespace cognac {
 struct RwV2d { float x, y; };
 struct PTankData { char pad0[0x40]; unsigned flags; char pad44[0xC0 - 0x44]; RwV2d constSize; };
@@ -720,7 +724,18 @@ void *Particles::getPulseDirections()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac28finish_cognac_particles_typeEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac21getStrategyPropertiesEP7_object);
+struct PyIntObj { _object o; long ob_ival; };
+int cognac::getStrategyProperties(_object *strategy)
+{
+    _object *p = PyObject_GetAttrString(strategy, D_00313960);
+    if (!p || !PyInt_Check(p)) {
+        _object *repr = PyObject_Repr(strategy);
+        PyErr_Format(PyExc_TypeError, D_0031398C, repr ? PyString_AsString(repr) : D_0031396C);
+        Py_XDECREF(repr);
+        return -1;
+    }
+    return ((PyIntObj *)p)->ob_ival;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
