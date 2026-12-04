@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 struct TgioCacheEntry {
     int hash, p4;
     const char *name;
@@ -36,8 +37,6 @@ extern char tgIoOpenBuffer[] __asm__("_ZZ8tgIoOpenE6buffer");
 extern char tgIoOpenAsyncBuffer[] __asm__("_ZZ13tgIoOpenAsyncE6buffer");
 }
 unsigned hash(unsigned char *, unsigned, unsigned);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z41__static_initialization_and_destruction_0ii_6F004);
 
 extern "C" unsigned tgIoHash(const char *s)
 {
@@ -209,6 +208,11 @@ extern "C" int tgIoOpenAsync(const char *path, int flags, int mode)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z4hashPhjj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _GLOBAL__I_tgio_alloc);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _GLOBAL__D_tgio_alloc);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_6F004\n_Z41__static_initialization_and_destruction_0ii_6F004 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_tgio_alloc\n_GLOBAL__I_tgio_alloc = _GLOBAL__I_tgIoHash\n"
+            ".globl _GLOBAL__D_tgio_alloc\n_GLOBAL__D_tgio_alloc = _GLOBAL__D_tgIoHash\n");
+}

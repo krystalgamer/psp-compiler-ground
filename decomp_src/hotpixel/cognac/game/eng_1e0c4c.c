@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 float sqrtf(float);
 extern const float D_00315188, D_0031518C;
@@ -18,8 +19,6 @@ void V3DNormalize(V3D *, const V3D *);
 void V3DScale(V3D *, const V3D *, float);
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1e0c4c", _Z41__static_initialization_and_destruction_0ii_1E0C4C);
 
 void cognac::V3DIncrementScaled(V3D *d, const V3D *s, float f)
 {
@@ -65,6 +64,11 @@ void cognac::V3DScale(V3D *d, const V3D *s, float f)
     d->z = s->z * f;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1e0c4c", _GLOBAL__I__ZN6cognac18V3DIncrementScaledEPNS_3V3DEPKS0_f);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1e0c4c", _GLOBAL__D__ZN6cognac18V3DIncrementScaledEPNS_3V3DEPKS0_f);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1E0C4C\n_Z41__static_initialization_and_destruction_0ii_1E0C4C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac18V3DIncrementScaledEPNS_3V3DEPKS0_f\n"
+            ".globl _GLOBAL__D__ZN6cognac18V3DIncrementScaledEPNS_3V3DEPKS0_f\n");
+}

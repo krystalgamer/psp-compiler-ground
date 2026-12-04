@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace cognac {
 float frame_time();
 class RenderwareFX {
@@ -18,8 +19,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderwarefx", _Z41__static_initialization_and_destruction_0ii_1AB15C);
 
 namespace cognac {
 RenderwareFX::RenderwareFX(float s) : f4(s), f8(1.0f / s)
@@ -60,6 +59,11 @@ void RenderwareFX::resetTimeScale()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderwarefx", _GLOBAL__I__ZN6cognac12RenderwareFXC2Ef);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderwarefx", _GLOBAL__D__ZN6cognac12RenderwareFXC2Ef);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AB15C\n_Z41__static_initialization_and_destruction_0ii_1AB15C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac12RenderwareFXC2Ef\n"
+            ".globl _GLOBAL__D__ZN6cognac12RenderwareFXC2Ef\n");
+}

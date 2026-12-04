@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 int sceWaveAllStop();
 int sceWaveStop(int);
@@ -51,8 +52,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _Z41__static_initialization_and_destruction_0ii_57114);
 
 PspLibWave::PspLibWave() : inited(false), p8(0), pC(8), vol1(1.0f), vol0(1.0f)
 {
@@ -157,6 +156,11 @@ void PspLibWave::setLogLevel(int)
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _GLOBAL__I__ZN6cognac10PspLibWaveC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _GLOBAL__D__ZN6cognac10PspLibWaveC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_57114\n_Z41__static_initialization_and_destruction_0ii_57114 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac10PspLibWaveC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac10PspLibWaveC2Ev\n");
+}

@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace cognac {
 class PspBackgroundMusicController {
 public:
@@ -23,8 +24,6 @@ void getMusicMasterVolume(float &);
 void setMusicMasterVolume(float);
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_12aa8", _Z41__static_initialization_and_destruction_0ii_12AA8);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_12aa8", _ZN6cognac9playMusicERKSsff);
 
@@ -63,6 +62,11 @@ void cognac::setMusicMasterVolume(float v)
     PspBackgroundMusicController::getInstance()->setMusicMasterVolume(v);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_12aa8", _GLOBAL__I__ZN6cognac9playMusicERKSsff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_12aa8", _GLOBAL__D__ZN6cognac9playMusicERKSsff);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_12AA8\n_Z41__static_initialization_and_destruction_0ii_12AA8 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac9playMusicERKSsff\n_GLOBAL__I__ZN6cognac9playMusicERKSsff = _GLOBAL__I__ZN6cognac9playMusicERKSsff__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac9playMusicERKSsff\n_GLOBAL__D__ZN6cognac9playMusicERKSsff = _GLOBAL__D__ZN6cognac9playMusicERKSsff__asm\n");
+}

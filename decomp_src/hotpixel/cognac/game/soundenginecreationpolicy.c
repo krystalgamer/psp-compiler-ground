@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 namespace cognac {
 class SoundEngine;
@@ -20,8 +21,6 @@ public:
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/soundenginecreationpolicy", _Z41__static_initialization_and_destruction_0ii_1AC77C);
-
 namespace cognac {
 SoundEngine *SoundEngineCreationPolicy::createInstance()
 {
@@ -29,6 +28,11 @@ SoundEngine *SoundEngineCreationPolicy::createInstance()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/soundenginecreationpolicy", _GLOBAL__I__ZN6cognac25SoundEngineCreationPolicy14createInstanceEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/soundenginecreationpolicy", _GLOBAL__D__ZN6cognac25SoundEngineCreationPolicy14createInstanceEv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AC77C\n_Z41__static_initialization_and_destruction_0ii_1AC77C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac25SoundEngineCreationPolicy14createInstanceEv\n"
+            ".globl _GLOBAL__D__ZN6cognac25SoundEngineCreationPolicy14createInstanceEv\n");
+}

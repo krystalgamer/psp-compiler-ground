@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "fxbase.h"
 namespace cognac {
 class PspRenderwareFXManager : public RenderwareFXManager {
@@ -11,8 +12,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderwarefxmanagercreationpolicy", _Z41__static_initialization_and_destruction_0ii_1AC888);
 
 namespace cognac {
 RenderwareFXManager *RenderwareFXManagerCreationPolicy::createInstance()
@@ -78,6 +77,11 @@ RenderwareFX *RenderwareFXManager::getDisplaySetFrameBufferFx()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderwarefxmanagercreationpolicy", _GLOBAL__I__ZN6cognac33RenderwareFXManagerCreationPolicy14createInstanceEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/renderwarefxmanagercreationpolicy", _GLOBAL__D__ZN6cognac33RenderwareFXManagerCreationPolicy14createInstanceEv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AC888\n_Z41__static_initialization_and_destruction_0ii_1AC888 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac33RenderwareFXManagerCreationPolicy14createInstanceEv\n"
+            ".globl _GLOBAL__D__ZN6cognac33RenderwareFXManagerCreationPolicy14createInstanceEv\n");
+}

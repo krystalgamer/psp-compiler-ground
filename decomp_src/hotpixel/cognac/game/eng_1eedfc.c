@@ -2,11 +2,10 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace cognac {
 unsigned computeCheckSum(const char *, unsigned);
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1eedfc", _Z41__static_initialization_and_destruction_0ii_1EEDFC);
 
 unsigned cognac::computeCheckSum(const char *s, unsigned n)
 {
@@ -18,6 +17,11 @@ unsigned cognac::computeCheckSum(const char *s, unsigned n)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1eedfc", _ZN6cognac15computeCheckSumERSij);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1eedfc", _GLOBAL__I__ZN6cognac15computeCheckSumEPKcj);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1eedfc", _GLOBAL__D__ZN6cognac15computeCheckSumEPKcj);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1EEDFC\n_Z41__static_initialization_and_destruction_0ii_1EEDFC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac15computeCheckSumEPKcj\n"
+            ".globl _GLOBAL__D__ZN6cognac15computeCheckSumEPKcj\n");
+}

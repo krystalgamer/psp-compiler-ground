@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 int puts(const char *);
 int strcmp(const char *, const char *);
@@ -17,8 +18,6 @@ public:
     char **args;
     char *stdoutLog, *stderrLog;
 };
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacparams", _Z41__static_initialization_and_destruction_0ii_1A3208);
 
 CognacParams::CognacParams() : numArgs(0), args(0)
 {
@@ -36,6 +35,11 @@ void printCognacHelp()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacparams", _Z9parseArgsiPPcR12CognacParams);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacparams", _GLOBAL__I__ZN12CognacParamsC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacparams", _GLOBAL__D__ZN12CognacParamsC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A3208\n_Z41__static_initialization_and_destruction_0ii_1A3208 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN12CognacParamsC2Ev\n"
+            ".globl _GLOBAL__D__ZN12CognacParamsC2Ev\n");
+}

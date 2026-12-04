@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 struct _object;
 struct _typeobject { char pad[0xA0]; void (*tp_free)(void *); };
 struct _object { int ob_refcnt; _typeobject *ob_type; };
@@ -35,8 +36,6 @@ struct Anim2d : public _object {
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/anim2d_dealloc", _Z41__static_initialization_and_destruction_0ii_1DED8C);
-
 void anim2d_dealloc(Anim2d *a)
 {
     if (a->maestro)
@@ -67,6 +66,11 @@ _object *anim2d_render(Anim2d *a, _object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/anim2d_dealloc", _GLOBAL__I_WinHeight);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/anim2d_dealloc", _GLOBAL__D_WinHeight);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1DED8C\n_Z41__static_initialization_and_destruction_0ii_1DED8C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_WinHeight\n_GLOBAL__I_WinHeight = _GLOBAL__I__Z14anim2d_deallocPN6cognac6Anim2dE\n"
+            ".globl _GLOBAL__D_WinHeight\n_GLOBAL__D_WinHeight = _GLOBAL__D__Z14anim2d_deallocPN6cognac6Anim2dE\n");
+}

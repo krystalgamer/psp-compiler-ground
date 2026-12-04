@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <algorithm>
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
@@ -61,8 +62,6 @@ public:
 using namespace cognac;
 _object *game_clear(Game *);
 _object *game_endOutro(Game *, _object *);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z41__static_initialization_and_destruction_0ii_1D6988);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game12addConstantsEP7_object);
 
@@ -222,6 +221,11 @@ _object *game_getElapsedTime(Game *g, _object *)
     return PyFloat_FromDouble(std::min(g->t80, g->runningTime));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _GLOBAL__I__ZN6cognac4Game14gameInitKwListE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _GLOBAL__D__ZN6cognac4Game14gameInitKwListE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1D6988\n_Z41__static_initialization_and_destruction_0ii_1D6988 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac4Game14gameInitKwListE\n_GLOBAL__I__ZN6cognac4Game14gameInitKwListE = _GLOBAL__I__ZN6cognac4Game12addConstantsEP7_object__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac4Game14gameInitKwListE\n_GLOBAL__D__ZN6cognac4Game14gameInitKwListE = _GLOBAL__D__ZN6cognac4Game12addConstantsEP7_object__asm\n");
+}

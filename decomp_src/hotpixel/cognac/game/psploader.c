@@ -1,6 +1,9 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+/* cognac python binding type */
+#include "cxx/defer_asm.h"
 #include "common.h"
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _Z41__static_initialization_and_destruction_0ii_1B1C);
+#include <iostream>
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderC2Ev);
 
@@ -34,6 +37,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9Ps
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader11getFileSizeEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _GLOBAL__I__ZN6cognac9PspLoaderC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _GLOBAL__D__ZN6cognac9PspLoaderC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1B1C\n_Z41__static_initialization_and_destruction_0ii_1B1C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac9PspLoaderC2Ev\n_GLOBAL__I__ZN6cognac9PspLoaderC2Ev = _GLOBAL__I__ZN6cognac9PspLoaderC2Ev__asm\n"
+            ".globl _GLOBAL__D__ZN6cognac9PspLoaderC2Ev\n_GLOBAL__D__ZN6cognac9PspLoaderC2Ev = _GLOBAL__D__ZN6cognac9PspLoaderC2Ev__asm\n");
+}

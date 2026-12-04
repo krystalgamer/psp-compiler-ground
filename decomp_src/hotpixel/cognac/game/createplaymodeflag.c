@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 extern "C" {
 int sceKernelCreateEventFlag(const char *, int, unsigned, void *);
 int sceKernelDeleteEventFlag(int);
@@ -37,8 +38,6 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _Z41__static_initialization_and_destruction_0ii_16AF4);
 
 extern "C" int createPlayModeFlag(const char *name)
 {
@@ -105,6 +104,11 @@ void release_arg()
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _GLOBAL__I_createPlayModeFlag);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/createplaymodeflag", _GLOBAL__D_createPlayModeFlag);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_16AF4\n_Z41__static_initialization_and_destruction_0ii_16AF4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I_createPlayModeFlag\n"
+            ".globl _GLOBAL__D_createPlayModeFlag\n");
+}

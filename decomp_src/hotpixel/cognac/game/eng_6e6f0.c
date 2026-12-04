@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -58,8 +59,6 @@ static inline int sceIoReadCB(int fd, void *buf, unsigned nbyte)
         return (int)iores;
     return res;
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_6e6f0", _Z41__static_initialization_and_destruction_0ii_6E6F0);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_6e6f0", _ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc);
 
@@ -135,6 +134,11 @@ int pspvideo::strFileUmdReadBreak()
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_6e6f0", _GLOBAL__I__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_6e6f0", _GLOBAL__D__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_6E6F0\n_Z41__static_initialization_and_destruction_0ii_6E6F0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc\n_GLOBAL__I__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc = _GLOBAL__I__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc__asm\n"
+            ".globl _GLOBAL__D__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc\n_GLOBAL__D__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc = _GLOBAL__D__ZN8pspvideo13strFileAssignEPNS_7StrFileEPKc__asm\n");
+}

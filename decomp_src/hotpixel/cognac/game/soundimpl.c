@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace cognac {
 class SoundImpl {
 public:
@@ -12,8 +13,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/soundimpl", _Z41__static_initialization_and_destruction_0ii_1ACAA4);
 
 SoundImpl::SoundImpl()
 {
@@ -28,6 +27,11 @@ int SoundImpl::load(const char *)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/soundimpl", _GLOBAL__I__ZN6cognac9SoundImplC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/soundimpl", _GLOBAL__D__ZN6cognac9SoundImplC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1ACAA4\n_Z41__static_initialization_and_destruction_0ii_1ACAA4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac9SoundImplC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac9SoundImplC2Ev\n");
+}
