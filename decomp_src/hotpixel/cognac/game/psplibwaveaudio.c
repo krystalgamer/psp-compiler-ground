@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 extern "C" {
 int sceWaveAudioSetSample(int, unsigned);
@@ -49,8 +50,6 @@ public:
 }
 using namespace cognac;
 #define ZLOGL(fmt, lvl, line, func, str) zs::PspZslideLog::getInstance()->log(fmt, zs::PspZslideLog::LOG_OUT_1, lvl, D_002DF270, line, func, str)
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwaveaudio", _Z41__static_initialization_and_destruction_0ii_50E8);
 
 PspLibWaveAudio::PspLibWaveAudio()
 {
@@ -134,6 +133,11 @@ int PspLibWaveAudio::writeBlocking(int ch, float l, float r, const char *buf)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwaveaudio", _GLOBAL__I__ZN6cognac15PspLibWaveAudioC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwaveaudio", _GLOBAL__D__ZN6cognac15PspLibWaveAudioC2Ev);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_50E8\n_Z41__static_initialization_and_destruction_0ii_50E8 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac15PspLibWaveAudioC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac15PspLibWaveAudioC2Ev\n");
+}

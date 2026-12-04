@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 struct SceDummy;
 extern "C" {
 float sceDisplayGetFramePerSec(void);
@@ -34,8 +35,6 @@ int avsync_video_setPts(t_avSyncControl *, unsigned);
 int avsync_video_getPts(t_avSyncControl *, unsigned *);
 }
 using namespace pspvideo;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _Z41__static_initialization_and_destruction_0ii_3FAD8);
 
 int pspvideo::avsync_create(t_avSyncControl *c, t_displayBuffer *d, t_soundBuffer *s, int videoNum)
 {
@@ -115,6 +114,11 @@ term:
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _GLOBAL__I__ZN8pspvideo13avsync_createEPNS_15t_avSyncControlEPNS_15t_displayBufferEPNS_13t_soundBufferEi);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3fad8", _GLOBAL__D__ZN8pspvideo13avsync_createEPNS_15t_avSyncControlEPNS_15t_displayBufferEPNS_13t_soundBufferEi);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_3FAD8\n_Z41__static_initialization_and_destruction_0ii_3FAD8 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN8pspvideo13avsync_createEPNS_15t_avSyncControlEPNS_15t_displayBufferEPNS_13t_soundBufferEi\n"
+            ".globl _GLOBAL__D__ZN8pspvideo13avsync_createEPNS_15t_avSyncControlEPNS_15t_displayBufferEPNS_13t_soundBufferEi\n");
+}

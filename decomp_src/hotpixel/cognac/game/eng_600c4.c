@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 namespace cognac {
 float pspGetVideoVolume();
 void pspSetVideoVolume(float);
@@ -10,8 +11,6 @@ float getVideoVolume();
 void setVideoVolume(float);
 void playVideo(const char *, bool);
 }
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _Z41__static_initialization_and_destruction_0ii_600C4);
 
 void cognac::playVideo(const char *f, bool b)
 {
@@ -28,6 +27,11 @@ float cognac::getVideoVolume()
     return pspGetVideoVolume();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _GLOBAL__I__ZN6cognac9playVideoEPKcb);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_600c4", _GLOBAL__D__ZN6cognac9playVideoEPKcb);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_600C4\n_Z41__static_initialization_and_destruction_0ii_600C4 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac9playVideoEPKcb\n"
+            ".globl _GLOBAL__D__ZN6cognac9playVideoEPKcb\n");
+}

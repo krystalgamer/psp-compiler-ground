@@ -1004,9 +1004,12 @@ segments:
     subsegments:
       - [0x36D380, data, data]
       - { start: 0x3FEB70, type: bss, vram: 0x3FEA80, name: bss_3FEA80 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FEAA0, name: game/psppowerobserver }
+      - { start: 0x3FEB70, type: bss, vram: 0x3FEAA4, name: bss_3FEAA4 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAA8, name: psp/rw_override/rtpng/zlib/uncompr }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAAC, name: psp/rw_override/rtpng/png/pnggccrd }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAB0, name: bss_3FEAB0 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD0, name: game/psplibwaveaudio }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEAD4, name: psp/rw_override/rtpng/zlib/crc32 }
       - { start: 0x3FEB70, type: bss, vram: 0x3FEAD8, name: bss_3FEAD8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x3FEB80, name: psp/rw_override/rwpspcache }
@@ -1045,14 +1048,24 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x42A438, name: bss_42A438 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42A444, name: psp/rw_override/rtpng/png/pngwutil }
       - { start: 0x3FEB70, type: bss, vram: 0x42A448, name: bss_42A448 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A49C, name: game/eng_3903c }
+      - { start: 0x3FEB70, type: bss, vram: 0x42A4A0, name: bss_42A4A0 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A4A8, name: game/eng_3944c }
+      - { start: 0x3FEB70, type: bss, vram: 0x42A4AC, name: bss_42A4AC }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42A4E8, name: game/platformfactory }
+      - { start: 0x3FEB70, type: bss, vram: 0x42A4EC, name: bss_42A4EC }
       - { start: 0x3FEB70, type: .bss, vram: 0x42AC70, name: psp/rw_override/rtpng/zlib/inflate }
       - { start: 0x3FEB70, type: .bss, vram: 0x42AC74, name: psp/rw_override/rtpng/png/pngtrans }
       - { start: 0x3FEB70, type: bss, vram: 0x42AC78, name: bss_42AC78 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BC7C, name: game/eng_3fad8 }
+      - { start: 0x3FEB70, type: bss, vram: 0x42BC80, name: bss_42BC80 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC88, name: psp/rw_override/rtpng/png/pngpread }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC8C, name: psp/rw_override/rtpng/png/pngrutil }
       - { start: 0x3FEB70, type: bss, vram: 0x42BC90, name: bss_42BC90 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BCC4, name: game/pspp2pgamemode }
       - { start: 0x3FEB70, type: bss, vram: 0x42BCC8, name: bss_42BCC8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BCCC, name: game/setswapbuffercallback }
+      - { start: 0x3FEB70, type: bss, vram: 0x42BCD0, name: bss_42BCD0 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BCE4, name: psp/rw_override/rtpng/png/pngwrite }
       - { start: 0x3FEB70, type: bss, vram: 0x42BCE8, name: bss_42BCE8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BD18, name: game/strfile }
@@ -1063,7 +1076,10 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x42C1C8, name: bss_42C1C8 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C1D4, name: game/pspsemaphore }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C1D8, name: psp/rw_override/rtpng/png/pngmem }
-      - { start: 0x3FEB70, type: bss, vram: 0x42C1DC, name: bss_42C1DC }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C1DC, name: game/cognacinput }
+      - { start: 0x3FEB70, type: bss, vram: 0x42C1E0, name: bss_42C1E0 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C200, name: game/eng_600c4 }
+      - { start: 0x3FEB70, type: bss, vram: 0x42C204, name: bss_42C204 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C20C, name: psp/rw_override/rtpng/zlib/inffast }
       - { start: 0x3FEB70, type: bss, vram: 0x42C210, name: bss_42C210 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C278, name: psp/rw_override/rtpng/png/pngvcrd }
@@ -1072,6 +1088,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42C284, name: psp/rw_override/rtpng/png/pngset }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C288, name: psp/rw_override/rtpng/zlib/trees }
       - { start: 0x3FEB70, type: bss, vram: 0x42C28C, name: bss_42C28C }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F25C, name: game/powerlocker }
+      - { start: 0x3FEB70, type: bss, vram: 0x42F260, name: bss_42F260 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2B8, name: game/image }
       - { start: 0x3FEB70, type: bss, vram: 0x42F2BC, name: bss_42F2BC }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2C0, name: game/buffer }

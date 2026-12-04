@@ -3,6 +3,7 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 struct CtrlData {
     unsigned TimeStamp;
@@ -35,8 +36,6 @@ public:
 };
 }
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacinput", _Z41__static_initialization_and_destruction_0ii_5FB68);
 
 namespace cognac {
 CognacInput::CognacInput() : useAnalog(1), threshold(0.75f)
@@ -127,7 +126,11 @@ void CognacInput::initInput()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacinput", _GLOBAL__I__ZN6cognac11CognacInputC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacinput", _GLOBAL__D__ZN6cognac11CognacInputC2Ev);
-
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_5FB68\n_Z41__static_initialization_and_destruction_0ii_5FB68 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac11CognacInputC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac11CognacInputC2Ev\n");
+}

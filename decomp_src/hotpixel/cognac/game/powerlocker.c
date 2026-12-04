@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <string>
 extern "C" {
 extern const char D_003091B8[];
@@ -37,8 +38,6 @@ public:
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/powerlocker", _Z41__static_initialization_and_destruction_0ii_1A29CC);
-
 PowerLocker::PowerLocker()
 {
     Lock l(lockObject);
@@ -71,6 +70,11 @@ void PowerLocker::unlock()
         sceKernelPowerUnlock(0);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/powerlocker", _GLOBAL__I__ZN6cognac11PowerLocker13lockedCounterE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/powerlocker", _GLOBAL__D__ZN6cognac11PowerLocker13lockedCounterE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1A29CC\n_Z41__static_initialization_and_destruction_0ii_1A29CC = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac11PowerLocker13lockedCounterE\n_GLOBAL__I__ZN6cognac11PowerLocker13lockedCounterE = _GLOBAL__I__ZN6cognac11PowerLockerC2Ev\n"
+            ".globl _GLOBAL__D__ZN6cognac11PowerLocker13lockedCounterE\n_GLOBAL__D__ZN6cognac11PowerLocker13lockedCounterE = _GLOBAL__D__ZN6cognac11PowerLockerC2Ev\n");
+}
