@@ -71,7 +71,7 @@ public:
         std::string s14;
         int size, f1c;
         int *refCountPtr;
-        char pad24[0xc];
+        int f24, f28, f2c;
     };
     std::map<unsigned, LogEntry *> hashMap;
     std::vector<LogEntry *> v0c;
