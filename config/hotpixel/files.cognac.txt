@@ -851,7 +851,8 @@ bss 0x42F2CC game/pythonmodulemanager
 bss 0x427F00 game/psprenderwarefxscale
 bss 0x42F258 game/cache
 bss 0x42F45C game/collisiongrid
-bss 0x42F588 -
+bss 0x42F588 game/_particles_strategy_interpolate_type
+bss 0x42F58C -
 bss 0x42A440 game/inputmanager
 bss 0x42F2B0 game/loader
 bss 0x42F554 game/particlescollider

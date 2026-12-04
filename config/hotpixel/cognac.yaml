@@ -1297,7 +1297,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F57C, name: game/particles_strategy_fadein_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F580, name: game/eng_1e0c4c }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F584, name: game/inputmanager_iskeypressed }
-      - { start: 0x3FEB70, type: bss, vram: 0x42F588, name: bss_42F588 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F588, name: game/_particles_strategy_interpolate_type }
+      - { start: 0x3FEB70, type: bss, vram: 0x42F58C, name: bss_42F58C }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F59C, name: game/particles_strategy_constant_force_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5A0, name: game/svgpathloader_type }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F5A4, name: game/particles_strategy_breakout_type }
