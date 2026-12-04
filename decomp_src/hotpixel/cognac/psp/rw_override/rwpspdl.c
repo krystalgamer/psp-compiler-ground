@@ -96,7 +96,13 @@ void RwPspDLSetMSC(int c)
     PUT(INS(0x57000000, c, 0, 24));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSpecular);
+void RwPspDLSpecular(float f)
+{
+    unsigned *p = g.list;
+    unsigned w = *(unsigned *)&f >> 8 | 0x5B000000;
+    *p++ = w;
+    g.list = p;
+}
 
 void RwPspDLSetMAA(int a)
 {
