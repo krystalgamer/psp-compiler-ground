@@ -148,6 +148,7 @@ segments:
       - [0x3EB10, c, game/eng_3ea10]
       - [0x3FBD8, c, game/eng_3fad8]
       - [0x3FED8, c, game/libcbridge]
+      - [0x4323C, c, game/libcbridge_tail]
       - [0x437DC, asm, asm/text_436DC]
       - [0x4389C, c, psp/rw_override/rtpng/png/pngpread]
       - [0x45720, c, psp/rw_override/rtpng/png/pngrutil]
@@ -1115,6 +1116,7 @@ segments:
       - { start: 0x3FEB70, type: bss, vram: 0x42AC7C, name: bss_42AC7C }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC7C, name: game/eng_3fad8 }
       - { start: 0x3FEB70, type: bss, vram: 0x42BC80, name: bss_42BC80 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42BC84, name: game/libcbridge }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC88, name: psp/rw_override/rtpng/png/pngpread }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC8C, name: psp/rw_override/rtpng/png/pngrutil }
       - { start: 0x3FEB70, type: .bss, vram: 0x42BC90, name: game/badaligntest }

@@ -545,6 +545,7 @@ bss 0x4360E0 -
 0x3EA10 game/eng_3ea10                      1.9.2 game/eng_3ea10.c
 0x3FAD8 game/eng_3fad8                      1.9.2 game/eng_3fad8.c
 0x3FDD8 game/libcbridge                     1.9.2 game/libcbridge.c
+0x4313C game/libcbridge_tail                1.9.2 game/libcbridge_tail.c
 0x436DC -
 0x49994 game/badaligntest                   1.9.2 game/badaligntest.c
 0x54410 -
@@ -809,5 +810,6 @@ bss 0x42A430 game/savedatamanager
 bss 0x42F3D8 game/eng_1b66d0
 bss 0x3FEB38 game/pspmodulesmanager
 bss 0x3FEB3C -
+bss 0x42BC84 game/libcbridge
 rodata 0x368F8C gcc-3.3.6/libstdc__-v3/src/stl-inst
 rodata 0x368FA0 -
