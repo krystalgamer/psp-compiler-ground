@@ -65,11 +65,16 @@ SaveDataManager::SaveDataManager() : loadBuf(0), loadSize(0)
     *(char **)(c + 0x56C8) = new char[0x5A0];
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManagerD0Ev);
+SaveDataManager::~SaveDataManager()
+{
+    char *c = (char *)this;
+    if (hasReturnedValue())
+        deleteLoadBuffer();
+    delete[] *(char **)(c + 0x561C);
+    delete[] *(char **)(c + 0x5620);
+    delete[] *(char **)(c + 0x5624);
+    delete[] *(char **)(c + 0x56C8);
+}
 
 bool SaveDataManager::hasReturnedValue()
 {
