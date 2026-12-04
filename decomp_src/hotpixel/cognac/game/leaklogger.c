@@ -49,6 +49,11 @@ public:
 };
 }
 extern bool gs_bCalledFromLeakLoggerInternalFunction;
+struct PyStr { char pad[0x14]; char sval[1]; };
+struct PyCode { char pad[0x30]; PyStr *co_filename; PyStr *co_name; };
+struct PyFrame { char pad[0x10]; PyCode *f_code; char pad2[0x2c]; int f_lineno; };
+struct PyTState { char pad[8]; PyFrame *frame; };
+extern PyTState *_PyThreadState_Current;
 class LeakLogger {
 public:
     struct LogEntry {
@@ -197,7 +202,6 @@ void LeakLogger::pyAlloc(const void *obj, int size)
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger25setPythonTracebackInEntryEPNS_8LogEntryE);
-
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19setPythonObjectTypeEPKvPKcP7_object);
 
 void LeakLogger::setPythonReferenceCounterPtr(const void *obj, int *p)
