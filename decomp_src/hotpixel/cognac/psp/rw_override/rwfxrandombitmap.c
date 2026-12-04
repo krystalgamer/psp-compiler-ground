@@ -4,7 +4,9 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
-extern "C" const char D_002E4820[];
+#include <string>
+#include "../../game/zs_singleton.h"
+extern "C" const char D_002E4820[], D_002E4880[];
 namespace cognac {
 struct BitmapPaths {
     BitmapPaths(const char *p) : path(p), n(0) {}
@@ -14,17 +16,19 @@ struct BitmapPaths {
 BitmapPaths gs_availableBitmaps(D_002E4820);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapC2Ef);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapC1Ef);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapD0Ev);
-
-#include "../../game/zs_singleton.h"
+namespace cognac {
+class RenderwareFX {
+public:
+    virtual ~RenderwareFX();
+};
+class CacheFacade : public zs::util::Singleton<CacheFacade> {
+public:
+    virtual ~CacheFacade();
+    void unload(const std::string &);
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::CacheFacade);
+template <> void zs::util::Singleton<cognac::CacheFacade>::destroyInstance();
 namespace cognac {
 class RenderwareFXManager;
 struct RenderwareFXManagerCreationPolicy {
@@ -39,13 +43,26 @@ public:
     virtual void v5();
     virtual void setFX(class PspRenderwareFXRandomBitmap *);
 };
-class PspRenderwareFXRandomBitmap {
+class PspRenderwareFXRandomBitmap : public RenderwareFX {
 public:
+    virtual ~PspRenderwareFXRandomBitmap();
     void apply();
     void unapply();
 };
 }
 ZS_SINGLETON_INSTANCE2(cognac::RenderwareFXManager, cognac::RenderwareFXManagerCreationPolicy);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapC2Ef);
+
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwfxrandombitmap", _ZN6cognac27PspRenderwareFXRandomBitmapC1Ef);
+
+namespace cognac {
+PspRenderwareFXRandomBitmap::~PspRenderwareFXRandomBitmap()
+{
+    CacheFacade::getInstance()->unload(std::string(D_002E4880));
+}
+}
+
 namespace cognac {
 void PspRenderwareFXRandomBitmap::apply()
 {
