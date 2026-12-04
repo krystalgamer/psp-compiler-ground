@@ -411,6 +411,7 @@ segments:
       - [0x1CEBD4, c, game/particlescollider]
       - [0x1CFAEC, c, game/particlescollider_tail]
       - [0x1CFC40, asm, asm/text_1CFB40]
+      - [0x1CFDD8, c, game/collisiongrid_tail3]
       - [0x1CFE4C, c, game/particlescollider_tail2]
       - [0x1CFE84, c, game/particlescollider_tail3]
       - [0x1D0060, c, game/particles]

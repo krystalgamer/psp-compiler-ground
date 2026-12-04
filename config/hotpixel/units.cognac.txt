@@ -338,6 +338,7 @@ game/leaklogger_tail                         1.9.2           game/leaklogger_tai
 game/leaklogger_tail2                        1.9.2           game/leaklogger_tail2.c
 game/particlescollider                       1.9.2           game/particlescollider.c
 game/particlescollider_tail                  1.9.2           game/particlescollider_tail.c
+game/collisiongrid_tail3                     1.9.2           game/collisiongrid_tail3.c
 game/particlescollider_tail2                 1.9.2           game/particlescollider_tail2.c
 game/particlescollider_tail3                 1.9.2           game/particlescollider_tail3.c
 game/particles                               1.9.2           game/particles.c
