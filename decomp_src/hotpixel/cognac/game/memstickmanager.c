@@ -93,6 +93,7 @@ public:
     bool inserted, isNew;
 };
 }
+extern template class zs::util::Singleton<cognac::MemStickManager>;
 using namespace cognac;
 namespace cognac {
 class CallbackHandler : public zs::util::Singleton<CallbackHandler> {

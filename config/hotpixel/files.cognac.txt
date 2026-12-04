@@ -522,7 +522,10 @@ bss 0x4360E0 -
 # session 11: engine objects carved as stub units (whole object, static init included as stubs)
 0x004F0 game/memstickmanager                1.9.2 game/memstickmanager.c
 0x01460 game/memstickmanager_tail           1.9.2 game/memstickmanager_tail.c
-0x0163C -
+0x0163C game/memstickmanager_tail2 1.9.2 game/memstickmanager_tail2.c
+0x0193C game/memstickmanager_tail3 1.9.2 game/memstickmanager_tail3.c
+0x01974 game/memstickmanager_tail4 1.9.2 game/memstickmanager_tail4.c
+0x019E8 game/memstickmanager_tail5 1.9.2 game/memstickmanager_tail5.c
 0x01A48 game/psppowerobserver               1.9.2 game/psppowerobserver.c
 0x01B1C game/psploader                      1.9.2 game/psploader.c
 0x0362C -
