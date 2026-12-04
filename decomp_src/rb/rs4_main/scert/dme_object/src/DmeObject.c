@@ -883,7 +883,68 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", N
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetIReleaseObjectPrivateOwnership);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", CheckFieldsForUpdate);
+typedef struct { int a; int size; int count; int pC; int period; int enabled; int p18; unsigned char flag; } DmeFieldDef;
+extern char *D_00132A68;
+extern void *gDmeGlobals;
+int GlobalFieldErrorExceedsThreshold(unsigned char *, int, unsigned char);
+int NetBitMaskSet();
+int CheckFieldsForUpdate(unsigned char *obj, int x, unsigned char force, char *upd, unsigned char *flags, unsigned char *buf, unsigned int *len)
+{
+    unsigned char *dst;
+    unsigned char *src;
+    DmeFieldDef *f;
+    char *sd;
+    unsigned char i;
+    unsigned char n = 0;
+    int size;
+    int *w;
+    int sh;
+
+    if (buf == NULL) return 0;
+    if (len == NULL) return 0;
+    if (obj == NULL) return 0;
+    if (obj[0] >= *(unsigned int *)((char *)gObjectInterfacePtr + 0xF8)) return 0;
+    sd = D_00132A68 + obj[0] * 48;
+    if (sd == NULL) return 0;
+    *(int *)(upd + 0x20) = 0;
+    *(int *)(upd + 0x24) = *(int *)(sd + 4);
+    for (i = 0; i < *(int *)(sd + 4); i++) {
+        if (*len >= 0x1FF) continue;
+        f = (*(DmeFieldDef ***)(sd + 0x28))[i];
+        if (f == NULL) continue;
+        if (i < 0x20) {
+            w = (int *)(obj + 0x28);
+            sh = i;
+        } else {
+            w = (int *)(obj + 0x24);
+            sh = i >> 1;
+        }
+        if ((*w >> sh) & 1) {
+            src = *(unsigned char **)(obj + 0x1C) + (*(int **)(sd + 0x2C))[i];
+            dst = *(unsigned char **)(obj + 0x20) + (*(int **)(sd + 0x2C))[i];
+        } else {
+            if (f->enabled == 0) continue;
+            if (!force && (*(unsigned int **)(obj + 0x3C))[i] + f->period >= *(unsigned int *)((char *)gDmeGlobals + 0x10)) continue;
+            src = *(unsigned char **)(obj + 0x1C) + (*(int **)(sd + 0x2C))[i];
+            dst = *(unsigned char **)(obj + 0x20) + (*(int **)(sd + 0x2C))[i];
+            if (!GlobalFieldErrorExceedsThreshold(obj, x, i)) continue;
+        }
+        if (0x1FE - *len < f->size * f->count + 1) continue;
+        *buf++ = i;
+        (*len)++;
+        memcpy(buf, src, f->size * f->count);
+        size = f->size * f->count;
+        *len += size;
+        buf += size;
+        n++;
+        NetBitMaskSet(upd, i);
+        *flags |= f->flag;
+        memcpy(dst, src, f->size * f->count);
+        (*(int **)(obj + 0x3C))[i] = *(int *)((char *)gDmeGlobals + 0x10);
+    }
+    return n;
+}
+
 
 typedef struct { unsigned int bits[8]; int base; int end; } DmeBitMaskL;
 typedef struct { int max; DmeBitMaskL mask; } DmeClientList;

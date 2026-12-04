@@ -80,7 +80,7 @@ int rt_comm_linkaddress_isequal();
 int rt_comm_linkaddress_isnull();
 void rt_comm_linkaddress_setnull(void *);
 int rt_comm_linkaddress_toext();
-void rt_comm_linkaddress_toint();
+int rt_comm_linkaddress_toint();
 int rt_memory_allocate_init_zero(void **, unsigned int);
 int rt_memory_free(void **);
 int rt_memory_register_another_callback(int);
@@ -1179,7 +1179,40 @@ int NetISetDefaultResolveAddrParams(void *arg0) {
     return var_v0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeLocal", NetIResolveAddr);
+extern int gbUDPEnabled; extern unsigned char gNatServiceStatus; extern void *gpfNatServiceCallback;
+void udp_resolve_cb();
+typedef struct { int a; int state; } DmeResolveStatus;
+typedef struct { int enable; void (*cb)(void *); int nat[1]; } DmeResolveParams;
+typedef struct { char addr[8]; long port; void (*cb)(); long z; } DmeResolveReq;
+int NetIResolveAddr(DmeResolveParams *p, DmeResolveStatus *st)
+{
+    DmeResolveReq req;
+
+    if (st == NULL) return 0x17;
+    st->state = 0x1E;
+    st->a = 1;
+    if (p == NULL) { st->state = 0x17; return 0x17; }
+    if (p->enable == 0) { st->state = 0x26; return 0x26; }
+    if (p->cb == NULL) { st->state = 0x17; return 0x17; }
+    if (gbUDPEnabled != 0 && *(int *)&gNatServiceStatus != 0 && ((int *)&gNatServiceStatus)[1] == 0) {
+        p->cb(&gNatServiceStatus);
+    } else {
+    if (p->nat[0] == 3) NetISetNATServiceAddr(p->nat);
+    if (*(int *)&gNatService != 3) { st->state = 0x17; return 0x17; }
+    gpfNatServiceCallback = p->cb;
+    rt_comm_linkaddress_toint(&req, &gNatService + 4);
+    req.port = *(unsigned short *)(&gNatService + 0x14);
+    req.cb = udp_resolve_cb;
+    req.z = 0;
+    {
+        int r = (*(int (**)(int, DmeResolveReq *))((char *)gUDPInterfacePtr + 0x24))(*(int *)((char *)gDmeGlobals + 0x14), &req);
+        if (r != 0 && r != 0xD2FE) { st->state = 0x25; return 0x25; }
+    }
+    }
+    st->state = 0;
+    return 0;
+}
+
 
 void *memset(void *s, int c, unsigned int n);
 int NetSetDefaultIncomingClientParams(int *arg0) {

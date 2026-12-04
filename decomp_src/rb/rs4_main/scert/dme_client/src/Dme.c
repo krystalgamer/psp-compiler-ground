@@ -101,7 +101,7 @@ int NetStreamMediaSetDefaultIgnoreParams(int *);
 int NetStreamMediaSetIgnoreState(int);
 int NetTick(void);
 int NetUpdate(void);
-void rt_comm_linkaddress_toint();
+int rt_comm_linkaddress_toint();
 int rt_mutex_lock(void *, int *);
 int rt_mutex_unlock(void *, int *);
 void rt_time_get_gmtime();
@@ -1275,7 +1275,49 @@ int BinaryAddressToNetAddress(DmeNetAddrB *out, int type, void *bin, unsigned sh
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", StringAddressToNetAddress);
+typedef struct { unsigned char b[16]; } DmeRaw16;
+typedef struct { int type; int a; int b; int c; int d; unsigned int port; } DmeNetAddr;
+int StringAddressToNetAddress(DmeNetAddr *out, int type, char *str, unsigned short p1, unsigned short p2)
+{
+    int ret = 0;
+    int ip[2];
+
+    if (out == NULL) return 0x17;
+    if (str == NULL) return 0x17;
+    out->a = 0;
+    out->b = 0;
+    out->c = 0;
+    out->d = 0;
+    out->type = type;
+    out->port = p1;
+    switch (type) {
+    case 1:
+    case 2:
+    case 3:
+        *(DmeRaw16 *)&out->a = *(DmeRaw16 *)str;
+        break;
+    case 4:
+    case 5:
+        rt_comm_linkaddress_toint(ip, str);
+        out->a = ip[0];
+        out->b = ip[1];
+        break;
+    case 6:
+    case 7:
+        rt_comm_linkaddress_toint(ip, str);
+        out->a = ip[0];
+        out->b = ip[1];
+        out->port = (p2 << 16) | p1;
+        break;
+    case 0:
+    case 8:
+    default:
+        ret = 0x17;
+        break;
+    }
+    return ret;
+}
+
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/Dme", NetAddressToBinaryAddress);
 
