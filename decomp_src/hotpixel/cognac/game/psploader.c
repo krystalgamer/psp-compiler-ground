@@ -5,6 +5,20 @@
 #include "common.h"
 #include <iostream>
 
+extern "C" int sceKernelDeleteThread(int);
+namespace cognac {
+struct PspLoader {
+    char p0[4];
+    char box[8];
+    int thread;
+    char p10[0x24 - 0x10];
+    char flag[4];
+    void shutdown();
+};
+}
+extern "C" void cog_box_release(void *) __asm__("_ZN6cognac13PspMessageBoxIPNS_11CacheObjectEE7releaseEv");
+extern "C" void cog_flag_release(void *) __asm__("_ZN6cognac12PspEventFlag7releaseEv");
+
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoaderC1Ev);
@@ -17,7 +31,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9Ps
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader4initEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader8shutdownEv);
+namespace cognac {
+void PspLoader::shutdown()
+{
+    if (thread > 0) {
+        sceKernelDeleteThread(thread);
+        cog_flag_release(flag);
+        cog_box_release(box);
+        thread = -1;
+    }
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader4loadERNS_11CacheObjectE);
 
