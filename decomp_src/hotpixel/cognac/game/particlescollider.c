@@ -43,6 +43,7 @@ public:
     typedef std::map<Particles *, CollidableParticles> CollidableMap;
     CollisionGrid *getCollisionGrid(Particles *);
     void update();
+    void removeAllCollidableParticles();
     void updateCollidableParticles(CollidableParticles *);
     CollidableMap collidables;
 };
@@ -57,11 +58,10 @@ ParticlesCollider::ParticlesCollider()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesColliderD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesColliderD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesColliderD0Ev);
+ParticlesCollider::~ParticlesCollider()
+{
+    removeAllCollidableParticles();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider22addCollidableParticlesEPNS_9ParticlesEjjjjjj);
 
