@@ -198,7 +198,25 @@ void PspLoader::closeFile()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader11getFileSizeEv);
+namespace cognac {
+int PspLoader::getFileSize()
+{
+    struct {
+        char pad[0x10];
+        int st_size;
+        char pad2[0x2C];
+    } st;
+    int r = tgIoStat(path.c_str(), &st);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002DF04C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DEC94, 0x104, fn_getFileSize, D_002DECF8, path.c_str());
+        closeFile();
+        r = -1;
+    } else
+        r = st.st_size;
+    size = r;
+    return r;
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
