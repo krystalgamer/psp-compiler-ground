@@ -2,12 +2,21 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <vector>
 namespace cognac {
-struct CollisionCellNode {
-    int object, next;
+struct Rectangle {
+    int x, y, w, h;
 };
 class CollisionGrid {
 public:
+    struct CollisionCellNode {
+        int object, next;
+    };
+    void clear();
+    void addObject(const Rectangle &, unsigned);
+    std::vector<unsigned> &ov() { return *(std::vector<unsigned> *)((char *)this + 0x38); }
+    void addObjectToCell(unsigned, unsigned, unsigned);
+    std::vector<CollisionCellNode> &nv() { return *(std::vector<CollisionCellNode> *)&nodes; }
     int getCellCount(unsigned, unsigned);
     int findPowerOfTwoExponent(unsigned);
     void getColRow(int, int, unsigned &, unsigned &);
@@ -23,6 +32,12 @@ public:
 };
 }
 using namespace cognac;
+typedef CollisionGrid::CollisionCellNode CollisionCellNode;
+typedef __gnu_cxx::__normal_iterator<unsigned *, std::vector<unsigned> > UIter;
+template <> UIter std::vector<unsigned>::erase(UIter, UIter);
+template <> void std::vector<unsigned>::_M_fill_insert(UIter, unsigned, const unsigned &);
+template <> void std::vector<CollisionCellNode>::_M_insert_aux(__gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >, const CollisionCellNode &);
+template <> __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> > std::vector<CollisionCellNode>::erase(__gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >, __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> >);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _Z41__static_initialization_and_destruction_0ii_1BB220);
 
@@ -34,11 +49,34 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridD1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid9addObjectERKNS_9RectangleEj);
+void CollisionGrid::addObject(const Rectangle &r, unsigned id)
+{
+    ov().resize(id + 1);
+    unsigned c0, r0, c1, r1;
+    getColRow(r.x, r.y, c0, r0);
+    getColRow(r.x + r.w - 1, r.y - r.h + 1, c1, r1);
+    for (unsigned row = r0; row <= r1; row++)
+        for (unsigned col = c0; col <= c1; col++)
+            addObjectToCell(id, col, row);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid15addObjectToCellEjjj);
+void CollisionGrid::addObjectToCell(unsigned object, unsigned x, unsigned y)
+{
+    CollisionCellNode n;
+    int *cell = &cells[y][x];
+    n.object = object;
+    n.next = *cell;
+    nv().push_back(n);
+    *cell = nv().size() - 1;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid5clearEv);
+void CollisionGrid::clear()
+{
+    for (unsigned r = 0; r < rows; r++)
+        for (unsigned c = 0; c < cols; c++)
+            cells[r][c] = -1;
+    nv().erase(nv().begin(), nv().end());
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid4dumpEv);
 
