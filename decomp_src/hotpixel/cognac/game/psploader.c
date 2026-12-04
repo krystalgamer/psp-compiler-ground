@@ -17,6 +17,10 @@ extern "C" int sceKernelCreateThread(const char *, int (*)(unsigned, void *), in
 extern "C" int sceKernelStartThread(int, int, void *);
 extern "C" const char fn_closeFile[] __asm__("_ZZN6cognac9PspLoader9closeFileEvE8__func__");
 extern "C" const char fn_getFileSize[] __asm__("_ZZN6cognac9PspLoader11getFileSizeEvE8__func__");
+struct Buffer {
+    Buffer(unsigned, int);
+    char pad[0x10];
+};
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -30,6 +34,12 @@ namespace cognac {
 class CacheObject {
 public:
     const std::string &getUrl();
+    void setBuffer(Buffer *);
+};
+class PowerLocker {
+public:
+    PowerLocker();
+    ~PowerLocker();
 };
 class Loader {
 public:
@@ -79,13 +89,17 @@ public:
     int fd;
     std::string path;
     int size;
-    char p1c[0x24 - 0x1c];
+    CacheObject *obj;
+    Buffer *buffer;
     PspEventFlag flag;
     void shutdown();
     int load(CacheObject &);
     void closeFile();
     int getFileSize();
     static int main(unsigned, void *);
+    void doLoad(CacheObject *);
+    void openFile();
+    void readFile();
 };
 }
 extern "C" void cog_box_release(void *) __asm__("_ZN6cognac13PspMessageBoxIPNS_11CacheObjectEE7releaseEv");
@@ -154,7 +168,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9Ps
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader4mainEjPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader6doLoadEPNS_11CacheObjectE);
+namespace cognac {
+void PspLoader::doLoad(CacheObject *o)
+{
+    PowerLocker lock;
+    obj = o;
+    path = o->getUrl();
+    getFileSize();
+    if (size >= 0) {
+        buffer = new Buffer(size, 0x40);
+        openFile();
+        readFile();
+        closeFile();
+        obj->setBuffer(buffer);
+    }
+    path = D_002DECE0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader8openFileEv);
 
