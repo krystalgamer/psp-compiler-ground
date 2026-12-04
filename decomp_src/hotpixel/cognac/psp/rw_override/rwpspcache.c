@@ -360,7 +360,23 @@ float RpPspTextureGetMipmapSlope(void *tex)
     return 0.0f;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z29_rwPspMipmapSlopePluginAttachv);
+struct RwStream;
+int RwTextureRegisterPlugin(int, int, void *, void *, void *);
+int RwTextureRegisterPluginStream(int, void *, void *, void *);
+extern int _rwPspMipmapSlopeExtOffset, _rwPspMipmapSlopeExtStreamOffset;
+extern "C++" RwStream *_rwPspMipmapSlopeWrite(RwStream *, int, const void *, int, int);
+extern "C++" RwStream *_rwPspMipmapSlopeRead(RwStream *, int, void *, int, int);
+extern "C++" int _rwPspMipmapSlopeGetSize(const void *, int, int);
+extern "C++" int _rwPspMipmapSlopePluginAttach(void)
+{
+    _rwPspMipmapSlopeExtOffset = RwTextureRegisterPlugin(0, 0x138, 0, 0, 0);
+    if (_rwPspMipmapSlopeExtOffset < 0) {
+        _rwPspMipmapSlopeExtStreamOffset = RwTextureRegisterPluginStream(0x138, (void *)_rwPspMipmapSlopeRead, (void *)_rwPspMipmapSlopeWrite, (void *)_rwPspMipmapSlopeGetSize);
+        if (_rwPspMipmapSlopeExtStreamOffset < 0)
+            return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwDeviceRegisterPlugin);
 
