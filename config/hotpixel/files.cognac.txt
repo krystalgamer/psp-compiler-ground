@@ -425,7 +425,8 @@ rodata 0x2E7170 psp/rw_override/rtpng/png/pngpread
 rodata 0x2E7294 psp/rw_override/rtpng/png/pngrutil
 rodata 0x2E7F4C asm/text_4F0
 bss 0x427F18 psp/rw_override/rtpng/zlib/gzio
-bss 0x427F1C -
+bss 0x427F1C game/eng_21cc4
+bss 0x427F20 -
 bss 0x428F60 psp/rw_override/rtpng/zlib/deflate
 bss 0x428F64 game/pspvolatilemem
 bss 0x42A428 psp/rw_override/rtpng/zlib/infblock
@@ -527,6 +528,7 @@ bss 0x4360E0 -
 0x1FE54 game/_open_1fe54                    1.9.2 game/_open_1fe54.c
 0x20808 game/_open_1fe54_tail               1.9.2 game/_open_1fe54_tail.c
 0x21CC4 game/eng_21cc4                      1.9.2 game/eng_21cc4.c
+0x21D80 game/eng_21d80                      1.9.2 game/eng_21d80.c
 0x22A94 game/messagedialogmanager           1.9.2 game/messagedialogmanager.c
 0x26ADC game/psprenderwarefxblur            1.9.2 game/psprenderwarefxblur.c
 0x27470 game/psprenderwarefxblur_tail       1.9.2 game/psprenderwarefxblur_tail.c

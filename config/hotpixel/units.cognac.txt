@@ -43,6 +43,7 @@ game/_open_1fe54                             1.9.2           game/_open_1fe54.c
 game/_open_1fe54_tail                        1.9.2           game/_open_1fe54_tail.c
 psp/rw_override/rtpng/zlib/gzio              1.9.2           psp/rw_override/rtpng/zlib/gzio.c
 game/eng_21cc4                               1.9.2           game/eng_21cc4.c
+game/eng_21d80                               1.9.2           game/eng_21d80.c
 psp/rw_override/rtpng/zlib/infutil           1.9.2           psp/rw_override/rtpng/zlib/infutil.c
 game/messagedialogmanager                    1.9.2           game/messagedialogmanager.c
 psp/rw_override/rtpng/zlib/deflate           1.9.2           psp/rw_override/rtpng/zlib/deflate.c
