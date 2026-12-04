@@ -440,7 +440,28 @@ _object *game_endIntro(Game *g, _object *)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z19game_afterSubUpdatePN6cognac4GameEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z16game_updateTimerPN6cognac4GameEP7_object);
+_object *game_updateTimer(Game *g, _object *)
+{
+    _object *r;
+    if (g->o48 != Py_None) {
+        r = PyObject_CallMethod((_object *)g, D_0031455C, D_003149BC);
+        if (!r)
+            return 0;
+        _object *r2 = PyObject_CallMethod(g->o48, D_00314D50, D_003149B8, r);
+        Py_DECREF(r);
+        if (!r2)
+            return 0;
+        Py_DECREF(r2);
+        if (g->runningTime >= g->t80) {
+            r = PyObject_CallMethod((_object *)g, D_0031426C, D_003149BC);
+            if (!r)
+                return 0;
+            Py_DECREF(r);
+        }
+    }
+    Py_INCREF(Py_True);
+    return Py_True;
+}
 
 _object *game_endOutro(Game *g, _object *)
 {
