@@ -282,6 +282,7 @@ game/renderwarefxmanagercreationpolicy       1.9.2           game/renderwarefxma
 game/soundimpl                               1.9.2           game/soundimpl.c
 game/renderware                              1.9.2           game/renderware.c
 game/cognac_module                           1.9.2           game/cognac_module.c
+game/savedatamanager_tail3                   1.9.2           game/savedatamanager_tail3.c
 game/eng_1b66d0                              1.9.2           game/eng_1b66d0.c
 game/eng_1b66d0_tail                         1.9.2           game/eng_1b66d0_tail.c
 game/particles_strategy_sprite_revert_type   1.9.2           game/particles_strategy_sprite_revert_type.c
@@ -317,6 +318,8 @@ game/leaklogger_tail                         1.9.2           game/leaklogger_tai
 game/leaklogger_tail2                        1.9.2           game/leaklogger_tail2.c
 game/particlescollider                       1.9.2           game/particlescollider.c
 game/particlescollider_tail                  1.9.2           game/particlescollider_tail.c
+game/particlescollider_tail2                 1.9.2           game/particlescollider_tail2.c
+game/particlescollider_tail3                 1.9.2           game/particlescollider_tail3.c
 game/particles                               1.9.2           game/particles.c
 game/game_tail0                              1.9.2           game/game_tail0.c
 game/particles_strategy_central_spring_type  1.9.2           game/particles_strategy_central_spring_type.c

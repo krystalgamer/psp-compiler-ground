@@ -66,6 +66,7 @@ typedef std::pair<Particles *const, ParticlesCollider::CollidableParticles> Coll
 typedef std::_Rb_tree<Particles *, CollidablePair, std::_Select1st<CollidablePair>, std::less<Particles *>, std::allocator<CollidablePair> > CollidableTree;
 extern CollidableTree::iterator collidableFind(void *, Particles *const &) throw() __asm__("_ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE4findERS4_");
 }
+extern template class zs::util::Singleton<cognac::ParticlesCollider>;
 ZS_SINGLETON_INSTANCE(cognac::ParticlesCollider);
 using namespace cognac;
 
