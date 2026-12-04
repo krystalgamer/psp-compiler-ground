@@ -202,7 +202,20 @@ void RwPspDLTexSync(void)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawArray);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawArrayN);
+void RwPspDLDrawArrayN(int prim, int vtype, int count, unsigned n, unsigned iaddr, unsigned vaddr)
+{
+    unsigned *p = g.list;
+    p[0] = INS(0x12000000, vtype, 0, 24);
+    p[1] = INS(0x10000000, EXT(vaddr, 24, 5), 16, 5);
+    p[2] = INS(0x01000000, vaddr, 0, 24);
+    p[3] = INS(0x10000000, EXT(iaddr, 24, 5), 16, 5);
+    p[4] = INS(0x02000000, iaddr, 0, 24);
+    unsigned w = INS(INS(0x04000000, prim, 16, 3), count, 0, 16);
+    p += 5;
+    for (unsigned i = 0; i < n; i++)
+        *p++ = w;
+    g.list = p;
+}
 
 int RwPspDLCheckList(void)
 {
