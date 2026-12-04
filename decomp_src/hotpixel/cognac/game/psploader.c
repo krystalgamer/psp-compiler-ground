@@ -22,11 +22,20 @@ public:
 };
 }
 namespace cognac {
-class CacheObject;
+class CacheObject {
+public:
+    const std::string &getUrl();
+};
 class Loader {
 public:
     Loader() {}
     virtual ~Loader();
+    virtual int load(CacheObject &);
+    virtual int loadSync(CacheObject &);
+    virtual void sync();
+    virtual void sync(const std::string &);
+    virtual void init();
+    virtual void shutdown();
 };
 class PspEventFlag {
 public:
@@ -49,6 +58,9 @@ class PspLoader : public Loader {
 public:
     PspLoader();
     virtual ~PspLoader();
+    virtual int loadSync(CacheObject &);
+    virtual void sync(const std::string &);
+    virtual void init();
     PspMessageBox box;
     int thread;
     int fd;
@@ -105,7 +117,14 @@ int PspLoader::load(CacheObject &o)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader8loadSyncERNS_11CacheObjectE);
+namespace cognac {
+int PspLoader::loadSync(CacheObject &o)
+{
+    load(o);
+    sync(o.getUrl());
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader4syncERKSs);
 
