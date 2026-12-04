@@ -9,7 +9,8 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[];
+extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[];
+extern const char fn_show_list_files_result[] __asm__("_ZZN6cognac15SaveDataManager22show_list_files_resultEvE8__func__");
 extern const char fn_show_userId_list[] __asm__("_ZZN6cognac15SaveDataManager16show_userId_listEvE8__func__");
 extern const char fn_show_systemFileParam[] __asm__("_ZZN6cognac15SaveDataManager20show_systemFileParamEvE8__func__");
 extern const char fn_show_freeSize[] __asm__("_ZZN6cognac15SaveDataManager13show_freeSizeEvE8__func__");
@@ -27,6 +28,11 @@ public:
 };
 }
 namespace cognac {
+struct FileLists {
+    int pad[3];
+    unsigned n0, n1, n2;
+    char *a, *b, *c;
+};
 struct UserIdList {
     int pad;
     unsigned count;
@@ -64,6 +70,7 @@ public:
     void show_freeSize();
     void show_systemFileParam();
     void show_userId_list();
+    void show_list_files_result();
     void set_VisualsAndSounds();
     void set_titleAndUserId(char *) __attribute__((noinline)); /* STAND-IN: original does not inline it into set_param_list_files */
     void set_param_list_files(char *);
@@ -256,7 +263,30 @@ void SaveDataManager::set_titleAndUserId(char *userId)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20set_param_list_filesEPc);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager22show_list_files_resultEv);
+void SaveDataManager::show_list_files_result()
+{
+    if (state == 0xC) {
+        FileLists *l = *(FileLists **)((char *)this + 0x5600);
+        if (l) {
+            zs::PspZslideLog::getInstance()->log(D_002E5054, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x21A, fn_show_list_files_result, D_002E4F58, l->n0);
+            zs::PspZslideLog::getInstance()->log(D_002E5070, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x21B, fn_show_list_files_result, D_002E4F58, l->n1);
+            zs::PspZslideLog::getInstance()->log(D_002E508C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x21C, fn_show_list_files_result, D_002E4F58, l->n2);
+            char *a = l->a, *b = l->b, *c = l->c;
+            if (a) {
+                for (unsigned i = 0; i < l->n0; i++)
+                    zs::PspZslideLog::getInstance()->log(D_002E50A8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x224, fn_show_list_files_result, D_002E4F58, i, a + i * 0x50 + 0x40);
+            }
+            if (b) {
+                for (unsigned i = 0; i < l->n1; i++)
+                    zs::PspZslideLog::getInstance()->log(D_002E50BC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x22B, fn_show_list_files_result, D_002E4F58, i, b + i * 0x50 + 0x40);
+            }
+            if (c) {
+                for (unsigned i = 0; i < l->n2; i++)
+                    zs::PspZslideLog::getInstance()->log(D_002E50D0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x232, fn_show_list_files_result, D_002E4F58, i, c + i * 0x50 + 0x40);
+            }
+        }
+    }
+}
 
 void SaveDataManager::show_userId_list()
 {
