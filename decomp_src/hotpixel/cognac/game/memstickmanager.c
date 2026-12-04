@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <exception>
 #include <list>
 #include <string>
@@ -104,6 +105,8 @@ public:
 }
 ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
 template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance();
+
+bool cognac::inMemStickManager;
 
 MemStickManager::MemStickManager()
 {
@@ -226,45 +229,11 @@ int MemStickManager::createDir(char *path)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _GLOBAL__I__ZN6cognac5uidCBE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _GLOBAL__D__ZN6cognac5uidCBE);
-
-template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance()
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
 {
-    if (instance_) {
-        delete instance_;
-        zs::util::SingletonManager::unregisterSingletonDestructor(destroyInstance);
-    }
-    instance_ = 0;
-}
-
-typedef __gnu_cxx::__normal_iterator<char *, std::string> StrIter;
-namespace std {
-template <> StrIter transform<StrIter, StrIter, int (*)(int)>(StrIter first, StrIter last, StrIter result, int (*op)(int))
-{
-    for (; first != last; ++first, ++result)
-        *result = op(*first);
-    return result;
-}
-}
-
-namespace std {
-template <> string operator+<char, char_traits<char>, allocator<char> >(const string &lhs, const string &rhs)
-{
-    string str(lhs);
-    str.append(rhs);
-    return str;
-}
-}
-
-typedef std::list<std::string> StrList;
-template <> StrList::iterator StrList::insert(StrList::iterator __position, const std::string &__x)
-{
-    _Node *__tmp = _M_create_node(__x);
-    __tmp->_M_next = __position._M_node;
-    __tmp->_M_prev = __position._M_node->_M_prev;
-    __position._M_node->_M_prev->_M_next = __tmp;
-    __position._M_node->_M_prev = __tmp;
-    return __tmp;
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_4F0\n_Z41__static_initialization_and_destruction_0ii_4F0 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac5uidCBE\n_GLOBAL__I__ZN6cognac5uidCBE = _GLOBAL__I__ZN6cognac17inMemStickManagerE\n"
+            ".globl _GLOBAL__D__ZN6cognac5uidCBE\n_GLOBAL__D__ZN6cognac5uidCBE = _GLOBAL__D__ZN6cognac17inMemStickManagerE\n");
 }

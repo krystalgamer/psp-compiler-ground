@@ -3,7 +3,7 @@
 # `rodata blob`: only these hand-made ranges (the automatic split by references would also cut the libstdc++ range)
 rodata blob
 rodata 0x2DE700 crt0
-rodata 0x2DE748 asm/text_4F0
+rodata 0x2DE748 -
 rodata 0x2EC5B8 Objects/abstract
 rodata 0x2ECCEC Objects/boolobject
 rodata 0x2ECD10 Objects/classobject
@@ -350,31 +350,31 @@ cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 0x1E5ADC game/particles_strategy_size_type 1.9.2 game/particles_strategy_size_type.c
 # their .rodata (located by the compiled objects) and .bss (each object's std::__ioinit)
 rodata 0x2DF140 psp/rw_override/rtpng/zlib/uncompr
-rodata 0x2DF148 asm/text_4F0
+rodata 0x2DF148 -
 rodata 0x2DF53C psp/rw_override/rtpng/zlib/crc32
 rodata 0x2DF93C game/pspbackgroundmusic
-rodata 0x2DF980 asm/text_4F0
+rodata 0x2DF980 -
 rodata 0x2DFCD8 game/pspbackgroundmusic
-rodata 0x2DFCF0 asm/text_4F0
+rodata 0x2DFCF0 -
 rodata 0x2E109C psp/rw_override/rtpng/zlib/zutil
 rodata 0x2E1128 psp/rw_override/rtpng/zlib/compress
 rodata 0x2E1130 psp/rw_override/rtpng/png/pngrio
-rodata 0x2E11D0 asm/text_4F0
+rodata 0x2E11D0 -
 rodata 0x2E2E5C psp/rw_override/rtpng/png/pngget
 rodata 0x2E2E90 psp/rw_override/rtpng/png/pngerror
 rodata 0x2E2EC8 psp/rw_override/rtpng/png/pngrtran
-rodata 0x2E3104 asm/text_4F0
+rodata 0x2E3104 -
 rodata 0x2E3ED0 psp/rw_override/rtpng/zlib/inftrees
 rodata 0x2E41A8 psp/rw_override/rtpng/zlib/infcodes
-rodata 0x2E4204 asm/text_4F0
+rodata 0x2E4204 -
 rodata 0x2E52B4 psp/rw_override/rtpng/png/pngwio
-rodata 0x2E534C asm/text_4F0
+rodata 0x2E534C -
 rodata 0x2E6950 psp/rw_override/rtpng/zlib/inflate
-rodata 0x2E69FC asm/text_4F0
+rodata 0x2E69FC -
 rodata 0x2EA850 psp/rw_override/rtpng/zlib/inffast
-rodata 0x2EA884 asm/text_4F0
+rodata 0x2EA884 -
 rodata 0x2EB9DC psp/rw_override/rtpng/zlib/trees
-rodata 0x2EC40C asm/text_4F0
+rodata 0x2EC40C -
 bss 0x3FEAA8 psp/rw_override/rtpng/zlib/uncompr
 bss 0x3FEAAC psp/rw_override/rtpng/png/pnggccrd
 bss 0x3FEAB0 game/eng_3c08
@@ -416,16 +416,16 @@ bss 0x42C280 game/pspeventflag
 bss 0x42C288 psp/rw_override/rtpng/zlib/trees
 bss 0x42C28C game/eng_6e6f0
 rodata 0x2E328C psp/rw_override/rtpng/zlib/gzio
-rodata 0x2E32BC asm/text_4F0
+rodata 0x2E32BC -
 rodata 0x2E34C4 game/messagedialogmanager
-rodata 0x2E34DC asm/text_4F0
+rodata 0x2E34DC -
 rodata 0x2E35F0 psp/rw_override/rtpng/zlib/deflate
-rodata 0x2E3670 asm/text_4F0
+rodata 0x2E3670 -
 rodata 0x2E4A4C psp/rw_override/rtpng/zlib/infblock
-rodata 0x2E4B34 asm/text_4F0
+rodata 0x2E4B34 -
 rodata 0x2E7170 psp/rw_override/rtpng/png/pngpread
 rodata 0x2E7294 psp/rw_override/rtpng/png/pngrutil
-rodata 0x2E7F4C asm/text_4F0
+rodata 0x2E7F4C -
 bss 0x427F18 psp/rw_override/rtpng/zlib/gzio
 bss 0x427F1C game/eng_21cc4
 bss 0x427F20 game/eng_21d80
@@ -438,26 +438,26 @@ bss 0x42BC8C psp/rw_override/rtpng/png/pngrutil
 bss 0x42BC90 game/badaligntest
 rodata 0x2E0D8C psp/rw_override/rtpng/png/png
 rodata 0x2EA41C psp/rw_override/rtpng/png/pngmem
-rodata 0x2EA43C asm/text_4F0
+rodata 0x2EA43C -
 rodata 0x2E1BA8 game/psprenderwarefxnegative
-rodata 0x2E1BB0 asm/text_4F0
+rodata 0x2E1BB0 -
 rodata 0x2E86C0 game/psprenderwarefxrotation
-rodata 0x2E86C8 asm/text_4F0
+rodata 0x2E86C8 -
 rodata 0x2E8D38 game/psplibwave
-rodata 0x2E8D40 asm/text_4F0
+rodata 0x2E8D40 -
 rodata 0x2EA170 game/psprenderwarefxmirror
-rodata 0x2EA188 asm/text_4F0
+rodata 0x2EA188 -
 rodata 0x2EA458 game/cognacinput
-rodata 0x2EA468 asm/text_4F0
+rodata 0x2EA468 -
 bss 0x3FFDC0 psp/rw_override/rtpng/png/png
 bss 0x42C1D8 psp/rw_override/rtpng/png/pngmem
 bss 0x42C1DC game/cognacinput
 rodata 0x2E5468 psp/rw_override/rtpng/png/pngwutil
-rodata 0x2E5B68 asm/text_4F0
+rodata 0x2E5B68 -
 rodata 0x2E9344 psp/rw_override/rtpng/png/pngwrite
-rodata 0x2E9784 asm/text_4F0
+rodata 0x2E9784 -
 rodata 0x2EB1C8 psp/rw_override/rtpng/png/pngread
-rodata 0x2EB57C asm/text_4F0
+rodata 0x2EB57C -
 rodata 0x2EB7F0 psp/rw_override/rtpng/png/pngset
 bss 0x42A444 psp/rw_override/rtpng/png/pngwutil
 bss 0x42A448 game/eng_35b10
@@ -499,8 +499,8 @@ bss 0x4360E0 -
 0x255BA8 libsas  1.12.1.internal libsas.c
 
 # session 11: engine objects carved as stub units (whole object, static init included as stubs)
-0x004F0 -
-0x0056C game/memstickmanager                1.9.2 game/memstickmanager.c
+0x004F0 game/memstickmanager                1.9.2 game/memstickmanager.c
+0x01460 game/memstickmanager_tail           1.9.2 game/memstickmanager_tail.c
 0x0163C -
 0x01A48 game/psppowerobserver               1.9.2 game/psppowerobserver.c
 0x01B1C game/psploader                      1.9.2 game/psploader.c
@@ -756,6 +756,7 @@ bss 0x43A910 -
 bss 0x42A4A8 game/eng_3944c
 bss 0x42A4AC game/pspp2pnetwork
 bss 0x3FEAD0 game/psplibwaveaudio
+bss 0x3FEA9C game/memstickmanager
 bss 0x3FEAA0 game/psppowerobserver
 bss 0x3FEAA4 game/psploader
 bss 0x42C204 game/dvdumdioinit
