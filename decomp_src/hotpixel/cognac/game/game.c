@@ -45,9 +45,9 @@ public:
     void disableBindings();
     char pad0[0x24];
     _object *o2c;
-    char pad30[8];
+    _object *o30, *o34;
     _object *o38;
-    char pad3c[4];
+    _object *o3c;
     _object *o40;
     _object *flag44;
     _object *o48;
@@ -59,11 +59,13 @@ public:
     _object *o64;
     _object *o68;
     _object *o6c;
-    char pad70[4];
+    _object *o70;
     _object *o74;
-    char pad78[8];
+    _object *o78, *o7c;
 };
 void application_dealloc(Application *);
+int application_traverse(Application *, int (*)(_object *, void *), void *);
+int application_clear(Application *);
 class Game : public Application {
 public:
     float t80, introDuration, p88, p8c, p90, speedFactor, speedScale, p9c, pa0, runningTime, introTime;
@@ -125,9 +127,63 @@ _object *game_emptyNoArgsFunction(Game *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_traversePN6cognac4GameEPFiP7_objectPvES4_);
+int game_traverse(Game *g, int (*visit)(_object *, void *), void *arg)
+{
+#define GV(f) do { if (g->f) { int err = visit(g->f, arg); if (err) return err; } } while (0)
+    GV(o48);
+    GV(o4c);
+    GV(o50);
+    GV(o54);
+    GV(o58);
+    GV(o5c);
+    GV(o60);
+    GV(o64);
+    GV(o68);
+    GV(o6c);
+    GV(o70);
+    GV(o74);
+    GV(o78);
+    GV(o7c);
+    GV(o2c);
+    GV(o30);
+    GV(o34);
+    GV(o38);
+    GV(o3c);
+    GV(o40);
+    GV(flag44);
+#undef GV
+    application_traverse(g, visit, arg);
+    return 0;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_clearPN6cognac4GameE);
+_object *game_clear(Game *g)
+{
+#define GC(f) do { _object *tmp = g->f; if (tmp) { g->f = 0; Py_DECREF(tmp); } } while (0)
+    GC(o48);
+    GC(o4c);
+    GC(o50);
+    GC(o54);
+    GC(o58);
+    GC(o5c);
+    GC(o60);
+    GC(o64);
+    GC(o68);
+    GC(o6c);
+    GC(o70);
+    GC(o74);
+    GC(o78);
+    GC(o7c);
+    GC(o2c);
+    GC(o30);
+    GC(o34);
+    GC(o38);
+    GC(o3c);
+    GC(o40);
+    GC(flag44);
+#undef GC
+    application_clear(g);
+    return 0;
+}
 
 void game_dealloc(Game *g)
 {
