@@ -1,20 +1,42 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+extern "C" {
+void *memset(void *, int, unsigned);
+void *memcpy(void *, const void *, unsigned);
+}
+struct SceProfilerRegs {
+    int regs[19];
+};
+namespace cognac {
+class PspProfilerData {
+public:
+    PspProfilerData();
+    ~PspProfilerData();
+    void setValues(const SceProfilerRegs &);
+    int values[19];
+};
+}
+using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _Z41__static_initialization_and_destruction_0ii_2D35C);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZN6cognac15PspProfilerDataC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZN6cognac15PspProfilerDataC1Ev);
-
-void _ZN6cognac15PspProfilerDataD2Ev(void) {
+PspProfilerData::PspProfilerData()
+{
+    memset(this, 0, 0x4C);
 }
 
-void _ZN6cognac15PspProfilerDataD1Ev(void) {
+PspProfilerData::~PspProfilerData()
+{
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZN6cognac15PspProfilerData10accumulateERKS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZN6cognac15PspProfilerData9setValuesERK15SceProfilerRegs);
+void PspProfilerData::setValues(const SceProfilerRegs &r)
+{
+    memcpy(this, &r, 0x4C);
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZNK6cognac15PspProfilerData8toStringEv);
 
