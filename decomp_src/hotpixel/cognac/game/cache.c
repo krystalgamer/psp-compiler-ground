@@ -13,6 +13,10 @@ class LockObject {
 public:
     virtual void lock();
     virtual void unlock();
+    virtual void create();
+};
+struct PlatformFactory {
+    static LockObject *createMutex(const std::string &);
 };
 class Lock {
 public:
@@ -44,12 +48,13 @@ public:
     int doRemoveCacheObject(EntryMap::iterator, CacheObject *);
     LockObject *mutex;
     EntryMap entries;
+    bool b14;
 };
 typedef std::pair<const std::string, Cache::CacheEntry> EntryPair;
 typedef std::_Rb_tree<std::string, EntryPair, std::_Select1st<EntryPair>, std::less<std::string>, std::allocator<EntryPair> > EntryTree;
 extern EntryTree::iterator entryFind(void *, const std::string &) throw() __asm__("_ZNSt8_Rb_treeISsSt4pairIKSsN6cognac5Cache10CacheEntryEESt10_Select1stIS5_ESt4lessISsESaIS5_EE4findERS1_");
 }
-extern "C" const char D_00308FE8[], D_00308EEC[], D_00308F34[];
+extern "C" const char D_00308E88[], D_00308FE8[], D_00308EEC[], D_00308F34[];
 extern "C" const char fn_removeUrl[] __asm__("_ZZN6cognac5Cache9removeUrlERKSsE8__func__");
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -61,11 +66,14 @@ public:
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::Cache);
+extern template class zs::util::Singleton<cognac::Cache>;
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5CacheC2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5CacheC1Ev);
+Cache::Cache() : mutex(PlatformFactory::createMutex(std::string(D_00308E88))), b14(false)
+{
+    if (mutex)
+        mutex->create();
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5CacheD2Ev);
 
