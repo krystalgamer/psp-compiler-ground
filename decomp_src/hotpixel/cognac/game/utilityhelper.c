@@ -4,6 +4,7 @@
 #include "common.h"
 #include <iostream>
 #include <map>
+#include <algorithm>
 #include "zs_singleton.h"
 extern "C" const char D_002EA6D8[], D_002EA758[], D_002EA754[], D_002EA768[], D_002EA77C[], D_002EA7A4[];
 extern "C" const char fn_sceToUtility[] __asm__("_ZZN6cognac13UtilityHelper21sceToUtilityErrorCodeEiE8__func__");
@@ -63,7 +64,17 @@ int UtilityHelper::sceToUtilityErrorCode(int sceCode)
     return 0x2E;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper21utilityToSceErrorCodeENS0_9ErrorCodeE);
+namespace cognac { struct ValueEq { int v; bool operator()(const std::pair<const int, UtilityHelper::ErrorCode> &p) const { return p.second == v; } }; }
+int UtilityHelper::utilityToSceErrorCode(ErrorCode code)
+{
+    ValueEq eq; eq.v = code;
+    std::map<int, ErrorCode>::iterator it(0); /* STAND-IN: original keeps a zero-initialised iterator slot */
+    it = std::find_if(errorMap.begin(), errorMap.end(), eq);
+    if (it != errorMap.end())
+        return it->first;
+    zs::PspZslideLog::getInstance()->log(D_002EA7A4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA6D8, 0x62, fn_utilityToSce, D_002EA77C, code);
+    return 0;
+}
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/utilityhelper", _ZN6cognac13UtilityHelper17_initErrorCodeMapEv);
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
