@@ -15,14 +15,28 @@ public:
 typedef cognac::CollisionGrid::CollisionCellNode CollisionCellNode;
 typedef __gnu_cxx::__normal_iterator<unsigned *, std::vector<unsigned> > UIter;
 typedef __gnu_cxx::__normal_iterator<CollisionCellNode *, std::vector<CollisionCellNode> > NIter;
+template <> UIter std::vector<unsigned>::erase(UIter, UIter);
+template <> NIter std::vector<CollisionCellNode>::erase(NIter, NIter);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIjSaIjEE5eraseEN9__gnu_cxx17__normal_iteratorIPjS1_EES5_);
+template <> UIter std::vector<unsigned>::erase(UIter first, UIter last)
+{
+    iterator i(copy(last, end(), first));
+    _Destroy(i, end());
+    _M_finish = _M_finish - (last - first);
+    return first;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIjSaIjEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPjS1_EEjRKj);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid_tail", _ZNSt6vectorIN6cognac13CollisionGrid17CollisionCellNodeESaIS2_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS2_S4_EES8_);
+template <> NIter std::vector<CollisionCellNode>::erase(NIter first, NIter last)
+{
+    iterator i(copy(last, end(), first));
+    _Destroy(i, end());
+    _M_finish = _M_finish - (last - first);
+    return first;
+}
 
 namespace std {
 template <> UIter fill_n<UIter, unsigned, unsigned>(UIter first, unsigned n, const unsigned &v)
