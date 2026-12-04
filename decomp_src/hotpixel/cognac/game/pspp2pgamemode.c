@@ -39,6 +39,7 @@ public:
     Buffer(void *, unsigned, bool);
     virtual ~Buffer();
     void *getData() const;
+    unsigned getSize() const;
 private:
     void *data;
     unsigned size;
@@ -57,6 +58,7 @@ public:
     int disconnectFromGame();
     int createGame();
     int joinGame();
+    int sendMessage();
     void setGroupNameFromNetAddress(SceNetEtherAddr *);
     void setGroupName(char *);
     void init();
@@ -266,7 +268,35 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cogn
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode6updateEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode11sendMessageEv);
+extern "C" {
+_object *PyDict_GetItem(_object *, _object *);
+long PyLong_AsLong(_object *);
+void *memset(void *, int, unsigned);
+int sceNetAdhocGameModeUpdateMaster();
+extern const char D_002E8C08[], D_002E8C44[], D_002E8B9C[];
+extern const char fn_sendMessage[] __asm__("_ZZN6cognac14PspP2pGameMode11sendMessageEvE8__func__");
+}
+int PspP2pGameMode::sendMessage()
+{
+    if (PspP2pNetwork::getInstance()->getGameModeState() != 2) {
+        zs::PspZslideLog::getInstance()->log(D_002E8C44, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x179, fn_sendMessage, D_002E884C);
+        return -1;
+    }
+    char *buf = (char *)recvBuf->getData();
+    memset(buf, 0, recvBuf->getSize());
+    for (unsigned i = 0; i < 6; i++) {
+        long v = PyLong_AsLong(PyDict_GetItem(playerDict, keys[i]));
+        memcpy(buf, &v, 4);
+        buf += 4;
+    }
+    int r = sceNetAdhocGameModeUpdateMaster();
+    if (r >= 0)
+        return 0;
+    zs::PspZslideLog::getInstance()->log(D_002E8C08, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E878C, 0x18C, fn_sendMessage, D_002E884C, r);
+    if (r == 0x80410D14 || r == 0x8041071B)
+        PspP2pNetwork::getInstance()->notifyObserver((char *)D_002E8B9C);
+    return -1;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
