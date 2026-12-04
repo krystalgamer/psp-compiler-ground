@@ -168,6 +168,8 @@ public:
     bool hasReturnedUserIdList();
     void getUserIdList(std::list<std::string> &, std::list<tm> &);
     bool hasReturnedFileList();
+    bool hasReturnedFreeSize();
+    void getFreeSize(int &, std::string &);
     void getFileList(std::list<std::string> &);
     void deleteLoadBuffer();
     int getErrorCode();
@@ -1195,7 +1197,21 @@ _object *cognac_SDU_GetUserIdList(_object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z22cognac_SDU_GetFreeSizeP7_object);
+extern "C" const char D_0030D9CC[];
+_object *cognac_SDU_GetFreeSize(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedFreeSize()) {
+        int size = 0;
+        std::string str;
+        SaveDataManager::getInstance()->getFreeSize(size, str);
+        _object *r = Py_BuildValue(D_0030D9CC, size, str.c_str());
+        SaveDataManager::getInstance()->deleteLoadBuffer();
+        return r;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z23cognac_SDU_GetErrorCodeP7_object);
 
