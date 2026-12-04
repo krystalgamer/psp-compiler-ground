@@ -99,6 +99,7 @@ public:
     static int msFunction(int, int, void *);
     static int powerFunction(int, int, void *);
     static int umdFunction(int, int, void *);
+    static int callbackThreadMain(unsigned, void *);
     /* STAND-IN: noinline replaces the original call-order that kept it out of line */
     void createCallback(const char *, int (*)(int, int, void *), int &) __attribute__((noinline));
     void registerExitCallback();
@@ -114,6 +115,8 @@ private:
     int f28;
 };
 }
+ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance();
 extern template class zs::util::Singleton<cognac::CallbackHandler>;
 extern template class std::_List_base<cognac::PspPowerObserver *, std::allocator<cognac::PspPowerObserver *> >;
 extern template class std::list<cognac::PspPowerObserver *>;
@@ -178,7 +181,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler11umdFunctionEiiPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler18callbackThreadMainEjPv);
+extern "C" int sceKernelDelayThreadCB(unsigned);
+extern "C" int sceKernelCheckThreadStack();
+int CallbackHandler::callbackThreadMain(unsigned, void *)
+{
+    CallbackHandler::getInstance()->registerExitCallback();
+    CallbackHandler::getInstance()->registerMSCallback();
+    CallbackHandler::getInstance()->registerPowerCallback();
+    CallbackHandler::getInstance()->registerUmdCallback();
+    for (;;) {
+        sceKernelDelayThreadCB(100000);
+        sceKernelCheckThreadStack();
+    }
+}
 
 namespace cognac {
 void CallbackHandler::createCallback(const char *name, int (*fn)(int, int, void *), int &id)

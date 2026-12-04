@@ -31,6 +31,7 @@ public:
 };
 }
 }
-#define ZS_SINGLETON_INSTANCE(T) template <> T *zs::util::Singleton<T>::instance_
-#define ZS_SINGLETON_INSTANCE2(T, P) template <> T *zs::util::Singleton<T, P>::instance_
+/* the original's instance_ is an implicitly instantiated static member => weak: reorg then annuls delay slots (bnel) that load it */
+#define ZS_SINGLETON_INSTANCE(T) template <> T *zs::util::Singleton<T>::instance_ __attribute__((weak))
+#define ZS_SINGLETON_INSTANCE2(T, P) template <> T *zs::util::Singleton<T, P>::instance_ __attribute__((weak))
 #endif
