@@ -8,6 +8,7 @@
 #include <vector>
 namespace cognac {
 class Property;
+template <class T> void serialize(std::iostream &, T &);
 struct GameData {
     long long a, b;
     int c, d, e;
@@ -55,7 +56,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNK6cognac11G
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfile4loadERKSs);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac9serializeIKSsEEvRSdRT_);
+namespace cognac {
+template <> void serialize<const std::string>(std::iostream &s, const std::string &v)
+{
+    int n = v.size();
+    s.write((const char *)&n, 4);
+    s.write(v.c_str(), n);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11unserializeISsEEvRSiRT_);
 
