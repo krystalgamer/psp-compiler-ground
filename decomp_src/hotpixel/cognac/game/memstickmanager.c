@@ -1,18 +1,84 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
 #include "common.h"
+#include <exception>
+#include "zs_singleton.h"
+extern "C" {
+int sceIoClose(int);
+int sceIoWrite(int, const void *, unsigned);
+int sceIoRemove(const char *);
+}
+namespace cognac {
+extern bool inMemStickManager;
+class MemStickManager : public zs::util::Singleton<MemStickManager> {
+public:
+    MemStickManager();
+    virtual ~MemStickManager();
+    int init();
+    int close(int);
+    void erase(char *);
+    int write(int, char *, int);
+    bool isMemoryStickNew();
+    void setMemoryStickNew(bool);
+    void setMemStickCallback(bool (*)(bool));
+    class MemStickException : public std::exception {
+    public:
+        virtual ~MemStickException() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionOpen : public MemStickException {
+    public:
+        virtual ~MemStickExceptionOpen() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionRead : public MemStickException {
+    public:
+        virtual ~MemStickExceptionRead() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionWrite : public MemStickException {
+    public:
+        virtual ~MemStickExceptionWrite() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionClose : public MemStickException {
+    public:
+        virtual ~MemStickExceptionClose() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionErase : public MemStickException {
+    public:
+        virtual ~MemStickExceptionErase() throw();
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionInvalidFlag : public MemStickException {
+    public:
+        virtual ~MemStickExceptionInvalidFlag() throw();
+        virtual const char *what() const throw();
+    };
+    bool (*callback)(bool);
+    bool inserted, isNew;
+};
+}
+using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManagerC2Ev);
+MemStickManager::MemStickManager()
+{
+    callback = 0;
+    inserted = false;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManagerC1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManagerD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManagerD1Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManagerD0Ev);
+MemStickManager::~MemStickManager()
+{
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager11convertFlagEi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager4initEv);
+int MemStickManager::init()
+{
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager8shutdownEv);
 
@@ -20,19 +86,43 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cog
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager4readEiPPcRi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager5writeEiPci);
+int MemStickManager::write(int fd, char *buf, int len)
+{
+    if (inMemStickManager)
+        return 0;
+    int r = sceIoWrite(fd, buf, len);
+    if (r < 0)
+        throw MemStickExceptionWrite();
+    return r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager5closeEi);
+int MemStickManager::close(int fd)
+{
+    if (inMemStickManager)
+        return -1;
+    if (sceIoClose(fd) < 0)
+        throw MemStickExceptionClose();
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager5eraseEPc);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager21isMemoryStickInsertedEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager17setMemoryStickNewEb);
+void MemStickManager::setMemoryStickNew(bool b)
+{
+    isNew = b;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager16isMemoryStickNewEv);
+bool MemStickManager::isMemoryStickNew()
+{
+    return isNew;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager19setMemStickCallbackEPFbbE);
+void MemStickManager::setMemStickCallback(bool (*cb)(bool))
+{
+    callback = cb;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager21checkMemStickCallbackEv);
 
