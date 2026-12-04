@@ -43,6 +43,7 @@ struct Particles;
 }
 extern "C" {
 extern _object *D_003FA5C4;
+extern const char D_0030FCE8[], D_0030FD14[];
 extern const char D_0030FC38[], D_0030FC40[], D_0030FD48[];
 extern const float D_0030FD54, D_0030FD58;
 }
@@ -92,7 +93,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_bounda
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac45particles_strategy_boundaries_visit_particlesEPNS_27ParticlesStrategyBoundariesEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_boundaries_type", _ZN6cognac48particles_strategy_boundaries_boundariesCallbackEPNS_27ParticlesStrategyBoundariesEP7_object);
+namespace cognac {
+int particles_strategy_boundaries_boundariesCallback(ParticlesStrategyBoundaries *s, _object *cb)
+{
+    if (!cb) {
+        PyErr_SetString(PyExc_TypeError, D_0030FCE8);
+        return -1;
+    }
+    if (!PyCallable_Check(cb)) {
+        PyErr_SetString(PyExc_TypeError, D_0030FD14);
+        return -1;
+    }
+    Py_DECREF(s->cb);
+    Py_INCREF(cb);
+    s->cb = cb;
+    return 0;
+}
+}
 
 namespace cognac {
 _object *particles_strategy_boundaries_reactivated(ParticlesStrategyBoundaries *s, _object *p)
