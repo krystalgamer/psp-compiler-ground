@@ -4,6 +4,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <string>
+#include <exception>
 
 struct _object;
 struct RwV3d;
@@ -125,6 +126,16 @@ public:
     void setMemoryStickNew(bool);
     int createDir(char *);
     int erase(char *);
+    class MemStickException : public std::exception {
+    public:
+        virtual ~MemStickException() throw() {}
+        virtual const char *what() const throw();
+    };
+    class MemStickExceptionCreatDir : public MemStickException {
+    public:
+        virtual ~MemStickExceptionCreatDir() throw() {}
+        virtual const char *what() const throw();
+    };
     int pad[2];
 };
 class SaveDataManager : public zs::util::Singleton<SaveDataManager> {
@@ -976,7 +987,23 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_createDirToMSP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z18cognac_eraseFromMSP7_objectS0_);
+extern "C" const char D_0030D7FC[];
+_object *cognac_eraseFromMS(_object *, _object *args)
+{
+    PowerLocker locker;
+    char *path = 0;
+    int r = 0;
+    if (!PyArg_ParseTuple(args, D_0030D3F8, &path))
+        return 0;
+    try {
+        if (path)
+            r = MemStickManager::getInstance()->erase(path);
+        return PyInt_FromLong(r);
+    } catch (MemStickManager::MemStickException e) {
+        PyErr_SetString(PyExc_IOError, D_0030D7FC);
+        return 0;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z15cognac_sduStartP7_objectS0_S0_);
 
