@@ -47,6 +47,7 @@ struct PeerData { const void *addr; char pad[0x158]; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" { extern const char D_002EACC4[], D_002EACEC[], D_002EAD24[], D_002EAD5C[]; extern const char fn_setMode[] __asm__("_ZZN6cognac18PspP2pMatchingRoom7setModeEbE8__func__"); int sceUtilityGetSystemParamString(int, char *, int); int sceNetAdhocMatchingSetHelloOpt(int, int, void *); }
 extern "C" { extern const char D_002EAE5C[], D_002EAE98[], D_002EAEB0[]; extern const char fn_refusePeer[] __asm__("_ZZN6cognac18PspP2pMatchingRoom10refusePeerEvE8__func__"); int sceNetAdhocMatchingCancelTarget(int, SceNetEtherAddr *); }
 namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); int getMatchingRoomState(); char pad[0x20]; }; }
 extern "C" { extern const char D_002EB064[], D_002EB08C[], D_002EAAE4[]; extern const char fn_debugPrintMap[] __asm__("_ZZN6cognac18PspP2pMatchingRoom13debugPrintMapEvE8__func__"); }
@@ -67,6 +68,7 @@ public:
     bool isPeer(SceNetEtherAddr *);
     void debugPrintMap();
     int refusePeer();
+    void setMode(bool);
     bool removePeerByAddress(SceNetEtherAddr *);
     const std::string *getPeerNameByAddress(SceNetEtherAddr *);
     static std::queue<int> matchingEvent;
@@ -76,7 +78,7 @@ private:
     char roomName[8];
     std::map<std::string, PeerData> peers;
     _object *dict;
-    bool f20;
+    char f20;
     char playerName[0xA4 - 0x21];
     int plA4, plA8;
     char plAC;
@@ -152,7 +154,30 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7setModeEb);
+namespace cognac {
+void PspP2pMatchingRoom::setMode(bool m)
+{
+    if (m ? (f20 == 1) : (f20 == 2))
+        zs::PspZslideLog::getInstance()->log(D_002EAD5C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002EA8E4, 0x13A, fn_setMode, D_002EAAE4);
+    if (PspP2pNetwork::getInstance()->getMatchingRoomState() != 2) {
+        zs::PspZslideLog::getInstance()->log(D_002EACC4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x13E, fn_setMode, D_002EA93C);
+        return;
+    }
+    if (m) {
+        resetPeer();
+        f20 = 1;
+    } else
+        f20 = 2;
+    int r = sceUtilityGetSystemParamString(1, playerName, 0x80);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAD24, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x151, fn_setMode, D_002EA93C, r);
+        return;
+    }
+    r = sceNetAdhocMatchingSetHelloOpt(matchingId, 0x1DC, &f20);
+    if (r < 0)
+        zs::PspZslideLog::getInstance()->log(D_002EACEC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x158, fn_setMode, D_002EA93C, r);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10acceptPeerEPc);
 
