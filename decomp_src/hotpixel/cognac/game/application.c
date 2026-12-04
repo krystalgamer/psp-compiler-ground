@@ -23,8 +23,15 @@ extern const char D_00308B14[], D_00308B18[];
 extern char *kw_init[] __asm__("_ZZ16application_initPN6cognac11ApplicationEP7_objectS3_E6kwlist");
 _object *PyObject_GetAttrString(_object *, const char *);
 _object *PyObject_CallFunction(_object *, const char *, ...);
+_object *PyTuple_New(int);
+_object *PyDict_New();
+_object *PyObject_Call(_object *, _object *, _object *);
 _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 extern const char D_003089F4[], D_003089D8[];
+extern const char D_00308A54[], D_00308A5C[];
+extern char *kw_playSound[] __asm__("_ZZ21application_playSoundPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+extern const char D_00308A74[], D_00308A7C[];
+extern char *kw_playSoundB[] __asm__("_ZZ22application_playSoundBPN6cognac11ApplicationEP7_objectS3_E6kwlist");
 extern char *kw_getMedia[] __asm__("_ZZ20application_getMediaPN6cognac11ApplicationEP7_objectS3_E6kwlist");
 extern char *kw_clearBindings[] __asm__("_ZZ25application_clearBindingsPN6cognac11ApplicationEP7_objectS3_E6kwlist");
 }
@@ -50,12 +57,15 @@ public:
     void startLoopsProfiling();
     void stopLoopsProfiling();
     bool stopProfilerSession(const std::string &);
+    static _object *getStringOsdInstance();
+    static _object *stringOsdClass;
     int pad[2];
     _object *currentSubApplication;
     _object *nextSubApplication;
 };
 }
 using namespace cognac;
+_object *application_playSoundImpl(Application *, char *, _object *, _object *, _object *, _object *);
 _object *application_mainStart(Application *);
 _object *application_mainStop(Application *);
 #define RET_NONE do { Py_INCREF(Py_None); return Py_None; } while (0)
@@ -264,9 +274,42 @@ _object *application_getMedia(Application *a, _object *args, _object *kw)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z25application_playSoundImplPN6cognac11ApplicationEPcP7_objectS4_S4_S4_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z21application_playSoundPN6cognac11ApplicationEP7_objectS3_);
+_object *application_playSound(Application *a, _object *args, _object *kw)
+{
+    _object *name = 0;
+    _object *loop = &_Py_ZeroStruct;
+    _object *volume = Py_None;
+    _object *pan = Py_None;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_00308A54, kw_playSound, &name, &loop, &volume, &pan))
+        return 0;
+    _object *media = a->getMediaImpl(name, &_Py_ZeroStruct);
+    _object *r = application_playSoundImpl(a, (char *)D_00308A5C, media, loop, volume, pan);
+    Py_DECREF(media);
+    return r;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z22application_playSoundBPN6cognac11ApplicationEP7_objectS3_);
+_object *application_playSoundB(Application *a, _object *args, _object *kw)
+{
+    _object *name = 0;
+    _object *loop = &_Py_ZeroStruct;
+    _object *volume = Py_None;
+    _object *pan = Py_None;
+    _object *media = Py_None;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_00308A74, kw_playSoundB, &name, &loop, &volume, &pan, &media))
+        return 0;
+    _object *r;
+    if (name) {
+        _object *m = a->getMediaImpl(name, &_Py_ZeroStruct);
+        if (!m) {
+            Py_INCREF(Py_None);
+            return Py_None;
+        }
+        r = application_playSoundImpl(a, (char *)D_00308A7C, m, loop, volume, pan);
+        Py_DECREF(m);
+    } else
+        r = application_playSoundImpl(a, (char *)D_00308A7C, media, loop, volume, pan);
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z21application_stopSoundPN6cognac11ApplicationEP7_object);
 
@@ -292,7 +335,21 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac2
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac17application_clearEPNS_11ApplicationE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application20getStringOsdInstanceEv);
+_object *Application::getStringOsdInstance()
+{
+    _object *args = PyTuple_New(0);
+    if (!args)
+        return 0;
+    _object *kw = PyDict_New();
+    if (!kw) {
+        Py_DECREF(args);
+        return 0;
+    }
+    _object *r = PyObject_Call(stringOsdClass, args, kw);
+    Py_DECREF(args);
+    Py_DECREF(kw);
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application12updateInputsEv);
 
