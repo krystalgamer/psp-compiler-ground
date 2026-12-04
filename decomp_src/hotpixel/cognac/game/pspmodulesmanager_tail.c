@@ -3,6 +3,12 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include "zs_singleton.h"
+namespace std {
+struct _Rb_tree_node_base {
+    int _M_color;
+    _Rb_tree_node_base *_M_parent, *_M_left, *_M_right;
+};
+}
 namespace cognac { class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> { public: PspP2pNetwork(); virtual ~PspP2pNetwork(); }; }
 ZS_SINGLETON_INSTANCE(cognac::PspP2pNetwork);
 namespace cognac { class PspP2pMatchingRoom : public zs::util::Singleton<PspP2pMatchingRoom> { public: PspP2pMatchingRoom(); virtual ~PspP2pMatchingRoom(); }; }
@@ -48,6 +54,40 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager_tail", 
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager_tail", _ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE14_M_create_nodeERKS2_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager_tail", _ZSt20_Rb_tree_rotate_leftPSt18_Rb_tree_node_baseRS0_);
+/* STAND-IN: the inline std::_Rb_tree_rotate_left kept out of line, copied from stl_tree.h under another name */
+void hp_rotate_left(std::_Rb_tree_node_base *x, std::_Rb_tree_node_base *&root) __asm__("_ZSt20_Rb_tree_rotate_leftPSt18_Rb_tree_node_baseRS0_");
+void hp_rotate_left(std::_Rb_tree_node_base *x, std::_Rb_tree_node_base *&root)
+{
+    std::_Rb_tree_node_base *y = x->_M_right;
+    x->_M_right = y->_M_left;
+    if (y->_M_left != 0)
+        y->_M_left->_M_parent = x;
+    y->_M_parent = x->_M_parent;
+    if (x == root)
+        root = y;
+    else if (x == x->_M_parent->_M_left)
+        x->_M_parent->_M_left = y;
+    else
+        x->_M_parent->_M_right = y;
+    y->_M_left = x;
+    x->_M_parent = y;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager_tail", _ZSt21_Rb_tree_rotate_rightPSt18_Rb_tree_node_baseRS0_);
+/* STAND-IN: the inline std::_Rb_tree_rotate_right kept out of line, copied from stl_tree.h under another name */
+void hp_rotate_right(std::_Rb_tree_node_base *x, std::_Rb_tree_node_base *&root) __asm__("_ZSt21_Rb_tree_rotate_rightPSt18_Rb_tree_node_baseRS0_");
+void hp_rotate_right(std::_Rb_tree_node_base *x, std::_Rb_tree_node_base *&root)
+{
+    std::_Rb_tree_node_base *y = x->_M_left;
+    x->_M_left = y->_M_right;
+    if (y->_M_right != 0)
+        y->_M_right->_M_parent = x;
+    y->_M_parent = x->_M_parent;
+    if (x == root)
+        root = y;
+    else if (x == x->_M_parent->_M_right)
+        x->_M_parent->_M_right = y;
+    else
+        x->_M_parent->_M_left = y;
+    y->_M_right = x;
+    x->_M_parent = y;
+}
