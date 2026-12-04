@@ -3,6 +3,11 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <vector>
+extern "C" {
+int printf(const char *, ...);
+int puts(const char *);
+extern const char D_0030FD5C[], D_0030FD78[], D_0030FD7C[];
+}
 namespace cognac {
 struct Rectangle {
     int x, y, w, h;
@@ -13,6 +18,7 @@ public:
         int object, next;
     };
     void clear();
+    void dump();
     void addObject(const Rectangle &, unsigned);
     std::vector<unsigned> &ov() { return *(std::vector<unsigned> *)((char *)this + 0x38); }
     void addObjectToCell(unsigned, unsigned, unsigned);
@@ -78,7 +84,15 @@ void CollisionGrid::clear()
     nv().erase(nv().begin(), nv().end());
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGrid4dumpEv);
+void CollisionGrid::dump()
+{
+    printf(D_0030FD5C, cols, rows);
+    for (unsigned row = 0; row < rows; row++) {
+        for (unsigned col = 0; col < cols; col++)
+            printf(D_0030FD7C, getCellCount(col, row));
+        puts(D_0030FD78);
+    }
+}
 
 int CollisionGrid::getCellCount(unsigned x, unsigned y)
 {
