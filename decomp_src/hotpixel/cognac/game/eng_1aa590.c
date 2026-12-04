@@ -1,10 +1,9 @@
 /* lang: c++ */
-/* cflags: -O2 -frename-registers */
+/* cflags: -O3 -fno-builtin-memcpy */
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include <string>
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _Z41__static_initialization_and_destruction_0ii_1AA590);
 
 extern "C" int rand(void);
 extern "C" const float D_0030A7D8;
@@ -62,6 +61,11 @@ void lowerString(std::string &s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _GLOBAL__I__ZN6cognac6randomEv);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _GLOBAL__D__ZN6cognac6randomEv);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1AA590\n_Z41__static_initialization_and_destruction_0ii_1AA590 = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac6randomEv\n"
+            ".globl _GLOBAL__D__ZN6cognac6randomEv\n");
+}

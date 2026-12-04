@@ -1200,7 +1200,7 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2CC, name: game/pythonmodulemanager }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2D0, name: game/lock }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2D4, name: game/cachefile }
-      - { start: 0x3FEB70, type: bss, vram: 0x42F2D8, name: bss_42F2D8 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42F2D8, name: game/eng_1aa590 }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2DC, name: game/fatcacheobject }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2E0, name: game/renderwarefx }
       - { start: 0x3FEB70, type: .bss, vram: 0x42F2E4, name: game/cacheobject }

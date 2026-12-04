@@ -798,7 +798,7 @@ bss 0x42F32C game/soundimpl
 bss 0x42F570 game/anim2d_dealloc
 bss 0x42F5F8 game/eng_1eedfc
 bss 0x42F5FC -
-bss 0x42F2D8 -
+bss 0x42F2D8 game/eng_1aa590
 bss 0x3FFE2C game/psprenderwarefxnegative
 bss 0x42F584 game/inputmanager_iskeypressed
 bss 0x3FEAB4 -
