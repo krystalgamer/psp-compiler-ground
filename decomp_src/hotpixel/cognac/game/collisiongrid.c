@@ -18,12 +18,14 @@ public:
     struct CollisionCellNode {
         int object, next;
     };
+    CollisionGrid(int, int, unsigned, unsigned, unsigned, unsigned);
+    ~CollisionGrid();
     void clear();
     void dump();
     void addObject(const Rectangle &, unsigned);
-    std::vector<unsigned> &ov() { return *(std::vector<unsigned> *)((char *)this + 0x38); }
+    std::vector<unsigned> &ov() { return ovec; }
     void addObjectToCell(unsigned, unsigned, unsigned);
-    std::vector<CollisionCellNode> &nv() { return *(std::vector<CollisionCellNode> *)&nodes; }
+    std::vector<CollisionCellNode> &nv() { return nodes; }
     int getCellCount(unsigned, unsigned);
     int findPowerOfTwoExponent(unsigned);
     void getColRow(int, int, unsigned &, unsigned &);
@@ -33,8 +35,8 @@ public:
     unsigned width, height;
     int shiftX, shiftY;
     int p28;
-    CollisionCellNode *nodes;
-    char pad30[0x44 - 0x30];
+    std::vector<CollisionCellNode> nodes;
+    std::vector<unsigned> ovec;
     int **cells;
 };
 }
@@ -50,9 +52,12 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridC1Eiijjjj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridD2Ev);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/collisiongrid", _ZN6cognac13CollisionGridD1Ev);
+CollisionGrid::~CollisionGrid()
+{
+    for (unsigned i = 0; i < rows; i++)
+        delete[] cells[i];
+    delete[] cells;
+}
 
 void CollisionGrid::addObject(const Rectangle &r, unsigned id)
 {
