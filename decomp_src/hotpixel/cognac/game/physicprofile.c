@@ -16,6 +16,7 @@ public:
     };
     PhysicProfile(float, int, int, Properties);
     PhysicProfile(const PhysicProfile &);
+    bool removeParticle(int);
     virtual ~PhysicProfile();
     int f4;
     float f8, fC;
@@ -42,7 +43,19 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/physicprofile", _ZN6cogna
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/physicprofile", _ZN6cognac13PhysicProfile18integratePositionsERNS_12StrideVectorI5RwV3dEE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/physicprofile", _ZN6cognac13PhysicProfile14removeParticleEi);
+bool PhysicProfile::removeParticle(int i)
+{
+    if (i < 0 || i >= f4)
+        return false;
+    v1C[i] = v1C.back();
+    v1C.pop_back();
+    v10[i] = v10.back();
+    v10.pop_back();
+    v28[i] = v28.back();
+    v28.pop_back();
+    f4--;
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/physicprofile", _ZN6cognac13PhysicProfile12addParticlesEi);
 
