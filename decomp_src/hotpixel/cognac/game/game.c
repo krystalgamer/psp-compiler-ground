@@ -16,7 +16,7 @@ _object *PyObject_CallMethod(_object *, const char *, const char *, ...);
 _typeobject *_PyExt_GetObjType(_object *);
 extern const char D_003144B8[], D_00314484[], D_003149BC[];
 extern const float D_00314E0C, D_00314E20;
-extern const char D_00314CF8[], D_003149B8[], D_00314E04[], D_00313CB8[];
+extern const char D_003144D4[], D_00314CF8[], D_003149B8[], D_00314E04[], D_00313CB8[];
 }
 #define Py_None (&_Py_NoneStruct)
 #define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
@@ -29,20 +29,31 @@ class Application : public _object {
 public:
     char pad0[0x24];
     _object *o2c;
-    char pad0b[0x14];
+    char pad30[8];
+    _object *o38;
+    char pad3c[4];
+    _object *o40;
     _object *flag44;
-    char pad1[0x38];
+    char pad48[0x14];
+    _object *o5c;
+    _object *o60;
+    char pad64[0x10];
+    _object *o74;
+    char pad78[8];
 };
 void application_dealloc(Application *);
 class Game : public Application {
 public:
     float t80, introDuration, p88, p8c, p90, speedFactor, speedScale, p9c, pa0, runningTime, introTime;
-    int pac, pb0;
+    float pac;
+    int pb0;
     float pb4;
     int pb8, state, pc0;
     bool updateIntro();
     bool updateRunning();
     bool updateTransitionIn();
+    bool updateOutro();
+    bool updateOutroAnimAndParx(_object *, _object *);
     bool applyGlobalParxSetting(_object *, _object *);
     int _computeScaledSpeedFactor();
 };
@@ -122,7 +133,6 @@ bool Game::updateRunning()
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22updateOutroAnimAndParxEP7_objectS2_);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game11updateOutroEv);
-
 bool Game::updateTransitionIn()
 {
     p9c = p9c + frame_getLastFrameDuration();
