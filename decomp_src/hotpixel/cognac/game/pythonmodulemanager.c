@@ -6,18 +6,22 @@
 #include <iostream>
 #include <string>
 #include <map>
+#include <algorithm>
 
 struct _object;
 extern "C" {
 _object *PyObject_GetAttrString(_object *, const char *);
 int PyErr_Format(_object *, const char *, ...);
 extern _object *PyExc_AttributeError;
-extern const char D_0030A770[];
+extern const char D_0030A770[], D_0030A79C[];
+int tolower(int);
 }
 namespace cognac {
 class PythonModuleManager {
 public:
     _object *get(const std::string &);
+    _object *getClass(const std::string &);
+    _object *_getClass(const std::string &, const std::string &, const std::string &);
     virtual ~PythonModuleManager();
     std::map<std::string, _object *> modules;
     _object *getModuleAttr(const std::string &, const std::string &);
@@ -59,7 +63,15 @@ _object *PythonModuleManager::getModuleAttr(const std::string &mod, const std::s
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager8getClassERKSs);
+namespace cognac {
+_object *PythonModuleManager::getClass(const std::string &name)
+{
+    std::string lower(name.size(), '\0');
+    std::transform(name.begin(), name.end(), lower.begin(), tolower);
+    std::string full = lower + D_0030A79C + name;
+    return _getClass(full, name, lower);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pythonmodulemanager", _ZN6cognac19PythonModuleManager8getClassERKSsS2_);
 
