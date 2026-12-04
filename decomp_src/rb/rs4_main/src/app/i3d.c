@@ -80,7 +80,42 @@ int I3dRender__GetTrashRest(void *arg0);
 int I3dRender__GetTrashOverRun(void *arg0);
 int I3dRender__EndScene(void *arg0);
 int I3dRender__GetDisplayListStartPoint(void *arg0);
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", i3dInit);
+extern unsigned char D_000FCCB8, D_000FCCC8, D_000FCCD8;
+int I3dRenderGetStructSize(int);
+void I3dTtyPrintf(const void *, ...);
+int I3dRenderInitMain(void);
+int I3dRender__Construct(int, void *, int, int);
+void I3dRender__SetSoftwareScissor_PSP(int, int);
+int i3dInit(void)
+{
+	int size[1];
+	int i;
+
+	consPrintf(&D_000FCC88, "i3dInit");
+	if (pI3dTrash != NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x37, "i3dInit", &D_000FCCB8);
+	if (pI3dRender != 0)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x38, "i3dInit", &D_000FCCC8);
+	size[0] = 0x1FC;
+	for (i = 0; i < sizeof(size) / sizeof(size[0]); i++) {
+		if (size[i] != I3dRenderGetStructSize(i)) {
+			I3dTtyPrintf(&D_000FCCD8);
+			for (;;)
+				;
+		}
+	}
+	if (I3dRenderInitMain() != 0)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x3C, "i3dInit", &D_000FCDB0);
+	pI3dTrash = _memAlloc(0x200000, &D_000FCCA8, 0x3E);
+	if (pI3dTrash == NULL)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x3F, "i3dInit", &D_000FCDC0);
+	pI3dRender = (int)_memAlloc(0x1FC, &D_000FCCA8, 0x41);
+	if (pI3dRender == 0)
+		consPrintf(&D_000FCC8C, &D_000FCCA8, 0x42, "i3dInit", &D_000FCDCC);
+	I3dRender__Construct(pI3dRender, pI3dTrash, 0x200000, 2);
+	I3dRender__SetSoftwareScissor_PSP(pI3dRender, 0);
+	return 1;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/src/app/i3d", D_000FCC88);
 
