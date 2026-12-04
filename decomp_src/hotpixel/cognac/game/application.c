@@ -114,6 +114,7 @@ template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstan
 typedef std::pair<const long, _object *> ObjPair;
 typedef std::_Rb_tree<long, ObjPair, std::_Select1st<ObjPair>, std::less<long>, std::allocator<ObjPair> > ObjTree;
 typedef std::map<long, _object *> ObjMap;
+typedef std::map<cognac::InputManager::State, ObjMap> StateMap;
 typedef std::pair<const cognac::InputManager::State, ObjMap> StatePair;
 typedef std::_Rb_tree<cognac::InputManager::State, StatePair, std::_Select1st<StatePair>, std::less<cognac::InputManager::State>, std::allocator<StatePair> > StateTree;
 typedef std::pair<const std::string, _object *> StrPair;
@@ -450,9 +451,31 @@ _object *Application::getStringOsdInstance()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application12updateInputsEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application13clearBindingsEb);
+void cognac::Application::clearBindings(bool all)
+{
+    if (savedBindings && !all) {
+        if (savedBindings == bindings) {
+            savedBindings = 0;
+        } else {
+        for (StateMap::iterator i = ((StateMap *)savedBindings)->begin(); i != ((StateMap *)savedBindings)->end(); ++i) {
+            ObjMap &m = i->second;
+            for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+                Py_DECREF(j->second);
+        }
+        delete (StateMap *)savedBindings;
+            savedBindings = 0;
+        }
+    }
+    for (StateMap::iterator i = ((StateMap *)bindings)->begin(); i != ((StateMap *)bindings)->end(); ++i) {
+        ObjMap &m = i->second;
+        for (ObjMap::iterator j = m.begin(); j != m.end(); ++j)
+            Py_DECREF(j->second);
+    }
+    delete (StateMap *)bindings;
+    bindings = 0;
+    resetBindingsMap();
+}
 
-typedef std::map<cognac::InputManager::State, ObjMap> StateMap;
 void cognac::Application::disableBindings()
 {
     if (savedBindings && savedBindings != bindings) {
