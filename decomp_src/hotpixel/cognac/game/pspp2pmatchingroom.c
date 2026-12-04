@@ -4,8 +4,10 @@
 #pragma interface
 #include "cxx/defer_asm.h"
 #include "common.h"
+#include <iostream>
 #include "zs_singleton.h"
 #include <vector>
+#include <queue>
 #include <map>
 #include <string>
 
@@ -58,6 +60,7 @@ public:
     int stopMatching();
     bool hasPeer();
     bool isPeer(SceNetEtherAddr *);
+    static std::queue<int> matchingEvent;
     void setPlaylistParams(int, int, char, int, float, std::vector<unsigned short> &);
 private:
     int matchingId;
@@ -80,8 +83,7 @@ private:
 extern template class zs::util::Singleton<cognac::PspP2pMatchingRoom>;
 extern template class std::_Rb_tree<std::string, std::pair<const std::string, cognac::PeerData>, std::_Select1st<std::pair<const std::string, cognac::PeerData> >, std::less<std::string>, std::allocator<std::pair<const std::string, cognac::PeerData> > >;
 using namespace cognac;
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _Z41__static_initialization_and_destruction_0ii_6309C);
+std::queue<int> PspP2pMatchingRoom::matchingEvent;
 
 namespace cognac {
 PspP2pMatchingRoom::PspP2pMatchingRoom()
@@ -216,6 +218,11 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom13debugPrintMapEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _GLOBAL__I__ZN6cognac18PspP2pMatchingRoom13matchingEventE);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _GLOBAL__D__ZN6cognac18PspP2pMatchingRoom13matchingEventE);
+/* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
+static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
+static void hotpixel_asm_names(void)
+{
+    __asm__(".globl _Z41__static_initialization_and_destruction_0ii_6309C\n_Z41__static_initialization_and_destruction_0ii_6309C = _Z41__static_initialization_and_destruction_0ii\n"
+            ".globl _GLOBAL__I__ZN6cognac18PspP2pMatchingRoom13matchingEventE\n"
+            ".globl _GLOBAL__D__ZN6cognac18PspP2pMatchingRoom13matchingEventE\n");
+}

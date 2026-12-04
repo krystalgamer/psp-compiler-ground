@@ -403,7 +403,8 @@ bss 0x42AC70 psp/rw_override/rtpng/zlib/inflate
 bss 0x42AC74 psp/rw_override/rtpng/png/pngtrans
 bss 0x42AC78 game/eng_3ea10
 bss 0x42C20C psp/rw_override/rtpng/zlib/inffast
-bss 0x42C210 -
+bss 0x42C210 game/pspp2pmatchingroom
+bss 0x42C23C -
 bss 0x42C278 psp/rw_override/rtpng/png/pngvcrd
 bss 0x42C27C psp/rw_override/rtpng/png/pngread
 bss 0x42C280 game/pspeventflag

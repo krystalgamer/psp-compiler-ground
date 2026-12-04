@@ -1152,7 +1152,8 @@ segments:
       - { start: 0x3FEB70, type: .bss, vram: 0x42C204, name: game/dvdumdioinit }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C208, name: game/utilityhelper }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C20C, name: psp/rw_override/rtpng/zlib/inffast }
-      - { start: 0x3FEB70, type: bss, vram: 0x42C210, name: bss_42C210 }
+      - { start: 0x3FEB70, type: .bss, vram: 0x42C210, name: game/pspp2pmatchingroom }
+      - { start: 0x3FEB70, type: bss, vram: 0x42C23C, name: bss_42C23C }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C278, name: psp/rw_override/rtpng/png/pngvcrd }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C27C, name: psp/rw_override/rtpng/png/pngread }
       - { start: 0x3FEB70, type: .bss, vram: 0x42C280, name: game/pspeventflag }
