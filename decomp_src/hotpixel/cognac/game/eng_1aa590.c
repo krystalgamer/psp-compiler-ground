@@ -51,7 +51,18 @@ bool startsWith(const std::string &s, const std::string &p)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_1aa590", _ZN6cognac11lowerStringERKSsRSs);
+/* STAND-IN: this std::transform<const_iterator,iterator,int(*)(int)> instance lives in asm: called through its mangled name */
+extern "C" int tolower(int);
+typedef __gnu_cxx::__normal_iterator<const char *, std::string> LCIter;
+typedef __gnu_cxx::__normal_iterator<char *, std::string> LIter;
+extern LIter hp_transform_lower(LCIter, LCIter, LIter, int (*)(int)) __asm__("_ZSt9transformIN9__gnu_cxx17__normal_iteratorIPKcSsEENS1_IPcSsEEPFiiEET0_T_SA_S9_T1_");
+namespace cognac {
+std::string &lowerString(const std::string &src, std::string &dst)
+{
+    hp_transform_lower(src.begin(), src.end(), dst.begin(), tolower);
+    return dst;
+}
+}
 
 namespace cognac {
 std::string &lowerString(const std::string &, std::string &);
