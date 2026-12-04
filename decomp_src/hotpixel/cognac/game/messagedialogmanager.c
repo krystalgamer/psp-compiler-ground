@@ -8,6 +8,7 @@
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sceUtilityMsgDialogInitStart(void *);
+extern "C" const char fn_mdStart2[] __asm__("_ZZN6cognac20MessageDialogManager5startENS_13UtilityHelper9ErrorCodeEiE8__func__");
 extern "C" const char D_002E33F0[], D_002E3428[], D_002E3480[];
 extern "C" const char fn_mdStart[] __asm__("_ZZN6cognac20MessageDialogManager5startEPKciiE8__func__");
 namespace zs {
@@ -22,7 +23,11 @@ public:
 namespace cognac {
 class UtilityHelper : public zs::util::Singleton<UtilityHelper> {
 public:
+    enum ErrorCode { ERR_NONE = 0 };
+    UtilityHelper();
     virtual ~UtilityHelper();
+    int utilityToSceErrorCode(ErrorCode);
+    char pad[0x10];
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::UtilityHelper);
@@ -36,6 +41,7 @@ public:
     char pad[0x248 - 8];
     int state;
     int start(const char *, int, int);
+    int start(UtilityHelper::ErrorCode, int);
     void setCommonParams(int);
 };
 }
@@ -53,7 +59,19 @@ MessageDialogManager::~MessageDialogManager()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager5startENS_13UtilityHelper9ErrorCodeEi);
+int MessageDialogManager::start(UtilityHelper::ErrorCode code, int type)
+{
+    flag = false;
+    setCommonParams(type);
+    *(int *)((char *)this + 0x3C) = 0;
+    *(int *)((char *)this + 0x40) = UtilityHelper::getInstance()->utilityToSceErrorCode(code);
+    int r = sceUtilityMsgDialogInitStart((char *)this + 8);
+    if (r != 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E33F0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E3428, 0x25, fn_mdStart2, D_002E3480, r);
+        return -1;
+    }
+    return 0;
+}
 
 int MessageDialogManager::start(const char *msg, int n, int type)
 {
