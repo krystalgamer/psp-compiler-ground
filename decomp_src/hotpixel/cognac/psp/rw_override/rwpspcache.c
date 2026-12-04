@@ -200,7 +200,32 @@ void _rwStateCache_Fog(void)
     _rwPspCache.dirty &= ~0x1E000;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_CullMode);
+void _rwStateCache_CullMode(void)
+{
+    switch (_rwPspCache.cullMode) {
+    case 1:
+        if (_rwPspCache.cullState) {
+            RwPspDLDisable(_rwPspCache.cullCap);
+            _rwPspCache.cullState = 0;
+        }
+        break;
+    case 2:
+        RwPspDLFrontFace(0);
+        if (!_rwPspCache.cullState) {
+            RwPspDLEnable(_rwPspCache.cullCap);
+            _rwPspCache.cullState = 1;
+        }
+        break;
+    case 3:
+        RwPspDLFrontFace(1);
+        if (!_rwPspCache.cullState) {
+            RwPspDLEnable(_rwPspCache.cullCap);
+            _rwPspCache.cullState = 1;
+        }
+        break;
+    }
+    _rwPspCache.dirty &= ~0x20000;
+}
 
 void _rwStateCache_StencilEnable(void)
 {
@@ -257,7 +282,38 @@ extern "C++" int _rwPspCameraPluginAttach(void)
 extern char dGPspDevice[] __asm__("_ZZ18_rwDeviceGetHandleE11dGPspDevice");
 void *_rwDeviceGetHandle(void) { return dGPspDevice; }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", RpPspRenderStateSet);
+extern float _rwPspStateTexSlope, _rwPspStateTexLevelOffset;
+extern int _rwPspStateTexLevelMode;
+extern void *D_003FF510;
+void RwPspDLTexLevelMode(int mode, float offset);
+void RwPspDLTexSlope(float slope);
+int RpPspRenderStateSet(int state, void *value)
+{
+    switch (state) {
+    case 4:
+        D_003FF510 = value;
+        break;
+    case 1:
+        _rwPspStateTexLevelMode = (int)value;
+        RwPspDLTexLevelMode((int)value, _rwPspStateTexLevelOffset);
+        break;
+    case 2: {
+        float f = *(float *)value;
+        _rwPspStateTexLevelOffset = f;
+        RwPspDLTexLevelMode(_rwPspStateTexLevelMode, f);
+        break;
+    }
+    case 3: {
+        float f = *(float *)value;
+        _rwPspStateTexSlope = f;
+        RwPspDLTexSlope(f);
+        break;
+    }
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern float _rwPspStateTexSlope, _rwPspStateTexLevelOffset;
 int RpPspRenderStateGet(int state, float *out)
