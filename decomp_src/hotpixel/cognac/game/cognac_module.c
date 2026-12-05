@@ -431,7 +431,29 @@ _object *cognac_getKeyState(_object *, _object *v)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_cacheFileOpenP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z21cognac_cacheFileCloseP7_objectS0_);
+extern "C" const char D_0030D1A4[], D_0030D1C4[], D_0030D1E8[];
+_object *cognac_cacheFileClose(_object *, _object *v)
+{
+    PowerLocker locker;
+    if (_PyExt_GetObjType(v) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    int r = CacheFacade::getInstance()->closeBuffer(std::string(PyString_AsString(v)));
+    switch (r) {
+    case 0:
+        Py_INCREF(Py_None);
+        return Py_None;
+    case 0x65:
+        PyErr_SetString(PyExc_IOError, D_0030D1E8);
+        return 0;
+    case 0x12C:
+        PyErr_SetString(PyExc_IOError, D_0030D1C4);
+        return 0;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_initRenderware(_object* p0, _object* p1)
 {
