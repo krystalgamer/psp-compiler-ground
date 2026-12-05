@@ -453,7 +453,23 @@ int gameprofile_set_creationDate(GameProfileBinding *b, _object *v)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_get_ChapterEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+_object *gameprofile_get_Chapter(GameProfileBinding *b, _object *idx)
+{
+    long key = PyInt_AsLong(idx);
+    ChapterData d;
+    const std::map<int, ChapterData> &t = b->p->Chapter;
+    std::map<int, ChapterData>::const_iterator it = t.find(key);
+    if (it != t.end()) {
+        d = it->second;
+        return PythonType<ChapterData>::toPython(d);
+    }
+    _object *s = PyObject_Str(idx);
+    PyErr_Format(PyExc_KeyError, D_003113A8, PyString_AsString(s));
+    Py_XDECREF(s);
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_set_ChapterEPNS_18GameProfileBindingEP7_objectS3_);
 
