@@ -48,6 +48,9 @@ public:
     };
     InputManager();
     virtual ~InputManager();
+    enum State { STATE_0, STATE_1, STATE_2 };
+    bool isKeyInState(long, State) const;
+    const KeyState &getKey(long) const;
     void updateKey(KeyState &, bool);
     bool getKeyState(long);
     void update();
@@ -65,7 +68,41 @@ InputManager::KeyState::KeyState() : pressed(0), b1(0), wentDown(0), wentUp(0), 
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZNK6cognac12InputManager12isKeyInStateElNS0_5StateE);
+typedef std::pair<const long, InputManager::KeyState> KeyPair;
+typedef std::_Rb_tree<long, KeyPair, std::_Select1st<KeyPair>, std::less<long>, std::allocator<KeyPair> > KeyTree;
+extern KeyTree::const_iterator keyFindConst(const void *, const long &) throw() __asm__("_ZNKSt8_Rb_treeIlSt4pairIKlN6cognac12InputManager8KeyStateEESt10_Select1stIS5_ESt4lessIlESaIS5_EE4findERS1_");
+extern "C" {
+extern const char D_0030A540[], D_0030A5AC[], D_0030A5D8[], D_0030A5F0[];
+extern const char fn_isKeyInState[] __asm__("_ZZNK6cognac12InputManager12isKeyInStateElNS0_5StateEE8__func__");
+extern const char fn_getKeyConst[] __asm__("_ZZNK6cognac12InputManager6getKeyElE8__func___30A538");
+}
+inline const InputManager::KeyState &InputManager::getKey(long k) const
+{
+    KeyTree::const_iterator it = keyFindConst(&keys, k);
+    const KeyState *r = &it->second;
+    if (it == keys.end()) {
+        zs::PspZslideLog::getInstance()->log(D_0030A5D8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030A5F0, 0x4F, fn_getKeyConst, D_0030A594, k);
+        *(int *)0 = 0x42;
+        r = 0;
+    }
+    return *r;
+}
+bool InputManager::isKeyInState(long key, State s) const
+{
+    const KeyState *ks = &getKey(key);
+    switch (s) {
+    case 0:
+        return ks->pressed;
+    case 1:
+        return ks->wentDown;
+    case 2:
+        return ks->wentUp;
+    }
+    zs::PspZslideLog::getInstance()->log(D_0030A540, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030A548, 0x2B, fn_isKeyInState, D_0030A594, D_0030A5AC, s);
+    *(int *)0 = 0x42;
+    return false;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/keystate", _ZN6cognac12InputManager8KeyState16updateAutoRepeatEb);
 
