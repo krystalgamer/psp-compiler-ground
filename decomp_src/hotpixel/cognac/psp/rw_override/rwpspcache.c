@@ -466,7 +466,63 @@ int _rwPspGetRenderState(int state, void *out)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspFlushRenderStates);
+void _rwStateCache_SetRaster(void);
+void _rwStateCache_SetTexAddr(void);
+void _rwStateCache_TexFilter(void);
+void _rwStateCache_BlendMode(void);
+void _rwStateCache_CullMode(void);
+void _rwStateCache_Fog(void);
+void _rwStateCache_DepthTest(void);
+void _rwStateCache_DepthWrite(void);
+void _rwStateCache_AlphaEnable(void);
+void _rwStateCache_AlphaTest(void);
+void _rwStateCache_StencilEnable(void);
+void _rwStateCache_StencilFunc(void);
+void _rwStateCache_StencilOp(void);
+void _rwStateCache_ShadeMode(void);
+void _rwPspFlushRenderStates(void)
+{
+    unsigned d = _rwPspCache.dirty;
+    if (d) {
+        if (d & 0x1)
+            _rwStateCache_SetRaster();
+        if (d & 0xE)
+            _rwStateCache_SetTexAddr();
+        if (d & 0x100)
+            _rwStateCache_TexFilter();
+        if (_rwPspCache.dirty) {
+            if (d & 0x600)
+                _rwStateCache_BlendMode();
+            if (d & 0x20000)
+                _rwStateCache_CullMode();
+            if (d & 0x1E000)
+                _rwStateCache_Fog();
+            if (d & 0x20)
+                _rwStateCache_DepthTest();
+            if (d & 0x80)
+                _rwStateCache_DepthWrite();
+            if (d & 0x800)
+                _rwStateCache_AlphaEnable();
+            if (d & 0xC000000)
+                _rwStateCache_AlphaTest();
+            if (d & 0x40000)
+                _rwStateCache_StencilEnable();
+            if (d & 0x1C00000)
+                _rwStateCache_StencilFunc();
+            if (d & 0x380000)
+                _rwStateCache_StencilOp();
+            if (d & 0x2000000)
+                _rwPspCache.dirty &= ~0x2000000;
+            if (d & 0x40)
+                _rwStateCache_ShadeMode();
+            if (d & 0x10)
+                _rwPspCache.dirty &= ~0x10;
+            if (d & 0x1000)
+                _rwPspCache.dirty &= ~0x1000;
+        }
+    }
+}
+
 
 extern int _rwPspRasterExtOffset;
 extern "C" {
