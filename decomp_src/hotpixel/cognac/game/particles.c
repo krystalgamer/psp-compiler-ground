@@ -543,11 +543,72 @@ _object *Particles::particles_get_mass(Particles *p)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_set_particles_sizeEPS0_P7_object);
+namespace cognac {
+int Particles::particles_set_particles_size(Particles *p, _object *v)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_003134AC);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_003134CC);
+        return -1;
+    }
+    float s = PyFloat_AsDouble(v);
+    RwV2d sz = { s, s };
+    PTankData *d = *(PTankData **)((char *)p->atomic + _rpPTankAtomicDataOffset);
+    d->constSize = sz;
+    d->flags |= 0x4000;
+    p->uniformScale = s;
+    p->width = s;
+    p->height = s;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles29particles_set_particles_widthEPS0_P7_object);
+namespace cognac {
+int Particles::particles_set_particles_width(Particles *p, _object *v)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_003134FC);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0031351C);
+        return -1;
+    }
+    float w = PyFloat_AsDouble(v);
+    float h = p->height;
+    p->width = w;
+    RwV2d sz = { w, h };
+    PTankData *d = *(PTankData **)((char *)p->atomic + _rpPTankAtomicDataOffset);
+    d->constSize = sz;
+    d->flags |= 0x4000;
+    return 0;
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles30particles_set_particles_heightEPS0_P7_object);
+namespace cognac {
+int Particles::particles_set_particles_height(Particles *p, _object *v)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0031354C);
+        return -1;
+    }
+    if (!PyFloat_Check(v)) {
+        PyErr_SetString(PyExc_TypeError, D_0031356C);
+        return -1;
+    }
+    float h = PyFloat_AsDouble(v);
+    float w = p->width;
+    p->height = h;
+    RwV2d sz = { w, h };
+    PTankData *d = *(PTankData **)((char *)p->atomic + _rpPTankAtomicDataOffset);
+    d->constSize = sz;
+    d->flags |= 0x4000;
+    return 0;
+}
+}
 
 namespace cognac {
 int Particles::particles_set_mass(Particles *p, _object *v)
