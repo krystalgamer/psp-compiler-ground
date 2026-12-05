@@ -35,6 +35,7 @@ public:
     bool hasParent();
     int unlock();
     Buffer *lock();
+    void log();
     const std::string &getUrl();
 };
 class Cache : public zs::util::Singleton<Cache> {
@@ -52,6 +53,7 @@ public:
     int closeBuffer(const std::string &);
     int removeUrl(const std::string &);
     int removeObject(CacheObject *);
+    void log();
     int doRemoveCacheObject(EntryMap::iterator, CacheObject *);
     LockObject *mutex;
     EntryMap entries;
@@ -192,7 +194,18 @@ int Cache::getRefCount(const std::string &url)
     return it->second.objects.size();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cache", _ZN6cognac5Cache3logEv);
+extern "C" const char D_003090F4[], D_00309118[], D_00308FBC[];
+extern "C" const char fn_clog[] __asm__("_ZZN6cognac5Cache3logEvE8__func__");
+void Cache::log()
+{
+    Lock l(mutex);
+    zs::PspZslideLog::getInstance()->log(D_003090F4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_00308EEC, 0x103, fn_clog, D_00308FBC, entries.size());
+    for (EntryMap::iterator it = entries.begin(); it != entries.end(); ++it) {
+        zs::PspZslideLog::getInstance()->log(D_00309118, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_00308EEC, 0x10A, fn_clog, D_00308FBC, it->first.c_str(), it->second.objects.size());
+        for (std::list<CacheObject *>::iterator j = it->second.objects.begin(); j != it->second.objects.end(); ++j)
+            (*j)->log();
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
