@@ -61,7 +61,7 @@ struct ChapterData {
     int c, d, e, f;
     ChapterData();
 };
-template <class T> struct PythonType { static _object *toPython(T &); static void fromPython(T &, _object *); };
+template <class T> struct PythonType { static _object *toPython(T &); static T fromPython(_object *); };
 struct GameData { long long a, b; int c, d, e; bool f, g, h, i; GameData(); };
 }
 typedef std::pair<const int, cognac::ChapterData> CPair;
@@ -93,6 +93,7 @@ struct GameProfile {
     char pad49[7];
     std::string saveSlot;
     void setSaveSlot(std::string v) { saveSlot = v; }
+    void setChapter(int k, ChapterData v) { Chapter[k] = v; }
     void setLanguage(std::string v) { language = v; }
     char pad54[4];
     std::string language;
@@ -472,7 +473,21 @@ _object *gameprofile_get_Chapter(GameProfileBinding *b, _object *idx)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_set_ChapterEPNS_18GameProfileBindingEP7_objectS3_);
+extern "C" const char D_003113C8[];
+extern "C" char *kwlist_set_Chapter[] __asm__("_ZZN6cognac23gameprofile_set_ChapterEPNS_18GameProfileBindingEP7_objectS3_E6kwlist");
+namespace cognac {
+_object *gameprofile_set_Chapter(GameProfileBinding *b, _object *args, _object *kw)
+{
+    _object *k = 0, *v = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_003113C8, kwlist_set_Chapter, &k, &v))
+        return 0;
+    ChapterData d = PythonType<ChapterData>::fromPython(v);
+    int key = PyInt_AsLong(k);
+    b->p->setChapter(key, d);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac28gameprofile_get_keys_ChapterEPNS_18GameProfileBindingE);
 
