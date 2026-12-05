@@ -617,7 +617,25 @@ void RwPspDLMorphWeight(int n, float w)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBeginObject);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLEndObject);
+int sceGeListUpdateStallAddr(int id, void *stall);
+int RwPspDLEndObject(void)
+{
+    int d = g.stackDepth - 1;
+    if (d < 0)
+        return -1;
+    unsigned *s = g.stack[d];
+    unsigned cur = (unsigned)g.list;
+    int w = g.w08;
+    g.stackDepth = d;
+    s[0] = (EXT(cur, 24, 4) << 16) | 0x10000000;
+    s[1] = (cur & 0xFFFFFF) | 0x09000000;
+    if (w == 0) {
+        int r = sceGeListUpdateStallAddr(g.listId, (void *)cur);
+        if (r < 0)
+            return r;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDisplay);
 
