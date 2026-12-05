@@ -48,7 +48,34 @@ void PspRenderwareFXScale::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScale7processEPv);
+extern const float D_002E2E10, D_002E2E14, D_002E2E18;
+extern const double D_002E2E20, D_002E2E28;
+extern "C" double sin(double);
+void PspRenderwareFXScale::process(void *pv)
+{
+    float *v = (float *)pv;
+    float ts = getTimeScale();
+    v[0] = v[0] * p44;
+    v[5] = v[5] * p48;
+    if (0 < p4C) {
+        p44 = p44 + p3C;
+        p4C = p4C - D_002E2E10;
+        p48 = p48 + p40;
+        return;
+    }
+    if (p18 != p10) {
+        float f = (float)((sin(p28 * D_002E2E14 / D_002E2E18) + D_002E2E20) * D_002E2E28);
+        p30 = f;
+        p28 = p28 + p20 * ts;
+        p44 = p10 + f * (p18 - p10);
+    }
+    if (p1C != p14) {
+        float f = (float)((sin(p2C * D_002E2E14 / D_002E2E18) + D_002E2E20) * D_002E2E28);
+        p34 = f;
+        p2C = p2C + p24 * ts;
+        p48 = p14 + f * (p1C - p14);
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));

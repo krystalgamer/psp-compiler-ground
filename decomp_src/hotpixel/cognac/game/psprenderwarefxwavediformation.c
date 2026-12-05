@@ -5,6 +5,7 @@
 #include "common.h"
 #include <iostream>
 #include "fxbase.h"
+extern "C" double sin(double);
 namespace cognac {
 class PspRenderwareFXWaveDiformation : public RenderwareFX {
 public:
@@ -40,7 +41,33 @@ void PspRenderwareFXWaveDiformation::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxwavediformation", _ZN6cognac30PspRenderwareFXWaveDiformation7processEPv);
+extern "C" { void *memcpy(void *, const void *, unsigned); extern const float D_002E3E90, D_002E3E94; extern char tempPixelsBuffer[] __asm__("_ZZN6cognac30PspRenderwareFXWaveDiformation7processEPvE16tempPixelsBuffer"); }
+void PspRenderwareFXWaveDiformation::process(void *pv)
+{
+    unsigned *a = (unsigned *)pv;
+    char *base = (char *)a[0];
+    unsigned w = a[1];
+    unsigned n = a[2];
+    unsigned rows = a[3];
+    float ts = getTimeScale();
+    char *row0 = base;
+    char *row = row0;
+    for (unsigned i = 0; i < rows; i++) {
+        float f = (float)(sin(((float)i + p14) * D_002E3E90 / D_002E3E94) * p18);
+        int sh = (int)f;
+        unsigned m = (unsigned)(sh < 0 ? -sh : sh) % n;
+        memcpy(tempPixelsBuffer, row, n * 4);
+        if (0 < f) {
+            memcpy(row, tempPixelsBuffer + (n - m) * 4, m * 4);
+            memcpy(row + m * 4, tempPixelsBuffer, (n - m) * 4);
+        } else if (f < 0) {
+            memcpy(row + (n - m) * 4, tempPixelsBuffer, m * 4);
+            memcpy(row, tempPixelsBuffer + m * 4, (n - m) * 4);
+        }
+        row += w * 4;
+    }
+    p14 = p14 + p10 * ts;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
