@@ -105,6 +105,7 @@ public:
     void registerMSCallback();
     void registerPowerCallback();
     void registerUmdCallback();
+    void start();
     static volatile bool _memoryStickInserted;
 private:
     bool reboot;
@@ -307,7 +308,41 @@ void CallbackHandler::waitPowerResume()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler5startEv);
+extern "C" { extern const char D_002E29AC[], D_002E29CC[], D_002E29DC[], D_002E2A08[], D_002E2A28[], D_002E2A4C[], D_002E2A6C[], D_002E2A8C[], D_002E2AAC[];
+int sceKernelCreateThread(const char *, int (*)(unsigned, void *), int, int, unsigned, void *);
+int sceKernelStartThread(int, unsigned, void *);
+extern const char fn_start[] __asm__("_ZZN6cognac15CallbackHandler5startEvE8__func__"); }
+namespace cognac {
+void CallbackHandler::start()
+{
+    zs::PspZslideLog::getInstance()->log(D_002E29AC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E23E0, 0x19B, fn_start, D_002E2434);
+    int id = sceKernelCreateThread(D_002E29CC, callbackThreadMain, 0x10, 0x8000, 0, 0);
+    int r = sceKernelStartThread(id, 0, 0);
+    switch (r) {
+    case 0x80020198:
+        zs::PspZslideLog::getInstance()->log(D_002E2A4C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x1A7, fn_start, D_002E2478);
+        break;
+    case 0x80020197:
+        zs::PspZslideLog::getInstance()->log(D_002E2AAC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x1AC, fn_start, D_002E2478);
+        break;
+    case 0x80020064:
+        zs::PspZslideLog::getInstance()->log(D_002E2A28, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x1B1, fn_start, D_002E2478);
+        break;
+    case 0x800201A4:
+        zs::PspZslideLog::getInstance()->log(D_002E2A8C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x1B6, fn_start, D_002E2478);
+        break;
+    case 0x800200D3:
+        zs::PspZslideLog::getInstance()->log(D_002E2A08, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x1BB, fn_start, D_002E2478);
+        break;
+    case 0x800201A8:
+        zs::PspZslideLog::getInstance()->log(D_002E2A6C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E23E0, 0x1C0, fn_start, D_002E2478);
+        break;
+    default:
+        zs::PspZslideLog::getInstance()->log(D_002E29DC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E23E0, 0x1C5, fn_start, D_002E2434);
+        break;
+    }
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
