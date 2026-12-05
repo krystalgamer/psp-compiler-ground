@@ -94,6 +94,7 @@ public:
     static _object *particles_particle_position(Particles *, _object *);
     static _object *particles_particle_pos(Particles *, _object *);
     static _object *particles_particle_position_vector(Particles *, _object *);
+    static _object *particles_initParticlePositionVector(Particles *, _object *);
     static _object *particles_particle_graphic_position(Particles *, _object *);
     static _object *particles_particle_graphic_pos(Particles *, _object *);
     static _object *particles_particle_color(Particles *, _object *);
@@ -370,7 +371,40 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles32particles_setParticlesPosition2DEPS0_P7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles36particles_initParticlePositionVectorEPS0_P7_object);
+extern "C" { extern const char D_003133A8[]; }
+namespace cognac {
+_object *Particles::particles_initParticlePositionVector(Particles *p, _object *args)
+{
+    int i;
+    Vec3ObjP *v;
+    float *f;
+    if (!PyArg_ParseTuple(args, D_003133A8, &i, &v))
+        return 0;
+    Vec3ObjP *vv = v; /* STAND-IN: a second live copy of v keeps both v and &v->x in callee-saved registers across the lock call */
+    f = &v->x;
+    void *lock[4];
+    RpPTankAtomicLock(p->atomic, lock, 1, (RpPTankLockFlags)0x40000000);
+    if (lock[0]) {
+        PTankArray *a = (PTankArray *)p->positions;
+        float *e = (float *)(a->data + i * a->stride);
+        if (__builtin_allegrex_ext(p->properties, 4, 1)) { /* STAND-IN: bit-field test of the original (ext) */
+            PV4 *q = &(*(std::vector<PV4> *)p->initialPositions)[i];
+            q->x = vv->x;
+            q->y = f[1];
+            q->z = f[2];
+            float ex = vv->x;
+            float ey = f[1];
+            float ez = f[2];
+            e[0] = ex;
+            e[1] = ey;
+            e[2] = ez;
+        }
+    }
+    RpPTankAtomicUnlock(p->atomic);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 namespace cognac {
 _object *Particles::particles_particle_position_vector(Particles *p, _object *idx)
