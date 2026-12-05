@@ -155,7 +155,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLightColorSpecular);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLightAtt);
+void RwPspDLLightAtt(int n, float c, float l, float q)
+{
+    unsigned *p = g.list;
+    p[0] = ((n + n * 2 + 0x7B) << 24) | (*(unsigned *)&c >> 8);
+    p[1] = ((n + n * 2 + 0x7C) << 24) | (*(unsigned *)&l >> 8);
+    p[2] = ((n + n * 2 + 0x7D) << 24) | (*(unsigned *)&q >> 8);
+    p += 3;
+    g.list = p;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLight);
 
