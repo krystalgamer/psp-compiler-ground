@@ -39,16 +39,21 @@ extern _object _Py_NoneStruct;
 namespace cognac {
 extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
-struct Particles;
+union FU { float f; int i; FU &operator=(int v) { i = v; return *this; } };
+struct PV2 { float x, y; };
+struct SVit { char *p; unsigned stride; PV2 *operator->() { return (PV2 *)p; } SVit &operator++() { p += stride; return *this; } };
+struct PosArr { char *data; int pad; unsigned stride; SVit begin() { SVit i = {data, stride}; return i; } };
+struct PArr { int pad0, count; };
+struct Particles { char pad0[0x24]; PArr *arr; char pad28[0x58 - 0x28]; float width, height; PosArr *getPositions(); int removeParticle(int); };
 }
 extern "C" {
 extern _object *D_003FD028;
 extern const char D_00315E18[];
 }
 namespace cognac {
-struct ParticlesStrategyCentralForce { _object o; char pad[0x10]; float (*force)(float); };
+struct ParticlesStrategyCentralForce { _object o; char pad0[4]; float px, py; char pad1[4]; float (*force)(float); };
 int particles_strategy_central_force_init(ParticlesStrategyCentralForce *, _object *, _object *);
-struct ParticlesStrategyBreakOut : ParticlesStrategyCentralForce { _object *m1c; int w20, w24, w28, w2c, w30; };
+struct ParticlesStrategyBreakOut : ParticlesStrategyCentralForce { _object *m1c; float w20; FU w24, w28; float w2c, w30; };
 }
 using namespace cognac;
 
@@ -102,7 +107,43 @@ void particles_strategy_breakout_dealloc(ParticlesStrategyBreakOut *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_breakout_type", _ZN6cognac43particles_strategy_breakout_visit_particlesEPNS_25ParticlesStrategyBreakOutEP7_object);
+extern "C" { extern const char D_00315E14[]; extern const float D_00315E24, D_00315E28; _object *PyObject_CallFunction(_object *, const char *, ...); }
+namespace cognac {
+_object *particles_strategy_breakout_visit_particles(ParticlesStrategyBreakOut *s, _object *p)
+{
+    if (_PyExt_GetObjType(p) != &cognac_particles_type && !PyType_IsSubtype(_PyExt_GetObjType(p), &cognac_particles_type)) {
+        Py_INCREF(Py_None);
+        return Py_None;
+    }
+    s->w24.i = 0;
+    int i = 0;
+    s->w28.i = 0;
+    Particles *ps = (Particles *)p;
+    PosArr *pa = ps->getPositions();
+    SVit it = pa->begin();
+    float hw = ps->width * D_00315E24 + s->w20;
+    float hh = ps->height * D_00315E24 + s->w20;
+    for (i = 0; i < ps->arr->count; i++) {
+        float x = it->x;
+        if (x - hw < s->px && s->px < x + hw) {
+        float y = it->y;
+        if (y - hh < s->py && s->py < y + hh) {
+            if (s->w30 < y - hh || y + hh < s->w30)
+                s->w28.f = D_00315E28;
+            else if (s->w2c < x - hw || x + hw < s->w2c)
+                s->w24.f = D_00315E28;
+            if (s->m1c)
+                PyObject_CallFunction(s->m1c, D_00315E14, p, i);
+            ps->removeParticle(i);
+            break;
+        }
+        }
+        ++it;
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 namespace cognac {
 void finish_cognac_particles_strategy_breakout_type()

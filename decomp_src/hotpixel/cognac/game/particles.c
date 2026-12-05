@@ -344,8 +344,6 @@ _object *Particles::particles_new(_typeobject *type, _object *args, _object *kw)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles25particles_init_from_imageEPS0_P7RwImage);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles38particles_init_pixel_texture_with_tileEPS0_P9RwTextureb);
-
 struct V4i { int a, b, c, d; };
 struct TexFl { char pad[0x50]; unsigned filter : 8; unsigned au : 4; unsigned av : 4; unsigned rest : 16; };
 struct RwRasterP { char pad[0xC]; int w, h; };
@@ -353,6 +351,8 @@ struct RwTexP { RwRasterP *raster; };
 struct GeomP { char pad[0x20]; void **materials; };
 struct AtomP { char pad[0x18]; GeomP *geom; };
 extern "C" { extern const V4i D_00313154; void *memcpy(void *, const void *, unsigned); void *RpMaterialSetTexture(void *, RwTexture *); }
+INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles38particles_init_pixel_texture_with_tileEPS0_P9RwTextureb);
+
 namespace cognac {
 int Particles::particles_init_pixel_texture(Particles *p, RwTexture *tex, bool b)
 {
