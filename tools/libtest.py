@@ -72,7 +72,7 @@ def vfpu_compat2(t):
     t = re.sub(r"\bvc(h?tfm\d)", r"v\1", t)
     t = re.sub(r"\bvcmmul\.(\w)(\s+)([^,\s]+),\s*([^,\s]+),\s*([^,\s#]+)", r"vmmul.\1\2\3, \5, \4", t)
     t = re.sub(r"(?m)^(\s*vcmp\.[sptq]\s+\w+,\s*)([A-Za-z]\d{3})[ \t]*$", r"\1\2, \2", t)
-    t = re.sub(r"\bvsync2\b", ".word 0xffff040d", t)
+    t = re.sub(r"\bvsync2\b", ".word 0x486000ff", t)
     for op, code in (("vc2i", 0xD0390000), ("vuc2ifs", 0xD0380000)):
         t = re.sub(rf"\b{op}\.s\s+([A-Za-z]\d{{3}}),\s*([A-Za-z]\d{{3}})",
                    lambda m, code=code: f".word 0x{code | vreg(m[2]) << 8 | vreg(m[1]):08X}", t)

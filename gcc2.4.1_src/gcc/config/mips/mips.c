@@ -158,6 +158,9 @@ enum mips_function_type
   MIPS_SI_FTYPE_SI,
   MIPS_SI_FTYPE_SI_SI,
   MIPS_VOID_FTYPE_SI_SI,
+  MIPS_USI_FTYPE_USI_SI_SI,
+  MIPS_USI_FTYPE_USI_USI_SI_SI,
+  MIPS_VOID_FTYPE_NONE,
 
   /* The last type.  */
   MIPS_MAX_FTYPE_MAX
@@ -197,7 +200,12 @@ enum mips_builtin_type
   MIPS_BUILTIN_CMP_SINGLE,
 
   /* The builtin corresponds to the ALLEGREX cache instruction.  */
-  MIPS_BUILTIN_CACHE
+  MIPS_BUILTIN_CACHE,
+
+  /* The ALLEGREX ext, ins and sync builtins.  */
+  MIPS_BUILTIN_EXT,
+  MIPS_BUILTIN_INS,
+  MIPS_BUILTIN_SYNC
 };
 
 /* Invokes MACRO (COND) for each c.cond.fmt condition.  */
@@ -378,6 +386,7 @@ static rtx mips_expand_builtin_movtf (enum mips_builtin_type,
 				      enum insn_code, enum mips_fp_condition,
 				      rtx, tree);
 static rtx mips_expand_builtin_cache (enum insn_code icode, rtx, tree);
+static rtx mips_expand_builtin_bitfield (enum mips_builtin_type, enum insn_code, rtx, tree);
 static rtx mips_expand_builtin_compare (enum mips_builtin_type,
 					enum insn_code, enum mips_fp_condition,
 					rtx, tree);
@@ -2994,6 +3003,47 @@ mips_adjust_block_mem (rtx mem, HOST_WIDE_INT length,
 }
 
 
+/* One Allegrex block move loop: load MAX_MOVE_REGS words, store the
+   first, step the pointers, store the rest at negative offsets (the
+   unaligned loop steps the destination after the second store).  */
+
+static void
+mips_block_move_loop_body (rtx dest, rtx src, rtx dest_reg, rtx src_reg,
+			   rtx final_src, int aligned)
+{
+  rtx regs[MAX_MOVE_REGS], label = gen_label_rtx ();
+  int i;
+
+  emit_label (label);
+  for (i = 0; i < MAX_MOVE_REGS; i++)
+    {
+      regs[i] = gen_reg_rtx (SImode);
+      if (aligned)
+	emit_move_insn (regs[i], adjust_address (src, SImode, i * 4));
+      else if (!mips_expand_unaligned_load (regs[i],
+					    adjust_address (src, BLKmode, i * 4),
+					    32, 0))
+	gcc_unreachable ();
+    }
+  for (i = 0; i < MAX_MOVE_REGS; i++)
+    {
+      int split = aligned ? 1 : 2;
+      int off = i < split ? i * 4 : (i - MAX_MOVE_REGS) * 4;
+
+      if (i == 1)
+	emit_move_insn (src_reg, plus_constant (src_reg, MAX_MOVE_BYTES));
+      if (i == split)
+	emit_move_insn (dest_reg, plus_constant (dest_reg, MAX_MOVE_BYTES));
+      if (aligned)
+	emit_move_insn (adjust_address (dest, SImode, off), regs[i]);
+      else if (!mips_expand_unaligned_store (adjust_address (dest, BLKmode, off),
+					     regs[i], 32, 0))
+	gcc_unreachable ();
+    }
+  emit_insn (gen_cmpsi (src_reg, final_src));
+  emit_jump_insn (gen_bne (label));
+}
+
 /* Move LENGTH bytes from SRC to DEST using a loop that moves MAX_MOVE_BYTES
    per iteration.  LENGTH must be at least MAX_MOVE_BYTES.  Assume that the
    memory regions do not overlap.  */
@@ -3015,6 +3065,34 @@ mips_block_move_loop (rtx dest, rtx src, HOST_WIDE_INT length)
      of the loop.  */
   final_src = expand_simple_binop (Pmode, PLUS, src_reg, GEN_INT (length),
 				   0, 0, OPTAB_WIDEN);
+
+  if (TUNE_ALLEGREX && Pmode == SImode
+      && MIN (MEM_ALIGN (src), MEM_ALIGN (dest)) < BITS_PER_WORD)
+    {
+      /* Unknown alignment (psp-gcc 2.x: navi libsmojgb's libjpeg): test
+	 it at run time and use the word loop when both addresses are
+	 aligned, else the lwl/lwr loop.  */
+      rtx t, aligned_label = gen_label_rtx (), done_label = gen_label_rtx ();
+      rtx asrc, adest;
+
+      t = expand_simple_binop (Pmode, IOR, src_reg, dest_reg, 0, 0, OPTAB_WIDEN);
+      t = expand_simple_binop (Pmode, AND, t, GEN_INT (3), 0, 0, OPTAB_WIDEN);
+      emit_cmp_and_jump_insns (t, const0_rtx, EQ, NULL_RTX, Pmode, 0,
+			       aligned_label);
+      mips_block_move_loop_body (dest, src, dest_reg, src_reg, final_src, 0);
+      emit_jump_insn (gen_jump (done_label));
+      emit_barrier ();
+      emit_label (aligned_label);
+      asrc = change_address (src, BLKmode, src_reg);
+      set_mem_align (asrc, BITS_PER_WORD);
+      adest = change_address (dest, BLKmode, dest_reg);
+      set_mem_align (adest, BITS_PER_WORD);
+      mips_block_move_loop_body (adest, asrc, dest_reg, src_reg, final_src, 1);
+      emit_label (done_label);
+      if (leftover)
+	mips_block_move_straight (dest, src, leftover);
+      return;
+    }
 
   /* Emit the start of the loop.  */
   label = gen_label_rtx ();
@@ -9614,6 +9692,9 @@ static const struct builtin_description allegrex_bdesc[] =
   DIRECT_ALLEGREX_NAMED_BUILTIN(min, sminsi3, MIPS_SI_FTYPE_SI_SI, 0),
 
   SPECIAL_ALLEGREX_BUILTIN(CACHE, cache, MIPS_VOID_FTYPE_SI_SI, 0),
+  SPECIAL_ALLEGREX_BUILTIN(EXT, ext, MIPS_USI_FTYPE_USI_SI_SI, 0),
+  SPECIAL_ALLEGREX_BUILTIN(INS, ins, MIPS_USI_FTYPE_USI_USI_SI_SI, 0),
+  SPECIAL_ALLEGREX_BUILTIN(SYNC, sync, MIPS_VOID_FTYPE_NONE, 0),
 
   DIRECT_ALLEGREX_NAMED_BUILTIN(sqrt_s, sqrtsf2, MIPS_SF_FTYPE_SF, 0),
   DIRECT_ALLEGREX_BUILTIN(ceil_w_s, MIPS_SI_FTYPE_SF, 0),
@@ -9734,6 +9815,14 @@ mips_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
     case MIPS_BUILTIN_CACHE:
       return mips_expand_builtin_cache (icode, target, arglist);
 
+    case MIPS_BUILTIN_EXT:
+    case MIPS_BUILTIN_INS:
+      return mips_expand_builtin_bitfield (type, icode, target, arglist);
+
+    case MIPS_BUILTIN_SYNC:
+      emit_insn (gen_allegrex_sync ());
+      return target;
+
     default:
       return 0;
     }
@@ -9763,6 +9852,16 @@ mips_init_builtins (void)
 				    intSI_type_node, NULL_TREE);
       types[MIPS_VOID_FTYPE_VOID]
 	= build_function_type_list (void_type_node, void_type_node, NULL_TREE);
+      types[MIPS_USI_FTYPE_USI_SI_SI]
+	= build_function_type_list (unsigned_type_node, unsigned_type_node,
+				    integer_type_node, integer_type_node,
+				    NULL_TREE);
+      types[MIPS_USI_FTYPE_USI_USI_SI_SI]
+	= build_function_type_list (unsigned_type_node, unsigned_type_node,
+				    unsigned_type_node, integer_type_node,
+				    integer_type_node, NULL_TREE);
+      types[MIPS_VOID_FTYPE_NONE]
+	= build_function_type_list (void_type_node, NULL_TREE);
       types[MIPS_VOID_FTYPE_SI_SI]
 	= build_function_type_list (void_type_node, intSI_type_node,
 				    intSI_type_node, NULL_TREE);
@@ -10034,4 +10133,51 @@ mips_expand_builtin_cache (enum insn_code icode, rtx target, tree arglist)
   return target;
 }
 
+/* Expand a __builtin_allegrex_ext (VALUE, POS, SIZE) or
+   __builtin_allegrex_ins (VALUE, FIELD, POS, SIZE) function (TYPE says
+   which), checking the constant position and size as psp-gcc 1.x does.  */
+
+static rtx
+mips_expand_builtin_bitfield (enum mips_builtin_type type,
+			      enum insn_code icode, rtx target, tree arglist)
+{
+  rtx ops[5];
+  int i, n = type == MIPS_BUILTIN_EXT ? 4 : 5;
+  int ppos = n - 2;
+
+  for (i = 1; i < n; i++)
+    {
+      if (TREE_VALUE (arglist) == error_mark_node)
+	return const0_rtx;
+      ops[i] = mips_prepare_builtin_arg (icode, i, &arglist);
+    }
+  if (GET_CODE (ops[ppos]) != CONST_INT)
+    {
+      error ("argument %d(position) must be a constant", ppos);
+      return const0_rtx;
+    }
+  if (INTVAL (ops[ppos]) < 0 || INTVAL (ops[ppos]) > 31)
+    {
+      error ("bad value (%d) for position", (int) INTVAL (ops[ppos]));
+      return const0_rtx;
+    }
+  if (GET_CODE (ops[ppos + 1]) != CONST_INT)
+    {
+      error ("argument %d(size) must be a constant", ppos + 1);
+      return const0_rtx;
+    }
+  if (INTVAL (ops[ppos + 1]) < 1 || INTVAL (ops[ppos + 1]) > 32
+      || INTVAL (ops[ppos]) + INTVAL (ops[ppos + 1]) > 32)
+    {
+      error ("bad value (%d) for size", (int) INTVAL (ops[ppos + 1]));
+      return const0_rtx;
+    }
+  target = mips_prepare_builtin_target (icode, 0, target);
+  if (type == MIPS_BUILTIN_EXT)
+    emit_insn (GEN_FCN (icode) (target, ops[1], ops[2], ops[3]));
+  else
+    emit_insn (GEN_FCN (icode) (target, ops[1], ops[2], ops[3], ops[4]));
+  return target;
+}
+
 #include "gt-mips.h"

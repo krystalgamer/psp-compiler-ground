@@ -82,6 +82,8 @@
    (UNSPEC_CEIL_W_S		407)
    (UNSPEC_FLOOR_W_S		408)
    (UNSPEC_ROUND_W_S		409)
+   (UNSPEC_EXT			410)
+   (UNSPEC_INS			411)
   ]
 )
 

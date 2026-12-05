@@ -20,29 +20,6 @@
 
 ; Multiply Add and Subtract.
 
-(define_insn "allegrex_madd"
-  [(set (match_operand:SI 0 "register_operand" "+l")
-      	(plus:SI (mult:SI (match_operand:SI 1 "register_operand" "d")
-			  (match_operand:SI 2 "register_operand" "d"))
-		 (match_dup 0)))
-   (clobber (match_scratch:SI 3 "=h"))]
-  "TARGET_ALLEGREX"
-  "madd\t%1,%2"
-  [(set_attr "type"	"imadd")
-   (set_attr "mode"	"SI")])
-
-(define_insn "allegrex_msub"
-  [(set (match_operand:SI 0 "register_operand" "+l")
-      	(minus:SI (match_dup 0)
-		  (mult:SI (match_operand:SI 1 "register_operand" "d")
-			   (match_operand:SI 2 "register_operand" "d"))))
-   (clobber (match_scratch:SI 3 "=h"))]
-  "TARGET_ALLEGREX"
-  "msub\t%1,%2"
-  [(set_attr "type"	"imadd")
-   (set_attr "mode"	"SI")])
-
-
 ; madd/msub as combine finds them, with the accumulator in LO only
 ; (psp-gcc 1.x's maddsi_allegrex/msubsi_allegrex).
 
@@ -158,6 +135,31 @@
   DONE;
 })
 
+
+; Bit field builtins (psp-gcc 1.x's extzv_allegrex/insv_allegrex).
+
+(define_insn "allegrex_ext"
+  [(set (match_operand:SI 0 "register_operand" "=d")
+	(unspec:SI [(match_operand:SI 1 "register_operand" "d")
+		    (match_operand:SI 2 "const_int_operand" "")
+		    (match_operand:SI 3 "const_int_operand" "")]
+		   UNSPEC_EXT))]
+  "TARGET_ALLEGREX"
+  "ext\t%0,%1,%2,%3"
+  [(set_attr "type"	"arith")
+   (set_attr "mode"	"SI")])
+
+(define_insn "allegrex_ins"
+  [(set (match_operand:SI 0 "register_operand" "=d")
+	(unspec:SI [(match_operand:SI 1 "register_operand" "0")
+		    (match_operand:SI 2 "reg_or_0_operand" "dJ")
+		    (match_operand:SI 3 "const_int_operand" "")
+		    (match_operand:SI 4 "const_int_operand" "")]
+		   UNSPEC_INS))]
+  "TARGET_ALLEGREX"
+  "ins\t%0,%z2,%3,%4"
+  [(set_attr "type"	"arith")
+   (set_attr "mode"	"SI")])
 
 ; Misc.
 

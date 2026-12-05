@@ -25,7 +25,7 @@
   "allegrex_fpu")
 (define_insn_reservation "allegrex_fdiv" 30
   (and (eq_attr "cpu" "allegrex") (eq_attr "type" "fdiv,frdiv,fsqrt,frsqrt"))
-  "allegrex_fpu*28")
+  "allegrex_fpu")
 (define_insn_reservation "allegrex_alu" 1
   (eq_attr "cpu" "allegrex")
   "allegrex_alu")
