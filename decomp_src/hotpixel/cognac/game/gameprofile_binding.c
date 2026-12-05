@@ -61,7 +61,8 @@ struct ChapterData {
     int c, d, e, f;
     ChapterData();
 };
-template <class T> struct PythonType { static _object *toPython(T &); };
+template <class T> struct PythonType { static _object *toPython(T &); static void fromPython(T &, _object *); };
+struct GameData { long long a, b; int c, d, e; bool f, g, h, i; GameData(); };
 }
 typedef std::pair<const int, cognac::ChapterData> CPair;
 typedef std::_Rb_tree<int, CPair, std::_Select1st<CPair>, std::less<int>, std::allocator<CPair> > CTree;
@@ -117,9 +118,9 @@ struct GameProfile {
     std::map<int, ChapterData> Chapter;
     char padc0[8];
     int UnlockedItems_size;
-    char padcc[12];
-    int Game_size;
-    char paddc[12];
+    char padcc[8];
+    std::map<int, GameData> Game;
+    char paddc[8];
     int UnlockedChapters_size;
     char padec[8];
     std::vector<float> cognitiveProfile;
@@ -495,7 +496,23 @@ _object *gameprofile_get_UnlockedItems_size(GameProfileBinding *b)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac20gameprofile_get_GameEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+_object *gameprofile_get_Game(GameProfileBinding *b, _object *idx)
+{
+    long key = PyInt_AsLong(idx);
+    GameData d;
+    const std::map<int, GameData> &t = b->p->Game;
+    std::map<int, GameData>::const_iterator it = t.find(key);
+    if (it != t.end()) {
+        d = it->second;
+        return PythonType<GameData>::toPython(d);
+    }
+    _object *s = PyObject_Str(idx);
+    PyErr_Format(PyExc_KeyError, D_003113A8, PyString_AsString(s));
+    Py_XDECREF(s);
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac20gameprofile_set_GameEPNS_18GameProfileBindingEP7_objectS3_);
 
@@ -504,7 +521,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 namespace cognac {
 _object *gameprofile_get_Game_size(GameProfileBinding *b)
 {
-    return PyInt_FromLong(b->p->Game_size);
+    return PyInt_FromLong((int)b->p->Game.size());
 }
 }
 
