@@ -55,7 +55,17 @@ void RwPspDLDepthFunc(int func)
     PUT(0xDE000000 | func);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLViewport);
+void RwPspDLViewport(int x, int y, int w, int h)
+{
+    unsigned *p = g.list;
+    p[0] = 0x42000000 | (fbits((float)(w >> 1)) >> 8);
+    p[1] = 0x43000000 | (fbits((float)(-h >> 1)) >> 8);
+    p[2] = 0x45000000 | (fbits((float)x) >> 8);
+    p[3] = 0x46000000 | (fbits((float)y) >> 8);
+    p += 4;
+    g.list = p;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLScissor);
 
@@ -183,7 +193,18 @@ void RwPspDLLightAtt(int n, float c, float l, float q)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLight);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLightSpot);
+void RwPspDLLightSpot(int n, float a, float b, float *v)
+{
+    unsigned *p = g.list;
+    p[0] = ((n + 0x87) << 24) | (*(unsigned *)&a >> 8);
+    p[1] = ((n + 0x8B) << 24) | (*(unsigned *)&b >> 8);
+    p[2] = ((n + n * 2 + 0x6F) << 24) | (*(unsigned *)&v[0] >> 8);
+    p[3] = ((n + n * 2 + 0x70) << 24) | (*(unsigned *)&v[1] >> 8);
+    p[4] = ((n + n * 2 + 0x71) << 24) | (*(unsigned *)&v[2] >> 8);
+    p += 5;
+    g.list = p;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLGetMemory);
 
@@ -303,9 +324,34 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexOffset);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawBuffer2);
+/* STAND-IN: noinline - the original calls it from DrawBuffer, -O3 inlines it */
+void RwPspDLDrawBuffer2(unsigned a, unsigned b, unsigned c) __attribute__((noinline));
+void RwPspDLDrawBuffer2(unsigned a, unsigned b, unsigned c)
+{
+    unsigned x = 0xD2000000 | a;
+    unsigned y = (b & 0xFFFFFF) | 0x9C000000;
+    unsigned z = ((EXT(b, 24, 4) << 16) | c) | 0x9D000000;
+    PUT(x);
+    PUT(y);
+    PUT(z);
+    g.w50 = a;
+    g.w54 = g.dispBuf;
+    g.w58 = g.dispBufW;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawBuffer);
+void RwPspDLDrawBuffer2(unsigned a, unsigned b, unsigned c);
+void RwPspDLDrawBuffer(unsigned a, unsigned b, unsigned c)
+{
+    RwPspDLDrawBuffer2(a, b, c);
+    g.w20 = a;
+    g.w28 = b;
+    g.w24 = c;
+    if (!g.depthBuf && g.dispBufW)
+        g.depthBuf = b + g.dispBufW * c * 4;
+    if (!g.depthBufW)
+        g.depthBufW = c;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDispBuffer2);
 
