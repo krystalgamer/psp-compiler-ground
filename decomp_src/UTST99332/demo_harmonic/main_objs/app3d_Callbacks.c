@@ -6,6 +6,15 @@
 #define DEMO_STATICS_IOSTREAM
 #define DEMO_STATICS_INTERP
 #define DEMO_TEMPLATE_DEFS
+/* DisplayList.h's strings stay in the module's .rodata (asm); finish()'s are not used here (it is called, not inlined) */
+extern const char app3d_dl_err[] __asm__("D_0015C6A0");
+extern const char app3d_dl_wflag[] __asm__("D_0015C6AC");
+extern const char app3d_dl_file[] __asm__("D_0015C6B4");
+extern const char app3d_dl_sp[] __asm__("D_0015C6D0");
+extern const char app3d_dl_pf[] __asm__("_ZZN3psp11DisplayList5startENS_8ListTypeEE19__PRETTY_FUNCTION___15C660");
+extern const char app3d_dl_size0[] __asm__("D_app3d_dl_size0_unused");
+extern const char app3d_dl_capacity[] __asm__("D_app3d_dl_capacity_unused");
+#define DL_S(id, s) app3d_dl_##id
 #include "../main.hpp"
 
 /* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the
@@ -30,7 +39,109 @@ app3d::Callbacks::~Callbacks()
 {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/app3d_Callbacks", _ZN5app3d9Callbacks8init_pspEv);
+extern "C" {
+void sceGuOffset(unsigned int, unsigned int);
+void sceGuViewport(int, int, int, int);
+void sceGuScissor(int, int, int, int);
+void sceGuAlphaFunc(int, int, int);
+void sceGuFrontFace(int);
+void sceGuSetDither(const int *);
+void sceGuLightColor(int, int, unsigned int);
+void sceGuAmbient(unsigned int);
+void sceGumSetMatrixStack(void *, int, int, int, int);
+void sceGumMatrixMode(int);
+void sceGumPerspective(float, float, float, float);
+void sceGuDepthRange(int, int);
+void sceGuClearDepth(unsigned int);
+void sceGuDepthFunc(int);
+void sceGuClearColor(unsigned int);
+void sceGuClearStencil(unsigned int);
+int sceGuSync(int, int);
+int sceDisplayWaitVblankStart(void);
+void glLoadIdentity(void);
+void glPushMatrix(void);
+void glEnable(unsigned int);
+void sceGumSetCurMatrix(void);
+void sceGuLight(int, int, int, const ScePspFVector3 *);
+}
+struct ip_dither { int m[16]; };
+extern const ip_dither D_0015C620;
+extern const float D_0015C59C, D_0015C5A0, D_0015C5A4, D_0015C5A8, D_0015C5AC, D_0015C5B0, D_0015C5B4;
+extern const char D_0015C68C[];
+void app3d::Callbacks::init_psp()
+{
+    ScePspFVector3 lp;
+    ip_dither dither = D_0015C620;
+    psp::DisplayList dl;
+    dl.set_name(D_0015C68C);
+    dl.resize(0x400);
+    dl.start(0);
+    psp::vram.init((psp::PixelFormat)1);
+    psp::vram.log();
+    sceGuOffset(0x710, 0x778);
+    sceGuViewport(0x800, 0x800, 0x1E0, 0x110);
+    sceGuDisable(4);
+    sceGuScissor(0, 0, 0x1E0, 0x110);
+    sceGuEnable(2);
+    sceGuAlphaFunc(6, 0, 0xFF);
+    sceGuEnable(0);
+    sceGuDisable(0);
+    sceGuFrontFace(1);
+    sceGuDisable(9);
+    sceGuShadeModel(1);
+    sceGuSetDither(dither.m);
+    sceGuEnable(6);
+    sceGuEnable(8);
+    lp.x = D_0015C59C;
+    lp.y = D_0015C5A0;
+    lp.z = D_0015C5A4;
+    sceGuLightColor(0, 2, 0xFFFFFFFF);
+    sceGuLight(0, 0, 2, &lp);
+    sceGuEnable(0xB);
+    sceGuEnable(0xA);
+    sceGuDisable(7);
+    sceGuAmbient(0xFFDDDDDD);
+    sceGumSetMatrixStack((char *)this + 0x2E0, 8, 8, 0x20, 0);
+    sceGumMatrixMode(0);
+    glPushMatrix();
+    glLoadIdentity();
+    sceGumPerspective(D_0015C5A8, D_0015C5AC, D_0015C5B0, D_0015C5B4);
+    sceGumSetCurMatrix();
+    sceGumMatrixMode(1);
+    glPushMatrix();
+    glLoadIdentity();
+    sceGumSetCurMatrix();
+    sceGumMatrixMode(2);
+    glPushMatrix();
+    glLoadIdentity();
+    sceGumSetCurMatrix();
+    sceGuDepthRange(0, 0xFFFF);
+    sceGuClearDepth(0xFFFF);
+    sceGuDepthFunc(7);
+    sceGuEnable(1);
+    sceGuClearColor(0xFFFFFF);
+    sceGuClearStencil(0);
+    sceGuDisable(0);
+    sceGuDisable(1);
+    sceGuDisable(3);
+    sceGuDisable(4);
+    sceGuDisable(5);
+    sceGuDisable(6);
+    sceGuDisable(7);
+    sceGuDisable(9);
+    sceGuDisable(0xA);
+    sceGuDisable(0xB);
+    sceGuDisable(0xC);
+    sceGuDisable(0xD);
+    sceGuDisable(0xE);
+    sceGuDisable(0xF);
+    glEnable(0xB44);
+    glEnable(0xB71);
+    glEnable(0xBD0);
+    dl.finish(true);
+    sceGuSync(0, 0);
+    sceDisplayWaitVblankStart();
+}
 
 extern "C" const float D_0015C5B8, D_0015C5BC, D_0015C5C0, D_0015C5C4, D_0015C5C8;
 void app3d::Callbacks::reset_camera()
