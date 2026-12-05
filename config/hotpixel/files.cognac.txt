@@ -107,7 +107,7 @@ rodata 0x30ADE8 game/renderware
 rodata 0x30AE0C -
 rodata 0x30E858 game/string_construct_it
 rodata 0x30E884 -
-rodata 0x31031C game/svgcurve_type
+rodata 0x310304 game/svgcurve_type
 rodata 0x310324 -
 rodata 0x3120FC game/leaklogger
 rodata 0x312110 -
@@ -236,7 +236,7 @@ cst4 0x2E1BA8-0x2E1BB0 game/psprenderwarefxnegative
 cst4 0x2E86C0-0x2E86C8 game/psprenderwarefxrotation
 cst4 0x2E8D38-0x2E8D4C game/psplibwave
 cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
-cst4 0x31031C-0x310324 game/svgcurve_type
+cst4 0x310304-0x310324 game/svgcurve_type
 cst4 0x313BDC-0x313BE0 game/particles_strategy_curve_anim_type
 cst4 0x2E2ACC-0x2E2AD0 game/callbackhandler
 cst4 0x2DF1F8-0x2DF1FC game/eng_3c08

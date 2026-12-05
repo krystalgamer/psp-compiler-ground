@@ -46,12 +46,28 @@ struct V3 { float x, y, z; };
 struct Particles;
 }
 #include <vector>
-extern "C" { extern const float D_00310308, D_00310318; }
 namespace cognac {
 struct SVGCurveData { char pad[0x70]; float width; };
-struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; char pad2c[4]; unsigned char flag30, flag31; int pointIndex; float colorThreshold; float thresholdPos; };
+struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; float f2c; unsigned char flag30, flag31; int pointIndex; float colorThreshold; float thresholdPos; };
 int findPoint(SVGCurve *, float &);
+int svgcurve_init(SVGCurve *, _object *, _object *);
+struct Renderware {
+    static Renderware *getInstance();
+    char pad0[0x24];
+    float vwScale;
+};
+extern PyTypeObject cognac_color_type;
+struct Vec3Obj {
+    _object o;
+    float x, y, z;
+};
+extern PyTypeObject cognac_vector3d_type;
+struct SvgColor {
+    _object o;
+    unsigned char r, g, b, a;
+};
 }
+extern "C" { void *Rt2dBrushCreate(); void *Rt2dPathCreate(); }
 using namespace cognac;
 
 void svgcurve_dealloc(SVGCurve *c)
@@ -77,7 +93,7 @@ float Poly(float a, float b, float c, float d, float t)
 
 float PolyDerivative(float a, float b, float c, float d, float t)
 {
-    return ((a * D_00310308 * t + (b + b)) * t) + c;
+    return ((a * 3.0f * t + (b + b)) * t) + c;
 }
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac17svgcurve_addcurveEPNS_8SVGCurveEP7_object);
@@ -122,12 +138,32 @@ _object *svgcurve_getPoint(SVGCurve *c, _object *a)
     return Py_BuildValue(D_003102FC, (double)Poly(p[8 * i], p[8 * i + 1], p[8 * i + 2], p[8 * i + 3], t), (double)Poly(p[8 * i + 4], p[8 * i + 5], p[8 * i + 6], p[8 * i + 7], t));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z19svgcurve_getTangentPN6cognac8SVGCurveEP7_object);
+static inline float PolyDerInl(float a, float b, float c, float d, float t)
+{
+    return ((a * 3.0f * t + (b + b)) * t) + c;
+}
+_object *svgcurve_getTangent(SVGCurve *c, _object *a)
+{
+    if (c->flag31)
+        ComputeBoundary(c);
+    float t = PyFloat_AsDouble(a);
+    int i = findPoint(c, t);
+    if (i == -1)
+        return 0;
+    float u = t;
+    int k = 8 * i;
+    Vec3Obj *v = (Vec3Obj *)_PyObject_New(&cognac_vector3d_type);
+    std::vector<float> &p = *c->v08;
+    v->x = PolyDerInl(p[k], p[k + 1], p[k + 2], p[k + 3], u);
+    v->y = PolyDerInl(p[k + 4], p[k + 5], p[k + 6], p[k + 7], u);
+    v->z = 0;
+    return &v->o;
+}
 
 int svgcurve_setWidth(SVGCurve *s, _object *v, void *)
 {
-    s->a->width = PyFloat_AsDouble(v) * D_00310318;
-    s->b->width = PyFloat_AsDouble(v) * D_00310318;
+    s->a->width = PyFloat_AsDouble(v) * 0.5f;
+    s->b->width = PyFloat_AsDouble(v) * 0.5f;
     return 0;
 }
 
