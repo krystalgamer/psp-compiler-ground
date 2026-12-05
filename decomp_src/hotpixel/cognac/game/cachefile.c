@@ -25,6 +25,7 @@ class CacheFile {
 public:
     CacheFile(Buffer *, const char *);
     virtual ~CacheFile();
+    int read(void *, unsigned);
     int seekAbs(long);
     void close();
     Buffer *buffer;

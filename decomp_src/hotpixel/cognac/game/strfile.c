@@ -59,7 +59,22 @@ int strFileAssign(const char *path)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", strFileUnassign);
+extern "C" int strFileUnassign()
+{
+    int ret = 1;
+    if (dvd_umdAssignFlag) {
+        ret = sceUmdDeactivate(2, D_002E97B4);
+        if (ret < 0)
+            ZLOG(D_002E989C, 0x4B, sf_unassign_func, ret);
+        else
+            dvd_umdAssignFlag = 0;
+        ret = DvdUmdIoTerm();
+        if (ret < 0)
+            ZLOG(D_002E9878, 0x52, sf_unassign_func, ret);
+    }
+    return ret;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/strfile", strFileOpen);
 

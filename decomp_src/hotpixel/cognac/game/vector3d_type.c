@@ -93,7 +93,33 @@ _object *vector3d_normalize(Vector3d *a)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z17vector3d_rotate2DPN6cognac8Vector3dEP7_object);
+struct RwMatrix;
+extern "C" {
+RwMatrix *RwMatrixCreate(void);
+RwMatrix *RwMatrixRotate(RwMatrix *, const RwV3d *, float, int);
+RwV3d *RwV3dTransformVector(RwV3d *, const RwV3d *, const RwMatrix *);
+int RwMatrixDestroy(RwMatrix *);
+extern const RwV3d D_00310550;
+extern const char D_0031055C[], D_00310588[];
+}
+_object *vector3d_rotate2D(Vector3d *a, _object *o)
+{
+    if (!PyFloat_Check(o))
+        PyErr_Format(PyExc_TypeError, D_0031055C);
+    RwMatrix *m = RwMatrixCreate();
+    RwV3d axis = D_00310550;
+    float ang = PyFloat_AsDouble(o);
+    m = RwMatrixRotate(m, &axis, ang, 0);
+    if (!RwV3dTransformVector(&a->v, &a->v, m)) {
+        RwMatrixDestroy(m);
+        PyErr_Format(PyExc_ValueError, D_00310588);
+        return 0;
+    }
+    RwMatrixDestroy(m);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+
 
 _object *vector3d_scale(Vector3d *a, _object *o)
 {
