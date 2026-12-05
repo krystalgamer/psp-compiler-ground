@@ -1,6 +1,6 @@
 /* pmr: SDK libvfpu quaternion.o (2.4.1.internal, gcc 4.0.3): the SDK 6.6.0 src/vfpu/quaternion.c
    as of 2007: -DUSE_MATH_H (atan2f, asinf); Slerp and Ln without the later [0:1] saturation;
-   FromMatrix with sqrtf (as devkit 0.6.0/SDK 1.50; still asm: FP register allocation differs);
+   FromMatrix with sqrtf (as devkit 0.6.0/SDK 1.50);
    Squad asm: it matches as C, but SN's linker pointed its 1.0f at 0x17D490, outside this unit;
    preprocessed by psp-gcc 2.4.1's cc1 with the 1.7.1 release's newlib headers;
    its inline asm in the syntax our psp-as assembles to the same words (STAND-IN for the newer assembler's
@@ -1306,10 +1306,54 @@ ScePspFQuaternion *sceVfpuQuaternionExp(ScePspFQuaternion *pq0, const ScePspFQua
  return (pq0);
 }
 
-void sceVfpuQuaternionFromMatrix__asm(void) __attribute__((section(".discard.asm")));
-void sceVfpuQuaternionFromMatrix__asm(void)
+ScePspFQuaternion *sceVfpuQuaternionFromMatrix(ScePspFQuaternion *pq, const ScePspFMatrix4 *pm)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/pmr/beta/nonmatchings/quaternion", sceVfpuQuaternionFromMatrix);
+ float x, y, z, w;
+ float r, t;
+ const ScePspFVector4 *pv = ((const ScePspMatrix4 *)pm)->fv;
+
+ t = pv[0].x + pv[1].y + pv[2].z + 1.0f;
+
+ if ( t > 0.01f ) {
+  w = sqrtf( t ) * 0.5f;
+  r = 0.25f / w;
+  x = ( pv[1].z - pv[2].y ) * r;
+  y = ( pv[2].x - pv[0].z ) * r;
+  z = ( pv[0].y - pv[1].x ) * r;
+ } else if ( pv[0].x > pv[1].y ) {
+  if ( pv[0].x > pv[2].z ) {
+   x = sqrtf( 1.0f + pv[0].x - pv[1].y - pv[2].z ) * 0.5f;
+   r = 0.25f / x;
+   y = ( pv[1].x + pv[0].y ) * r;
+   z = ( pv[2].x + pv[0].z ) * r;
+   w = ( pv[1].z - pv[2].y ) * r;
+  } else {
+   z = sqrtf( 1.0f + pv[2].z - pv[0].x - pv[1].y ) * 0.5f;
+   r = 0.25f / z;
+   x = ( pv[2].x + pv[0].z ) * r;
+   y = ( pv[2].y + pv[1].z ) * r;
+   w = ( pv[0].y - pv[1].x ) * r;
+  }
+ } else {
+  if ( pv[1].y > pv[2].z ) {
+   y = sqrtf( 1.0f + pv[1].y - pv[2].z - pv[0].x ) * 0.5f;
+   r = 0.25f / y;
+   x = ( pv[1].x + pv[0].y ) * r;
+   z = ( pv[2].y + pv[1].z ) * r;
+   w = ( pv[2].x - pv[0].z ) * r;
+  } else {
+   z = sqrtf( 1.0f + pv[2].z - pv[0].x - pv[1].y ) * 0.5f;
+   r = 0.25f / z;
+   x = ( pv[2].x + pv[0].z ) * r;
+   y = ( pv[2].y + pv[1].z ) * r;
+   w = ( pv[0].y - pv[1].x ) * r;
+  }
+ }
+ pq->x = x;
+ pq->y = y;
+ pq->z = z;
+ pq->w = w;
+ return (pq);
 }
 
 ScePspFQuaternion *sceVfpuQuaternionFromRotZYX(ScePspFQuaternion *pq, const ScePspFVector4 *pv)
