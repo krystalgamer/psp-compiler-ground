@@ -57,7 +57,9 @@ CogReent *cog_getreent() __asm__("__getreent");
 CogFile *cog_fopen(const char *, const char *) __asm__("fopen");
 int cog_fprintf(CogFile *, const char *, ...) __asm__("fprintf");
 int cog_fclose(CogFile *) __asm__("fclose");
-extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[], D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
+extern const char D_002E6A9C[], D_002E6AB0[], D_002E6AB4[], D_002E6A44[] __asm__(".LC11"), D_002E6A48[], D_002E6C10[], D_002E6C20[], D_002E6C34[], D_002E6C40[], D_002E6C58[];
+/* STAND-IN: gcse orders the hoisted string-address constants by symbol name; the original names this empty literal .LCn, our D_ placeholder hashes differently (fn/msg s-register order). Define the gcc-style name as an absolute. */
+__asm__(".LC11 = 0x002E6A44");
 extern const char D_002E6A14[];
 extern const char fn_logHeapStats[] __asm__("_ZZN6cognac12logHeapStatsEvE8__func__");
 extern const char D_002E6D04[], D_002E6D34[], D_002E6D38[], D_002E6D40[], D_002E6D50[];
@@ -216,7 +218,17 @@ void cognac::runPythonFile(const char *path)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3ea10", _ZN6cognac9runCognacEiPPc);
+int cognac::runCognac(int argc, char **argv)
+{
+    zs::PspZslideLog::getInstance()->log(D_002E6CC0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0xF2, fn_runCognac, D_002E6A44, argc);
+    for (int i = 0; i < argc; i++)
+        zs::PspZslideLog::getInstance()->log(D_002E6CC8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0xF5, fn_runCognac, D_002E6A44, i, argv[i]);
+    CognacParams params;
+    parseArgs(argc, argv, params);
+    int r = params.b5 ? 0 : cognac_main(argc, argv);
+    zs::PspZslideLog::getInstance()->log(D_002E6CD4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6A48, 0x109, fn_runCognac, D_002E6A44, r);
+    return r;
+}
 
 void cognac::debugPrintOpenFiles()
 {
