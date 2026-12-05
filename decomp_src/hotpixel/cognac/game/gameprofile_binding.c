@@ -639,7 +639,19 @@ _object *gameprofile_get_CognitiveProfile_size(GameProfileBinding *b)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_CognitiveHistoryEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+_object *gameprofile_get_CognitiveHistory(GameProfileBinding *b, _object *idx)
+{
+    long i = PyLong_AsLong(idx);
+    GameProfile *p = b->p;
+    if (i >= 0 && i < (int)p->cognitiveHistory.size()) {
+        float f = p->cognitiveHistory[i];
+        return PyFloat_FromDouble(f);
+    }
+    PyErr_Format(PyExc_IndexError, D_0031142C, i);
+    return 0;
+}
+}
 
 extern "C" const char D_0031144C[];
 extern "C" char *kwlist_set_CH[] __asm__("_ZZN6cognac32gameprofile_set_CognitiveHistoryEPNS_18GameProfileBindingEP7_objectS3_E6kwlist");
