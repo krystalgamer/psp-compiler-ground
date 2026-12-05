@@ -573,6 +573,8 @@ segments:
       - [0x176454, .rodata, main_objs/textures_Texture]
       - [0x17700C, .rodata, main_objs/textures_Texture_2]
       - [0x177260, rodata, asm/rodata_1771E0]
+      - [0x177638, .rodata, main_objs/textures_textures_internal_Tga]
+      - [0x177640, rodata, asm/rodata_1775C0]
       - [0x177948, .rodata, menu]
       - [0x1779A0, .rodata, libgum]
       - [0x1779D0, .rodata, libgu]
