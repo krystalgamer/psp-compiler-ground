@@ -517,7 +517,33 @@ int rt_udp_deny(void *u, int *c)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_udp", rt_udp_pre_accept);
+typedef struct { unsigned int ip; unsigned int port; } RtUdpLinkAddr2;
+int rt_udp_pre_accept(char *u, int *req, char **out)
+{
+    char *c;
+    unsigned int i;
+    int r;
+
+    *out = NULL;
+    if (u == NULL) return 0xD2F2;
+    i = 0;
+    c = *(char **)(u + 8);
+    for (; i < *(unsigned int *)(u + 0x60); i++, c += 0x90) {
+        if (*(int *)c == 8 && rt_comm_linkaddress_isequal(*(RtUdpLinkAddr2 *)(c + 8), *(RtUdpLinkAddr2 *)req)
+            && *(int *)(c + 0x10) == req[2] && *(unsigned short *)(c + 0x5C) == *(unsigned short *)(req + 4)) {
+            *out = c;
+            *(long *)(c + 0x70) = req[3];
+            *(long *)(c + 0x80) = req[7];
+            *(long *)(c + 0x7C) = req[8];
+            *(long *)(c + 0x88) = req[9];
+            return rt_udp_accept(u, c);
+        }
+    }
+    r = rt_udp_connect(u, req, out);
+    if (r != 0) return r;
+    *(short *)(*out + 0x5E) = 0;
+    return 0;
+}
 
 int rt_comm_update(); int rt_udp_send_messages();
 typedef struct { unsigned short h, a, b; } RtUdpHb;
