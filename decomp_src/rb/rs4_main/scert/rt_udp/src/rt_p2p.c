@@ -890,7 +890,46 @@ void rt_p2p_handle_connected_event(char *p, int conn)
         rt_udp_disconnect(*(int *)p, conn);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", rt_p2p_handle_timeout_event);
+void rt_p2p_handle_timeout_event(char *p, int conn, void *data)
+{
+    struct { int ip, port; } addr;
+    int port;
+    int idx;
+    RtP2PPeer *peer;
+
+    if (rt_udp_get_address(*(int *)p, conn, &addr, &port) != 0) return;
+    idx = rt_p2p_get_peer_by_connection(p, conn);
+    if (idx == 0xFFFE) {
+        rt_udp_disconnect(*(char **)p, (int *)conn);
+        return;
+    }
+    peer = (RtP2PPeer *)(idx * 80 + *(int *)(p + 0x184));
+    if (conn == peer->conn1) {
+        peer->pad[7] = addr.ip;
+        peer->pad[8] = addr.port;
+        peer->pad[9] = port;
+        if (peer->conn2 != 0) {
+            rt_udp_disconnect(*(char **)p, (int *)conn);
+            { RtP2PPeer *q = (RtP2PPeer *)(idx * 80 + *(int *)(p + 0x184));
+            q->conn1 = 0;
+            q->pad[0] = 0; }
+            return;
+        }
+    } else if (conn == peer->conn2) {
+        peer->pad[7] = addr.ip;
+        peer->pad[8] = addr.port;
+        peer->pad[9] = port;
+        if (peer->conn1 != 0) {
+            rt_udp_disconnect(*(char **)p, (int *)conn);
+            { RtP2PPeer *q = (RtP2PPeer *)(idx * 80 + *(int *)(p + 0x184));
+            q->conn2 = 0;
+            q->pad[1] = 0; }
+            return;
+        }
+    } else
+        return;
+    rt_p2p_generic_disconnect(p, conn, 2, data);
+}
 
 static int rt_p2p_handle_closed_event(void *p2p, int conn, void *data)
 {
