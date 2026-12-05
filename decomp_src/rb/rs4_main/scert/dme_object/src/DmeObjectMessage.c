@@ -117,7 +117,49 @@ int FindFreeDataStreamBlock(unsigned int n)
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", RequestOwnershipPacketHandler);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", GrantOwnershipPacketHandler);
+void *NetIGetObject();
+void AddToObjectUpdateList();
+void RemoteObjectUpdate();
+typedef struct { unsigned char owner; char pad; unsigned short obj; unsigned char granted; } DmeGrantMsg;
+typedef struct { void * self; int owner; int obj; int granted; long user; } DmeGrantEv;
+typedef void (*DmeGrantCb)(DmeGrantEv *);
+int GrantOwnershipPacketHandler(char *ci, int a1, int a2, DmeGrantMsg *m)
+{
+    DmeGrantEv ev;
+    char *o;
+    unsigned char owner;
+
+    if (*(DmeGrantCb *)(ci + 0x478) == NULL) {
+        if (m->granted == 1) {
+            owner = m->owner;
+            o = NetIGetObject(m->obj);
+            if (o != NULL) {
+                *(int *)(o + 0xC) = owner;
+                if (owner == *(int *)(ci + 0x404))
+                    AddToObjectUpdateList(m->obj);
+                RemoteObjectUpdate(*(int *)(o + 0xC), m->obj, -2);
+            }
+        }
+    } else {
+        if (m->granted == 1) {
+            o = NetIGetObject(m->obj);
+            if (o != NULL) {
+                owner = m->owner;
+                *(int *)(o + 0xC) = owner;
+                if (owner == *(int *)(ci + 0x404))
+                    AddToObjectUpdateList(m->obj);
+            }
+        }
+        ev.self = 0;
+        ev.self = *(void **)((char *)gObjectInterfacePtr + 0x138);
+        ev.owner = m->owner;
+        ev.obj = m->obj;
+        ev.granted = m->granted;
+        ev.user = *(long *)(ci + 0x47C);
+        (*(DmeGrantCb *)(ci + 0x478))(&ev);
+    }
+    return 6;
+}
 
 void *NetIGetObject(); void AddToObjectUpdateList(); void RemoteObjectUpdate();
 typedef struct { int ci; int owner; int id; int type; int data; } DmeOwnEv;
