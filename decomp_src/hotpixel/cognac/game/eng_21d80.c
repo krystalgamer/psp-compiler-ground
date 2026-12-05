@@ -3,6 +3,8 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #define __NEW__
+#include <exception>
+#include "zs_singleton.h"
 #include <iostream>
 namespace cognac {
 class LockObject {
@@ -49,6 +51,7 @@ public:
     char pad2[3];
     cognac::PspMutex mutex;
 };
+class MemStickManager;
 void initLog();
 void shutdownLog();
 LogLevel getLogVerbosity();
@@ -150,7 +153,33 @@ void PspZslideLog::writeToConsole(const char *, unsigned)
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_21d80", _ZN2zs12PspZslideLog19appendToMemStickLogEPKcj);
+extern char *ms_filename __asm__("_ZZN2zs12PspZslideLog19appendToMemStickLogEPKcjE8filename");
+namespace cognac {
+class MemStickManager : public zs::util::Singleton<MemStickManager> {
+public:
+    MemStickManager();
+    virtual ~MemStickManager();
+    int close(int);
+    int open(char *, int);
+    int write(int, char *, int);
+    char pad[8];
+};
+}
+/* STAND-IN: the original TU's std::exception vtable/dtor are the game's own copies (0x2DEB78 vtable, ~exception D2 at 0x27D45C), not libstdc++'s; bind the names the catch-by-value copy uses to them. */
+__asm__("_ZTVSt9exception = 0x002DEB78\n_ZNSt9exceptionD1Ev = 0x0027D45C");
+void PspZslideLog::appendToMemStickLog(const char *s, unsigned n)
+{
+    cognac::Lock lock(&mutex);
+    int flags = !b14 ? 0xC : 0x14;
+    try {
+        cognac::MemStickManager *m = cognac::MemStickManager::getInstance();
+        int fd = m->open(ms_filename, flags);
+        if (m->write(fd, (char *)s, n) >= 0) {}
+        m->close(fd);
+        b14 = true;
+    } catch (std::exception e) {
+    }
+}
 
 void PspZslideLog::writeToKernelTTY(const char *s, unsigned n)
 {
