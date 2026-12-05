@@ -94,6 +94,7 @@ struct GameProfile {
     std::string saveSlot;
     void setSaveSlot(std::string v) { saveSlot = v; }
     void setChapter(int k, ChapterData v) { Chapter[k] = v; }
+    bool getUnlockedChapter(std::string k, int &out) const { std::map<std::string, int>::const_iterator it = UnlockedChapters.find(k); if (it == UnlockedChapters.end()) return false; out = it->second; return true; }
     bool getUnlockedItem(std::string k, char &out) const { std::map<std::string, char>::const_iterator it = UnlockedItems.find(k); if (it == UnlockedItems.end()) return false; out = it->second; return true; }
     void setLanguage(std::string v) { language = v; }
     char pad54[4];
@@ -123,9 +124,10 @@ struct GameProfile {
 
     char padcc[4];
     std::map<int, GameData> Game;
-    char paddc[8];
-    int UnlockedChapters_size;
-    char padec[8];
+    char paddc[4];
+    std::map<std::string, int> UnlockedChapters;
+
+    char padec[4];
     std::vector<float> cognitiveProfile;
     char pad100[4];
     std::vector<float> cognitiveHistory;
@@ -554,7 +556,19 @@ _object *gameprofile_get_Game_size(GameProfileBinding *b)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_UnlockedChaptersEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+_object *gameprofile_get_UnlockedChapters(GameProfileBinding *b, _object *idx)
+{
+    std::string k(PyString_AsString(idx));
+    int v;
+    if (b->p->getUnlockedChapter(k, v))
+        return PyInt_FromLong(v);
+    _object *s = PyObject_Str(idx);
+    PyErr_Format(PyExc_KeyError, D_003113A8, PyString_AsString(s));
+    Py_XDECREF(s);
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_UnlockedChaptersEPNS_18GameProfileBindingEP7_objectS3_);
 
@@ -563,7 +577,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 namespace cognac {
 _object *gameprofile_get_UnlockedChapters_size(GameProfileBinding *b)
 {
-    return PyInt_FromLong(b->p->UnlockedChapters_size);
+    return PyInt_FromLong((int)b->p->UnlockedChapters.size());
 }
 }
 
