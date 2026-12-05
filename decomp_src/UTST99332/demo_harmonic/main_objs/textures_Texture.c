@@ -26,8 +26,6 @@ DEMO_LINKONCE_ORDER(
 extern const char D_00173A14[];
 namespace textures { namespace psp { void SwizzleBitmap(unsigned char *, unsigned char *, Format, int, int); } }
 extern const char D_00173A18[];
-extern const char D_001738B4[];
-extern const char D_001738BC[];
 namespace common { std::string GetFileExtension(std::string, bool); }
 #define TEX_ASSERT(c, s, fn, line) \
     do if (!(c)) { \
@@ -235,6 +233,8 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/textures_Tex
 
 void textures::Texture::make_from_argb(int n, const unsigned char *src)
 {
+    /* STAND-IN: statement padding (10 x `(void)0;` = more inline-estimate statements): load() calls make_from_argb out of line */
+    (void)0; (void)0; (void)0; (void)0; (void)0; (void)0; (void)0; (void)0; (void)0; (void)0; 
     allocate_for(FORMAT_1);
     unsigned char *dst = image.addr();
     for (int i = 0; i < n; i++) {
@@ -307,7 +307,60 @@ void textures::Texture::swap(Texture &t)
     clut.swap(t.clut);
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/textures_Texture", _ZN8textures7Texture4loadEPKc);
+int textures::Texture::load(const char *name)
+{
+    if (name == 0) {
+        common::Log() << "texture filename points to 0, not loaded\n";
+        return -3;
+    }
+    if (*name == 0) {
+        common::Log() << "texture filename empty, not loaded\n";
+        return -3;
+    }
+    std::string path(name);
+    reset(false);
+    std::string ext = common::GetFileExtension(path.c_str(), true);
+    if (ext == ".tga") {
+        textures_internal::Tga tga;
+        if (tga.load(path.c_str()) != 0)
+            return -1;
+        if (!make_from_tga(tga)) {
+            common::Log() << "load failed; UNCOMPLETE_TGA_IMPLEMENTATION\n";
+            return -6;
+        }
+        m.path = path;
+    } else if (ext == ".bmp") {
+        textures_internal::Bmp bmp;
+        if (bmp.load(path.c_str()) == 0) {
+            if (!make_from_bmp(bmp)) {
+                common::Log() << "load failed; UNCOMPLETE_BMP_IMPLEMENTATION\n";
+                return -7;
+            }
+            m.path = path;
+        } else {
+            return -1;
+        }
+    } else if (ext == ".rgb" || ext == ".bw" || ext == ".rgba" || ext == ".sgi") {
+        int w, h, c;
+        unsigned int *data = sgi_rgb::Read(path.c_str(), &w, &h, &c);
+        if (data == 0) {
+            common::Log() << "load failed; UNKNOWN_ERROR\n";
+            return -8;
+        }
+        reset(true);
+        m.width = w;
+        m.height = h;
+        make_from_argb(w * h, (const unsigned char *)data);
+        convert<ABGR, ARGB>();
+        m.path = path;
+        delete[] data;
+    } else {
+        common::Log() << "load failed; OTHER_ERROR\n";
+        return -100;
+    }
+    finish_load();
+    return 0;
+}
 
 bool textures::Texture::is32() const
 {
@@ -673,9 +726,9 @@ void textures::Texture::copy(const Texture &_Src, int sx, int sy, int w, int h, 
 int textures::Texture::save(const std::string &path) const
 {
     std::string ext = common::GetFileExtension(path.c_str(), true);
-    if (ext == D_001738B4)
+    if (ext == ".tga")
         return saveTga(path);
-    if (ext == D_001738BC)
+    if (ext == ".bmp")
         return saveBmp(path);
     return -1;
 }
