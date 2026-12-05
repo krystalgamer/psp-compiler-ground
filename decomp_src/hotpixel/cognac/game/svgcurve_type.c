@@ -127,7 +127,40 @@ float PolyDerivative(float a, float b, float c, float d, float t)
     return ((a * 3.0f * t + (b + b)) * t) + c;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac17svgcurve_addcurveEPNS_8SVGCurveEP7_object);
+extern "C" { extern const char D_003102EC[]; }
+namespace cognac {
+_object *svgcurve_addcurve(SVGCurve *c, _object *args)
+{
+    float x0, y0, ax, ay, bx, by, cx, cy;
+    PyArg_ParseTuple(args, D_003102EC, &ax, &ay, &bx, &by, &cx, &cy, &x0, &y0);
+    float t1x = (bx - ax) * 3.0f;
+    float t2x = (cx - bx) * 3.0f - t1x;
+    float t3x = (x0 - ax) - t1x - t2x;
+    float t1y = (by - ay) * 3.0f;
+    float t2y = (cy - by) * 3.0f - t1y;
+    float t3y = (y0 - ay) - t1y - t2y;
+    c->v08->push_back(t3x);
+    c->v08->push_back(t2x);
+    c->v08->push_back(t1x);
+    c->v08->push_back(ax);
+    c->v08->push_back(t3y);
+    c->v08->push_back(t2y);
+    c->v08->push_back(t1y);
+    c->v08->push_back(ay);
+    c->points->push_back(ax);
+    c->points->push_back(ay);
+    c->points->push_back(bx);
+    c->points->push_back(by);
+    c->points->push_back(cx);
+    c->points->push_back(cy);
+    c->points->push_back(x0);
+    c->points->push_back(y0);
+    c->flag31 = true;
+    c->flag30 = true;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 extern "C" const char D_003102F8[];
 _object *svgcurve_move(SVGCurve *s, _object *args)
