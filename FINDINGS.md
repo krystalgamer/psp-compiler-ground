@@ -1627,6 +1627,36 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   - 2.x's own newlib/libgcc builds: no object with DWARF or a 2.x
     `.comment` seen yet (Pac-Man's libm/newlib code has neither).
 
+## Store-order ties are FSF 3.3 scheduling, not compiler changes
+
+The scheduler and delay-slot files of 1.6.1 and 1.9.2 (sched*, haifa-sched,
+reorg, resource, `mips_adjust_cost`, issue rate) are byte-identical to
+FSF 3.3.3/3.3.6, and `rank_for_schedule` uses fixed per-insn keys (host
+qsort can't change it).  An instrumented cc1/cc1plus that logs which
+criterion ranked each insn (`tmp/gccbuild/*why`, `SCHEDWHY=1`) shows three
+rules decide the "only the store order differs" near-misses:
+
+1. **sched2, most dependents first.** A later set of a store's base
+   register, or a call that clobbers it, adds an anti-dependence (clobbers
+   don't flush the use lists), and may-alias stores add output dependences.
+   So alias sets choose the order: `int` vs enum fields, arrays vs separate
+   fields (array elements through different base registers always
+   conflict).  Fixed the demos' six Texture constructors (`alpha_flags`
+   `int` in both structs) and `Log::get` (`bool _f0, _f1, _f2` instead of
+   `flags[3]`).
+2. **A block-ending unconditional jump is a barrier.** It gives every
+   register set in the block a latency-1 true dependence (+1 priority) but
+   stores only cost-0 deps; bb-reorder runs after sched2, so whether the
+   block falls through to the return at sched1 decides.  Fixed SCERT's
+   `rt_token_grant_ownership` (the conflict case written as the tail).
+3. **sched1, register weight first.** Stores whose value or base pseudo
+   dies there go ahead (-1, or -2 if both die), then source order.
+   Explains middleware `OpenPacketAndChangeState(Uca)`/`ClearStateUca`,
+   `GetIntersectPointParam` and spaceinvaders' `ziki_init`/`shield_init`;
+   no natural source found for them yet.
+
+Confidence: high (logged decisions, byte-identical scheduler sources).
+
 ## Symbol names decide some register ties (gcse hashes by name)
 
 gcc 3.3's gcse (`hash_expr_1`, SYMBOL_REF) hashes a global by its NAME
