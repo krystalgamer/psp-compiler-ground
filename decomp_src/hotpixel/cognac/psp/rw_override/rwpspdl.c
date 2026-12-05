@@ -67,7 +67,24 @@ void RwPspDLViewport(int x, int y, int w, int h)
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLScissor);
+void RwPspDLScissor(int x, int y, int w, int h)
+{
+    int r = x + w - 1;
+    int b = y + h - 1;
+    g.scissorX = x;
+    g.scissorY = y;
+    g.scissorR = r;
+    g.scissorB = b;
+    if (g.scissorOn) {
+        unsigned *p = g.list;
+        p[0] = ((y << 10) | x) | 0xD4000000;
+        p[1] = ((b << 10) | r) | 0xD5000000;
+        p[2] = 0x15000000;
+        p[3] = ((b << 10) | r) | 0x16000000;
+        p += 4;
+        g.list = p;
+    }
+}
 
 void RwPspDLOffset(int a, int b)
 {
