@@ -108,10 +108,13 @@ namespace cognac {
 class PythonModuleManager : public zs::util::Singleton<PythonModuleManager> {
 public:
     virtual ~PythonModuleManager();
+    _object *getModuleAttr(const std::string &, const std::string &);
+    std::map<std::string, _object *> modules, classes;
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::PythonModuleManager);
 template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance();
+extern template zs::util::Singleton<cognac::PythonModuleManager>::~Singleton();
 typedef std::pair<const long, _object *> ObjPair;
 typedef std::_Rb_tree<long, ObjPair, std::_Select1st<ObjPair>, std::less<long>, std::allocator<ObjPair> > ObjTree;
 typedef std::map<long, _object *> ObjMap;
@@ -138,7 +141,7 @@ template <> ObjTree::_Link_type ObjTree::_M_copy(_Link_type, _Link_type);
 typedef std::_Rb_tree_node<StrPair> StrNode;
 typedef std::__simple_alloc<StrNode, std::__default_alloc_template<true, 0> > StrAlloc;
 typedef std::_List_base<_object *, std::allocator<_object *> > ObjListBase;
-template <> StrNode *StrAlloc::allocate(size_t);
+//removed
 template <> void StrTree::clear();
 template <> void ObjListBase::__clear();
 template <> ObjList::iterator ObjList::insert(ObjList::iterator, _object *const &);
@@ -545,7 +548,14 @@ _object *application_playSoundB(Application *a, _object *args, _object *kw)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z21application_stopSoundPN6cognac11ApplicationEP7_object);
+extern "C" { extern const char D_003087BC[], D_00308A8C[]; }
+_object *application_stopSound(Application *app, _object *arg)
+{
+    _object *f = PythonModuleManager::getInstance()->getModuleAttr(std::string(D_00308A84), std::string(D_003087BC));
+    _object *r = PyObject_CallFunction(f, D_00308A8C, arg);
+    Py_DECREF(f);
+    return r;
+}
 
 extern "C" _object *PyExc_ImportError;
 extern "C" _object *Py_BuildValue(const char *, ...);
