@@ -17,6 +17,8 @@ extern int m_bat[4][16];
 extern int m_ballo[64];
 extern unsigned int m_samp_dispatch[66];
 extern float m_c_value[64];
+extern float m_sf_table[64];
+extern float m_cs_factor[3][64];
 extern unsigned int m_sf_dispatch[66];
 
 /* static const in the original; the tables stay in asm */
@@ -95,6 +97,38 @@ void unpack_sfs()	/* unpack scale factor selectors */
 	m_sf_dispatch[i] = 5;	/* terminate dispatcher */
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mp3/l2dec", unpack_sf);
+void unpack_sf()	/* unpack scale factor */
+{
+	int i;
+
+	i = -1;
+dispatch:
+	switch (m_sf_dispatch[++i]) {
+	case 0:	/* 3 factors 012 */
+		bitget_check(18);
+		m_cs_factor[0][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		m_cs_factor[1][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		m_cs_factor[2][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		goto dispatch;
+	case 1:	/* 2 factors 002 */
+		bitget_check(12);
+		m_cs_factor[1][i] = m_cs_factor[0][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		m_cs_factor[2][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		goto dispatch;
+	case 2:	/* 1 factor 000 */
+		bitget_check(6);
+		m_cs_factor[2][i] = m_cs_factor[1][i] = m_cs_factor[0][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		goto dispatch;
+	case 3:	/* 2 factors 022 */
+		bitget_check(12);
+		m_cs_factor[0][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		m_cs_factor[2][i] = m_cs_factor[1][i] = m_c_value[i] * m_sf_table[mac_bitget(6)];
+		goto dispatch;
+	case 4:	/* no allo */
+		goto dispatch;
+	case 5:	/* all done */
+		;
+	}
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mp3/l2dec", unpack_samp);
