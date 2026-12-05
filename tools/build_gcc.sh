@@ -20,7 +20,7 @@ LIBGCC= CXX=
 [ "${@: -1}" = --cxx ] && { CXX=1; set -- "${@:1:$(($#-1))}"; }
 [ "${@: -1}" = --libgcc ] && { LIBGCC=1; set -- "${@:1:$(($#-1))}"; }
 SRC=$(cd "${2:-$ROOT/gcc${V}_src}" && pwd)
-T=$ROOT/tmp/toolchains
+T=$(realpath "$ROOT/tmp/toolchains")
 B=$ROOT/tmp/gccbuild/$V
 [ -d "$SRC" ] || { echo "no $SRC" >&2; exit 1; }
 [ -x "$T/bin/rh9" ] || tools/setup_toolchain.sh
