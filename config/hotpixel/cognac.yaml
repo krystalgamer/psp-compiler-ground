@@ -836,6 +836,8 @@ segments:
       - [0x2E4C34, rodata, asm/rodata_2E4B34]
       - [0x2E4E78, .rodata, game/pspprofilerdata_tail]
       - [0x2E4EA4, rodata, asm/rodata_2E4DA4]
+      - [0x2E5250, .rodata, game/savedatamanager]
+      - [0x2E5310, rodata, asm/rodata_2E5210]
       - [0x2E53B4, .rodata, psp/rw_override/rtpng/png/pngwio]
       - [0x2E544C, rodata, asm/rodata_2E534C]
       - [0x2E5568, .rodata, psp/rw_override/rtpng/png/pngwutil]

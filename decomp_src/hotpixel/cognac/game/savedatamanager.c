@@ -12,11 +12,10 @@ extern "C" unsigned strlen(const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_002E5138[], D_002E4F04[], D_002E5168[], D_002E5180[], D_002E5190[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[], D_002E4EF0[], D_002E4FD0[];
+extern const char D_002E5138[], D_002E4F04[], D_002E50F8[], D_002E5114[], D_002E5054[], D_002E5070[], D_002E508C[], D_002E50A8[], D_002E50BC[], D_002E50D0[], D_002E4EF0[], D_002E4FD0[];
 extern const char fn_getErrorCode[] __asm__("_ZZN6cognac15SaveDataManager12getErrorCodeEvE8__func__");
 extern const char fn_show_list_files_result[] __asm__("_ZZN6cognac15SaveDataManager22show_list_files_resultEvE8__func__");
 extern const char fn_show_userId_list[] __asm__("_ZZN6cognac15SaveDataManager16show_userId_listEvE8__func__");
-extern const char fn_show_systemFileParam[] __asm__("_ZZN6cognac15SaveDataManager20show_systemFileParamEvE8__func__");
 extern const char fn_show_freeSize[] __asm__("_ZZN6cognac15SaveDataManager13show_freeSizeEvE8__func__");
 extern const char D_002E5000[], D_002E500C[];
 extern const char fn_set_param_normal_save[] __asm__("_ZZN6cognac15SaveDataManager21set_param_normal_saveEPcS1_iS1_S1_S1_S1_E8__func__");
@@ -33,6 +32,13 @@ public:
     enum LogOutput { LOG_OUT_1 = 1 };
     static PspZslideLog *getInstance();
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" { extern const char D_002E4F90[]; int sceUtilitySavedataGetStatus(); int sceUtilitySavedataUpdate(int); int sceUtilitySavedataShutdownStart(); }
+namespace cognac {
+class PowerLocker {
+public:
+    static void unlock();
 };
 }
 namespace cognac {
@@ -77,7 +83,8 @@ public:
     bool hasReturnedError();
     int AllocateLoadBuffer(int);
     int deleteLoadBuffer();
-    char pad0[0x5024 - 4];
+    bool flag;
+    char pad0[0x5024 - 5];
     int errorCode;
     char pad1[0x5038 - 0x5028];
     int state;
@@ -98,6 +105,7 @@ public:
     void set_newdata_item();
     void show_freeSize();
     void show_systemFileParam();
+    int update();
     void show_userId_list();
     void set_params(char *, char *, char *);
     void set_param_listload(int);
@@ -464,12 +472,46 @@ void SaveDataManager::show_freeSize()
 
 void SaveDataManager::show_systemFileParam()
 {
-    zs::PspZslideLog::getInstance()->log(D_002E5168, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x251, fn_show_systemFileParam, D_002E4F58, (char *)this + 0x5088);
-    zs::PspZslideLog::getInstance()->log(D_002E5180, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x252, fn_show_systemFileParam, D_002E4F58, (char *)this + 0x5108);
-    zs::PspZslideLog::getInstance()->log(D_002E5190, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x253, fn_show_systemFileParam, D_002E4F58, (char *)this + 0x5188);
+    zs::PspZslideLog::getInstance()->log("title of the game : %s", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x251, __func__, D_002E4F58, (char *)this + 0x5088);
+    zs::PspZslideLog::getInstance()->log("data title : %s", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x252, __func__, D_002E4F58, (char *)this + 0x5108);
+    zs::PspZslideLog::getInstance()->log("detail : %s", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E4F04, 0x253, __func__, D_002E4F58, (char *)this + 0x5188);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager6updateEv);
+int SaveDataManager::update()
+{
+    int r;
+    switch (sceUtilitySavedataGetStatus()) {
+    case 2:
+        r = sceUtilitySavedataUpdate(2);
+        if (r) {
+            zs::PspZslideLog::getInstance()->log("sceUtilitySavedataUpdate failed - 0x%X\n", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E4F04, 0x263, __func__, D_002E4F90, r);
+            PowerLocker::unlock();
+        }
+        break;
+    case 3:
+        r = sceUtilitySavedataShutdownStart();
+        if (r) {
+            zs::PspZslideLog::getInstance()->log("sceUtilitySavedataShutdownStart failed - 0x%X\n", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E4F04, 0x26C, __func__, D_002E4F90, r);
+            PowerLocker::unlock();
+        } else {
+            flag = true;
+        }
+        show_systemFileParam();
+        break;
+    case 0:
+        if (flag) {
+            flag = false;
+            PowerLocker::unlock();
+            return 1;
+        }
+        break;
+    case 1:
+    case 4:
+    default:
+        break;
+    }
+    return 0;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));

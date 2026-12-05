@@ -482,6 +482,8 @@ rodata 0x2E4A4C psp/rw_override/rtpng/zlib/infblock
 rodata 0x2E4B34 -
 rodata 0x2E4D78 game/pspprofilerdata_tail
 rodata 0x2E4DA4 -
+rodata 0x2E5150 game/savedatamanager
+rodata 0x2E5210 -
 rodata 0x2E7170 psp/rw_override/rtpng/png/pngpread
 rodata 0x2E7294 psp/rw_override/rtpng/png/pngrutil
 rodata 0x2E7F4C -
