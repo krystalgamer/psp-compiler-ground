@@ -59,6 +59,12 @@ struct RwImage { int pad0; int width, height, depth, stride; unsigned char *pixe
 extern "C" RwImage *RwImageCreate(int, int, int);
 extern "C" int RwImageFindRasterFormat(RwImage *, int, int *, int *, int *, int *);
 struct RwTexture;
+struct RwRaster;
+extern "C" RwRaster *RwRasterCreate(int, int, int, int);
+extern "C" RwRaster *RwRasterSetFromImage(RwRaster *, RwImage *);
+extern "C" RwTexture *RwTextureCreate(RwRaster *);
+extern "C" const char D_00309F9C[], D_00309FD0[], D_00309F34[], D_00309FBC[];
+extern "C" const char fn_tfi[] __asm__("_ZZN6cognac22image_textureFromImageEP7RwImagePKcE8__func__");
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
 class PspZslideLog {
@@ -248,7 +254,32 @@ _object *image_new(_typeobject *type, _object *, _object *)
     return &im->o;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac22image_textureFromImageEP7RwImagePKc);
+namespace cognac {
+RwTexture *image_textureFromImage(RwImage *img, const char *name)
+{
+    int fmt, depth;
+    ImageFormatToRasterFormat(img, depth, fmt);
+    int px = img->width * img->height;
+    if (px & (px - 1)) {
+        zs::PspZslideLog::getInstance()->log(D_00309FD0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00309F54, 0x102, fn_tfi, D_00309F24, name);
+        if (depth != 32) {
+            fmt = 4;
+            depth = 32;
+        }
+    }
+    RwRaster *r = RwRasterCreate(img->width, img->height, depth, fmt);
+    if (!r) {
+        zs::PspZslideLog::getInstance()->log(D_00309F9C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00309F54, 0x10D, fn_tfi, D_00309FBC, img->width, img->height, depth);
+        return 0;
+    }
+    r = RwRasterSetFromImage(r, img);
+    if (!r) {
+        zs::PspZslideLog::getInstance()->log(D_00309F34, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_00309F54, 0x117, fn_tfi, D_00309F24, img->width, img->height, depth);
+        return 0;
+    }
+    return RwTextureCreate(r);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_initPN6cognac5ImageEP7_objectS3_);
 
