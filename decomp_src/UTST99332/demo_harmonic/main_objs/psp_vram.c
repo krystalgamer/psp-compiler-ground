@@ -97,4 +97,53 @@ void psp::Vram::copyImageEnd()
     dst_pf = (PixelFormat)-1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/psp_vram", _ZN3psp4Vram9copyImageEiiiiPvS1_);
+extern "C" const char D_00160650[], D_0016060C[], D_00160620[], D_00160638[], D_00160174[];
+extern const char Vram_copyImage_name[] __asm__("_ZZN3psp4Vram9copyImageEiiiiPvS1_E19__PRETTY_FUNCTION__");
+extern "C" void sceGuTexImage(int, int, int, int, const void *);
+extern "C" void sceGuViewport(int, int, int, int);
+extern "C" void sceGuScissor(int, int, int, int);
+extern "C" void sceGuSpriteMode(int, int, int, int);
+extern "C" void sceGuDrawSprite(int, int, int, int, int, int, int);
+extern "C" void sceGuTexFlush();
+static inline int ceil_pow2(int x)
+{
+    float f = (float)(x - 1);
+    return 1 << ((*(int *)&f >> 23) - 0x7E);
+}
+void psp::Vram::copyImage(int sw, int sh, int dw, int dh, void *src, void *dst)
+{
+    SCENE_ASSERT(((dw | 0x80000000) & (dw - 1)) == 0, D_00160168, D_00160650, D_001601A8, Vram_copyImage_name, 219, D_00160174);
+    SCENE_ASSERT(((dh | 0x80000000) & (dh - 1)) == 0, D_00160168, D_0016060C, D_001601A8, Vram_copyImage_name, 220, D_00160174);
+    SCENE_ASSERT(src_pf != -1, D_00160168, D_00160620, D_001601A8, Vram_copyImage_name, 222, D_00160174);
+    SCENE_ASSERT(dst_pf != -1, D_00160168, D_00160638, D_001601A8, Vram_copyImage_name, 223, D_00160174);
+    int w = ceil_pow2(sw);
+    sceGuTexImage(0, w, ceil_pow2(sh), w, src);
+    sceGuDrawBufferList(dst_pf, dst, dw);
+    sceGuViewport(0, 0, dw, dh);
+    sceGuScissor(0, 0, dw, dh);
+    if (f80) {
+        int sl;
+        if (sw > 0x80 && (((src_pf == 3) | (src_pf == 1)) || src_pf == 2 || src_pf == 0))
+            sl = 0x80;
+        else if (sw > 0x100 && (unsigned)(src_pf - 4) < 2)
+            sl = 0x100;
+        else
+            goto plain;
+        {
+            int n = (sw + sl - 1) / sl;
+            int w1 = sw / n, w2 = dw / n;
+            int i = 0, u = 0, x = 0;
+            sceGuSpriteMode(w1, sh, w2, dh);
+            for (; i != n; i++) {
+                sceGuDrawSprite(x, 0, 0, u, 0, 0, 0);
+                u += w1;
+                x += w2;
+            }
+        }
+    } else {
+    plain:
+        sceGuSpriteMode(sw, sh, dw, dh);
+        sceGuDrawSprite(0, 0, 0, 0, 0, 0, 0);
+    }
+    sceGuTexFlush();
+}
