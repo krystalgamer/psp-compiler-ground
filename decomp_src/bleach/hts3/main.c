@@ -223,37 +223,39 @@ static int setPlayerEndCondition(void *ctrl)
 	return 0;
 }
 
-#ifdef NON_MATCHING
-/* near miss: the original keeps the setPlayerEndCondition call inline and the waiting loops
-   out of line (block order no source form or flag tried changes; a different cc1 decision) */
+/* STAND-IN: the gotos reproduce the original's block order (setPlayerEndCondition inline, the two
+   waiting loops out of line behind `goto loops`, sceKernelExitGame shared); natural if/do-while forms lay the loops out inline. */
 static int ExitFunc(int count, int arg1, void *arg2)
 {
 	int i;
 
-	if (*(void **)arg2 != NULL)
-		setPlayerEndCondition(*(void **)arg2);
+	if (*(void **)arg2 == NULL)
+		goto skip;
+	setPlayerEndCondition(*(void **)arg2);
+skip:
 	i = 0;
-	if (utility_getsavedata_state() != 0) {
-		do {
-			i++;
-			if (utility_getsavedata_state() != 1)
-				break;
-			sceKernelDelayThreadCB(16000);
-		} while (i < 120);
-		i = 0;
-		do {
-			i++;
-			if (utility_getsavedata_state() != 2)
-				break;
-			sceKernelDelayThreadCB(16000);
-		} while (i < 60);
-	}
+	if (utility_getsavedata_state() != 0)
+		goto loops;
+done:
 	sceKernelExitGame();
 	return 0;
+loops:
+	i = 0;
+	do {
+		i++;
+		if (utility_getsavedata_state() != 1)
+			break;
+		sceKernelDelayThreadCB(16000);
+	} while (i < 120);
+	i = 0;
+	do {
+		i++;
+		if (utility_getsavedata_state() != 2)
+			break;
+		sceKernelDelayThreadCB(16000);
+	} while (i < 60);
+	goto done;
 }
-#else
-INCLUDE_ASM("tmp/asm/bleach/hts3/nonmatchings/main", ExitFunc);
-#endif
 
 int main(int argc, char **argv)
 {
