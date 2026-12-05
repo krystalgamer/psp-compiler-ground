@@ -10,7 +10,6 @@ int sceWaveAllStop();
 int sceWaveStop(int);
 int sceWaveEnd();
 int sceWaveSetVolume(int, int, int);
-extern const float D_002E8D44;
 extern const char D_002E8FE4[];
 extern const char fn_wave_setvol[] __asm__("_ZZN6cognac10PspLibWave20setSoundMasterVolumeEifE8__func__");
 int sceWaveGetStat(int);
@@ -21,7 +20,6 @@ extern const char D_002E8E24[], D_002E8E38[], D_002E8DE4[], D_002E8E54[], D_002E
 extern const char fn_wave_shutdown[] __asm__("_ZZN6cognac10PspLibWave8shutdownEvE8__func__");
 extern const char D_002E8FB0[], D_002E8D6C[], D_002E8DB8[];
 extern const char fn_wave_stop[] __asm__("_ZZN6cognac10PspLibWave4stopEiE8__func__");
-extern const float D_002E8D48;
 }
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
@@ -159,15 +157,25 @@ void PspLibWave::setSoundMasterVolume(int type, float v)
         break;
     case 1:
         vol1 = v;
-        if (sceWaveSetVolume(7, (int)(v * D_002E8D44), (int)(v * D_002E8D44)) != 0)
+        if (sceWaveSetVolume(7, (int)(v * 127.0f), (int)(v * 127.0f)) != 0)
             zs::PspZslideLog::getInstance()->log(D_002E8FE4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x112, fn_wave_setvol, D_002E8DB8);
-        if (sceWaveSetVolume(6, (int)(vol1 * D_002E8D44), (int)(vol1 * D_002E8D44)) != 0)
+        if (sceWaveSetVolume(6, (int)(vol1 * 127.0f), (int)(vol1 * 127.0f)) != 0)
             zs::PspZslideLog::getInstance()->log(D_002E8FE4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x119, fn_wave_setvol, D_002E8DB8);
         break;
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave20getSoundMasterVolumeEi);
+float PspLibWave::getSoundMasterVolume(int type)
+{
+    switch (type) {
+    case 0:
+        return vol0;
+    case 1:
+        return vol1;
+    default:
+        return -1.0f;
+    }
+}
 
 void PspLibWave::setLogLevel(int)
 {

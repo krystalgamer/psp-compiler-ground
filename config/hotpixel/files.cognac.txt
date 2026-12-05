@@ -234,7 +234,7 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 cst4 0x2EA458-0x2EA468 game/cognacinput
 cst4 0x2E1BA8-0x2E1BB0 game/psprenderwarefxnegative
 cst4 0x2E86C0-0x2E86C8 game/psprenderwarefxrotation
-cst4 0x2E8D38-0x2E8D40 game/psplibwave
+cst4 0x2E8D38-0x2E8D4C game/psplibwave
 cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 cst4 0x31031C-0x310324 game/svgcurve_type
 cst4 0x313BDC-0x313BE0 game/particles_strategy_curve_anim_type
@@ -487,7 +487,7 @@ rodata 0x2E1BB0 -
 rodata 0x2E86C0 game/psprenderwarefxrotation
 rodata 0x2E86C8 -
 rodata 0x2E8D38 game/psplibwave
-rodata 0x2E8D40 -
+rodata 0x2E8D4C -
 rodata 0x2EA170 game/psprenderwarefxmirror
 rodata 0x2EA188 -
 rodata 0x2EA458 game/cognacinput
