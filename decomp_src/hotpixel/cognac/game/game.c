@@ -4,6 +4,9 @@
 #include "common.h"
 #include <iostream>
 #include <algorithm>
+#include <map>
+#include <string>
+#include "zs_singleton.h"
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
 struct _object { int ob_refcnt; _typeobject *ob_type; };
@@ -43,7 +46,10 @@ void frame_setFrameMultiplier(float);
 class Application : public _object {
 public:
     void disableBindings();
-    char pad0[0x24];
+    void clearBindings(bool);
+    char pad0[8];
+    _object *o10;
+    char pad0b[0x18];
     _object *o2c;
     _object *o30, *o34;
     _object *o38;
@@ -70,7 +76,7 @@ class Game : public Application {
 public:
     float t80, introDuration, p88, p8c, p90, speedFactor, speedScale, p9c, pa0, runningTime, introTime;
     float pac;
-    int pb0;
+    float pb0;
     float pb4;
     int pb8, state, pc0;
     int pc4;
@@ -92,6 +98,22 @@ public:
     int _computeScaledSpeedFactor();
 };
 }
+namespace cognac {
+class PythonModuleManager : public zs::util::Singleton<PythonModuleManager> {
+public:
+    virtual ~PythonModuleManager();
+    _object *getClass(const std::string &);
+    _object *getClass(const std::string &, const std::string &);
+    _object *getModuleAttr(const std::string &, const std::string &);
+    std::map<std::string, _object *> modules, classes;
+};
+void getMusicMasterVolume(float &);
+float cognac_getSoundMasterCoef_impl();
+}
+ZS_SINGLETON_INSTANCE(cognac::PythonModuleManager);
+template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance();
+extern template zs::util::Singleton<cognac::PythonModuleManager>::~Singleton();
+extern "C" { extern const char D_0031465C[], D_003149EC[], D_003149FC[], D_00314BA4[], D_00314BB0[], D_00314BC8[], D_00314A08[], D_00314BD0[], D_00314BE0[], D_00314BF8[], D_00314C00[], D_00314C08[], D_00314C14[], D_00314C24[], D_00314318[], D_003149A0[], D_00314C34[], D_003149B8[], D_003149BC[], D_00314B9C[], D_00314C40[], D_00314C70[], D_00314A64[]; extern const float D_00314E1C; extern _object *PyExc_AttributeError; int PyObject_SetAttrString(_object *, const char *, _object *); long PyInt_AsLong(_object *); _object *Py_BuildValue(const char *, ...); _object *PyObject_Call(_object *, _object *, _object *); _object *PyTuple_New(int); _object *PyObject_CallFunction(_object *, const char *, ...); }
 using namespace cognac;
 _object *game_clear(Game *);
 _object *game_endOutro(Game *, _object *);
@@ -208,7 +230,139 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22l
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game17bindPauseFunctionEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z13game_shutdownPN6cognac4GameEP7_object);
+_object *game_shutdown(Game *g, _object *)
+{
+    if (g->o6c != Py_None) {
+        _object *r = PyObject_CallMethod(g->o6c, D_00314B9C, D_003149BC);
+        if (!r)
+            return 0;
+        Py_DECREF(r);
+        if (g->o6c)
+            Py_DECREF(g->o6c);
+        g->o6c = Py_None;
+        Py_INCREF(Py_None);
+    }
+    _object *f = PythonModuleManager::getInstance()->getModuleAttr(std::string(D_0031465C), std::string(D_003149EC));
+    if (!f)
+        return 0;
+    _object *a = PyTuple_New(0);
+    _object *r = PyObject_Call(f, a, 0);
+    Py_DECREF(a);
+    Py_DECREF(f);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    _object *pb = PyObject_GetAttrString(g, D_003149FC);
+    if (!pb) {
+        PyErr_SetString(PyExc_AttributeError, D_00314A64);
+        return 0;
+    }
+    Py_INCREF(Py_True);
+    _object *cls = PythonModuleManager::getInstance()->getClass(std::string(D_00314BA4));
+    if (!cls) {
+        Py_DECREF(pb);
+        return 0;
+    }
+    _object *ls = PyObject_GetAttrString(cls, D_00314BB0);
+    if (!ls) {
+        Py_DECREF(pb);
+        return 0;
+    }
+    _object *kw = Py_BuildValue(D_00314BC8, D_00314A08, Py_True, D_00314BD0, ls);
+    Py_DECREF(ls);
+    a = PyTuple_New(0);
+    r = PyObject_Call(pb, a, kw);
+    Py_DECREF(a);
+    Py_DECREF(kw);
+    Py_DECREF(pb);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    float vol;
+    getMusicMasterVolume(vol);
+    _object *sf = PythonModuleManager::getInstance()->getModuleAttr(std::string(D_0031465C), std::string(D_00314BE0));
+    if (!sf)
+        return 0;
+    _object *tup = Py_BuildValue(D_00314BF8, 1, vol * cognac_getSoundMasterCoef_impl());
+    if (!tup) {
+        Py_DECREF(sf);
+        return 0;
+    }
+    r = PyObject_Call(sf, tup, 0);
+    Py_DECREF(sf);
+    Py_DECREF(tup);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    _object *prof = PythonModuleManager::getInstance()->getClass(std::string(D_00314C00), std::string(D_00314C08));
+    if (!prof)
+        return 0;
+    a = PyTuple_New(0);
+    _object *p = PyObject_Call(prof, a, 0);
+    Py_DECREF(a);
+    if (!p)
+        return 0;
+    _object *t = PyObject_GetAttrString(p, D_00314C14);
+    if (!t) {
+        Py_DECREF(p);
+        return 0;
+    }
+    float tv = PyFloat_AsDouble(t);
+    Py_DECREF(t);
+    _object *nv = PyFloat_FromDouble(tv + g->pb0);
+    if (PyObject_SetAttrString(p, D_00314C14, nv) < 0) {
+        PyErr_SetString(PyExc_AttributeError, D_00314C70);
+        Py_DECREF(p);
+        Py_DECREF(nv);
+        return 0;
+    }
+    Py_DECREF(nv);
+    if (g->state != 4) {
+        _object *c = PyObject_GetAttrString(p, D_00314C24);
+        if (!c) {
+            Py_DECREF(p);
+            return 0;
+        }
+        long n = PyInt_AsLong(c);
+        _object *nc = PyInt_FromLong(n + 1);
+        Py_DECREF(c);
+        if (PyObject_SetAttrString(p, D_00314C24, nc) < 0) {
+            PyErr_SetString(PyExc_AttributeError, D_00314C40);
+            Py_DECREF(p);
+            Py_DECREF(nc);
+            return 0;
+        }
+        Py_DECREF(nc);
+    }
+    Py_DECREF(p);
+    r = PyObject_CallMethod(g, D_00314318, D_003149BC);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    frame_setFrameMultiplier(D_00314E1C);
+    if (g->o78)
+        Py_DECREF(g->o78);
+    if (g->o70)
+        Py_DECREF(g->o70);
+    g->o78 = 0;
+    g->o70 = 0;
+    g->clearBindings(false);
+    _object *mb = PythonModuleManager::getInstance()->getClass(std::string(D_003149A0));
+    if (!mb)
+        return 0;
+    a = PyTuple_New(0);
+    _object *bank = PyObject_Call(mb, a, 0);
+    Py_DECREF(a);
+    if (!bank)
+        return 0;
+    r = PyObject_CallMethod(bank, D_00314C34, D_003149B8, g->o10);
+    Py_DECREF(bank);
+    if (!r)
+        return 0;
+    Py_DECREF(r);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z10game_pausePN6cognac4GameEP7_objectS3_);
 
