@@ -1785,7 +1785,11 @@ show these rules:
    settles ties within about 15%. Fixed rs4_main's `rt_udp_data_cb`
    (idx/x s4/s5, 805/901 → 945/939 with `if (*p == udp) goto ok;`) and
    `rt_p2p_notify_peers_disconnect` (`if (found) goto done;` before the
-   shared tail). tony's 2AD8C677 (`if (x == 1) goto end;`) is the same rule.
+   shared tail). It also fixed spaceinvaders' `ziki_break_check` (an early
+   `goto end`, local-alloc tie) and UTST99261's `ParseCSSDeclaration` (`if
+   (*p != ':') goto skip;` and the `d->x8 != NULL` arm first, s6-s8).
+   tony's 2AD8C677 (`if (x == 1) goto end;`) is the same rule.
+   `tmp/sregtie/gotos.py` generates these shapes for any draft.
 5. **`assign_parms` emits the conversion of promoted (char/short)
    parameters after all parameter copies.** Such a parameter is born later,
    so its live length is shorter.
