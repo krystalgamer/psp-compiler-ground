@@ -32,6 +32,9 @@ public:
 }
 namespace cognac {
 class SoundEngine;
+class SoundImpl { public: virtual ~SoundImpl(); };
+class PspVag : public SoundImpl { public: virtual ~PspVag(); };
+struct Sound { char pad[8]; SoundImpl *impl; };
 struct SoundEngineCreationPolicy {
     static SoundEngine *createInstance();
 };
@@ -57,6 +60,9 @@ public:
     int stopAllSounds();
     float getSoundMasterVolume(int);
     int stop(int);
+    int playSound(const Sound &, int, bool, float);
+    int play(const PspVag &, bool, int, int);
+    int playB(const PspVag &, bool, int, int, int);
     void shutdown();
     void init();
     int findFreeVoice(bool &);
@@ -107,7 +113,22 @@ void PspLibWave::shutdown()
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibwave", _ZN6cognac10PspLibWave9playSoundERKNS_5SoundEibf);
+extern "C" const char D_002E8E7C[];
+extern "C" const char fn_wave_playSound[] __asm__("_ZZN6cognac10PspLibWave9playSoundERKNS_5SoundEibfE8__func__");
+int PspLibWave::playSound(const Sound &s, int type, bool loop, float vol)
+{
+    int v = (int)(vol * 127.0f);
+    const PspVag *vag = dynamic_cast<const PspVag *>(s.impl);
+    switch (type) {
+    case 0:
+        return play(*vag, loop, v, v);
+    case 1:
+        return playB(*vag, loop, v, v, 6);
+    default:
+        zs::PspZslideLog::getInstance()->log(D_002E8E7C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E8D6C, 0x5D, fn_wave_playSound, D_002E8DB8, type);
+        return -1;
+    }
+}
 
 int PspLibWave::stopSound(int v)
 {
