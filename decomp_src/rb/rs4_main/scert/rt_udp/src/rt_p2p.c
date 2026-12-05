@@ -771,7 +771,25 @@ INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", heade
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", rt_udp_event_cb);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", rt_udp_data_cb);
+int rt_p2p_process_internal_message();
+void rt_udp_data_cb(char *udp, int *conn, char *data, int len, int idx, int x, char **p)
+{
+    unsigned short n;
+    int type;
+
+    if (*p == udp)
+        goto ok;
+    rt_udp_disconnect(udp, conn);
+    if (*p != udp)
+        return;
+ok:
+    do {
+        rt_p2p_unpack_type(data, &type, &n);
+        rt_p2p_process_internal_message(p, (unsigned short)idx, type, data, n, x);
+        len -= n;
+        data += n;
+    } while (n != 0 && len != 0);
+}
 
 int rt_p2p_set_peer_update_bit(char *, unsigned short, unsigned short);
 int rt_msg_set_u4byte();
