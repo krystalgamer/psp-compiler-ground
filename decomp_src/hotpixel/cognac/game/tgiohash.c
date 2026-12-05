@@ -21,6 +21,12 @@ unsigned strlen(const char *);
 void *malloc(unsigned);
 void free(void *);
 extern TgioCache *tgIoCurrentCache;
+struct TgioDirent { unsigned mode; char pad[0x54]; char name[256]; void *priv; int dummy; };
+int sceIoDopen(const char *);
+int sceIoDread(int, TgioDirent *);
+int sceIoDclose(int);
+extern const char D_002EC550[];
+int tgIoCountFiles(const char *, char *);
 extern TgioHashFn tgio_hash;
 extern TgioAllocFn tgio_alloc;
 extern TgioFreeFn tgio_free;
@@ -61,7 +67,28 @@ extern "C" void tgIoSetMemoryManager(TgioAllocFn a, TgioFreeFn f)
     tgio_free = f;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", tgIoCountFiles);
+extern "C" int tgIoCountFiles(const char *path, char *sub)
+{
+    char buf[256];
+    TgioDirent d;
+    int n = 0;
+    int fd = sceIoDopen(path);
+    if (fd < 0)
+        return 0;
+    for (;;) {
+        if (sceIoDread(fd, &d) <= 0)
+            break;
+        if ((d.mode & 0xF000) == 0x1000) {
+            if (sub) {
+                sprintf(buf, D_002EC550, path, d.name);
+                n += tgIoCountFiles(buf, sub);
+            }
+        } else
+            n++;
+    }
+    sceIoDclose(fd);
+    return n;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/tgiohash", _Z12tgIoCacheDirPKcP19tagTGIO_CACHE_ENTRYi);
 
