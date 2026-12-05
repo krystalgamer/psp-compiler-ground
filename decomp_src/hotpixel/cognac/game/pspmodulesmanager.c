@@ -11,6 +11,9 @@ int sceUtilityUnloadModule(int);
 extern const char D_002DFD48[], D_002DFD9C[], D_002DFE94[];
 extern const char D_002DFF44[], D_002DFF74[], D_002DFF88[], D_002DFFD4[];
 extern const char D_002E002C[], D_002E0058[], D_002E0070[], D_002E00C0[], D_002E010C[], D_002E0130[];
+extern const char D_002DFD08[], D_002DFDA0[], D_002DFDB8[], D_002DFDFC[], D_002DFE24[], D_002DFE48[], D_002DFE64[], D_002DFEA8[], D_002DFED4[], D_002DFF08[];
+extern const char fn_avLoad[] __asm__("_ZZN6cognac17PspModulesManager6avLoadENS0_10AVModuleIDEE8__func__");
+extern const char fn_avUnload[] __asm__("_ZZN6cognac17PspModulesManager8avUnloadENS0_10AVModuleIDEE8__func__");
 extern const char fn_netLoad[] __asm__("_ZZN6cognac17PspModulesManager7netLoadEvE8__func__");
 extern const char fn_netUnload[] __asm__("_ZZN6cognac17PspModulesManager9netUnloadEvE8__func__");
 }
@@ -28,6 +31,9 @@ class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
 public:
     PspModulesManager();
     virtual ~PspModulesManager();
+    enum AVModuleID { AV_0 = 0 };
+    int avLoad(AVModuleID);
+    int avUnload(AVModuleID);
     int netLoad();
     int netUnload();
     std::map<int, int> modules;
@@ -68,9 +74,49 @@ PspModulesManager::~PspModulesManager()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager6avLoadENS0_10AVModuleIDE);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager8avUnloadENS0_10AVModuleIDE);
+int PspModulesManager::avUnload(AVModuleID id)
+{
+    std::map<int, int>::iterator it = modules.find(id);
+    if (it != modules.end()) {
+        if (it->second >= 2) {
+            it->second--;
+            zs::PspZslideLog::getInstance()->log(D_002DFED4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DFD48, 0x58, fn_avUnload, D_002DFD9C, id, it->second);
+            return 0;
+        }
+        if (it->second == 0)
+            zs::PspZslideLog::getInstance()->log(D_002DFEA8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0x5D, fn_avUnload, D_002DFE94, id);
+        int r = sceUtilityUnloadModule(id);
+        if (r < 0)
+            zs::PspZslideLog::getInstance()->log(D_002DFE64, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0x63, fn_avUnload, D_002DFE94, r);
+        else
+            zs::PspZslideLog::getInstance()->log(D_002DFE48, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DFD48, 0x67, fn_avUnload, D_002DFD9C);
+        it->second = 0;
+        return 0;
+    }
+    zs::PspZslideLog::getInstance()->log(D_002DFF08, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0x6F, fn_avUnload, D_002DFE94, id);
+    return -1;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspmodulesmanager", _ZN6cognac17PspModulesManager7netLoadEv);
+int PspModulesManager::netLoad()
+{
+    if (++netRefCount != 1) {
+        zs::PspZslideLog::getInstance()->log(D_002DFF44, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DFD48, 0x79, fn_netLoad, D_002DFD9C, netRefCount);
+        return 0;
+    }
+    int r = sceUtilityLoadModule(0x100);
+    if (r) {
+        zs::PspZslideLog::getInstance()->log(D_002DFFD4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0x82, fn_netLoad, D_002DFE94, r);
+        return -1;
+    }
+    r = sceUtilityLoadModule(0x101);
+    if (r) {
+        zs::PspZslideLog::getInstance()->log(D_002DFF88, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DFD48, 0x89, fn_netLoad, D_002DFE94, r);
+        return -1;
+    }
+    zs::PspZslideLog::getInstance()->log(D_002DFF74, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DFD48, 0x8D, fn_netLoad, D_002DFD9C);
+    return 0;
+}
+
 int PspModulesManager::netUnload()
 {
     if (netRefCount == 0) {
