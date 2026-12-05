@@ -3,10 +3,12 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <string>
 namespace cognac {
 class PspBackgroundMusicController {
 public:
     static PspBackgroundMusicController *getInstance();
+    void play(const std::string &, float, float);
     void stop();
     void toggle();
     bool isPlaying();
@@ -25,7 +27,16 @@ void setMusicMasterVolume(float);
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_12aa8", _ZN6cognac9playMusicERKSsff);
+namespace std { template <> basic_string<char> operator+(const basic_string<char> &, const basic_string<char> &); }
+#include <string>
+extern "C" const char D_002E1B84[];
+namespace cognac { void playMusic(const std::string &, float, float); }
+void cognac::playMusic(const std::string &name, float l, float r)
+{
+    std::string path;
+    path = std::string(D_002E1B84) + name;
+    PspBackgroundMusicController::getInstance()->play(path, l, r);
+}
 
 void cognac::setMusicVolume(float l, float r)
 {
