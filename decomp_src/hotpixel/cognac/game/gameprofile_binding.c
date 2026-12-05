@@ -566,7 +566,28 @@ _object *gameprofile_get_CognitiveProfile_size(GameProfileBinding *b)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_get_CognitiveHistoryEPNS_18GameProfileBindingEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_CognitiveHistoryEPNS_18GameProfileBindingEP7_objectS3_);
+extern "C" const char D_0031144C[];
+extern "C" char *kwlist_set_CH[] __asm__("_ZZN6cognac32gameprofile_set_CognitiveHistoryEPNS_18GameProfileBindingEP7_objectS3_E6kwlist");
+typedef __gnu_cxx::__normal_iterator<float *, std::vector<float> > FIterB;
+template <> void std::vector<float>::_M_fill_insert(FIterB, unsigned, const float &);
+template <> FIterB std::vector<float>::erase(FIterB, FIterB);
+namespace cognac {
+_object *gameprofile_set_CognitiveHistory(GameProfileBinding *b, _object *args, _object *kw)
+{
+    int idx = 0;
+    _object *o;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0031144C, kwlist_set_CH, &idx, &o))
+        return 0;
+    float v = PyFloat_AsDouble(o);
+    GameProfile *p = b->p;
+    int i = idx;
+    if (i >= (int)p->cognitiveHistory.size())
+        p->cognitiveHistory.resize(i + 1, 0);
+    p->cognitiveHistory[i] = v;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 namespace cognac {
 _object *gameprofile_get_CognitiveHistory_size(GameProfileBinding *b)
