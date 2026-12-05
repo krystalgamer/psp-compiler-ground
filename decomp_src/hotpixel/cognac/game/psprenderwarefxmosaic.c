@@ -5,6 +5,10 @@
 #include "common.h"
 #include <iostream>
 #include "fxbase.h"
+extern "C" double sin(double);
+extern const float D_002E5370, D_002E5374;
+extern const double D_002E5378, D_002E5380;
+extern float incMosaic __asm__("_ZZN6cognac21PspRenderwareFXMosaic7processEPvE9incMosaic");
 namespace cognac {
 class PspRenderwareFXMosaic : public RenderwareFX {
 public:
@@ -37,7 +41,36 @@ void PspRenderwareFXMosaic::unapply()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxmosaic", _ZN6cognac21PspRenderwareFXMosaic7processEPv);
+void PspRenderwareFXMosaic::process(void *pv)
+{
+    unsigned *a = (unsigned *)pv;
+    unsigned *px = (unsigned *)a[0];
+    unsigned w = a[1];
+    unsigned cols = a[2];
+    unsigned rows = a[3];
+    float ts = getTimeScale();
+    float f = (float)((sin(incMosaic * D_002E5370 / D_002E5374) + D_002E5378) * D_002E5380);
+    float step = p10 + f * (p14 - p10);
+    incMosaic = incMosaic + p18 * ts;
+    for (float y = 0; y < (float)rows; y += step) {
+        int iy = (int)y;
+        float t = step + (y - (float)iy);
+        int ylen = (y < (float)rows - t) ? (int)t : (int)((float)rows - y);
+        unsigned yoff = iy * w;
+        for (float x = 0; x < (float)cols; x += step) {
+            int ix = (int)x;
+            unsigned *p = px + (yoff + ix);
+            unsigned c = *p;
+            float u = step + (x - (float)ix);
+            int xlen = (x < (float)cols - u) ? (int)u : (int)((float)cols - x);
+            for (int j = 0; j < ylen; j++) {
+                for (int k = 0; k < xlen; k++)
+                    p[k] = c;
+                p += w;
+            }
+        }
+    }
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
