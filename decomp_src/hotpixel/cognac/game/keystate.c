@@ -51,9 +51,10 @@ public:
     void updateKey(KeyState &, bool);
     bool getKeyState(long);
     void update();
-    int pad4[2];
+    float repeatInterval, repeatDelay;
     std::map<long, KeyState> keys;
     _object *override_;
+    char rest[144];
     void setKeyStateOverride(_object *);
 };
 }
