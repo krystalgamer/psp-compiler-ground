@@ -68,7 +68,6 @@ ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
 extern "C" {
 extern bool timeLineSpeed_stopped, timeLineSpeed_faked;
 extern float timeLineSpeed_fakeFrameDuration;
-extern const float D_002E2ACC;
 extern const char D_002E23B0[];
 extern const char fn_restoreTL[] __asm__("_ZZ20restoreTimeLineSpeedvE8__func__");
 }
@@ -159,7 +158,24 @@ bool CallbackHandler::needsReboot() const
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/callbackhandler", _ZN6cognac15CallbackHandler12exitFunctionEiiPv);
+namespace cognac {
+int CallbackHandler::exitFunction(int arg1, int arg2, void *arg3)
+{
+    int src = PspUmdManager::getInstance()->getDataSource();
+    PspUmdManager::getInstance();
+    if (src == 1) {
+        if (timeLineSpeed_stopped || timeLineSpeed_faked) {
+            timeLineSpeed_stopped = false;
+            timeLineSpeed_faked = false;
+            frame_setFakeFrameDuration(-1.0f);
+            zs::PspZslideLog::getInstance()->log(D_002E23B0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E23E0, 0x51, fn_restoreTL, D_002E2434, timeLineSpeed_fakeFrameDuration);
+            Application::freezeMainLoop = false;
+        }
+    }
+    CallbackHandler::getInstance()->reboot = true;
+    return 0;
+}
+}
 
 namespace cognac {
 int CallbackHandler::msFunction(int arg1, int arg2, void *arg3)

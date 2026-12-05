@@ -804,6 +804,8 @@ segments:
       - [0x2E12D0, rodata, asm/rodata_2E11D0]
       - [0x2E1CA8, .rodata, game/psprenderwarefxnegative]
       - [0x2E1CB0, rodata, asm/rodata_2E1BB0]
+      - [0x2E2BCC, .rodata, game/callbackhandler]
+      - [0x2E2BD0, rodata, asm/rodata_2E2AD0]
       - [0x2E2F5C, .rodata, psp/rw_override/rtpng/png/pngget]
       - [0x2E2F90, .rodata, psp/rw_override/rtpng/png/pngerror]
       - [0x2E2FC8, .rodata, psp/rw_override/rtpng/png/pngrtran]
