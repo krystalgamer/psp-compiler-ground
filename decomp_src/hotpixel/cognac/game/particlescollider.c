@@ -20,6 +20,7 @@ extern "C" _typeobject *_PyExt_GetObjType(_object *);
 namespace cognac {
 class Particles {
 public:
+    void *getPositions();
     char pad[0x94];
     unsigned count;
 };
@@ -44,6 +45,7 @@ public:
         const Rect *getCurrentRect() const;
         void setParticle() __attribute__((noinline)); /* STAND-IN: original does not inline it into nextParticle */
         bool nextParticle();
+        void checkPossibleCollision(unsigned);
         int pad0;
         Particles *particles;
         unsigned index;
