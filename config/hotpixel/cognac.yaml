@@ -958,6 +958,8 @@ segments:
       - [0x312210, rodata, asm/rodata_312110]
       - [0x313844, .rodata, game/particles]
       - [0x313864, rodata, asm/rodata_313764]
+      - [0x313CDC, .rodata, game/particles_strategy_curve_anim_type]
+      - [0x313CE0, rodata, asm/rodata_313BE0]
       - [0x316734, .rodata, game/gamedata]
       - [0x316744, rodata, asm/rodata_316644]
       - [0x367660, .rodata, libgu]

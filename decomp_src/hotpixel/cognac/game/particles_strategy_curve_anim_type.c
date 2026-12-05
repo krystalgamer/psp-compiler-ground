@@ -44,7 +44,6 @@ struct Particles;
 extern "C" {
 extern _object *D_003FC088;
 extern const char D_00313BD0[];
-extern const float D_00313BDC;
 extern "C" const char *PyString_AsString(_object *);
 }
 namespace cognac { struct ParticlesStrategyCurveAnim { _object o; _object *path; _object *f0c; int f10; float f14; int f18; bool b1c; }; }
@@ -59,7 +58,20 @@ void curveanim_dealloc(ParticlesStrategyCurveAnim *s)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_curve_anim_type", _ZN6cognac14curveanim_initEPNS_26ParticlesStrategyCurveAnimEP7_objectS3_);
+namespace cognac {
+int curveanim_init(ParticlesStrategyCurveAnim *s, _object *, _object *)
+{
+    s->path = Py_None;
+    Py_INCREF(Py_None);
+    s->f0c = Py_None;
+    Py_INCREF(Py_None);
+    s->f10 = 0;
+    s->f14 = 1.0f;
+    s->f18 = 1;
+    s->b1c = true;
+    return 0;
+}
+}
 
 namespace cognac {
 _object *svgpathloader_loadCurve(_object *, _object *);
