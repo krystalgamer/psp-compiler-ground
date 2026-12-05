@@ -165,7 +165,20 @@ void PspP2pGameMode::init()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode26setGroupNameFromNetAddressEP15SceNetEtherAddr);
+extern "C" { extern const char D_002E87E0[], D_002E8808[], D_002E8810[]; extern const char fn_sgnfna[] __asm__("_ZZN6cognac14PspP2pGameMode26setGroupNameFromNetAddressEP15SceNetEtherAddrE8__func__"); int sceNetEtherNtostr(SceNetEtherAddr *, char *); }
+namespace cognac {
+void PspP2pGameMode::setGroupNameFromNetAddress(SceNetEtherAddr *addr)
+{
+    char buf[20] = { 0 };
+    sceNetEtherNtostr(addr, buf);
+    char *mac = buf;
+    zs::PspZslideLog::getInstance()->log(D_002E87E0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E878C, 0x4A, fn_sgnfna, D_002E8788, mac);
+    std::string name(D_002E8808);
+    name += mac;
+    zs::PspZslideLog::getInstance()->log(D_002E8810, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E878C, 0x4D, fn_sgnfna, D_002E8788, name.c_str());
+    setGroupName((char *)name.c_str());
+}
+}
 
 extern "C" {
 int sceNetGetLocalEtherAddr(SceNetEtherAddr *);
