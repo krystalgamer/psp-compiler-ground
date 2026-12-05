@@ -10,6 +10,7 @@
 
 struct _object;
 struct RwV3d;
+struct Buffer;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
 typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
@@ -219,6 +220,7 @@ public:
     int load(const std::string &);
     int loadSync(const std::string &);
     int closeBuffer(const std::string &);
+    int openBuffer(const std::string &, ::Buffer **);
     void addObjectFromBuffer(const std::string &, void *, unsigned, bool, OwnershipMode);
 };
 class PowerLocker {
@@ -444,7 +446,56 @@ _object *cognac_getKeyState(_object *, _object *v)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_cacheFileOpenP7_objectS0_);
+extern "C" const char D_0030D118[], D_0030D144[], D_0030D17C[], D_0030D10C[], D_0030D140[];
+extern "C" {
+_object *PyString_FromStringAndSize(const char *, int);
+_object *PyImport_Import(_object *);
+_object *PyObject_GetAttr(_object *, _object *);
+_object *PyInstance_New(_object *, _object *, _object *);
+extern _object *cfoStringIo __asm__("_ZZ20cognac_cacheFileOpenP7_objectS0_E14stringIoString");
+extern char cfoGuard __asm__("_ZGVZ20cognac_cacheFileOpenP7_objectS0_E14stringIoString");
+}
+struct Buffer {
+    const void *getData() const;
+    unsigned getSize() const;
+};
+_object *cognac_cacheFileOpen(_object *, _object *v)
+{
+    PowerLocker locker;
+    if (!cfoGuard) {
+        cfoStringIo = PyString_FromString(D_0030D10C);
+        cfoGuard = 1;
+    }
+    if (_PyExt_GetObjType(v) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_0030D1A4);
+        return 0;
+    }
+    Buffer *b;
+    int r = CacheFacade::getInstance()->openBuffer(std::string(PyString_AsString(v)), &b);
+    switch (r) {
+    case 0: {
+        _object *data = PyString_FromStringAndSize((const char *)b->getData(), b->getSize());
+        _object *mod = PyImport_Import(cfoStringIo);
+        _object *cls = PyObject_GetAttr(mod, cfoStringIo);
+        _object *args = Py_BuildValue(D_0030D140, data);
+        _object *inst = PyInstance_New(cls, args, 0);
+        Py_XDECREF(args);
+        Py_XDECREF(data);
+        Py_XDECREF(cls);
+        Py_XDECREF(mod);
+        return inst;
+    }
+    case 0x12E:
+        PyErr_SetString(PyExc_IOError, D_0030D144);
+        return 0;
+    case 0x65:
+        PyErr_SetString(PyExc_IOError, D_0030D17C);
+        return 0;
+    default:
+        PyErr_SetString(PyExc_IOError, D_0030D118);
+        return 0;
+    }
+}
 
 extern "C" const char D_0030D1A4[], D_0030D1C4[], D_0030D1E8[];
 _object *cognac_cacheFileClose(_object *, _object *v)
