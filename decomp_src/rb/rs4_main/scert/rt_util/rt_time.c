@@ -140,7 +140,35 @@ int rt_time_reinitialize(void)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_time", rt_time_calc_diff);
+typedef struct { unsigned long sec; unsigned long usec; } RtTimeD;
+int rt_time_calc_diff(unsigned int *a, unsigned int *b, RtTimeD *d)
+{
+    if (a == NULL) return 2;
+    if (b == NULL) return 2;
+    if (d == NULL) return 2;
+    if (a[0] == b[0]) {
+        if (a[1] > b[1]) {
+            d->sec = 0;
+            d->usec = 0;
+            return 0;
+        }
+        d->usec = b[1] - a[1];
+        d->sec = 0;
+    } else if (a[0] < b[0]) {
+        if (b[1] < a[1]) {
+            d->sec = b[0] - a[0] - 1;
+            d->usec = 1000000 - (a[1] - b[1]);
+        } else {
+            d->sec = b[0] - a[0];
+            d->usec = b[1] - a[1];
+        }
+    } else {
+        d->sec = 0;
+        d->usec = 0;
+        return 0;
+    }
+    return 0;
+}
 
 int rt_time_timestamp_to_secs(unsigned int *ts, unsigned int *secs)
 {
