@@ -153,6 +153,22 @@ int NetIRegisterRemoteObjectCallback(unsigned int idx, void *a, void *b, void *c
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", NetIRegisterDataStream);
+extern char *gObjectInterfacePtr;
+int NetIRegisterDataStream(unsigned int *id, void *a, void *b, void *c)
+{
+    char *o = gObjectInterfacePtr;
+    unsigned int n;
+
+    if (*(unsigned int *)(o + 0x11C) >= *(unsigned int *)(o + 0x108)) return 0x16;
+    if (id == NULL) return 0x17;
+    *id = -1;
+    n = *(unsigned int *)(o + 0x11C);
+    *id = n;
+    (*(void ***)(o + 0x170))[n] = a;
+    (*(long **)(o + 0x174))[n] = (long)b; /* STAND-IN: int-typed array, its alias set orders the stores */
+    (*(void ***)(o + 0x178))[n] = c;
+    *(unsigned int *)(o + 0x11C) = *(unsigned int *)(o + 0x11C) + 1;
+    return 0;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectRegister", rcsid_10DDD4);
