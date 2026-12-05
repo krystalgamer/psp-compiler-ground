@@ -177,7 +177,26 @@ int RwPspDLGetVramSize(void)
     return g.vramSize;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBoneMatrix);
+void RwPspDLBoneMatrix(int n, unsigned *m)
+{
+    unsigned *p = g.list;
+    p[0] = 0xFF000000;
+    p[1] = 0x2A000000 | ((n << 3) + (n << 2));
+    p[2] = 0x2B000000 | (m[0] >> 8);
+    p[3] = 0x2B000000 | (m[1] >> 8);
+    p[4] = 0x2B000000 | (m[2] >> 8);
+    p[5] = 0x2B000000 | (m[4] >> 8);
+    p[6] = 0x2B000000 | (m[5] >> 8);
+    p[7] = 0x2B000000 | (m[6] >> 8);
+    p[8] = 0x2B000000 | (m[8] >> 8);
+    p[9] = 0x2B000000 | (m[9] >> 8);
+    p[10] = 0x2B000000 | (m[10] >> 8);
+    p[11] = 0x2B000000 | (m[12] >> 8);
+    p[12] = 0x2B000000 | (m[13] >> 8);
+    p[13] = 0x2B000000 | (m[14] >> 8);
+    p += 14;
+    g.list = p;
+}
 
 void RwPspDLTexMapMode(int a, int b, int c)
 {
@@ -548,7 +567,47 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDisplay);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLInit);
+extern int intrParam_429FD8[2];
+int sceKernelCpuSuspendIntr(void);
+int sceKernelCpuResumeIntr(int);
+unsigned sceGeEdramGetAddr(void);
+unsigned sceGeEdramGetSize(void);
+int sceKernelCreateEventFlag(const char *name, int attr, int init, void *opt);
+struct SceGeCbParam {
+    int (*signal)(int, void *, const void *);
+    void *signalArg;
+    void (*finish)(int, void *, const void *);
+    void *finishArg;
+};
+int sceGeSetCallback(SceGeCbParam *p);
+int sceGeListEnQueue(const void *list, void *stall, int cbid, void *arg);
+int sceGeListSync(int id, int mode);
+int sceGeDrawSync(int mode);
+void _Z28_RwPspDLResetGlobalVariablesv(void);
+int _Z22_RwPspDLCallbackSignaliPvPKv(int, void *, const void *);
+extern "C++" void _RwPspDLCallbackFinish(int, void *, const void *);
+extern const char D_002E4374[];
+extern const unsigned g_gpuInitDisplayList[];
+void RwPspDLInit(void)
+{
+    int s = sceKernelCpuSuspendIntr();
+    GfxT *gp = &g;
+    gp->vramAddr = sceGeEdramGetAddr();
+    gp->vramSize = sceGeEdramGetSize();
+    sceKernelCpuResumeIntr(s);
+    _Z28_RwPspDLResetGlobalVariablesv();
+    int *ip = intrParam_429FD8;
+    ip[11] = sceKernelCreateEventFlag(D_002E4374, 0x200, 1, 0);
+    SceGeCbParam cb;
+    cb.signal = _Z22_RwPspDLCallbackSignaliPvPKv;
+    cb.signalArg = ip;
+    cb.finish = _RwPspDLCallbackFinish;
+    cb.finishArg = ip;
+    gp->cbId = sceGeSetCallback(&cb);
+    gp->listId = sceGeListEnQueue(g_gpuInitDisplayList, 0, -1, 0);
+    sceGeListSync(gp->listId, 0);
+    sceGeDrawSync(0);
+}
 
 extern int D_0042A004, D_00429ED4;
 int sceKernelDeleteEventFlag(int);
@@ -610,7 +669,45 @@ extern "C++" void _RwPspDLCallbackFinish(int id, void *arg, const void *)
         a->cb(id & 0xFFFF);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z28_RwPspDLResetGlobalVariablesv);
+extern int intrParam_429FD8[2];
+void _Z28_RwPspDLResetGlobalVariablesv(void)
+{
+    g.w00 = 0;
+    g.w08 = -1;
+    g.w20 = 1;
+    g.w24 = 0x1E0;
+    g.w28 = 0;
+    g.w2c = 0;
+    g.depthBuf = 0;
+    g.depthBufW = 0;
+    g.dispBuf = 0x1E0;
+    g.dispBufW = 0x110;
+    g.w04 = 0;
+    g.w50 = 1;
+    g.w54 = 0x1E0;
+    g.w58 = 0x110;
+    g.scissorOn = 0;
+    g.scissorX = 0;
+    g.scissorY = 0;
+    g.scissorR = 0;
+    g.scissorB = 0;
+    g.zMin = 0;
+    g.zMax = 1;
+    g.zOffset = 0;
+    g.clearColor = 0;
+    g.clearStencil = 0;
+    g.clearDepth = 0xFFFF;
+    g.w88 = 0;
+    g.texFuncB = 0;
+    g.texFuncA = 0;
+    g.mapA = 0;
+    g.mapB = 0;
+    g.stackDepth = 0;
+    for (int i = 0; i < 32; i++)
+        g.stack[i] = 0;
+    intrParam_429FD8[0] = 0;
+    intrParam_429FD8[1] = 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z11__SetStatusii);
 
