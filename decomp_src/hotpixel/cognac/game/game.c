@@ -471,7 +471,29 @@ _object *game_initialize(Game *g, _object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game22loadOptionnalParticlesERKSsS2_S2_);
+extern "C" const char D_00314B78[], D_00314B80[];
+_object *Game::loadOptionnalParticles(const std::string &mod, const std::string &cls, const std::string &media)
+{
+    _object *s = PyString_FromString(media.c_str());
+    if (!s) {
+        PyErr_SetString(PyExc_MemoryError, D_00314B80);
+        return 0;
+    }
+    _object *m = getMediaImpl(s, &_Py_ZeroStruct);
+    Py_DECREF(s);
+    if (!m)
+        return 0;
+    if (m == Py_None)
+        return m;
+    _object *c = PythonModuleManager::getInstance()->getClass(cls, mod);
+    if (!c) {
+        Py_DECREF(m);
+        return 0;
+    }
+    _object *r = PyObject_CallMethod(c, D_00314B78, D_003149B8, m);
+    Py_DECREF(m);
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game17bindPauseFunctionEv);
 
@@ -682,7 +704,28 @@ bool Game::updateOutroAnimAndParx(_object *seq, _object *extra)
     return true;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _ZN6cognac4Game11updateOutroEv);
+bool Game::updateOutro()
+{
+    float t = pac + frame_getLastFrameDuration();
+    pac = t;
+    if (p90 <= t) {
+        _object *r = PyObject_CallMethod(this, D_003144D4, D_003149BC);
+        if (!r)
+            return false;
+        Py_DECREF(r);
+    }
+    switch (state) {
+    case 2:
+        if (!updateOutroAnimAndParx(o38, o5c))
+            return false;
+        break;
+    case 3:
+        if (!updateOutroAnimAndParx(o40, o60))
+            return false;
+        break;
+    }
+    return true;
+}
 bool Game::updateTransitionIn()
 {
     p9c = p9c + frame_getLastFrameDuration();
