@@ -364,7 +364,23 @@ int RwPspDLCheckList(void)
     return (char *)g.list - (char *)g.listStart;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSync);
+int sceGeListSync(int id, int mode);
+int sceGeDrawSync(int mode);
+extern int D_00429ECC, D_00429ED0;
+int RwPspDLSync(int what, int mode)
+{
+    switch (what) {
+    case 0:
+        return sceGeDrawSync(mode);
+    case 3:
+        return sceGeListSync(D_00429ECC, mode);
+    case 4:
+        return sceGeListSync(D_00429ED0, mode);
+    case 2:
+    default:
+        return 0;
+    }
+}
 
 extern "C++" {
 namespace zs {
