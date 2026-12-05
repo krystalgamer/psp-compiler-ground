@@ -15,6 +15,10 @@ struct stat {
 };
 int stat(const char *, struct stat *);
 void free(void *);
+void *malloc(unsigned);
+int read(int, void *, unsigned);
+int strncmp(const char *, const char *, unsigned);
+extern const char D_00315068[];
 int close(int);
 int open(const char *, int, ...);
 }
@@ -129,7 +133,52 @@ void FatFile::close()
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile19initializeFilesListEPKcPKvj);
+struct FatHdr {
+    unsigned checksum;
+    char magic[8];
+    unsigned version, count, entries;
+};
+/* STAND-IN: the original returns the error code (1..5) as an int while open()/attach() see it as bool (a declared int return adds an instruction in open()); defined as a free function carrying the member's mangled name */
+extern "C++" int initFilesListImpl(FatFile *self, const char *name, const void *buf, unsigned size) __asm__("_ZN12fatFileMaker7FatFile19initializeFilesListEPKcPKvj");
+int initFilesListImpl(FatFile *self, const char *name, const void *buf, unsigned size)
+{
+    if (!buf || !size) {
+        struct stat st;
+        if (stat(name, &st) != 0) {
+            self->close();
+            return 1;
+        }
+        size = st.st_size;
+        self->content = (char *)malloc(size);
+        if (!self->content) {
+            self->close();
+            return 2;
+        }
+        if (st.st_size != read(self->fd, self->content, st.st_size)) {
+            self->close();
+            return 1;
+        }
+    } else {
+        self->content = (char *)buf;
+    }
+    FatHdr *h = (FatHdr *)self->content;
+    if (strncmp(h->magic, D_00315068, 8) != 0) {
+        self->close();
+        return 3;
+    }
+    if (h->version >= 2) {
+        self->close();
+        return 4;
+    }
+    if (self->DJBHash(self->content + 4, size - 4, 0x100) != h->checksum) {
+        self->close();
+        return 5;
+    }
+    FatFile::FatFileHeaderEntry *entries = (FatFile::FatFileHeaderEntry *)(self->content + h->entries);
+    for (unsigned i = 0; i < h->count; i++)
+        self->files.push_back(entries[i]);
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/fatfile", _ZN12fatFileMaker7FatFile20createFatFileContentEv);
 
