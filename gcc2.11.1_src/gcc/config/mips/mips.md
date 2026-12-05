@@ -5047,9 +5047,12 @@
   DONE;
 })
 
+;; psp: the '*' keeps $25 (j) out of the register preferences of a
+;; value-returning sibcall's address: the address gets a GPR and reload
+;; copies it to $25 before the jr (psp-gcc 2.5.3/2.11.1 objects).
 (define_insn "sibcall_value_internal"
   [(set (match_operand 0 "register_operand" "=df,df")
-        (call (mem:SI (match_operand 1 "call_insn_operand" "j,S"))
+        (call (mem:SI (match_operand 1 "call_insn_operand" "*j,S"))
               (match_operand 2 "" "")))]
   "TARGET_SIBCALLS && SIBLING_CALL_P (insn)"
   "@
@@ -5059,7 +5062,7 @@
 
 (define_insn "sibcall_value_multiple_internal"
   [(set (match_operand 0 "register_operand" "=df,df")
-        (call (mem:SI (match_operand 1 "call_insn_operand" "j,S"))
+        (call (mem:SI (match_operand 1 "call_insn_operand" "*j,S"))
               (match_operand 2 "" "")))
    (set (match_operand 3 "register_operand" "=df,df")
 	(call (mem:SI (match_dup 1))

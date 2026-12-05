@@ -48,10 +48,15 @@
 # the assembler takes lwl/lwr (-mulsw).  No locfix: their .debug_line is
 # compiler-made (a label per line, no .loc), and in the SDK 6.6.0 objects
 # (-g) gas fills no delay slot either way.
+# 2.5.3 (navi's libsmojgb) was built on Cygwin: GCC 4.0 sorts with the host's
+# qsort, whose order of ties shows in the code (FINDINGS.md); its cc1 is the
+# 2.11.1 tree linked with newlib's qsort:
+# tools/build_gcc.sh 2.11.1-cyg gcc2.11.1_src --cygwin.  SDK 6.6.0's 2.11.1
+# objects need glibc's (stable) qsort.
 2.3.1           2.4.1   -mext as:-mulsw
 2.4.1           2.4.1   -mext as:-mulsw
 2.4.1.internal  2.4.1   -mext as:-mulsw
-2.5.3           2.11.1  -mext as:-mulsw
+2.5.3           2.11.1-cyg -mext as:-mulsw
 2.7.1           2.11.1  -mext as:-mulsw
 2.11.1          2.11.1  -mext as:-mulsw
 2.11.1.internal 2.11.1  -mext as:-mulsw

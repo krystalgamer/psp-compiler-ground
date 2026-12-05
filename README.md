@@ -55,7 +55,10 @@ original machine code.
   committed**
 
 The compilers are built the way Sony built them: as 32-bit programs on
-Red Hat Linux 9 (gcc 3.2.2).
+Red Hat Linux 9 (gcc 3.2.2).  psp-gcc 2.5.3 (a game developer's) was a
+Cygwin build: `tools/build_gcc.sh 2.11.1-cyg gcc2.11.1_src --cygwin` links
+Cygwin's (newlib's) qsort into cc1, which GCC 4.0's code depends on
+(FINDINGS.md).
 
 Library units that are unmodified newlib 1.12.0 sources (`/* upstream:
 newlib-1.12.0/... */`) include the original file from `tmp/src`, fetched by

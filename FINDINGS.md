@@ -1430,7 +1430,8 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   patch, version strings "4.0.3+allegrex-2.2.3-psp-2.4.1.internal"
   / "4.0.4+allegrex-2.2.3-psp-2.11.1.internal", `__psp_gcc__` 0x020401 /
   0x020b01.  2.3.1 uses the 2.4.1 tree, 2.5.3 and 2.7.1 the 2.11.1 tree
-  (config/compilers.txt): no object separates them yet.
+  (config/compilers.txt; 2.5.3 built with Cygwin's qsort, below): no
+  object separates the trees otherwise.
 
 - **The port.**  pspdev's gcc-4.1.0-PSP.patch (Marcus R. Brown, GPL)
   hand-ported to 4.0: config.sub/config.gcc (`psp` ->
@@ -1496,6 +1497,20 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
        three-alternative pattern gives an extra move).  The earlier
        "s1/s2, s4/s5 swap" in CopyPresetEx and "dst/src copies" in
        CopyMemory were these calls.
+  - Value-returning sibcalls through a pointer: the address is loaded
+    into a GPR and copied to `$25` before the `jr` (libgmq_model
+    `sceGmqModelImportPicture`/`2`: `lw v1; ... move t9,v1; jr t9`;
+    navi's 2.5.3 libjpeg `jpeg_consume_input`: `lw v0; ... move t9,v0`,
+    and an unidentified libsmojgb function, `move t9,t0`); the void ones
+    load straight into `$25` (ExportPicture, TouchMemory, ClusterClose,
+    libpng's read_data_fn calls).  FSF 4.0 gives the address register
+    class PIC_FN_ADDR_REG from the sibcall's `j` constraint in both
+    cases, and no flag changes that.  The trees write the value patterns'
+    constraint `*j,S` (`sibcall_value_internal`,
+    `sibcall_value_multiple_internal`): regclass ignores the `j`, reload
+    still puts the address in `$25`.  This reproduces all four with no
+    other change; how Sony got there is unknown (medium confidence in
+    the form, high that it is a compiler difference).
   - psp.h after 1.x: `__SCE__`, `__psp__`, `__psp_gcc__`, `-G0` default,
     `.comm`/`.local`, CRT_CALL_STATIC_FUNCTION, `--enable-threads=psp`
     (1.11.0's gthr-psp.h), `-mulsw`/`-mno-ulsw` accepted; c-cppbuiltin.c
@@ -1530,6 +1545,21 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   `0xffff040d`, which is vflush (giq_memory's `vflush; vsync2` pairs).
   The newer psp-as expands `ulw` (gmq_fcurve.h inline asm) to lwl/lwr,
   i.e. `as:-mulsw`.
+- **The host's qsort.**  GCC 4.0 sorts with the C library's qsort where
+  keys tie (out-of-SSA coalescing among others), so the host shows in the
+  code.  glibc's qsort is a stable merge sort, newlib's (Cygwin) is
+  Bentley-McIlroy quicksort.  Linked with newlib's qsort
+  (`tools/build_gcc.sh NAME SRC --cygwin`, tools/cygwin_qsort.c), the
+  2.11.1 tree matches navi's 2.5.3 zlib `crc32` (the counter copy of the
+  first alignment loop instead of the second's), `inflate`,
+  `inflate_fast` and libjpeg `h2v1_fancy_upsample`, with no other change
+  in libpng/zlib/libjpeg; the same cc1 loses 5 functions of
+  libgiq_picture/libgmq_model (SDK 6.6.0's 2.11.1.internal: glibc, a
+  Linux build) and is the same on Pac-Man.  So the game developer's
+  2.5.3 ran on Cygwin and Sony's internal 2.11.1 on Linux (high
+  confidence): config/compilers.txt maps 2.5.3 to `2.11.1-cyg`.  The
+  1.x originals may depend on the host the same way (GCC 3.3 also sorts
+  with qsort): not checked.
 - **Results** (identical functions / functions with source, relocated
   fields masked):
 
@@ -1537,9 +1567,9 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   |---|---|---|---|---|
   | Pac-Man Rally SDK units (crt0, kernel_bridge, libvfpu) | 2.4.1.internal | – | 202/202 | 202/202 |
   | SDK 6.6.0 libgiq_picture.a | 2.11.1.internal | – | 263/263 | 263/263 |
-  | SDK 6.6.0 libgmq_model.a | 2.11.1.internal | – | 508/510 | 508/510 |
-  | navi libsmojgb libpng+zlib (`-O3 -funroll-loops`; ~280 linked) | 2.5.3 | 27 | 259–260 (layout-dependent, below) | 259–260 (layout-dependent, below) |
-  | navi libsmojgb libjpeg (`-O2`) | 2.5.3 | 21 | – | 165 |
+  | SDK 6.6.0 libgmq_model.a | 2.11.1.internal | – | 510/510 | 510/510 |
+  | navi libsmojgb libpng+zlib (`-O3 -funroll-loops`; ~280 linked) | 2.5.3 | 27 | – | 262 under `setarch -R` (`2.11.1-cyg`; glibc qsort: 259; 3 layout-dependent, below) |
+  | navi libsmojgb libjpeg (`-O2`) | 2.5.3 | 21 | – | 167 (`2.11.1-cyg`; glibc qsort: 166), every linked function |
 
   - `tools/libtest.py SDK/lib/libgiq_picture.a SDK/src/giq_picture
     --pspgcc 2.11.1 --inc SDK/include --flags "-g -O2 -ffunction-sections
@@ -1575,8 +1605,8 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
     linker put every object's `.rodata`, then all `.rodata.str1.4`, then
     all `.rodata.cst4` (config/pmr/files.beta.txt: `str1.4`/`cst4`
     lines).
-  - navi libsmojgb: `tools/srccmp.py navi libsmojgb` with navi's 1.11.0
-    file lists (no module target: no symbols; most "missing" functions
+  - navi libsmojgb: `tools/srccmp.py navi libsmojgb --cc1 2.11.1-cyg`
+    with navi's 1.11.0 file lists (no module target: no symbols; most "missing" functions
     are write/progressive/compression code the module doesn't link).
     libpng: every linked function matches with some memory layout (below);
     there is no libpng or zlib configuration difference left to find
@@ -1607,23 +1637,13 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   For reproducible numbers run under `setarch -R` (or with the uid harness
   cc1) and report which of the three functions are counted.
 - **Open:**
-  - libgmq_model `sceGmqModelImportPicture`/`2`, value-returning sibcalls
-    through a function pointer: the original allocates the pointer to v1
-    and reload copies it to t9 (`move t9,v1` in a delay slot); ours
-    allocates t9.  The void variants (ExportPicture, TouchMemory,
-    ClusterClose) load straight into t9 in both.  In ours the pseudo's
-    class costs are PIC_FN_ADDR_REG 4, GR_REGS 6 (per frequency unit; the
-    4 is the `=df` output in v0, since GR∪FP's subunion is FP_REGS); the
-    original must have preferred GR_REGS only in the value case.  No flag
-    changes it.
-  - navi libsmojgb zlib `crc32`, `inflate_fast`, `inflate` (the original
-    keeps a copy of a counter or pointer in its own register; ours
-    coalesces it), libjpeg `h2v1_fancy_upsample` (entry copies of a0/a1 in
-    the other order).  Not a zlib define (POSTINC, INFLATE_STRICT,
-    BUILDFIXED, DYNAMIC_CRC_TABLE, NOBYFOUR, NO_GZIP, NO_DIVIDE tried), not
-    4.0.3 vs 4.0.4.
-  - Nothing separates 2.3.1/2.4.1, 2.5.3/2.7.1/2.11.1, nor 4.0.3/4.0.4 in
-    code.  libsecure.prx (2.7.1) and libpep.prx (2.5.3) have no source.
+  - Nothing separates 2.3.1/2.4.1 from 2.5.3/2.7.1/2.11.1 (4.0.3 from
+    4.0.4) in code, apart from the build host above.  libsecure.prx
+    (2.7.1) and libpep.prx (2.5.3) have no source; librsa.prx's crtbegin
+    is 1.11.0's (it matches the 1.11.0 tree's byte for byte), its 2.3.1
+    object is unidentified.
+  - libpng's three layout-dependent functions (above) still need Sony's
+    hash-table order.
   - 2.x's own newlib/libgcc builds: no object with DWARF or a 2.x
     `.comment` seen yet (Pac-Man's libm/newlib code has neither).
 
