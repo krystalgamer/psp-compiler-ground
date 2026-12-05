@@ -855,6 +855,7 @@ segments:
       - [0x2EB8F0, .rodata, psp/rw_override/rtpng/png/pngset]
       - [0x2EBADC, .rodata, psp/rw_override/rtpng/zlib/trees]
       - [0x2EC50C, rodata, asm/rodata_2EC40C]
+      - [0x2EC688, .rodata, game/tgiohash]
       - [0x2EC6B8, .rodata, Objects/abstract]
       - [0x2ECDEC, .rodata, Objects/boolobject]
       - [0x2ECE10, .rodata, Objects/classobject]

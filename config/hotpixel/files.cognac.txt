@@ -421,6 +421,7 @@ rodata 0x2EA850 psp/rw_override/rtpng/zlib/inffast
 rodata 0x2EA884 -
 rodata 0x2EB9DC psp/rw_override/rtpng/zlib/trees
 rodata 0x2EC40C -
+rodata 0x2EC588 game/tgiohash
 bss 0x3FEAA8 psp/rw_override/rtpng/zlib/uncompr
 bss 0x3FEAAC psp/rw_override/rtpng/png/pnggccrd
 bss 0x3FEAB0 game/eng_3c08
