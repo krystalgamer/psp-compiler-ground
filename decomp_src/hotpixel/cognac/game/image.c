@@ -549,7 +549,26 @@ _object *image_setIdentity(Image *i)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z27image_setHorizontalFlippingPN6cognac5ImageEP7_objectS3_);
+extern "C" char *image_shf_kwlist[] __asm__("_ZZ27image_setHorizontalFlippingPN6cognac5ImageEP7_objectS3_E6kwlist");
+extern "C" const char D_0030A3D8[];
+struct UV4 { RwV2d v[4]; };
+extern "C" const UV4 D_0030A3B8, D_0030A044;
+_object *image_setHorizontalFlipping(Image *im, _object *args, _object *kw)
+{
+    int flag;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030A3D8, image_shf_kwlist, &flag))
+        return 0;
+    UV4 uv;
+    if (flag) {
+        uv = D_0030A3B8;
+        Rt2dBrushSetUV(im->brush, &uv.v[0], &uv.v[1], &uv.v[2], &uv.v[3]);
+    } else {
+        uv = D_0030A044;
+        Rt2dBrushSetUV(im->brush, &uv.v[0], &uv.v[1], &uv.v[2], &uv.v[3]);
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac21image_splitHorizontalEP7RwImageiPS1_S2_);
 
