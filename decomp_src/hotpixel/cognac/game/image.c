@@ -85,8 +85,11 @@ struct RwV2d {
 class Renderware {
 public:
     static Renderware *getInstance();
-    char pad0[0x24];
+    char pad0[0x14];
+    char *camera;
+    char pad18[0xC];
     float f24;
+    void addTemporaryRef(_object *);
 };
 extern int imageInstancesCount;
 struct Image {
@@ -112,7 +115,7 @@ struct Image {
     int w6c;
     void *brush3;
     void *shape74;
-    char pad78;
+    unsigned char pad78;
     unsigned char dirty;
 };
 }

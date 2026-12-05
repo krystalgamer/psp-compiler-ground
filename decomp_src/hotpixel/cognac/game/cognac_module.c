@@ -218,6 +218,7 @@ public:
     int loadFat(const std::string &);
     int load(const std::string &);
     int loadSync(const std::string &);
+    int closeBuffer(const std::string &);
     void addObjectFromBuffer(const std::string &, void *, unsigned, bool, OwnershipMode);
 };
 class PowerLocker {

@@ -33,7 +33,57 @@ void printCognacHelp()
     puts(D_003091E0);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognacparams", _Z9parseArgsiPPcR12CognacParams);
+int parseArgs(int argc, char **argv, CognacParams &p)
+{
+    p.b4 = true;
+    p.b5 = false;
+    p.b6 = false;
+    p.b7 = false;
+    p.numArgs = 1;
+    p.args = new char *[argc];
+    p.bC = true;
+    p.stdoutLog = 0;
+    p.stderrLog = 0;
+    p.b8 = false;
+    p.b9 = false;
+    p.bA = false;
+    p.bB = false;
+    p.bD = false;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], D_003095FC)) {
+            p.b6 = true;
+        }         else if (!strcmp(argv[i], D_00309610)) {
+            p.b4 = false;
+        }         else if (!strcmp(argv[i], D_00309620)) {
+            p.b5 = true;
+        }         else if (!strcmp(argv[i], D_00309630)) {
+            p.b7 = true;
+        }         else if (!strcmp(argv[i], D_00309640)) {
+            p.b7 = true;
+            p.b8 = true;
+        }         else if (!strcmp(argv[i], D_00309650)) {
+            if (++i <= argc)
+                p.stdoutLog = argv[i];
+        }         else if (!strcmp(argv[i], D_00309668)) {
+            if (++i <= argc)
+                p.stderrLog = argv[i];
+        }         else if (!strcmp(argv[i], D_00309680)) {
+            p.b9 = true;
+        }         else if (!strcmp(argv[i], D_0030968C)) {
+            p.bA = true;
+        }         else if (!strcmp(argv[i], D_0030969C)) {
+            p.bB = true;
+        }         else if (!strcmp(argv[i], D_003096B0)) {
+            p.bC = false;
+        }         else if (!strcmp(argv[i], D_003096C0)) {
+            p.bD = true;
+        } else {
+            p.args[p.numArgs++] = argv[i];
+        }
+    }
+    p.args[0] = (char *)D_00309628;
+    return 0;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
