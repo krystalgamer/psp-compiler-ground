@@ -398,7 +398,7 @@ rodata 0x2DF93C game/pspbackgroundmusic
 rodata 0x2DF980 -
 rodata 0x2DFCD8 game/pspbackgroundmusic
 rodata 0x2DFCF0 -
-rodata 0x2E0B98 psp/rw_override/rwpspcache
+rodata 0x2E0B1C psp/rw_override/rwpspcache
 rodata 0x2E0C14 -
 rodata 0x2E109C psp/rw_override/rtpng/zlib/zutil
 rodata 0x2E1128 psp/rw_override/rtpng/zlib/compress

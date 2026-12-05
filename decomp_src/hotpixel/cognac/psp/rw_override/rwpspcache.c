@@ -100,7 +100,274 @@ void RwPspDLBlendConstantB(int a);
 void RwPspDLStencilFunc(int a, int b, int c);
 void RwPspDLStencilOp(int a, int b, int c);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspSetRenderState);
+#define CW(f) (*(int *)&c->f)
+int _rwPspSetRenderState(int state, int v)
+{
+    int r = 1;
+    switch (state) {
+    case 1:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(raster)) {
+                CW(raster) = v;
+                _rwPspCache.dirty |= 1;
+            }
+            break;
+        }
+    case 2:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(wrapU) || v != CW(wrapV)) {
+                CW(w08) = v;
+                CW(wrapU) = v;
+                CW(wrapV) = v;
+                _rwPspCache.dirty |= 2;
+            }
+            break;
+        }
+    case 3:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(wrapU)) {
+                CW(wrapU) = v;
+                _rwPspCache.dirty |= 2;
+                CW(w08) = 0;
+            }
+            break;
+        }
+    case 4:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(wrapV)) {
+                CW(wrapV) = v;
+                _rwPspCache.dirty |= 2;
+                CW(w08) = 0;
+            }
+            break;
+        }
+    case 5:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(w14)) {
+                CW(w14) = v;
+                _rwPspCache.dirty |= 0x10;
+            }
+            break;
+        }
+    case 6:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(depthTestOn)) {
+                CW(depthTestOn) = v;
+                _rwPspCache.dirty |= 0x20;
+            }
+            break;
+        }
+    case 7:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(shadeMode)) {
+                CW(shadeMode) = v;
+                _rwPspCache.dirty |= 0x40;
+            }
+            break;
+        }
+    case 8:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(depthWriteOn)) {
+                CW(depthWriteOn) = v;
+                _rwPspCache.dirty |= 0x80;
+            }
+            break;
+        }
+    case 9:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(texFilter)) {
+                CW(texFilter) = v;
+                _rwPspCache.dirty |= 0x100;
+            }
+            break;
+        }
+    case 10:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(blendA)) {
+                CW(blendA) = v;
+                _rwPspCache.dirty |= 0x200;
+            }
+            break;
+        }
+    case 11:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(blendB)) {
+                CW(blendB) = v;
+                _rwPspCache.dirty |= 0x400;
+            }
+            break;
+        }
+    case 12:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(alphaEnableOn)) {
+                CW(alphaEnableOn) = v;
+                _rwPspCache.dirty |= 0x800;
+            }
+            break;
+        }
+    case 13:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(w34)) {
+                CW(w34) = v;
+                _rwPspCache.dirty |= 0x1000;
+            }
+            break;
+        }
+    case 14:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(fogOn)) {
+                CW(fogOn) = v;
+                _rwPspCache.dirty |= 0x2000;
+            }
+            break;
+        }
+    case 15:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(fogColor)) {
+                CW(fogColor) = v;
+                _rwPspCache.dirty |= 0x4000;
+            }
+            break;
+        }
+    case 16:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(w40)) {
+                CW(w40) = v;
+                _rwPspCache.dirty |= 0x8000;
+            }
+            break;
+        }
+    case 17:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(w44)) {
+                CW(w44) = v;
+                _rwPspCache.dirty |= 0x10000;
+            }
+            break;
+        }
+    case 20:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(cullMode)) {
+                CW(cullMode) = v;
+                _rwPspCache.dirty |= 0x20000;
+            }
+            break;
+        }
+    case 21:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilEnableOn)) {
+                CW(stencilEnableOn) = v;
+                _rwPspCache.dirty |= 0x40000;
+            }
+            break;
+        }
+    case 22:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilFail)) {
+                CW(stencilFail) = v;
+                _rwPspCache.dirty |= 0x80000;
+            }
+            break;
+        }
+    case 23:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilZFail)) {
+                CW(stencilZFail) = v;
+                _rwPspCache.dirty |= 0x100000;
+            }
+            break;
+        }
+    case 24:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilZPass)) {
+                CW(stencilZPass) = v;
+                _rwPspCache.dirty |= 0x200000;
+            }
+            break;
+        }
+    case 25:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilFunc)) {
+                CW(stencilFunc) = v;
+                _rwPspCache.dirty |= 0x400000;
+            }
+            break;
+        }
+    case 26:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilRef)) {
+                CW(stencilRef) = v;
+                _rwPspCache.dirty |= 0x800000;
+            }
+            break;
+        }
+    case 27:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(stencilMask)) {
+                CW(stencilMask) = v;
+                _rwPspCache.dirty |= 0x1000000;
+            }
+            break;
+        }
+    case 28:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(w68)) {
+                CW(w68) = v;
+                _rwPspCache.dirty |= 0x2000000;
+            }
+            break;
+        }
+    case 29:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(alphaFunc)) {
+                CW(alphaFunc) = v;
+                _rwPspCache.dirty |= 0x4000000;
+            }
+            break;
+        }
+    case 30:
+        {
+            RwPspCacheT *c = &_rwPspCache;
+            if (v != CW(alphaRef)) {
+                CW(alphaRef) = v;
+                _rwPspCache.dirty |= 0x8000000;
+            }
+            break;
+        }
+    default:
+        r = 0;
+        break;
+    }
+    return r;
+}
+
 
 /* the state index -> _rwPspCache word mapping of the original jump table; the words are read as int whatever their field type */
 #define RSW(f) (*(int *)&_rwPspCache.f)
@@ -635,6 +902,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_AD5C\n_Z41__static_initialization_and_destruction_0ii_AD5C = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__rwPspCache\n_GLOBAL__I__rwPspCache = _GLOBAL__I__rwPspSetRenderState__asm\n"
-            ".globl _GLOBAL__D__rwPspCache\n_GLOBAL__D__rwPspCache = _GLOBAL__D__rwPspSetRenderState__asm\n");
+            ".globl _GLOBAL__I__rwPspCache\n_GLOBAL__I__rwPspCache = _GLOBAL__I__rwPspSetRenderState\n"
+            ".globl _GLOBAL__D__rwPspCache\n_GLOBAL__D__rwPspCache = _GLOBAL__D__rwPspSetRenderState\n");
 }
