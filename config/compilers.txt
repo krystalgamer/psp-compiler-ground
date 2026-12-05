@@ -41,6 +41,20 @@
 1.10.2.internal 1.11.0  -mext as:-mulsw
 1.12.1.internal 1.11.0  -mext as:-mulsw
 1.13.0.internal 1.11.0  -mext as:-mulsw
+# psp-gcc 2.x is GCC 4.0 (FINDINGS.md): 2.4.1 = gcc2.4.1_src (4.0.3), 2.11.1 =
+# gcc2.11.1_src (4.0.4, the same Allegrex patch).  2.3.1 (4.0.3) uses 2.4.1's
+# tree, 2.5.3 and 2.7.1 (4.0.4) 2.11.1's: no object separates them yet.  ext/ins
+# are on by default in these trees (-mext as the SDK 6.6.0 vfpu Makefile asks);
+# the assembler takes lwl/lwr (-mulsw).  No locfix: their .debug_line is
+# compiler-made (a label per line, no .loc), and in the SDK 6.6.0 objects
+# (-g) gas fills no delay slot either way.
+2.3.1           2.4.1   -mext as:-mulsw
+2.4.1           2.4.1   -mext as:-mulsw
+2.4.1.internal  2.4.1   -mext as:-mulsw
+2.5.3           2.11.1  -mext as:-mulsw
+2.7.1           2.11.1  -mext as:-mulsw
+2.11.1          2.11.1  -mext as:-mulsw
+2.11.1.internal 2.11.1  -mext as:-mulsw
 # Per-module additions (the game's own build, not the compiler's):
 # spaceinvaders' release 1.6.1 objects link their .rodata/.rodata.cst4/.rodata.cst8 in
 # first-use order (5 units contradict -fno-merge-constants); UTST99261's 1.6.1 units don't.
