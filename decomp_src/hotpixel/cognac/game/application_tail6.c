@@ -1,0 +1,142 @@
+/* lang: c++ */
+/* cflags: -O3 -fno-builtin-memcpy */
+#include "cxx/defer_asm.h"
+#include "common.h"
+#include <list>
+#include <map>
+#include <string>
+#include "zs_singleton.h"
+struct _object;
+struct _object;
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+struct _object { int ob_refcnt; _typeobject *ob_type; };
+extern "C" {
+extern _object _Py_NoneStruct, _Py_TrueStruct, _Py_ZeroStruct;
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+int PyObject_IsInstance(_object *, _typeobject *);
+int PyErr_SetString(_object *, const char *);
+extern _object *PyExc_TypeError;
+_typeobject *_PyExt_GetObjType(_object *);
+extern const char D_00308920[], D_00308818[], D_00307FFC[], D_00308060[], D_00308A84[], D_00308BE8[], D_00307F04[], D_00307F94[];
+_object *PyImport_ImportModule(const char *);
+extern _typeobject PyDict_Type;
+int PyType_IsSubtype(_typeobject *, _typeobject *);
+extern const char D_00308B14[], D_00308B18[];
+extern char *kw_init[] __asm__("_ZZ16application_initPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+_object *PyObject_GetAttrString(_object *, const char *);
+_object *PyObject_CallFunction(_object *, const char *, ...);
+_object *PyTuple_New(int);
+_object *PyDict_New();
+_object *PyObject_Call(_object *, _object *, _object *);
+_object *PyObject_CallMethod(_object *, const char *, const char *, ...);
+extern const char D_003089F4[], D_003089D8[];
+extern const char D_00308A54[], D_00308A5C[];
+extern char *kw_playSound[] __asm__("_ZZ21application_playSoundPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+extern const char D_00308A74[], D_00308A7C[];
+extern char *kw_playSoundB[] __asm__("_ZZ22application_playSoundBPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+extern char *kw_getMedia[] __asm__("_ZZ20application_getMediaPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+extern char *kw_clearBindings[] __asm__("_ZZ25application_clearBindingsPN6cognac11ApplicationEP7_objectS3_E6kwlist");
+}
+#define Py_None (&_Py_NoneStruct)
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+#define Py_XDECREF(o) do { if (o) Py_DECREF(o); } while (0)
+#define Py_INCREF(o) (((_object *)(o))->ob_refcnt++)
+namespace cognac {
+void frame_incrementFrame();
+extern _typeobject cognac_application_type;
+class Application {
+public:
+    int mainLoop();
+    _object *getMediaImpl(_object *, _object *);
+    void clearBindings(bool);
+    bool fakeCurrentFrame();
+    int application_initImpl(_object *);
+    bool updateInputs();
+    void disableBindings();
+    void restoreBindings();
+    bool setNextSubApplicationImpl(_object *);
+    bool deleteCurrentSubApplication();
+    void startLoopsProfiling();
+    void stopLoopsProfiling();
+    bool stopProfilerSession(const std::string &);
+    static _object *getStringOsdInstance();
+    static _object *stringOsdClass;
+    int pad[2];
+    _object *currentSubApplication;
+    _object *nextSubApplication;
+};
+}
+using namespace cognac;
+_object *application_playSoundImpl(Application *, char *, _object *, _object *, _object *, _object *);
+_object *application_mainStart(Application *);
+_object *application_mainStop(Application *);
+#define RET_NONE do { Py_INCREF(Py_None); return Py_None; } while (0)
+namespace cognac {
+class InputManager : public zs::util::Singleton<InputManager> {
+public:
+    enum State { STATE_0 };
+    struct KeyState {
+        bool pressed, b1, wentDown, wentUp, autorepeat;
+        float time;
+    };
+    virtual ~InputManager();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::InputManager);
+template <> void zs::util::Singleton<cognac::InputManager>::destroyInstance();
+namespace cognac {
+class CognacInput : public zs::util::Singleton<CognacInput> {
+public:
+    virtual ~CognacInput();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::CognacInput);
+template <> void zs::util::Singleton<cognac::CognacInput>::destroyInstance();
+namespace cognac {
+class PythonModuleManager : public zs::util::Singleton<PythonModuleManager> {
+public:
+    virtual ~PythonModuleManager();
+};
+}
+ZS_SINGLETON_INSTANCE(cognac::PythonModuleManager);
+template <> void zs::util::Singleton<cognac::PythonModuleManager>::destroyInstance();
+typedef std::pair<const long, _object *> ObjPair;
+typedef std::_Rb_tree<long, ObjPair, std::_Select1st<ObjPair>, std::less<long>, std::allocator<ObjPair> > ObjTree;
+typedef std::map<long, _object *> ObjMap;
+typedef std::pair<const cognac::InputManager::State, ObjMap> StatePair;
+typedef std::_Rb_tree<cognac::InputManager::State, StatePair, std::_Select1st<StatePair>, std::less<cognac::InputManager::State>, std::allocator<StatePair> > StateTree;
+typedef std::pair<const std::string, _object *> StrPair;
+typedef std::_Rb_tree<std::string, StrPair, std::_Select1st<StrPair>, std::less<std::string>, std::allocator<StrPair> > StrTree;
+typedef std::pair<const long, cognac::InputManager::KeyState> KeyPair;
+typedef std::_Rb_tree<long, KeyPair, std::_Select1st<KeyPair>, std::less<long>, std::allocator<KeyPair> > KeyTree;
+typedef std::list<_object *> ObjList;
+template <> void ObjTree::_M_erase(_Link_type);
+template <> ObjTree::const_iterator ObjTree::find(const long &) const;
+template <> KeyTree::const_iterator KeyTree::find(const long &) const;
+template <> ObjTree::iterator ObjTree::lower_bound(const long &);
+template <> ObjTree::iterator ObjTree::insert_unique(ObjTree::iterator, const ObjPair &);
+template <> std::pair<ObjTree::iterator, bool> ObjTree::insert_unique(const ObjPair &);
+template <> void StateTree::_M_erase(_Link_type);
+template <> StateTree::iterator StateTree::lower_bound(const cognac::InputManager::State &);
+template <> StateTree::iterator StateTree::insert_unique(StateTree::iterator, const StatePair &);
+template <> std::pair<StateTree::iterator, bool> StateTree::insert_unique(const StatePair &);
+template <> ObjTree::_Rb_tree(const ObjTree &);
+template <> ObjTree::_Link_type ObjTree::_M_copy(_Link_type, _Link_type);
+typedef std::_Rb_tree_node<StrPair> StrNode;
+typedef std::__simple_alloc<StrNode, std::__default_alloc_template<true, 0> > StrAlloc;
+typedef std::_List_base<_object *, std::allocator<_object *> > ObjListBase;
+template <> StrNode *StrAlloc::allocate(size_t);
+template <> void StrTree::clear();
+template <> void ObjListBase::__clear();
+template <> ObjList::iterator ObjList::insert(ObjList::iterator, _object *const &);
+//DECLS
+
+typedef std::map<cognac::InputManager::State, ObjMap> StateMap;
+void ot_use(StateMap *m, ObjTree *o) __attribute__((section(".discard.text")));
+void ot_use(StateMap *m, ObjTree *o)
+{
+    o->clear();
+    (*m)[(cognac::InputManager::State)0];
+    (*m)[(cognac::InputManager::State)1];
+    (*m)[(cognac::InputManager::State)2];
+}
