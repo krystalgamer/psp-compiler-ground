@@ -5,8 +5,11 @@
 #include "common.h"
 #include <iostream>
 
+/* distinct alias set from the int/unsigned packet stores: keeps the w08 load from depending on them in sched2 */
+enum StallMode { STALL_NONE = -1, STALL_OFF = 0 };
 struct GfxT {
-    int w00, w04, w08;
+    int w00, w04;
+    StallMode w08;
     unsigned vramAddr, vramSize, listId, w18, cbId, w20, w24, w28, w2c;
     unsigned depthBuf, depthBufW, dispBuf, dispBufW;
     unsigned *listStart, *list;
@@ -342,7 +345,23 @@ void RwPspDLTexSync(void)
     PUT(0xCC000000);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDrawArray);
+int sceGeListUpdateStallAddr(int id, void *stall);
+void RwPspDLDrawArray(int prim, int vtype, int count, unsigned idx, unsigned vtx)
+{
+    unsigned *p = g.list;
+    int w = g.w08;
+    unsigned a = INS(0x12000000, vtype, 0, 24);
+    unsigned b = INS(0x10000000, EXT(vtx, 24, 5), 16, 5);
+    unsigned c = INS(0x01000000, vtx, 0, 24);
+    unsigned d = INS(0x10000000, EXT(idx, 24, 5), 16, 5);
+    unsigned e = INS(0x02000000, idx, 0, 24);
+    unsigned f = INS(INS(0x04000000, prim, 16, 3), count, 0, 16);
+    p[0]=a;p[1]=b;p[2]=c;p[3]=d;p[4]=e;p[5]=f;
+    p += 6;
+    g.list = p;
+    if (!w && !g.stackDepth)
+        sceGeListUpdateStallAddr(g.listId, p);
+}
 
 void RwPspDLDrawArrayN(int prim, int vtype, int count, unsigned n, unsigned iaddr, unsigned vaddr)
 {
@@ -761,7 +780,7 @@ extern int intrParam_429FD8[2];
 void _Z28_RwPspDLResetGlobalVariablesv(void)
 {
     g.w00 = 0;
-    g.w08 = -1;
+    g.w08 = STALL_NONE;
     g.w20 = 1;
     g.w24 = 0x1E0;
     g.w28 = 0;
