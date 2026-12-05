@@ -1402,6 +1402,149 @@ bisected to single upstream patches (`tmp/g33x/`).
   **1.14.0.internal** (libsecure's md5/sha1): every compiler gives the
   same code; no evidence.
 
+## psp-gcc 2.x (GCC 4.0)
+
+Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
+
+| release | base | objects that name it (`.comment` / DW_AT_producer) |
+|---|---|---|
+| 2.3.1 | 4.0.3 | one object in navi's librsa.prx |
+| 2.4.1.internal | 4.0.3 | Pac-Man Rally beta (2007-05-01) PMR_PSPwSYM.prx: its 10 SDK CUs (crt0, crt0mark, kernel_bridge, libvfpu vector3/vector4/matrix3/matrix4/scalar/quaternion, userinterrupt), `-g`, DWARF 2 |
+| 2.5.3 | 4.0.4 | navi libsmojgb.prx (libpng 1.2.12, zlib 1.2.3, IJG jpeg 6b; no symbols) and libpep.prx (Koozyt PlaceEngine, no source) |
+| 2.7.1 | 4.0.4 | Arkham's libsecure.prx (the game's own libsecure; no source) |
+| 2.11.1.internal | 4.0.4 | SDK 6.6.0 libgiq_picture.a (16 objects) and libgmq_model.a (23), with their sources in devkit/src and full DWARF (`-g -O2 -ffunction-sections -fdata-sections -std=gnu9x`); every other SDK 6.6.0 library is 3.3.6 psp-1.21.0.internal (some 1.11.0) |
+
+- Pac-Man's crt0 calls `sceKernelSetCompilerVersion(0x00040003)`: crt0.c
+  passes `__GNUC__`/`__GNUC_MINOR__`/`__GNUC_PATCHLEVEL__`, i.e. 4.0.3
+  (and `sceKernelSetCompiledSdkVersion(0x03030010)`, SDK 3.3.0).
+- Its DWARF include paths are GCC 4 layout:
+  `/usr/local/psp/gcc-2.4.1.internal/lib/gcc/psp/4.0.3+allegrex-2.2.3-psp-2.4.1.internal/include`
+  (configured `--target=psp --prefix=/usr/local/psp/gcc-2.4.1.internal`)
+  and `.../psp/include`.  The typedef lines of stddef.h (size_t 214,
+  ptrdiff_t 152, wint_t 355) are gcc-4.0.3's ginclude/stddef.h; those of
+  newlib's sys/types.h, sys/_types.h, sys/reent.h and sys/lock.h are
+  exactly psp-gcc 1.7.1's newlib headers: 2.4.1 still ships Sony's 1.x
+  (newlib 1.12.0-based) C library headers.
+- No Sony 4.x source is known.  `gcc2.4.1_src` (pristine gcc-core +
+  gcc-g++ 4.0.3) and `gcc2.11.1_src` (4.0.4) carry the same reconstructed
+  patch (16 files), version strings "4.0.3+allegrex-2.2.3-psp-2.4.1.internal"
+  / "4.0.4+allegrex-2.2.3-psp-2.11.1.internal", `__psp_gcc__` 0x020401 /
+  0x020b01.  2.3.1 uses the 2.4.1 tree, 2.5.3 and 2.7.1 the 2.11.1 tree
+  (config/compilers.txt): no object separates them yet.
+
+- **The port.**  pspdev's gcc-4.1.0-PSP.patch (Marcus R. Brown, GPL)
+  hand-ported to 4.0: config.sub/config.gcc (`psp` ->
+  mipsallegrexel-psp-elf, mips/psp.h, t-allegrex), `-march=allegrex`,
+  seb/seh, clz/clo, min/max, movz/movn, rotr, wsbh/wsbw/bitrev,
+  ceil/floor/round.w.s and the `__builtin_allegrex_*` builtins; TImode is
+  supported (psptypes.h's `mode(TI)` u_long128).  Alone it reproduces
+  99 of libgiq_picture's 263 functions.  Then, each step measured on
+  libgiq_picture/libgmq_model:
+  - 16-byte stack frames (STACK_BOUNDARY 128, MIPS_STACK_ALIGN 16; 1.x
+    has 8): 114/263.
+  - No mtc1/mfc1 hazard: 2.x puts an mtc1 in a branch delay slot, which no
+    1.x compiler does.
+  - The six Allegrex changes of psp-gcc 1.x, carried over from our 1.x
+    trees:
+    1. the allegrex31 rtx costs and BRANCH_COST 3;
+    2. its function units as a 4.0 DFA (allegrex-pipe.md): load 3,
+       mtc1/mfc1 3 on the ALU, imul 5, idiv 36, fp 4 (fmove too),
+       fdiv/fsqrt 30, and a store blocks the memory unit for 3 cycles
+       (1.x's store unit: issue delay 3 against loads and stores) —
+       the biggest step, 134 -> 199/263;
+    3. ext/ins (`extzv`/`insv` on registers, `and` with a mask -> `ins
+       rd,$0,p,s`; a memory field is loaded first) with
+       `-mext`/`-mno-ext`; on by default;
+    4. the block move loop of 1.x's `block_move_loop_allegrex` (stores
+       around the pointer increments);
+    5. madd/msub with a LO-only accumulator (1.x's `maddsi_allegrex`; 4.0's
+       `*mul_acc_si` GPR alternatives ICE without mul3);
+    6. `abssi2` = neg + max (1.x's `abssi2_allegrex`).
+  - psp.h after 1.x: `__SCE__`, `__psp__`, `__psp_gcc__`, `-G0` default,
+    `.comm`/`.local`, CRT_CALL_STATIC_FUNCTION, `--enable-threads=psp`
+    (1.11.0's gthr-psp.h), `-mulsw`/`-mno-ulsw` accepted; c-cppbuiltin.c
+    accepts the `+` after the version number (else define__GNUC__ ICEs).
+  Code generation is the same on 4.0.3 and 4.0.4 for all of the evidence
+  below (the asm differs only in DWARF strings).
+- **Build configuration.**  The 2.11.1 objects' `.debug_line` is made by
+  the compiler (a DW_LNE_set_address per row; their `.rel.debug_line`
+  counts equal ours exactly when HAVE_AS_DWARF2_DEBUG_LINE is undefined)
+  and their strings are DW_FORM_strp in `.debug_str` (HAVE_GAS_SHF_MERGE):
+  Sony's configure found no assembler.  tools/build_gcc.sh's finds psp-as
+  and emits `.loc`; the code is the same either way (giq/gmq compiled with
+  `.loc`, with locfix and with a label per line give identical code), so
+  config/compilers.txt has no locfix for 2.x.
+- **Results** (identical functions / functions with source, relocated
+  fields masked):
+
+  | evidence | original | 1.11.0 tree | gcc2.4.1_src | gcc2.11.1_src |
+  |---|---|---|---|---|
+  | Pac-Man Rally SDK units (crt0, kernel_bridge, libvfpu) | 2.4.1.internal | – | 197/202 | 197/202 |
+  | SDK 6.6.0 libgiq_picture.a | 2.11.1.internal | – | 261/263 | 261/263 |
+  | SDK 6.6.0 libgmq_model.a | 2.11.1.internal | – | 507/510 | 507/510 |
+  | navi libsmojgb libpng+zlib (`-O3 -funroll-loops`; ~280 linked) | 2.5.3 | 27 | 259–260 | 259–260 |
+  | navi libsmojgb libjpeg (`-O2`) | 2.5.3 | 21 | – | 162 |
+
+  - `tools/libtest.py SDK/lib/libgiq_picture.a SDK/src/giq_picture
+    --pspgcc 2.11.1 --inc SDK/include --flags "-g -O2 -ffunction-sections
+    -fdata-sections -std=gnu9x" -D SCEGIQ_...` (the Makefile's defines;
+    libgmq_model also `--inc SDK/src/gim_picture`).  `--pspgcc` with a
+    2.x version preprocesses with the cc1's own predefines, the tree's
+    ginclude and the 1.7.1 release's gcc and newlib headers, and rewrites
+    the newer assembler's VFPU syntax in the `.s` (`vfpu_compat2`: x/y/z/w
+    destination prefixes and vpfxd identity components, two-operand vcmp,
+    vctfm/vcmmul, and vsync2, vc2i.s, vuc2ifs.s as words).
+  - Pac-Man: target `pmr` (module `beta`) rebuilds PMR_PSPwSYM.prx
+    byte-identically with 198 of the 203 SDK functions in C (crt0 3/3,
+    kernel_bridge 26/26, vector3 36, vector4 48, matrix3 18, matrix4 25,
+    scalar 22/23, quaternion 19/23, and userinterrupt's
+    `sceDisplaySetVblankCallback`, which has no source: written from the
+    asm); the SN Systems game code (6380 functions) and 5 SDK functions
+    stay asm.
+    Its C is SDK 6.6.0's adjusted to 2007: crt0 is hotpixel's 2006-03 C
+    with Pac-Man's constants, vector3's Neg/Abs use devkit060's `*(unsigned
+    int *)&` casts (6.6.0's ScePspIVector3 fields let 4.0's
+    nonoverlapping_component_refs hoist the loads), Acos/Asin without the
+    `[0:1]` saturation, kernel_bridge's `_exit` without the later tail,
+    quaternion with `USE_MATH_H` (it calls atan2f/asinf/sqrtf).  gcc 4.0
+    at -O4 outputs the functions in source order (crt0's `_stop` before
+    `_main`, as in the SDK source).  The SN linker put every object's
+    `.rodata`, then all `.rodata.str1.4`, then all `.rodata.cst4`
+    (config/pmr/files.beta.txt: `str1.4`/`cst4` lines).
+  - navi libsmojgb: `tools/srccmp.py navi libsmojgb` with navi's 1.11.0
+    file lists (no module target: no symbols; most "missing" functions
+    are write/progressive/compression code the module doesn't link).
+- **GCC 4.0's cc1 is not deterministic with `-funroll-loops`.**
+  loop-unroll.c allocates the base pseudos of split induction variables in
+  `htab_traverse` order of a table hashed by insn address
+  (`allocate_basic_variable` over `insns_to_split`), so pseudo numbers —
+  and from them spill slot order — depend on where ggc's pages are
+  mapped.  The same `.i` compiled by the same cc1: libpng's
+  `png_set_text_2` stores v0 at 16(sp) (as the original) in about 7 of
+  10 runs under ASLR, at 12(sp) in the rest, and always at 12 with
+  `setarch -R` (with or without `-L`/`-3`).  The tree dumps are identical;
+  the first differing dump is `.loop2`.  Both trees do this, so
+  png_set_text_2 does not tell 4.0.3 from 4.0.4 (an earlier note took it
+  for a discriminator).  Sony's result came from one memory layout of
+  theirs; `-O2` code without `-funroll-loops` (giq, gmq, Pac-Man) was
+  stable in every run.
+- **Open:**
+  - libgiq_picture `sceGiqPictureCopyMemory` (inline-asm VFPU memcpy: ours
+    keeps dst/src copies in s4/s5, 243 vs 228 words; probably an older
+    giq_memory.c) and `sceGiqPictureLoadBmpCluster` (the msub accumulator
+    stays in LO across the loop; the original does mtlo/msub/mflo per
+    use).
+  - libgmq_model `sceGmqModelImportPicture`/`2` (sibcall: the original
+    loads the pointer into v1 and copies it to t9 on each path, we load
+    into t9) and `sceGmqModelCopyPresetEx` (s1/s2 and s4/s5 swapped).
+  - Pac-Man: `sceVfpuScalarAtan2` (an older algorithm, as in hotpixel),
+    quaternion FromMatrix/Slerp/Ln/Squad (older sources; Ln has an extra
+    vpfxd in 6.6.0).
+  - Nothing separates 2.3.1/2.4.1, 2.5.3/2.7.1/2.11.1, nor 4.0.3/4.0.4 in
+    code.  libsecure.prx (2.7.1) and libpep.prx (2.5.3) have no source.
+  - 2.x's own newlib/libgcc builds: no object with DWARF or a 2.x
+    `.comment` seen yet (Pac-Man's libm/newlib code has neither).
+
 ## Symbol names decide some register ties (gcse hashes by name)
 
 gcc 3.3's gcse (`hash_expr_1`, SYMBOL_REF) hashes a global by its NAME
