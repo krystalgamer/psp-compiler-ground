@@ -49,7 +49,54 @@ scene::MeshData::~MeshData()
 {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_MeshData", _ZN5scene8MeshData6finishEv);
+namespace math {
+template<class T> T max_(T, T);
+template<class T> T min_(T, T);
+}
+extern const char D_0016BDDC_[] __asm__("D_00168EB4");
+extern const char D_0016BE34_[] __asm__("D_00168F0C");
+extern const char D_0016BE18_[] __asm__("D_00168EF0");
+extern const char fin_expr[] __asm__("D_00168EC0");
+extern const char fin_name[] __asm__("_ZZN5scene8MeshData6finishEvE19__PRETTY_FUNCTION__");
+/* one helper called for r, g, b (the original keeps three separate address givs); max_/min_ are defined below the function, i.e. called out of line */
+static inline float fin_clamp(const sh::Vector &v)
+{
+    float m = 0;
+    for (int j = 1; j != 4; j++)
+        m = math::max_(m, __builtin_fabsf(v[j]));
+    return math::min_(m, 1.0f);
+}
+void scene::MeshData::finish()
+{
+    if (!_shl._c.empty()) {
+        std::vector<sgl::Color> old;
+        if (_fB7)
+            old.swap(getColors());
+        getColors().resize(_shl._c.size());
+        SCENE_ASSERT(_shl._c.size() == _vertices.size(), D_0016BDDC_, fin_expr, D_0016BE18_, fin_name, 96, D_0016BE34_);
+        int i = 0;
+        for (std::vector<sgl::Vertex>::iterator v = _vertices.begin(); v != _vertices.end(); ++v, ++i) {
+            if (!_fB7) {
+                v->_attr[sgl::COL] = i;
+                getColors()[i] = sgl::Color(1, 0, 1, 0);
+                sgl::Color &c = getColors()[i];
+                c.c[3] = (fin_clamp(_shl._c[i].r) + fin_clamp(_shl._c[i].g) + fin_clamp(_shl._c[i].b)) / 3;
+            } else {
+                if (v->_attr[sgl::COL] < (int)old.size() && v->_attr[sgl::COL] >= 0)
+                    getColors()[i] = old[v->_attr[sgl::COL]];
+                v->_attr[sgl::COL] = i;
+            }
+        }
+    }
+    _fB4 = !unfold_vertices_attributes(sgl::TEX, getTexCoords());
+    unfold_vertices_attributes(sgl::POS, getPositions());
+    unfold_vertices_attributes(sgl::COL, getColors());
+    unfold_vertices_attributes(sgl::NOR, getNormals());
+    if (_fB4)
+        _tA8 = getTexCoords();
+    _t9C.resize(_vertices.size());
+    _fB5 = true;
+}
 
 void scene::MeshData::copy(const sgl::Mesh &m)
 {
@@ -101,9 +148,6 @@ static inline float shl_dot(const sh::Vector &a, const sh::Vector &b)
 {
     return a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2] + a.v[3] * b.v[3];
 }
-extern const char D_0016BDDC_[] __asm__("D_00168EB4");
-extern const char D_0016BE34_[] __asm__("D_00168F0C");
-extern const char D_0016BE18_[] __asm__("D_00168EF0");
 extern "C" const char D_001691B8[], D_001691EC[];
 extern const char cvs_name[] __asm__("_ZZN5scene8MeshData22calc_vertex_shl_colorsERKN2sh9VectorRGBEE19__PRETTY_FUNCTION__");
 void scene::MeshData::calc_vertex_shl_colors(const sh::VectorRGB &light)
