@@ -9,6 +9,9 @@
 
 extern "C" int sceKernelDeleteThread(int);
 extern "C" int sceIoClose(int);
+extern "C" int sceIoRead(int, void *, unsigned);
+extern "C" const char D_002DEFA0[], D_002DEFA8[], D_002DEFC4[];
+extern "C" const char fn_readFile[] __asm__("_ZZN6cognac9PspLoader8readFileEvE8__func__");
 extern "C" int tgIoStat(const char *, void *);
 extern "C" int tgIoOpen(const char *, int, int);
 extern "C" const char D_002DEF20[], D_002DEF3C[];
@@ -23,6 +26,8 @@ extern "C" const char fn_closeFile[] __asm__("_ZZN6cognac9PspLoader9closeFileEvE
 extern "C" const char fn_getFileSize[] __asm__("_ZZN6cognac9PspLoader11getFileSizeEvE8__func__");
 struct Buffer {
     Buffer(unsigned, int);
+    char *getData() const;
+    unsigned getSize() const;
     char pad[0x10];
 };
 namespace zs {
@@ -46,6 +51,21 @@ public:
     virtual ~Cache();
     void log();
     char pad[0x14];
+};
+bool startsWith(const std::string &, const std::string &);
+class CallbackHandler : public zs::util::Singleton<CallbackHandler> {
+public:
+    CallbackHandler();
+    virtual ~CallbackHandler();
+    bool needsReboot() const;
+    char pad[0x28];
+};
+class PspUmdManager : public zs::util::Singleton<PspUmdManager> {
+public:
+    PspUmdManager();
+    virtual ~PspUmdManager();
+    int getDataSource() const;
+    char pad[0xC];
 };
 class PowerLocker {
 public:
@@ -90,6 +110,10 @@ struct PspMessageBox {
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::Cache);
+ZS_SINGLETON_INSTANCE(cognac::CallbackHandler);
+template <> void zs::util::Singleton<cognac::CallbackHandler>::destroyInstance();
+ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
+template <> void zs::util::Singleton<cognac::PspUmdManager>::destroyInstance();
 template <> void zs::util::Singleton<cognac::Cache>::destroyInstance();
 extern template class zs::util::Singleton<cognac::Cache>;
 namespace cognac {
@@ -214,7 +238,23 @@ void PspLoader::openFile()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psploader", _ZN6cognac9PspLoader8readFileEv);
+namespace cognac {
+void PspLoader::readFile()
+{
+    int n;
+    do {
+        n = sceIoRead(fd, buffer->getData(), buffer->getSize());
+    } while (n < 0 && !startsWith(path, std::string(D_002DEFA0)) && PspUmdManager::getInstance()->getDataSource() == 1 && !CallbackHandler::getInstance()->needsReboot());
+    if (n < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002DEFA8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DEC94, 0xE6, fn_readFile, D_002DECF8, path.c_str());
+        closeFile();
+    }
+    if (n != (int)buffer->getSize()) {
+        zs::PspZslideLog::getInstance()->log(D_002DEFC4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002DEC94, 0xEF, fn_readFile, D_002DECF8, buffer->getSize(), n, path.c_str());
+        closeFile();
+    }
+}
+}
 
 namespace cognac {
 void PspLoader::closeFile()
