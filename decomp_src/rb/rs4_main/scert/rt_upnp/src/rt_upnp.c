@@ -177,7 +177,60 @@ int process_heartbeat_timeslice(char *u)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_upnp/src/rt_upnp", process_nat_resolution_timeslice);
+typedef void (*RtUpnpCb)(char *, int, void *, int);
+int process_nat_resolution_timeslice(char *u)
+{
+    struct { int ip; unsigned short port; } resp;
+    struct { unsigned short port; char pad[14]; } pa;
+    struct { int ip; int port; char pad[8]; } from;
+    unsigned char msg[16];
+    int fport;
+    int got;
+    unsigned int el;
+    int sent;
+    int ret = 0;
+    int r;
+
+    got = 0;
+    pa.port = 0;
+    r = rt_comm_receive_from(*(long *)u, &from, &fport, &resp, 6, &got);
+    if (r == 0 && got == 6) {
+        if (*(int *)(u + 0x1C) == from.ip && fport == *(int *)(u + 0x24)) {
+            pa.port = (resp.port << 8) | (resp.port >> 8);
+            *(int *)(u + 0xC) = resp.ip;
+            *(int *)(u + 0x18) = pa.port;
+            *(int *)(u + 0x38) = 1;
+            *(int *)(u + 0x28) = 0;
+            rt_time_get_time_stamp(u + 0x2C);
+            *(int *)(u + 0x3C) = 0;
+            (*(RtUpnpCb *)(u + 0x40))(u, *(int *)(u + 0x28), u + 0xC, *(int *)(u + 0x18));
+        } else
+            ret = 0xD6DF;
+    }
+    if (*(int *)(u + 0x3C) != 0) {
+        rt_time_elapsed(u + 0x2C, &el);
+        if (el > 800) {
+            if (*(unsigned int *)(u + 0x34) < 5) {
+                msg[2] = 0xE4;
+                sent = 0;
+                { int pt = *(int *)(u + 0x24); r = rt_comm_send_to(*(long *)u, u + 0x1C, pt, msg, 4, &sent); }
+                if (r == 0 && sent == 4) {
+                    rt_time_get_time_stamp(u + 0x2C);
+                    *(int *)(u + 0x34) += 1;
+                } else {
+                    *(int *)(u + 0x28) = r;
+                    *(int *)(u + 0x3C) = 0;
+                    (*(RtUpnpCb *)(u + 0x40))(u, r, u + 0xC, *(int *)(u + 0x18));
+                }
+            } else {
+                *(int *)(u + 0x28) = 0xD6D9;
+                *(int *)(u + 0x3C) = 0;
+                (*(RtUpnpCb *)(u + 0x40))(u, 0xD6D9, u + 0xC, *(int *)(u + 0x18));
+            }
+        }
+    }
+    return ret;
+}
 
 INCLUDE_RODATA("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_upnp/src/rt_upnp", D_0010CC74);
 
