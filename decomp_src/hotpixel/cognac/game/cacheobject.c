@@ -2,6 +2,7 @@
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
 #pragma interface
+#include <sstream>
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
@@ -56,6 +57,7 @@ public:
     int setBuffer(Buffer *);
     Buffer *lock();
     int unlock();
+    void log();
 private:
     bool loaded;
     int lockCount;
@@ -210,7 +212,17 @@ unsigned CacheObject::getSubObjectsCount()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cacheobject", _ZN6cognac11CacheObject3logEv);
+extern template std::string std::basic_stringbuf<char>::str() const;
+extern "C" const char D_0030ABEC[], D_0030ABF8[], D_0030AC00[], D_0030AC10[], D_0030AC20[], D_0030AC38[], D_0030AC64[];
+extern "C" const char fn_log[] __asm__("_ZZN6cognac11CacheObject3logEvE8__func__");
+void CacheObject::log()
+{
+    std::ostringstream os;
+    if (loaded)
+        os << D_0030ABEC << buffer->getSize() << D_0030ABF8;
+    zs::PspZslideLog::getInstance()->log(D_0030AC38, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030AB0C, 0xBE, fn_log, D_0030AC64,
+        getUrl().c_str(), loaded ? os.str().c_str() : D_0030AC00, lockCount, hasBeenLocked() ? D_0030AC10 : D_0030AC20);
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
