@@ -63,13 +63,22 @@ textures::Texture::Texture()
 {
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7TextureC2EiiNS_6FormatE);
+textures::Texture::Texture(int w, int h, Format f)
+{
+    m.format = f;
+    if ((unsigned)(f - 1) < 2)
+        makeDummy(w, h);
+    else
+        allocate_for(f);
+}
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7TextureC1EiiNS_6FormatE);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7TextureC2EiiRKS0_);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7TextureC1EiiRKS0_);
+textures::Texture::Texture(int w, int h, const Texture &t)
+{
+    m = t.m;
+    m.width = w;
+    m.height = h;
+    allocate_for(m.format);
+}
 
 textures::Texture::~Texture()
 {
@@ -88,9 +97,10 @@ void textures::Texture::reset(bool all)
     clut.release();
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7TextureC2ERKS0_);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_Texture", _ZN8textures7TextureC1ERKS0_);
+textures::Texture::Texture(const Texture &t)
+{
+    *this = t;
+}
 
 int textures::Texture::width() const
 {
@@ -114,7 +124,7 @@ const char *textures::Texture::path() const
 
 textures::AlphaMask textures::Texture::alpha_flags() const
 {
-    return m.alpha_flags;
+    return (AlphaMask)m.alpha_flags;
 }
 
 const unsigned char *textures::Texture::imagedata() const
@@ -147,7 +157,7 @@ void textures::Texture::setAlphaFlags(AlphaMask _Value)
     TEX_ASSERT(_Value == ALPHA_BLEND || _Value == ALPHA_TEST || _Value == 0, "_Value == ALPHA_BLEND || _Value == ALPHA_TEST || _Value == 0", __PRETTY_FUNCTION__, 201);
     m.alpha_flags = _Value;
     if (_Value == ALPHA_BLEND || _Value == ALPHA_TEST)
-        m.alpha_flags = (AlphaMask)(_Value | 1);
+        m.alpha_flags = _Value | 1;
 }
 
 void textures::Texture::setTextureFunc(TextureFunction f)
@@ -818,21 +828,21 @@ const bool textures::Texture::setAlphaCount(int *n_lo, int *n_hi, int *n_mid, un
         *n_hi = c_hi;
     if (n_mid)
         *n_mid = c_mid;
-    m.alpha_flags = (AlphaMask)0;
+    m.alpha_flags = 0;
     if (c_lo)
-        m.alpha_flags = (AlphaMask)8;
+        m.alpha_flags = 8;
     if (c_hi)
-        m.alpha_flags = (AlphaMask)(m.alpha_flags | 0x10);
+        m.alpha_flags |= 0x10;
     if (c_mid)
-        m.alpha_flags = (AlphaMask)(m.alpha_flags | 0x20);
+        m.alpha_flags |= 0x20;
     bool ret;
     if (c_lo && !c_hi && !c_mid)
         ret = false;
     else if (!c_lo && c_hi && !c_mid)
         ret = false;
     else {
-        m.alpha_flags = (AlphaMask)(m.alpha_flags | (c_mid ? ALPHA_BLEND : ALPHA_TEST));
-        m.alpha_flags = (AlphaMask)(m.alpha_flags | 1);
+        m.alpha_flags |= c_mid ? ALPHA_BLEND : ALPHA_TEST;
+        m.alpha_flags |= 1;
         ret = true;
     }
     return ret;

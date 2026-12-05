@@ -653,7 +653,8 @@ public:
 private:
     Log(const char *, bool, bool, bool, bool);
     void put(const char *);
-    bool flags[3];
+    /* three members, not an array: Log::get's inline ctors store _f0 after _f1/_f2 (no array alias conflict) */
+    bool _f0, _f1, _f2;
     bool hexa;
     char _name[256];
     bool _f104, _f105;
@@ -1271,21 +1272,23 @@ _Pragma("interface")
 class Texture {
 public:
     struct LoadedInfo {
-        LoadedInfo() : width(0), height(0), alpha_flags((AlphaMask)0) {}
+        LoadedInfo() : width(0), height(0), alpha_flags(0) {}
         int width;
         int height;
-        AlphaMask alpha_flags;
+        int alpha_flags;
     };
     struct CopiableMembers {
         CopiableMembers() : width(0), height(0), format((Format)0), flags(0), path(TEXTURE_EMPTY_PATH),
-            alpha_flags((AlphaMask)0), loaded(false) {}
+            alpha_flags(0), loaded(false) {}
         /* separate members, not a nested struct: operator= loads all four before storing them */
         int width;                  /* 0x00 */
         int height;                 /* 0x04 */
         Format format;              /* 0x08 */
         unsigned int flags;         /* 0x0C: bit 0 filtering, 1-2 texture function, 3 wrap s, 4 wrap t */
         std::string path;           /* 0x10 */
-        AlphaMask alpha_flags;      /* 0x14 */
+        /* both alpha_flags are ints (AlphaMask bits), not the enum: the int alias set makes this store conflict with
+           load.height/load.alpha_flags, which decides the store order of every inline CopiableMembers() */
+        int alpha_flags;            /* 0x14 */
         bool loaded;                /* 0x18 */
         LoadedInfo load;            /* 0x1C */
     };
