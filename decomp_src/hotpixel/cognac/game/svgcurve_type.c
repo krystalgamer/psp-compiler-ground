@@ -4,6 +4,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <algorithm>
 
 struct _object;
 struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); char pad1[0x98 - 0x1C]; _object *(*tp_alloc)(_typeobject *, int); char pad2[0xA0 - 0x9C]; void (*tp_free)(void *); };
@@ -55,6 +56,7 @@ struct Renderware {
     static Renderware *getInstance();
     char pad0[0x24];
     float vwScale;
+    void addTemporaryRef(_object *);
 };
 extern PyTypeObject cognac_color_type;
 struct Vec3Obj {
@@ -259,7 +261,38 @@ void svgcurve_cutBezier(float *p, float *l, float *r, float t, float x, float y,
     r[7] = p[7];
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z15svgcurve_renderPN6cognac8SVGCurveEP7_object);
+struct RwGlobalsSV {
+    char pad0[0x20];
+    int (*renderStateSet)(int, int);
+};
+extern "C" RwGlobalsSV *RwEngineInstance;
+extern "C" char *Rt2dDeviceGetCamera();
+extern "C" void Rt2dDeviceSetLayerDepth(float);
+extern "C" void Rt2dBrushSetRGBA(void *, const void *, const void *, const void *, const void *);
+extern "C" void Rt2dPathStroke(void *, void *);
+void svgcurve_resetPath(SVGCurve *);
+_object *svgcurve_render(SVGCurve *c, _object *)
+{
+    float lo = *(float *)(Rt2dDeviceGetCamera() + 0x80);
+    float hi = *(float *)(Rt2dDeviceGetCamera() + 0x84);
+    float depth = std::max(std::min(c->f2c, hi), lo);
+    if (c->flag30)
+        svgcurve_resetPath(c);
+    RwEngineInstance->renderStateSet(8, 1);
+    RwEngineInstance->renderStateSet(6, 1);
+    Rt2dDeviceSetLayerDepth(depth);
+    if (c->colorThreshold > 0) {
+        char *col = (char *)c->o24 + 8;
+        Rt2dBrushSetRGBA(c->a, col, col, col, col);
+        Rt2dPathStroke(c->path14, c->a);
+    }
+    char *col2 = (char *)c->o28 + 8;
+    Rt2dBrushSetRGBA(c->b, col2, col2, col2, col2);
+    Rt2dPathStroke(c->path18, c->b);
+    Renderware::getInstance()->addTemporaryRef((_object *)c);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z15ComputeBoundaryPN6cognac8SVGCurveE);
 
