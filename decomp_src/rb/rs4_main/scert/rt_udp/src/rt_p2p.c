@@ -1636,7 +1636,28 @@ int rt_p2p_send_token_msg(char *p, int tok, int a, int b, unsigned short idx)
     return rt_p2p_isend((int *)p, (int *)(*(char **)(p + 0x184) + idx * 80), 0xF000, (int)&vec);
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", rt_p2p_send_token_list_msg);
+int rt_token_build_token_list_msg();
+int rt_p2p_send_token_list_msg(char *p, int a, unsigned char b, int c, int d, int e, int f, unsigned short idx)
+{
+    int ret;
+    RtP2PVec vec;
+    struct { unsigned char b[0x200]; } msg;
+    unsigned int len;
+    unsigned char *mp = msg.b;
+
+    len = 0;
+    if (p == NULL) return 2;
+    if (idx >= *(unsigned short *)(p + 0x19C)) return 0xD4E6;
+    if (*(unsigned short *)(p + 0x1A4) == idx) return 0xD4E6;
+    ret = rt_token_build_token_list_msg(mp + 2, 0x1FE, &len, (unsigned char)d, a, b, c, e, f);
+    if (ret != 0) return ret;
+    rt_msg_set_u2byte(mp, rt_p2p_pack_type(14, (unsigned short)(len + 2)));
+    vec.e[0].buf = mp;
+    vec.e[0].len = len + 2;
+    vec.total = len + 2;
+    vec.n = 1;
+    { int vp = (int)&vec; return rt_p2p_isend((int *)p, (int *)(*(char **)(p + 0x184) + idx * 80), 0xF000, vp); }
+}
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", rt_p2p_process_token_data);
 
