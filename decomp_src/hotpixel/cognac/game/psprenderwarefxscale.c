@@ -13,14 +13,26 @@ public:
     virtual void unapply();
     virtual void apply();
     virtual void process(void *);
-    float p10;
+    float p10, p14, p18, p1C, p20, p24, p28, p2C, p30, p34, p38, p3C, p40, p44, p48, p4C;
 };
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleC2Effffffff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscale", _ZN6cognac20PspRenderwareFXScaleC1Effffffff);
+namespace cognac {
+PspRenderwareFXScale::PspRenderwareFXScale(float a, float b, float c, float d, float e, float f, float g, float h) : RenderwareFX(h), p10(a), p14(b), p18(c), p1C(d), p20(e), p24(f), p30(0)
+{
+    p28 = -90.0f;
+    p2C = -90.0f;
+    p34 = 0;
+    if (p30 < g) {
+        p3C = (a - 1.0f) / g;
+        p40 = (b - 1.0f) / g;
+    }
+    p44 = 1.0f;
+    p48 = 1.0f;
+    p4C = g;
+}
+}
 
 namespace cognac {
 void PspRenderwareFXScale::apply()
