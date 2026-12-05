@@ -22,7 +22,62 @@ extern const char D_000079A4[];
 extern const StreamTypeInfo D_00007904[];
 /* --- end declarations --- */
 
-INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/mpeg_au", sceMpegGetPcmAu);
+int sceMpegGetPcmAu(SceMpeg *mp, MpegStream *stream, SceMpegAu *au, int *attr)
+{
+	MpegSys *sys = mp->sys;
+	AuList2 *e;
+	SceMpegAuInfo info;
+	int n;
+	int ret;
+	unsigned char *p;
+
+	ret = func_00001104(mp);
+	if (ret != 0)
+		return ret;
+	func_00005AE4(sys->sema);
+	e = func_0000120C(stream->id, mp->sys, 1);
+	if (e == (AuList2 *)-1) {
+		func_00005B80(sys->sema);
+		return SCE_MPEG_ERROR_INVALID_VALUE;
+	}
+	func_000013B0(e, 0, 1, &info, &n);
+	if (n != 1) {
+		func_00005B80(sys->sema);
+		return 0x80618001;
+	}
+	if (stream->unk2C == 0) {
+		au->iEsSize = 0;
+		while (1) {
+			func_000013B0(e, 0, 1, &info, &n);
+			if (n != 1) {
+				func_00005B80(sys->sema);
+				return 0x80618001;
+			}
+			p = (unsigned char *)info.unk[7];
+			if (stream->unk18 & 1) {
+				stream->unk1C = func_00007530(p + 2);
+				if (stream->unk1C == -1) {
+					func_00001478(e, 1, &n);
+					continue;
+				}
+				*(AuTs *)au = *(AuTs *)&info.unk[3];
+				stream->unk18 = 0;
+			} else {
+				au->dtsMSB = -1;
+				au->ptsMSB = -1;
+				au->dts = -1;
+				au->pts = -1;
+			}
+			break;
+		}
+		if (attr != NULL)
+			*attr = p[1];
+		stream->unk24 = (p[1] & 0xF) * 160;
+	}
+	ret = func_00004C28(mp, stream, 2, au);
+	func_00005B80(sys->sema);
+	return ret;
+}
 
 INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/mpeg_au", func_000041F0);
 
