@@ -1805,7 +1805,58 @@ void EchoRequestCallback(DmeLinkAddr addr, int id)
     }
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_client/src/DmeLocal", NetProcessEchoRequests);
+int rt_comm_echo_update();
+int NetProcessEchoRequests(int notify)
+{
+    DmeLinkAddr ext;
+    int sent;
+    unsigned int el;
+    unsigned int i;
+    DmeEchoReq *e;
+    int r;
+    int code;
+
+    if (!gbEchoRequestsEnabled) return 0;
+    r = NetMapRtError(rt_comm_echo_update());
+    if (r != 0) return r;
+    for (i = 0, e = gPendingEchoRequest; i < 256; i++, e++) {
+        rt_comm_linkaddress_toext(&ext, &e->addr);
+        switch (e->state) {
+        case 0:
+            break;
+        case 1:
+            sent = 0;
+            if (rt_comm_echo_send(&sent, &e->addr, *(int *)((char *)e + 0xC)) == 0 && sent == 1) {
+                rt_time_get_time_stamp((char *)e + 0x10);
+                e->state = 2;
+            }
+            break;
+        case 2:
+            rt_time_elapsed((char *)e + 0x10, &el);
+            if (el <= 10000) break;
+            e->state = 4;
+        case 4:
+            if (!notify) break;
+            *(int *)((char *)e + 0x18) = 0;
+            code = 0xE;
+            goto do_cb;
+        case 3:
+            code = 0;
+            if (!notify) break;
+        do_cb:
+            if (e->cb != NULL) {
+                e->cb(code, (char *)&ext, *(int *)((char *)e + 0x18));
+                e->cb = NULL;
+            }
+            e->state = 0;
+            break;
+        default:
+            e->state = 0;
+            break;
+        }
+    }
+    return 0;
+}
 
 int NetMapRtError();
 int NetDisablePingIPs(void)
