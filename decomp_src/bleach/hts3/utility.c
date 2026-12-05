@@ -134,9 +134,8 @@ int utility_getsavedata_state(void)
 	return sceUtilitySavedataGetStatus();
 }
 
-#ifdef NON_MATCHING
-/* near miss: hts5's source order (which matches there) with flag = 2 and char_size = 1 added;
-   two stores (flag, initial_url) are scheduled differently, no order found */
+/* STAND-IN: the order of the htmlviewer_param stores was found by search (hts5's natural order plus
+   flag = 2 and char_size = 1 schedules two stores differently); the bytes match. */
 int utility_htmlviewer(void)
 {
 	int ret;
@@ -147,22 +146,22 @@ int utility_htmlviewer(void)
 		return vplid;
 	}
 	memset(&htmlviewer_param, 0, sizeof(htmlviewer_param));
-	htmlviewer_param.base.size = sizeof(htmlviewer_param);
 	htmlviewer_param.base.sound_thread_priority = 0x10;
+	htmlviewer_param.base.message_lang = 0;
 	htmlviewer_param.base.main_thread_priority = 0x11;
 	htmlviewer_param.base.font_thread_priority = 0x12;
-	htmlviewer_param.base.sub_thread_priority = 0x13;
-	htmlviewer_param.heap_size = HEAP_SIZE;
-	htmlviewer_param.num_tab = 2;
-	htmlviewer_param.ui_level = 1;
-	htmlviewer_param.base.message_lang = 0;
-	htmlviewer_param.temp_config.cookie_mode = 3;
 	htmlviewer_param.base.ctrl_assign = 0;
+	htmlviewer_param.base.sub_thread_priority = 0x13;
 	htmlviewer_param.initial_url = HOME_URL;
-	htmlviewer_param.temp_config.home_url = HOME_URL;
+	htmlviewer_param.num_tab = 2;
+	htmlviewer_param.heap_size = HEAP_SIZE;
 	htmlviewer_param.flag = 2;
-	htmlviewer_param.temp_config.char_size = 1;
+	htmlviewer_param.temp_config.cookie_mode = 3;
+	htmlviewer_param.temp_config.home_url = HOME_URL;
+	htmlviewer_param.ui_level = 1;
 	htmlviewer_param.temp_config.connect_mode = 0;
+	htmlviewer_param.temp_config.char_size = 1;
+	htmlviewer_param.base.size = sizeof(htmlviewer_param);
 	ret = sceKernelAllocateVpl(vplid, HEAP_SIZE, &htmlviewer_param.heap_addr, NULL);
 	if (ret < 0) {
 		printf("sceKernelAllocateVpl() failed. ret = 0x%x\n", ret);
@@ -180,9 +179,6 @@ int utility_htmlviewer(void)
 	}
 	return ret;
 }
-#else
-INCLUDE_ASM("tmp/asm/bleach/hts3/nonmatchings/utility", utility_htmlviewer);
-#endif
 
 int utility_update_htmlviewer(int *done_flag, int *error_code)
 {
