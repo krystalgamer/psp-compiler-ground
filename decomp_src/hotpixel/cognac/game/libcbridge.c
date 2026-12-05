@@ -5,6 +5,7 @@
 #include "common.h"
 #include <iostream>
 #include <string>
+#include <deque>
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1, LOG_LEVEL_3 = 3 };
 class PspZslideLog {
@@ -16,21 +17,55 @@ public:
 }
 extern "C" {
 int sceIoGetDevType(int);
+int sceIoClose(int);
+extern const char D_002E6EC8[], D_002E6ED4[], D_002E6F20[];
+extern const char fn_close[] __asm__("_ZZN6cognac10LibcBridge5closeEiE8__func__");
+extern const char fn_removeFile[] __asm__("_ZZN6cognac10LibcBridge10removeFileEiE8__func__");
 extern const char D_002E6E08[], D_002E6E64[], D_002E70D4[], D_002E6FE8[], D_002E6F50[], D_002E7020[];
 extern const char fn_isatty[] __asm__("_ZZN6cognac10LibcBridge6isattyEiE8__func__");
 }
 namespace cognac {
+class PowerLocker {
+public:
+    PowerLocker();
+    ~PowerLocker();
+    char pad[16];
+};
+struct LibcStream {
+    virtual void v0();
+    virtual void close(int);
+};
 class LibcBridge {
 public:
     struct File {
         int type;
         std::string name;
-        int fd;
+        union {
+            int fd;
+            LibcStream *obj;
+        };
     };
     virtual ~LibcBridge();
     File *getFile(int);
     int isatty(int);
+    int close(int);
+    inline void removeFile(int);
+    char pad4[16];
+    std::deque<int> freeHandles;
 };
+template <> void std::deque<int>::_M_push_back_aux(const int &);
+inline void LibcBridge::removeFile(int h)
+{
+    File *f = getFile(h);
+    if (!f) {
+        zs::PspZslideLog::getInstance()->log(D_002E6F20, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6ED4, 0x67, fn_removeFile, D_002E6F50, h);
+        return;
+    }
+    if (f->type == 0)
+        return;
+    f->type = 0;
+    freeHandles.push_back(h);
+}
 }
 using namespace cognac;
 

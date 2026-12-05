@@ -35,6 +35,7 @@ public:
     int avLoad(AVModuleID);
     int avUnload(AVModuleID);
     int netLoad();
+    int loadAllModules();
     int netUnload();
     std::map<int, int> modules;
     int netRefCount;
@@ -43,7 +44,10 @@ public:
 namespace cognac {
 class PspP2pNetwork : public zs::util::Singleton<PspP2pNetwork> {
 public:
+    PspP2pNetwork();
     virtual ~PspP2pNetwork();
+    void init();
+    char pad[0x24 - 4];
 };
 }
 ZS_SINGLETON_INSTANCE(cognac::PspP2pNetwork);
