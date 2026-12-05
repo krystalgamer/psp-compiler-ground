@@ -41,7 +41,7 @@ extern PyTypeObject cognac_particles_type;
 struct V3 { float x, y, z; };
 struct Particles;
 }
-namespace cognac { struct AGObject { _object o; _object *p08, *p0c, *p10; int w14, w18, w1c, w20; unsigned char b24, b25, b26; }; }
+namespace cognac { struct AGObject { _object o; _object *p08, *p0c, *p10; int w14, w18, w1c, w20; unsigned char b24; bool b25; unsigned char b26; }; }
 using namespace cognac;
 
 void agobject_dealloc(AGObject *a)
@@ -110,7 +110,50 @@ int agobject_init(AGObject *s, _object *args, _object *kw)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/agobject_type", _Z13agobject_movePN6cognac8AGObjectE);
+namespace cognac {
+float frame_getLastFrameDuration();
+struct Renderware { static Renderware *getInstance(); int p0, width, height; };
+}
+using cognac::Renderware;
+using cognac::frame_getLastFrameDuration;
+extern "C" const float D_003120F0;
+_object *agobject_move(AGObject *o)
+{
+    AGV2 *pos = (AGV2 *)o->p08;
+    AGV2 *size = (AGV2 *)o->p10;
+    AGV2 *vel = (AGV2 *)o->p0c;
+    float dt = frame_getLastFrameDuration();
+    int w = Renderware::getInstance()->width;
+    int h = Renderware::getInstance()->height;
+    o->b24 = 0;
+    if (o->b26) {
+        bool wrap = o->b25;
+        float &px = pos->x;
+        float &py = pos->y;
+        px += vel->x * dt;
+        py += vel->y * dt;
+        if (wrap) {
+            float hx = size->x * D_003120F0;
+            float hy = size->y * D_003120F0;
+            if (px - hx >= (float)w) {
+                o->b24 = 1;
+                px = -hx;
+            } else if (px + hx < 0) {
+                o->b24 = 1;
+                px = (float)(w - 1) + hx;
+            }
+            if (py - hy >= (float)h) {
+                o->b24 = 1;
+                py = -hy;
+            } else if (py + hy < 0) {
+                o->b24 = 1;
+                py = (float)(h - 1) + hy;
+            }
+        }
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 extern "C" { float sqrtf(float); _object *Py_BuildValue(const char *, ...); extern _object _Py_TrueStruct, _Py_ZeroStruct; extern const char D_003120EC[]; extern const float D_003120F4, D_003120F8; }
 struct AGPos { _object o; float x, y; };
