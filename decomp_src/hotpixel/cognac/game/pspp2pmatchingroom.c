@@ -208,7 +208,21 @@ int PspP2pMatchingRoom::connect()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10disconnectEv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom17setPlaylistParamsEiicifRSt6vectorItSaItEE);
+void PspP2pMatchingRoom::setPlaylistParams(int a, int b, char c, int d, float e, std::vector<unsigned short> &v)
+{
+    f20 = 1;
+    plAC = c;
+    plA4 = a;
+    plA8 = b;
+    plB0 = d;
+    plB4 = e;
+    plCount = v.size();
+    if (plCount > 0xA0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAC6C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x12D, fn_setPlaylistParams, D_002EACA4, v.size(), 0xA0);
+        *(volatile int *)0 = 0x42;
+    }
+    memcpy(plBuf, &v[0], v.size() * 2);
+}
 
 namespace cognac {
 void PspP2pMatchingRoom::setMode(bool m)
