@@ -170,7 +170,48 @@ bool textures::SaveTga(const char *name, int w, int h, const unsigned char *pixe
     return f.save(name) == 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/textures_textures_internal_Tga", _ZN8textures12SaveGlBufferEPKci);
+extern "C" void glGetIntegerv(unsigned int, int *);
+extern "C" void glReadPixels(int, int, int, int, unsigned int, unsigned int, void *);
+struct SgFormats { int v[3]; };
+extern const SgFormats D_001773E0;
+extern const char D_001773F8[], D_00177410[], D_0017742C[];
+extern const char SaveGlBuffer_name[] __asm__("_ZZN8textures12SaveGlBufferEPKciE19__PRETTY_FUNCTION__");
+bool textures::SaveGlBuffer(const char *name, int type)
+{
+    TGA_ASSERT((unsigned int)type < 3, D_0017742C, D_00177410, SaveGlBuffer_name, 315);
+    SgFormats formats = D_001773E0;
+    int fmt = formats.v[type < 3 ? type : 0];
+    int vp[4];
+    glGetIntegerv(0xBA2, vp);
+    unsigned int w = vp[2], h = vp[3];
+    TGA_ASSERT(w != 0 && h != 0, D_001773F8, D_00177410, SaveGlBuffer_name, 337);
+    unsigned int n = w * h;
+    float *buf = new float[n * 4];
+    glReadPixels(0, 0, w, h, fmt, 0x1406, buf);
+    if ((unsigned int)fmt >= 0x1901) {
+        if ((unsigned int)fmt >= 0x1903) {
+            if (fmt == 0x1908) {
+                float *p = buf;
+                unsigned char *o = (unsigned char *)buf;
+                for (unsigned int i = 0; i != w * h * 4; i++)
+                    *o++ = (unsigned char)(*p++ * 255.0f);
+            }
+        } else {
+            float *p = buf;
+            unsigned char *o = (unsigned char *)buf;
+            for (unsigned int i = 0; i != n; i++) {
+                unsigned char v = (unsigned char)(*p++ * 255.0f);
+                *o++ = v;
+                *o++ = v;
+                *o++ = v;
+                *o++ = v;
+            }
+        }
+    }
+    bool ok = SaveTga(name, w, h, (unsigned char *)buf, 32);
+    delete[] buf;
+    return ok;
+}
 
 void textures::TgaSnapshot(const char *name)
 {

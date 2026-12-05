@@ -587,6 +587,9 @@ bss 0x190078 -
 # static initializers (header statics): float pools and .bss (s22)
 rodata 0x176F8C main_objs/textures_Texture_2
 rodata 0x1771E0 -
+# textures_textures_internal_Tga: SaveGlBuffer's float pool (255.0f, 2^31)
+rodata 0x1775B8 main_objs/textures_textures_internal_Tga
+rodata 0x1775C0 -
 bss 0x191E70 main_objs/textures_Texture_2
 bss 0x191EF4 -
 rodata 0x1751FC main_objs/sh_VerticesVector
