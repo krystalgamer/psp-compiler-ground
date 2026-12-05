@@ -483,7 +483,29 @@ _object *application_getMedia(Application *a, _object *args, _object *kw)
     return a->getMediaImpl(name, flag);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z25application_playSoundImplPN6cognac11ApplicationEPcP7_objectS4_S4_S4_);
+extern "C" const float D_00308CAC;
+extern "C" _object *PyFloat_FromDouble(float);
+extern "C" const char D_003089F8[], D_00308A24[];
+extern "C" _object *PyExc_MemoryError;
+_object *application_playSoundImpl(Application *a, char *method, _object *media, _object *loop, _object *volume, _object *pan)
+{
+    if (media != Py_None) {
+        bool defaulted = volume == Py_None;
+        if (defaulted) {
+            volume = PyFloat_FromDouble(D_00308CAC);
+            if (!volume) {
+                PyErr_SetString(PyExc_MemoryError, D_003089F8);
+                return 0;
+            }
+        }
+        _object *r = PyObject_CallMethod(media, method, D_00308A24, loop, volume, pan, a->o14);
+        if (defaulted)
+            Py_DECREF(volume);
+        return r;
+    }
+    Py_INCREF(Py_None);
+    return media;
+}
 
 _object *application_playSound(Application *a, _object *args, _object *kw)
 {
