@@ -336,7 +336,65 @@ int _ShopDeckCheck(char *w, ShopCard *c)
 	return r;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/src/menu_mod/shop", _ShopDeckCheckSet);
+/* deck bookkeeping at w + 0x7FF0; own struct (field-based alias info) orders the stores like the original */
+typedef struct { int f0, n, cnt[3], a, b; } SW;
+#define SW_ ((SW *)(w + 0x7FF0))
+#define SDC_N (SW_->n)
+#define SDC_CNT (SW_->cnt)
+#define SDC_DECK ((SortCard *)(w + 0x5BE4))
+int _ShopDeckCheckSet(char *w, SortCard *c)
+{
+	char *sd = (char *)saveGetCurrentData();
+	int i, r;
+
+	if (c != NULL) {
+		r = _ShopDeckCheck(w, (ShopCard *)c);
+		if (r != -1) {
+			SortCard *e = (SortCard *)(r * 4 + (int)w + 0x5BE0);
+			e[1].kind = -1;
+			e[1].id = -1;
+			for (i = r; i < SDC_N; i++) {
+				SortCard *n = (SortCard *)(i * 4 + (int)w + 0x5BE4);
+				SortCard *d = (SortCard *)(i * 4 + (int)w + 0x5BE0);
+				d[1].kind = n[1].kind;
+				d[1].id = n[1].id;
+			}
+			SDC_CNT[c->kind]--;
+			SDC_N--;
+		} else {
+			SDC_DECK[SDC_N].kind = c->kind;
+			SDC_DECK[SDC_N].id = c->id;
+			SDC_CNT[c->kind]++;
+			SDC_N++;
+		}
+		SW_->f0 = 1;
+	} else {
+		SDC_CNT[2] = 0;
+		SW_->a = 1;
+		SW_->b = 0;
+		SDC_CNT[1] = 0;
+		SDC_CNT[0] = 0;
+		SDC_N = 0;
+		for (i = 0; i < 0x301; i++) {
+			SortCard *e = (SortCard *)(i * 4 + (int)w + 0x5BE0);
+			e[1].kind = -1;
+			e[1].id = -1;
+		}
+		for (i = 0; i < 20; i++) {
+			SortCard *e = (SortCard *)(i * 4 + (int)w + 0x5BE0);
+			e[1].kind = ((SortCard *)((*(int *)(sd + 0x664) * 0x34 + i) * 4 + sd + 0x2D0))[1].kind;
+			e[1].id = cardlistGetSaveID(((SortCard *)((*(int *)(sd + 0x664) * 0x34 + i) * 4 + sd + 0x2D0))[1].id);
+			SDC_CNT[e[1].kind]++;
+			SDC_N++;
+			salbumClearNewFlagBySaveID(*(int *)(w + 0x8010), e[1].id, e[1].kind);
+			consPrintf("DeckCheck[%d]: ID=%d\tJa=%d\n", i, e[1].id, e[1].kind);
+		}
+	}
+	_DeckNowPutSet(w);
+}
+#undef SDC_N
+#undef SDC_CNT
+#undef SDC_DECK
 
 extern unsigned char D_00104450;
 typedef struct { int a; unsigned char kind; char p; unsigned short id; } SvCard;
