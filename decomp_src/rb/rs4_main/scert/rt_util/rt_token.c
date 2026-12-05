@@ -148,7 +148,27 @@ void rt_token_check_ownership(unsigned int idx, int *owner, RtTokTab *t)
         *owner = 0xFFFF;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_token", rt_token_grant_ownership);
+/* every path but the ownership conflict ends in its own return: the conflict block falls through to the
+   function end at sched1 (no barrier jump), so its *owner store is scheduled before the 0xDAC2 */
+int rt_token_grant_ownership(unsigned int idx, int *owner, RtTokTab *t)
+{
+    if (t == NULL) rt_token_start(&t);
+    if (*owner == 0xFFFF) return 0xDAC2;
+    if (t->size == 0) {
+        if (rt_token_create_table(idx, t) != 0) return 0xDAC4;
+        rt_token_add_ownership(idx, *owner, (int *)t);
+        return 0;
+    } else if (idx >= t->size) {
+        if (rt_token_expand_table(idx, t) != 0) return 0xDAC4;
+        rt_token_add_ownership(idx, *owner, (int *)t);
+        return 0;
+    } else if (((RtTokEnt *)(idx * sizeof(RtTokEnt) + (int)t->ents))->owner == 0xFFFF) {
+        rt_token_add_ownership(idx, *owner, (int *)t);
+        return 0;
+    }
+    *owner = ((RtTokEnt *)(idx * sizeof(RtTokEnt) + (int)t->ents))->owner;
+    return 0xDAC2;
+}
 
 int rt_token_release_ownership(unsigned int idx, int owner, RtTokTab *t)
 {
