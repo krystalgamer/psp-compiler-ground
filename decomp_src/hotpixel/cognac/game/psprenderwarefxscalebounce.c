@@ -14,13 +14,37 @@ public:
     virtual void process(void *);
     float *buffer;
     int width, height;
+    int p1C, p20;
+    float p24, p28, p2C, p30, p34;
 };
 }
 using namespace cognac;
+struct RwV2dB { float x, y; };
+extern "C" float RwV2dNormalize(RwV2dB *, const RwV2dB *);
+extern "C" int rand(void);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscalebounce", _ZN6cognac26PspRenderwareFXScaleBounceC2Efff);
-
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psprenderwarefxscalebounce", _ZN6cognac26PspRenderwareFXScaleBounceC1Efff);
+namespace cognac {
+PspRenderwareFXScaleBounce::PspRenderwareFXScaleBounce(float a, float b, float c) : RenderwareFX(c)
+{
+    if (a > 1.0f)
+        a = 1.0f;
+    buffer = 0;
+    width = (unsigned)(a * 480.0f);
+    height = (unsigned)(a * 272.0f);
+    p1C = 479 - width;
+    p20 = 271 - height;
+    p24 = b;
+    p28 = (float)((unsigned)rand() % (unsigned)p1C);
+    p2C = (float)((unsigned)rand() % (unsigned)p20);
+    p30 = (float)(rand() % 0x10000) - 32768.0f;
+    p34 = (float)(rand() % 0x10000) - 32768.0f;
+    RwV2dB v = { p30, p34 };
+    RwV2dB o;
+    RwV2dNormalize(&o, &v);
+    p30 = o.x * b;
+    p34 = o.y * b;
+}
+}
 
 namespace cognac {
 void PspRenderwareFXScaleBounce::apply()

@@ -235,6 +235,7 @@ cst4 0x2EE7F8-0x2EE808 Objects/longobject
 cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 cst4 0x2EA458-0x2EA468 game/cognacinput
 cst4 0x2E1BA8-0x2E1BB0 game/psprenderwarefxnegative
+cst4 0x2E11F0-0x2E1218 game/psprenderwarefxscalebounce
 cst4 0x2E2E00-0x2E2E10 game/psprenderwarefxscale
 cst4 0x2E86C0-0x2E86C8 game/psprenderwarefxrotation
 cst4 0x312530-0x312534 game/particlescollider
@@ -408,6 +409,8 @@ rodata 0x2E109C psp/rw_override/rtpng/zlib/zutil
 rodata 0x2E1128 psp/rw_override/rtpng/zlib/compress
 rodata 0x2E1130 psp/rw_override/rtpng/png/pngrio
 rodata 0x2E11D0 -
+rodata 0x2E11F0 game/psprenderwarefxscalebounce
+rodata 0x2E1218 -
 rodata 0x2E2ACC game/callbackhandler
 rodata 0x2E2AD0 -
 rodata 0x2E2E00 game/psprenderwarefxscale
