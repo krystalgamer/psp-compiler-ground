@@ -189,7 +189,76 @@ fail:
     return s;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mes_eval", mes_eval_scope_get);
+extern unsigned int D_005852A4;
+extern unsigned int D_005852B0;
+/* STAND-IN: goto end_rv shared return (found by permsweep); original form unknown */
+int mes_eval_scope_get(EvCtx *ctx, EvScF *s, unsigned int id)
+{
+    int rv;
+    int fobj = s->obj;
+    EvProp *p;
+    EvArr *a;
+    int i;
+
+    p = mes_object_search((void *)fobj, id);
+    if (p != NULL && (*(unsigned char *)((char *)p + 8) & 0x20)) {
+        i = *(short *)((char *)p + 0xA);
+        if (i >= 0) {
+            a = s->args;
+            if (a == NULL) {
+                a = s->locals;
+            } else if (i >= a->n) {
+                i -= a->n;
+                a = s->locals;
+            }
+        } else {
+            a = s->x2C;
+            i = ~i;
+        }
+        if (a == NULL || a->n < i)
+            return 4;
+        return a->items[i];
+    }
+    p = mes_object_search(s, id);
+    if (p != NULL) {
+        { rv = *(int *)((char *)p + 4); goto end_rv; }
+    }
+    if (M2C_FIELD(*(void **)fobj, int *, 4) == 3 && id == M2C_FIELD(fobj, unsigned int *, 0x14)) {
+        { rv = fobj; goto end_rv; }
+    }
+    if (id == D_005852A4) {
+        return (int)s;
+    }
+    if (id == D_005852B0) {
+        return s->obj;
+    }
+    if (id == D_005852E4) {
+        a = s->args;
+        if (a == NULL) {
+            return 1;
+        }
+        return (a->n << 2) | 1;
+    }
+    if ((id & 3) != 1) {
+        return 0x20;
+    }
+    i = (int)id >> 2;
+    if (i < 0) {
+        return 0x20;
+    }
+    a = s->args;
+    if (a == NULL) {
+        a = s->locals;
+    } else if (i >= a->n) {
+        i -= a->n;
+        a = s->locals;
+    }
+    if (a == NULL || a->n < i)
+        return 0x20;
+    return a->items[i];
+end_rv:
+    return rv;
+}
 
 void mes_eval_scope_put(EvCtx *ctx, EvScF *s, unsigned int id, int v)
 {
