@@ -273,7 +273,31 @@ void KM_SetLocalClientID(int a, int id) {
     if (km != NULL) *(int *)(km + 0x14) = id;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_crypt/src/rt_crypt", KM_SetPublicKey);
+int KM_SetPublicKey(int a, unsigned int id, unsigned char *key)
+{
+    char *km, *kc;
+    void *p;
+
+    km = (char *)GetKeyMaster(a);
+    if (km == NULL) return -1;
+    kc = (char *)GetKeyChain(km, id);
+    if (IsNullRSAKey(key)) {
+        if (kc != NULL && *(void **)(kc + 0x10) != NULL) memset(*(void **)(kc + 0x10), 0, 0x40);
+        return 0;
+    }
+    if (kc == NULL) {
+        kc = NewKeyChain();
+        *(unsigned int *)(kc + 8) = id;
+        AppendKeyChain(km, kc);
+    }
+    p = *(void **)(kc + 0x10);
+    if (p == NULL) {
+        rt_memory_allocate(kc + 0x10, 0x40);
+        p = *(void **)(kc + 0x10);
+    }
+    memcpy(p, key, 0x40);
+    return 0;
+}
 
 int KM_GetPublicKey(int a, unsigned int id, void *out)
 {
