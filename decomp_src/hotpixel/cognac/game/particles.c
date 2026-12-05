@@ -100,6 +100,7 @@ public:
     static _object *particles_particle_color(Particles *, _object *);
     void initParticle(int, float);
     static int particles_set_x(Particles *, _object *);
+    static int particles_init_pixel_texture(Particles *, RwTexture *, bool);
     static int particles_set_y(Particles *, _object *);
     static int particles_set_z(Particles *, _object *);
     static _object *particles_get_x(Particles *);
@@ -345,7 +346,36 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Pa
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles38particles_init_pixel_texture_with_tileEPS0_P9RwTextureb);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles28particles_init_pixel_textureEPS0_P9RwTextureb);
+struct V4i { int a, b, c, d; };
+struct TexFl { char pad[0x50]; unsigned filter : 8; unsigned au : 4; unsigned av : 4; unsigned rest : 16; };
+struct RwRasterP { char pad[0xC]; int w, h; };
+struct RwTexP { RwRasterP *raster; };
+struct GeomP { char pad[0x20]; void **materials; };
+struct AtomP { char pad[0x18]; GeomP *geom; };
+extern "C" { extern const V4i D_00313154; void *memcpy(void *, const void *, unsigned); void *RpMaterialSetTexture(void *, RwTexture *); }
+namespace cognac {
+int Particles::particles_init_pixel_texture(Particles *p, RwTexture *tex, bool b)
+{
+    V4i v = D_00313154;
+    if (tex) {
+        PTankData *d = *(PTankData **)((char *)p->atomic + _rpPTankAtomicDataOffset);
+        memcpy((char *)d + 0xE0, &v, 16);
+        AtomP *a = (AtomP *)p->atomic;
+        d = *(PTankData **)((char *)a + _rpPTankAtomicDataOffset);
+        d->flags |= 0x80000;
+        unsigned *fw = (unsigned *)((char *)tex + 0x50);
+        if (b)
+            *fw = (*fw & ~0xFFu) | 2;
+        else
+            *fw = (*fw & ~0xFFu) | 1;
+        RpMaterialSetTexture(a->geom->materials[0], tex);
+        RwRasterP *r = ((RwTexP *)tex)->raster;
+        *(int *)((char *)p + 0x70) = r->w;
+        *(int *)((char *)p + 0x74) = r->h;
+    }
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles20particles_init_emptyEPS0_);
 
