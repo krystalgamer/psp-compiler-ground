@@ -326,7 +326,56 @@ static int check_disconnect_completed(void)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/UCJS90007/nonmatchings/net", net_connected);
+extern int error_code_8239C;
+int net_connected(void)
+{
+	int ret;
+	int buflen;
+	char *buf;
+	struct SceNetAdhocctlPeerInfo *peer_info;
+
+	ret = 0;
+	buflen = 0;
+	if (evf & 0x20) {
+		evf &= ~0x20;
+		change_state(0x10, 0);
+		goto end;
+	}
+	if (evf & 1) {
+		evf &= ~1;
+		mpeg_stop();
+		mpeg_term();
+		ret = utility_msgdialog_net(error_code_8239C);
+		if (ret < 0)
+			change_state(0x10, 0);
+		else
+			change_state(0x16, error_code_8239C);
+		error_code_8239C = 0;
+		goto end;
+	}
+	if (_info.blink_counter % 60 == 0) {
+		ret = sceNetAdhocctlGetPeerList(&buflen, NULL);
+		if (ret < 0 || buflen == 0) {
+			_info.peer_num = 0;
+			goto end;
+		}
+		buf = malloc(buflen);
+		if (buf == NULL)
+			goto end;
+		ret = sceNetAdhocctlGetPeerList(&buflen, buf);
+		if (ret < 0 || buflen == 0) {
+			_info.peer_num = 0;
+		} else {
+			_info.peer_num = 0;
+			for (peer_info = (struct SceNetAdhocctlPeerInfo *)buf; peer_info != NULL; peer_info = peer_info->next)
+				_info.peer_num++;
+		}
+		if (buf != NULL)
+			free(buf);
+	}
+end:
+	return ret;
+}
 
 static int check_dialog_completed(void)
 {

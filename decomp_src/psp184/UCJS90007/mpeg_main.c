@@ -428,7 +428,129 @@ int mpeg_term(void)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/UCJS90007/nonmatchings/mpeg_main", mpeg_play_thread);
+typedef long long int SceOff;
+SceOff strFileLseek(StrFile *file, SceOff offset, SceInt32 whence);
+SceInt32 soundbuf_reset(t_soundBuffer *pSound);
+SceInt32 dispbuf_reset(t_displayBuffer *pDisp);
+SceInt32 read_reset(t_ringBuffer *pRing, SceInt32 fileSize);
+SceInt32 avsync_reset(t_avSyncControl *pAvSync);
+SceInt32 control_reset(t_conditionCtrl *pCtrl);
+int sceKernelWaitEventFlag(int evid, unsigned int bits, unsigned int wait, unsigned int *outBits, unsigned int *timeout);
+int sceKernelClearEventFlag(int evid, unsigned int bits);
+SceInt32 sceMpegFlushAllStream(SceMpeg *mpeg);
+extern SceInt32 D_0008D348;
+extern int error_code_8341C;
+int mpeg_play_thread(SceSize argsize, void *arg)
+{
+	int ret;
+	SceUInt32 resultpat;
+
+	for (;;) {
+		sceKernelWaitEventFlag(_mpeg_info.evf_id, 1, 1, &resultpat, NULL);
+
+		ret = strFileLseek(&_mpeg_info.strFile, _mpeg_info.streamOffset, 0);
+		if (ret < 0)
+			goto term;
+
+		if (audioFlag == 1) {
+			ret = soundbuf_reset(_mpeg_info.pSound);
+			if (ret < 0)
+				goto term;
+		}
+		ret = dispbuf_reset(_mpeg_info.pDisp);
+		if (ret < 0)
+			goto term;
+		ret = read_reset(_mpeg_info.pRing, _mpeg_info.fileSize);
+		if (ret < 0)
+			goto term;
+		ret = avsync_reset(_mpeg_info.pAvSync);
+		if (ret < 0)
+			goto term;
+		ret = control_reset(_mpeg_info.pCtrl);
+		if (ret < 0)
+			goto term;
+
+		if (audioFlag == 1) {
+			ret = sceKernelStartThread(soundThread, 4, &_mpeg_info.pAvSync);
+			if (ret < 0)
+				goto term;
+		}
+		ret = sceKernelStartThread(dispThread, 4, &_mpeg_info.pAvSync);
+		if (ret < 0)
+			goto term;
+		ret = sceKernelStartThread(readThread, 4, &_mpeg_info.pRing);
+		if (ret < 0)
+			goto term;
+
+		ret = playMovie(&_mpeg_info.mpeg, &_mpeg_info.ringbuf, _mpeg_info.pStreamData, _mpeg_info.pRing, _mpeg_info.pAvSync, _mpeg_info.pCtrl);
+		if (ret == 0) {
+			if (audioFlag == 1)
+				sceKernelWaitThreadEnd(soundThread, NULL);
+			sceKernelWaitThreadEnd(dispThread, NULL);
+			sceKernelWaitThreadEnd(readThread, NULL);
+			continue;
+		}
+		if (ret < 0) {
+			switch (ret) {
+			case 0x80410C86:
+			case 0x80410C87:
+			case 0x80410C88:
+			case 0x80410C89:
+				error_code_8341C = ret;
+				break;
+			default:
+				error_code_8341C = 0x80410C85;
+				break;
+			}
+			goto term;
+		}
+		if (playInfo.playMode == 1) {
+			if (audioFlag == 1)
+				sceKernelWaitThreadEnd(soundThread, NULL);
+			sceKernelWaitThreadEnd(dispThread, NULL);
+			sceKernelWaitThreadEnd(readThread, NULL);
+			ret = sceMpegFlushAllStream(&_mpeg_info.mpeg);
+			if (ret != 0)
+				goto term;
+			playInfo.playMode = 0;
+		} else if (playInfo.playMode == 10) {
+			if (audioFlag == 1)
+				sceKernelWaitThreadEnd(soundThread, NULL);
+			sceKernelWaitThreadEnd(dispThread, NULL);
+			sceKernelWaitThreadEnd(readThread, NULL);
+			ret = sceMpegFlushAllStream(&_mpeg_info.mpeg);
+			if (ret != 0)
+				goto term;
+			sceKernelClearEventFlag(_mpeg_info.evf_id, ~1);
+			playInfo.playMode = 0;
+			change_state(15, 0);
+		}
+	}
+
+term:
+	if (audioFlag == 1)
+		sceKernelWaitThreadEnd(soundThread, NULL);
+	sceKernelWaitThreadEnd(dispThread, NULL);
+	sceKernelWaitThreadEnd(readThread, NULL);
+	if (audioFlag == 1)
+		sceKernelDeleteThread(soundThread);
+	sceKernelDeleteThread(dispThread);
+	sceKernelDeleteThread(readThread);
+	switch (ret) {
+	case 0x80410C86:
+	case 0x80410C87:
+	case 0x80410C88:
+	case 0x80410C89:
+		break;
+	default:
+		if (error_code_8341C == 0x80410C85)
+			D_0008D348 = ret;
+		else
+			error_code_8341C = ret;
+		break;
+	}
+	return -1;
+}
 
 void *memset(void *s, int c, unsigned int n);
 char *strcpy(char *d, const char *s);
@@ -817,7 +939,45 @@ error:
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/UCJS90007/nonmatchings/mpeg_main", readHeader);
+SceInt32 readHeader(SceMpeg *pMpeg, StrFile *pStrFile, SceInt32 *pFilesize, SceInt32 *strOffset)
+{
+	SceInt32 iReadSize;
+	SceInt32 ret;
+	SceChar8 stream_buf[2048];
+
+	ret = strFileLseek(pStrFile, 0, 0);
+	if (ret < 0)
+		goto term;
+
+	iReadSize = strFileReadCB(pStrFile, stream_buf, 2048);
+	ret = iReadSize;
+	if (ret < 0)
+		goto term;
+	if (iReadSize < 2048) {
+		D_0008D348 = ret;
+		ret = 0x80410C84;
+		goto term;
+	}
+
+	ret = sceMpegQueryStreamOffset(pMpeg, stream_buf, strOffset);
+	if (ret != 0) {
+		D_0008D348 = ret;
+		ret = 0x80410C84;
+		goto term;
+	}
+
+	ret = sceMpegQueryStreamSize(stream_buf, pFilesize);
+	if (ret != 0) {
+		D_0008D348 = ret;
+		ret = 0x80410C84;
+		goto term;
+	}
+
+	ret = strFileLseek(pStrFile, 0, 0);
+	ret = (ret < 0) ? ret : 0;
+term:
+	return ret;
+}
 
 int sceKernelCreateThread(const char *name, void *entry, int prio, int stacksize, unsigned int attr, void *option);
 int sceKernelStartThread(int thid, unsigned int arglen, void *argp);
@@ -921,7 +1081,25 @@ static int check_mpeg_dialog_completed(void)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/psp184/UCJS90007/nonmatchings/mpeg_main", monitor_mpeg_play_thread);
+void monitor_mpeg_play_thread(void)
+{
+	int ret;
+
+	ret = sceKernelGetThreadExitStatus(mpeg_tid);
+	if (ret != (int)0x800201A4) {
+		if (ret < 0 && ret != (int)0x80020198) {
+			mpeg_term();
+			ret = utility_msgdialog_mpeg_fileio(error_code_8341C);
+			if (ret < 0) {
+				change_state(0x10, 0);
+			} else {
+				net_stop_server();
+				change_state(0x18, 0);
+			}
+			error_code_8341C = 0;
+		}
+	}
+}
 
 int mpeg_stop(void) {
     playInfo.playMode = 0xA;
