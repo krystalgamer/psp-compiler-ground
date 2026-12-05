@@ -51,6 +51,7 @@ public:
     virtual ~LibcBridge();
     File *getFile(int);
     int isatty(int);
+    int sceOpen(const std::string &, int);
     int close(int);
     int write(int, const void *, unsigned);
     inline void removeFile(int);
@@ -96,7 +97,32 @@ extern "C" int _ZN6cognac10LibcBridge13getHandleTypeEi(void *self, int h) {
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge7sceOpenERKSsi);
+extern "C" { int tgIoOpen(const char *, int, int); extern const char D_002E6F74[], D_002E6F68[], D_002E6E64[]; extern const char fn_sceOpen[] __asm__("_ZZN6cognac10LibcBridge7sceOpenERKSsiE8__func__"); }
+int LibcBridge::sceOpen(const std::string &name, int flags)
+{
+    PowerLocker pl;
+    int f;
+    f = 0;
+    unsigned m = flags & 3;
+    switch (m) {
+    case 1: f = 2; break;
+    case 0: f = 1; break;
+    case 2: f = 3; break;
+    }
+    if (flags & 8)
+        f |= 0x100;
+    int g = (flags & 0x200) | f;
+    f = (flags & 0x400) | g;
+    g = (flags & 0x800) | f;
+    f = g;
+    if (flags & 0x4000)
+        f |= 4;
+    int h = tgIoOpen(name.c_str(), f, 0x1A4);
+    zs::PspZslideLog::getInstance()->log(D_002E6F74, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_3, D_002E6E08, 0xD5, fn_sceOpen, D_002E6E64, name.c_str(), f, h, h < 0 ? D_002E6F68 : D_002E6E64);
+    if (h < 0)
+        return -1;
+    return h;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge4statEPKcP4stat);
 
