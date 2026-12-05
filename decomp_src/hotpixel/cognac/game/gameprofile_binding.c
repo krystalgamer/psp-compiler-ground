@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#include <sstream>
 #include "cxx/defer_asm.h"
 #include "common.h"
 
@@ -70,6 +71,8 @@ namespace cognac {
 struct GameProfile {
     GameProfile();
     ~GameProfile();
+    int write(std::iostream &) const;
+    int read(std::istream &);
     char pad00[16];
     float musicMasterVolume;
     char pad14[4];
@@ -526,7 +529,24 @@ _object *gameprofile_get_CognitiveHistory_size(GameProfileBinding *b)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac23gameprofile_unserializeEPNS_18GameProfileBindingEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac21gameprofile_serializeEPNS_18GameProfileBindingE);
+extern template std::string std::basic_stringbuf<char>::str() const;
+extern "C" _object *PyExc_IOError;
+extern "C" _object *PyString_FromStringAndSize(const char *, int);
+extern "C" const char D_0031147C[];
+namespace cognac {
+_object *gameprofile_serialize(GameProfileBinding *b)
+{
+    std::string e0;
+    std::stringstream ss(e0, std::ios::in | std::ios::out | std::ios::binary);
+    int r = b->p->write(ss);
+    if (r) {
+        PyErr_Format(PyExc_IOError, D_0031147C, r);
+        return 0;
+    }
+    _object *o = PyString_FromStringAndSize(ss.str().c_str(), ss.str().size());
+    return o;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac18addGameProfileTypeEP7_object);
 
