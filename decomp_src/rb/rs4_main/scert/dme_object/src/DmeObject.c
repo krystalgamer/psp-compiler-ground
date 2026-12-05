@@ -863,7 +863,61 @@ int NetIRequestCreateRemoteNamedObject(int *out, int unused, int a2, int a3, int
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetICreateObject);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObject", NetIOpenDataStream);
+int NetIOpenDataStream(int *out, int size, int p2, unsigned int type, int p4, int p5, int p6, int p7, int p8)
+{
+    char *ci;
+    char *cl;
+    unsigned char *s;
+    unsigned int i;
+    int idx;
+    int ret;
+
+    if (out == NULL) return 0x17;
+    *out = -1;
+    if (size < 0) return 0x17;
+    if (p2 < 0) return 0x17;
+    ci = (char *)gObjectInterface.p138;
+    if (ci == NULL) return 0xF;
+    if (type >= *(unsigned int *)((char *)&gObjectInterface + 0x11C)) return 0x17;
+    if (*(int *)(ci + 0x404) == 0x100) return 0x15;
+    cl = NetIGetClient(ci, *(int *)(ci + 0x404));
+    if (cl == NULL) return 0x15;
+    if (*(unsigned int *)(cl + 0x14) == 0) return 0x14;
+    for (i = 0; i < *(unsigned int *)(cl + 0x14); i++) {
+        idx = i + *(int *)(cl + 0x10);
+        s = (unsigned char *)NetGetStreamChannel(idx);
+        if (s == NULL) return 0x14;
+        if (s[0] != 2) {
+        *(void **)(s + 0x10) = DMEmalloc(size);
+        if (*(void **)(s + 0x10) == NULL) {
+            s[0] = 0;
+            return 0x16;
+        }
+        if (rt_circ_buf_create(s + 0x2C, size, *(void **)(s + 0x10)) != 0) {
+            DmeFree((void **)(s + 0x10));
+            return 0x14;
+        }
+        s[0] = 2;
+        *(int *)(s + 0xC) = *(int *)(ci + 0x404);
+        *(short *)(s + 0x24) = p7;
+        *(int *)(s + 0x20) = p2;
+        s[3] = type;
+        s[2] = p4;
+        *(unsigned char **)(s + 0x14) = *(unsigned char **)(s + 0x10) + size;
+        *(void **)(s + 0x18) = *(void **)(s + 0x10);
+        *(short *)(s + 0x26) = p8;
+        s[1] = p6;
+        *(int *)(s + 8) = p5;
+        s[4] = 0;
+        *(int *)(s + 0x28) = 0;
+        *(int *)(s + 0x1C) = 0;
+        if (p5 == -1) s[5] = 1; else s[5] = 0;
+        *out = idx;
+            return 0;
+        }
+    }
+    return 0x14;
+}
 
 int NetIEndDataStream(unsigned int id)
 {
