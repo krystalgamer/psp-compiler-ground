@@ -225,12 +225,16 @@ inline shared_object_base::~shared_object_base()
 template<class T> class handle : public handle_internal::data_owner {
 public:
     handle() { d = 0; }
+#ifdef DEMO_HANDLE_PTR_CTOR_OOL
+    handle(T *p);
+#else
     handle(T *p) {
         if (p) {
             d = p->d;
             d->count++;
         }
     }
+#endif
     handle(const handle &o) {
         handle_internal::data *p = o.d;
         d = p;
@@ -255,6 +259,15 @@ public:
         return get() != 0;
     }
 };
+#ifdef DEMO_HANDLE_PTR_CTOR_OOL
+template<class T> handle<T>::handle(T *p)
+{
+    if (p) {
+        d = p->d;
+        d->count++;
+    }
+}
+#endif
 
 #ifdef DEMO_TEMPLATE_DEFS
 template<class T> template<class U> handle<T>::handle(const handle<U> &o)

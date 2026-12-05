@@ -21,6 +21,7 @@ extern const char scene_mesh_file[] __asm__("D_00166584");
 extern const char scene_mesh_sp[] __asm__("D_00166598");
 extern const char scene_mesh_getData_name[] __asm__("_ZZN5scene4Mesh7getDataEvE19__PRETTY_FUNCTION___166554");
 extern const char scene_bvdata_create_name[] __asm__("_ZZN5scene6BVdata6createEN3sgl2BV4TypeEE19__PRETTY_FUNCTION___166268");
+#define DEMO_HANDLE_PTR_CTOR_OOL
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #include "../main.hpp"
@@ -601,18 +602,10 @@ inline bool math::matrix::equal(const matrix &m, float e) const
     return true;
 }
 SGL_LINKONCE_END
-/* STAND-IN: handle<Node>::handle(Node *) as an extern "C" function with the instance's asm name in its .gnu.linkonce.t section
-   (an explicit instantiation would make the C++ callers in this unit inline it, which the original does not) */
-extern const char D_0015B8D0[];
-extern "C" void scene_Graph_handleNode_ctor(common::handle_internal::data_owner *self, scene::Node *p) __asm__("_ZN6common6handleIN5scene4NodeEEC1EPS2_") __attribute__((weak, section(".gnu.linkonce.t._ZN6common6handleIN5scene4NodeEEC1EPS2_")));
-extern "C" void scene_Graph_handleNode_ctor(common::handle_internal::data_owner *self, scene::Node *p)
+/* handle<Node>::handle(Node *) is out of line in the original (asm callers): an implicit instance, emitted through this discarded user */
+extern "C" void scene_Graph_handleNode_refs(scene::Node *p) __attribute__((section(".discard.text")));
+extern "C" void scene_Graph_handleNode_refs(scene::Node *p)
 {
-    *(const void **)self = D_0015B8D0;
-    self->d = 0;
-    if (p) {
-        common::handle_internal::data *q = p->d;
-        self->d = q;
-        q->count++;
-    }
+    common::handle<scene::Node> h(p);
 }
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph", _ZN6common6handleIN5scene4NodeEEC1ERKS3_);
