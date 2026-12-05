@@ -240,12 +240,12 @@ template<class T> KdTreeNode *KdTree<T>::find(const T &p, int &retval)
 
 template<class T> unsigned int KdTree<T>::getNodeSize(KdTreeNode *_Node) const
 {
-    return _Node->_size;
+    return (unsigned int)_Node->_size;
 }
 
 template<class T> unsigned int KdTree<T>::getNodeElement(KdTreeNode *_Node, unsigned int i)
 {
-    MD_KD_ASSERT(i >= 0 && i < _Node->_size, MD_KD_i, MD_KD_getNodeElement_name, 181);
+    MD_KD_ASSERT(i >= 0 && i < (unsigned int)_Node->_size, MD_KD_i, MD_KD_getNodeElement_name, 181);
     MD_KD_ASSERT(_Node->_start + i < _partitioned_items.size(), MD_KD_begin, MD_KD_getNodeElement_name, 182);
     return _partitioned_items[_Node->_start + i];
 }

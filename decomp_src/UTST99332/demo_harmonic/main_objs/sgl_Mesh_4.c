@@ -990,7 +990,7 @@ template<class T> KdTree<T>::KdTree(std::vector<T> &items, int dim, float thresh
     _partitioned_items.resize(items.size());
     for (unsigned int i = 0; i < items.size(); i++)
         _partitioned_items[i] = i;
-    _root._size = items.size();
+    _root._size = (KdSize)items.size();
     _root._start = 0;
     build(&_root, 0);
     _num_leaves = _num_nodes - _num_leaves;
@@ -1016,10 +1016,10 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
     if (_max_depth < _Depth)
         _max_depth = _Depth;
     int l = 0;
-    int r = _Node->_size - 1;
+    int r = (unsigned int)_Node->_size - 1;
     for (;;) {
         while (kd_coord(node_element(_Node, l), _Node->_longest_axis) <= _Node->_split)
-            if (++l >= (int)_Node->_size)
+            if (++l >= (int)(unsigned int)_Node->_size)
                 break;
         while (kd_coord(node_element(_Node, r), _Node->_longest_axis) > _Node->_split)
             if (--r < 0)
@@ -1032,10 +1032,10 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
     }
     /* STAND-IN: the __builtin_expect only steers bb-reorder (the merge arm last) so that the node-building block falls through to the return
        at sched2 instead of ending in a jump (a block-ending jump is a scheduling barrier and reorders the stores) */
-    if (!__builtin_expect(r >= 0 && l < (int)_Node->_size, 1))
+    if (!__builtin_expect(r >= 0 && l < (int)(unsigned int)_Node->_size, 1))
         merge_node_elements(_Node);
     else {
-        r = _Node->_size - l;
+        r = (unsigned int)_Node->_size - l;
         if (r == 0 || l == 0) {
             KD_ASSERT(r == 1 || l == 1, KD_rl, build, 334);
         } else {
@@ -1046,9 +1046,9 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
             _Node->_left = new KdTreeNode;
             _Node->_right = new KdTreeNode;
             _Node->_left->_start = _Node->_start;
-            _Node->_left->_size = l;
+            _Node->_left->_size = (KdSize)l;
             _Node->_right->_start = _Node->_start + l;
-            _Node->_right->_size = r;
+            _Node->_right->_size = (KdSize)r;
             build(_Node->_right, _Depth + 1);
             build(_Node->_left, _Depth + 1);
         }
@@ -1073,7 +1073,7 @@ template<class T> bool KdTree<T>::compute_longest_box(KdTreeNode *_Node)
     float min[_dim], max[_dim], len[_dim];
     for (int i = 0; i < _dim; i++)
         max[i] = min[i] = kd_coord(node_element(_Node, 0), i);
-    for (unsigned int j = 1; j < _Node->_size; j++)
+    for (unsigned int j = 1; j < (unsigned int)_Node->_size; j++)
         for (int i = 0; i < _dim; i++) {
             float v = kd_coord(node_element(_Node, j), i);
             if (v < min[i])
@@ -1107,9 +1107,9 @@ template<class T> bool KdTree<T>::compute_longest_box(KdTreeNode *_Node)
             _Node->_longest_axis = i;
     _Node->_split = 0;
     int axis = _Node->_longest_axis;
-    for (unsigned int j = 0; j < _Node->_size; j++)
+    for (unsigned int j = 0; j < (unsigned int)_Node->_size; j++)
         _Node->_split += kd_coord(node_element(_Node, j), axis);
-    _Node->_split /= _Node->_size;
+    _Node->_split /= (unsigned int)_Node->_size;
     return true;
 }
 
@@ -1120,7 +1120,7 @@ template<class T> T &KdTree<T>::node_element(KdTreeNode *_Node, unsigned int i)
 
 template<class T> void KdTree<T>::merge_node_elements(KdTreeNode *_Node)
 {
-    for (unsigned int i = 1; i < _Node->_size; i++) {
+    for (unsigned int i = 1; i < (unsigned int)_Node->_size; i++) {
         KD_WARN(kd_equal(node_element(_Node, i), node_element(_Node, 0), _threshold * 100.f), KD_equal,
                 " ", merge_node_elements, 219);
         node_element(_Node, i) = node_element(_Node, 0);
@@ -1140,11 +1140,8 @@ template<class T> KdTreeNode *KdTree<T>::find_rec(KdTreeNode *_Node, const T &p)
 }
 }
 
-/* KdTree<T>::KdTree: near-miss (the three counter stores are scheduled before the callee-saved register saves), asm */
-extern template sgl::KdTree<sgl::Position>::KdTree(std::vector<sgl::Position> &, int, float);
-extern template sgl::KdTree<sgl::TexCoord>::KdTree(std::vector<sgl::TexCoord> &, int, float);
-extern template sgl::KdTree<sgl::Color>::KdTree(std::vector<sgl::Color> &, int, float);
-extern template sgl::KdTree<sgl::Normal>::KdTree(std::vector<sgl::Normal> &, int, float);
+/* vector<unsigned>::_M_fill_insert (resize in the ctor) is glutils_Picking's instance */
+extern template void std::vector<unsigned int>::_M_fill_insert(__gnu_cxx::__normal_iterator<unsigned int *, std::vector<unsigned int> >, size_t, const unsigned int &);
 
 /* this object's instances (not linked: they are emitted by the uses here) */
 void sgl_Mesh_4_instances(void *p) __attribute__((section(".discard.instances")));
@@ -1160,18 +1157,22 @@ void sgl_Mesh_4_instances(void *p)
     ((std::map<sgl::Vertex, unsigned int> *)p)->insert(*(std::pair<const sgl::Vertex, unsigned int> *)p);
     ((std::vector<sgl::Triangle> *)p)->resize(0);
     ((std::vector<sgl::Edge> *)p)->resize(0);
+    new (p) sgl::KdTree<sgl::Position>(*(std::vector<sgl::Position> *)p, 0, 0.f);
     ((sgl::KdTree<sgl::Position> *)p)->find(*(const sgl::Position *)p);
     ((sgl::KdTree<sgl::Position> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Position> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Position> *)p)->build((sgl::KdTreeNode *)p, 0);
+    new (p) sgl::KdTree<sgl::TexCoord>(*(std::vector<sgl::TexCoord> *)p, 0, 0.f);
     ((sgl::KdTree<sgl::TexCoord> *)p)->find(*(const sgl::TexCoord *)p);
     ((sgl::KdTree<sgl::TexCoord> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::TexCoord> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::TexCoord> *)p)->build((sgl::KdTreeNode *)p, 0);
+    new (p) sgl::KdTree<sgl::Color>(*(std::vector<sgl::Color> *)p, 0, 0.f);
     ((sgl::KdTree<sgl::Color> *)p)->find(*(const sgl::Color *)p);
     ((sgl::KdTree<sgl::Color> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Color> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Color> *)p)->build((sgl::KdTreeNode *)p, 0);
+    new (p) sgl::KdTree<sgl::Normal>(*(std::vector<sgl::Normal> *)p, 0, 0.f);
     ((sgl::KdTree<sgl::Normal> *)p)->find(*(const sgl::Normal *)p);
     ((sgl::KdTree<sgl::Normal> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Normal> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
@@ -1200,12 +1201,3 @@ extern "C" void sgl_Mesh_4_removeUsusedPositions_data(void)
             "    .align 2\nD_0016CC18: .asciz \"index >=0 && index < (int)n\"\n"
             ".section .discard.asm\n");
 }
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_8PositionEEC1ERSt6vectorIS1_SaIS1_EEif);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_8TexCoordEEC1ERSt6vectorIS1_SaIS1_EEif);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_5ColorEEC1ERSt6vectorIS1_SaIS1_EEif);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_6NormalEEC1ERSt6vectorIS1_SaIS1_EEif);
-

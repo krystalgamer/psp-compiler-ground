@@ -235,7 +235,7 @@ template<class T> bool KdTree<T>::compute_longest_box(KdTreeNode *_Node)
     float min[_dim], max[_dim], len[_dim];
     for (int i = 0; i < _dim; i++)
         max[i] = min[i] = kd_coord(node_element(_Node, 0), i);
-    for (unsigned int j = 1; j < _Node->_size; j++)
+    for (unsigned int j = 1; j < (unsigned int)_Node->_size; j++)
         for (int i = 0; i < _dim; i++) {
             float v = kd_coord(node_element(_Node, j), i);
             if (v < min[i])
@@ -269,9 +269,9 @@ template<class T> bool KdTree<T>::compute_longest_box(KdTreeNode *_Node)
             _Node->_longest_axis = i;
     _Node->_split = 0;
     int axis = _Node->_longest_axis;
-    for (unsigned int j = 0; j < _Node->_size; j++)
+    for (unsigned int j = 0; j < (unsigned int)_Node->_size; j++)
         _Node->_split += kd_coord(node_element(_Node, j), axis);
-    _Node->_split /= _Node->_size;
+    _Node->_split /= (unsigned int)_Node->_size;
     return true;
 }
 
@@ -282,7 +282,7 @@ template<class T> T &KdTree<T>::node_element(KdTreeNode *_Node, unsigned int i)
 
 template<class T> void KdTree<T>::merge_node_elements(KdTreeNode *_Node)
 {
-    for (unsigned int i = 1; i < _Node->_size; i++) {
+    for (unsigned int i = 1; i < (unsigned int)_Node->_size; i++) {
         KD_WARN(kd_equal(node_element(_Node, i), node_element(_Node, 0), _threshold * KdTreeNames<T>::hundred), KD_equal,
                 KD_sep, merge_node_elements, 219);
         node_element(_Node, i) = node_element(_Node, 0);
@@ -309,10 +309,10 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
     if (_max_depth < _Depth)
         _max_depth = _Depth;
     int l = 0;
-    int r = _Node->_size - 1;
+    int r = (unsigned int)_Node->_size - 1;
     for (;;) {
         while (kd_coord(node_element(_Node, l), _Node->_longest_axis) <= _Node->_split)
-            if (++l >= (int)_Node->_size)
+            if (++l >= (int)(unsigned int)_Node->_size)
                 break;
         while (kd_coord(node_element(_Node, r), _Node->_longest_axis) > _Node->_split)
             if (--r < 0)
@@ -325,10 +325,10 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
     }
     /* STAND-IN: the __builtin_expect only steers bb-reorder (the merge arm last) so that the node-building block falls through to the return
        at sched2 instead of ending in a jump (a block-ending jump is a scheduling barrier and reorders the stores) */
-    if (!__builtin_expect(r >= 0 && l < (int)_Node->_size, 1))
+    if (!__builtin_expect(r >= 0 && l < (int)(unsigned int)_Node->_size, 1))
         merge_node_elements(_Node);
     else {
-        r = _Node->_size - l;
+        r = (unsigned int)_Node->_size - l;
         if (r == 0 || l == 0) {
             KD_ASSERT(r == 1 || l == 1, KD_rl, build, 334);
         } else {
@@ -339,9 +339,9 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
             _Node->_left = new KdTreeNode;
             _Node->_right = new KdTreeNode;
             _Node->_left->_start = _Node->_start;
-            _Node->_left->_size = l;
+            _Node->_left->_size = (KdSize)l;
             _Node->_right->_start = _Node->_start + l;
-            _Node->_right->_size = r;
+            _Node->_right->_size = (KdSize)r;
             build(_Node->_right, _Depth + 1);
             build(_Node->_left, _Depth + 1);
         }

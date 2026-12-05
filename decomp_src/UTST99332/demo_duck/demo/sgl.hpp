@@ -391,10 +391,13 @@ public:
     std::vector<int> _data;     /* 0x10 */
 };
 /* lib/sgl/KdTree.h (member bodies: sgl_Mesh_4.c, the holder of most instances) */
+/* STAND-IN: an enum (own alias set, so the three counter stores of KdTree's ctor do not depend on the _size store: sched2 orders
+   them by their number of dependents) for what is an unsigned int in the original */
+enum KdSize { KDSIZE_0 };
 struct KdTreeNode {
-    KdTreeNode() : _size(0), _start(0), _longest_axis(-1), _split(0), _leaf(true), _f14(0), _left(0), _right(0) {}
+    KdTreeNode() : _size(KDSIZE_0), _start(0), _longest_axis(-1), _split(0), _leaf(true), _f14(0), _left(0), _right(0) {}
     ~KdTreeNode();
-    unsigned int _size;
+    KdSize _size;
     unsigned int _start;
     short _longest_axis;
     float _split;
