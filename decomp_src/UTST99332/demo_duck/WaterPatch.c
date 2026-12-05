@@ -115,7 +115,77 @@ bool WaterPatch::set(unsigned int x, unsigned int y, float v)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/WaterPatch", _ZN10WaterPatch4idleEf);
+void WaterPatch::idle(float t)
+{
+    _accum += t - _last;
+    _last = t;
+    if (!(_accum < _speed)) {
+        _accum = 0;
+        if (++_count >= _mode) {
+            _count = 0;
+            float *h = _h;
+            float *a = h + _nx;
+            float *hp = _hprev;
+            float *w = hp + _nx;
+            float *c = a + 1;
+            float *u = c - _nx;
+            float *r = a + 2;
+            float *q = w + 1;
+            float *l = a;
+            float *d = c + _nx;
+            for (unsigned int y = 1; y < _ny - 1; y++) {
+                for (unsigned int x = 1; x < _nx - 1; x++) {
+                    *q = ((*r + *l + *u + *d) * 0.5f - *q) * _damping;
+                    d++;
+                    u++;
+                    l++;
+                    r++;
+                    q++;
+                }
+                u += 2;
+                d += 2;
+                r += 2;
+                l += 2;
+                q += 2;
+            }
+            q = hp;
+            for (unsigned int i = 0; i < _nx; i++)
+                *q++ = 0;
+            q = hp + _nx * (_ny - 1);
+            for (unsigned int i = 0; i < _nx; i++)
+                *q++ = 0;
+            q = hp;
+            for (unsigned int j = 0; j < _ny; j++) {
+                *q = 0;
+                q += _nx;
+            }
+            q = hp + _nx - 1;
+            for (unsigned int j = 0; j < _ny; j++) {
+                *q = 0;
+                q += _nx;
+            }
+            c = h;
+            for (unsigned int i = 0; i < _nx; i++)
+                *c++ = 0;
+            c = h + _nx * (_ny - 1);
+            for (unsigned int i = 0; i < _nx; i++)
+                *c++ = 0;
+            c = h;
+            for (unsigned int j = 0; j < _ny; j++) {
+                *c = 0;
+                c += _nx;
+            }
+            c = h + _nx - 1;
+            for (unsigned int j = 0; j < _ny; j++) {
+                *c = 0;
+                c += _nx;
+            }
+            _hprev = h;
+            _h = hp;
+            update();
+        }
+    }
+}
 
 void WaterPatch::drawAsPlane(bool big) const
 {
