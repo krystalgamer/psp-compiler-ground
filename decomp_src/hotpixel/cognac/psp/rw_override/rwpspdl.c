@@ -366,7 +366,61 @@ int RwPspDLCheckList(void)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSync);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSwapBuffers);
+extern "C++" {
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+void lockPspVolatileMemory();
+void unlockPspVolatileMemory();
+void *allocAlignedPspVolatileMemory(int, unsigned);
+void releasePspVolatileMemory(void *);
+}
+typedef void (*SwapBufferCb)(unsigned long *, unsigned long, unsigned long, unsigned long);
+typedef void (*DisplaySetFrameBufferCb)(unsigned long *, unsigned long *, unsigned long, unsigned long);
+extern SwapBufferCb callback_onSwapBuffer;
+extern DisplaySetFrameBufferCb callback_onDisplaySetFrameBuffer;
+int sceDisplaySetFrameBuf(unsigned fb, int w, int fmt, int sync);
+void sceKernelDcacheWritebackInvalidateAll(void);
+int sceDmacMemcpy(void *dst, const void *src, unsigned n);
+extern const char D_002E4294[], D_002E42EC[], D_002E42FC[];
+extern const char fn_swap[] __asm__("_ZZ18RwPspDLSwapBuffersE8__func__");
+int RwPspDLSwapBuffers(void)
+{
+    int t = g.w2c;
+    int u = g.w28;
+    g.w28 = t;
+    g.w2c = u;
+    if (g.w04) {
+        if (callback_onSwapBuffer) {
+            lockPspVolatileMemory();
+            unsigned long *buf = (unsigned long *)allocAlignedPspVolatileMemory(0x40, 0x88000);
+            if (!buf)
+                zs::PspZslideLog::getInstance()->log(D_002E42FC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E4294, 0x887, fn_swap, D_002E42EC);
+            unsigned fb = g.vramAddr;
+            fb += g.w2c;
+            sceKernelDcacheWritebackInvalidateAll();
+            sceDmacMemcpy(buf, (void *)fb, 0x88000);
+            callback_onSwapBuffer(buf, 0x200, 0x1E0, 0x110);
+            fb = g.vramAddr;
+            fb += g.w2c;
+            sceKernelDcacheWritebackInvalidateAll();
+            sceDmacMemcpy((void *)fb, buf, 0x88000);
+            releasePspVolatileMemory(buf);
+            unlockPspVolatileMemory();
+        }
+        if (callback_onDisplaySetFrameBuffer)
+            callback_onDisplaySetFrameBuffer((unsigned long *)g.vramAddr, (unsigned long *)g.w2c, g.w24, g.w20);
+        sceDisplaySetFrameBuf(g.vramAddr + g.w2c, g.w24, g.w20, 0);
+    }
+    return g.w28;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLStart);
 
