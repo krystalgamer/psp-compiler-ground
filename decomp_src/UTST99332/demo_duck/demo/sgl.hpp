@@ -1108,6 +1108,7 @@ public:
     int intersect(BV &);
     void print() const;
     void setFov(float);
+    void update(const math::matrix &, const math::matrix &);
     void enable();
     void disable();
     void get(float &, float &, float &, float &, float &, float &) const;

@@ -27,7 +27,23 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _Z
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7FrustumC1Effffffffff);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7Frustum6updateERKN4math6matrixES4_);
+namespace {
+/* STAND-IN: the plane record seen from `this` (planes at this + 0x4C * i + 0x40: p/n vertex indices, two input vectors, their transforms, d) */
+struct FPlaneU { char _pad[0x40]; int pi, ni; math::vector_xyzw n0, p0, n, p; float d; };
+}
+#define PU(i) (*(FPlaneU *)((char *)this + 0x4C * (i)))
+void sgl::Frustum::update(const math::matrix &a, const math::matrix &m)
+{
+    if (!_f8)
+        return;
+    for (int i = 0; i < 6; i++) {
+        FPlaneU &pl = PU(i);
+        pl.n = pl.n0 * m;
+        pl.p = pl.p0 * m;
+        pl.d = -dot(pl.p, pl.n);
+        FindBestAlignedDiagonal(pl.n, (Box::Vertex &)pl.pi, (Box::Vertex &)pl.ni);
+    }
+}
 
 namespace {
 /* STAND-IN: the same plane record seen from `this` (the original indexes it at this + 0x4C * i + 0x40) */
