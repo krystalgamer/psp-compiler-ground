@@ -45,9 +45,33 @@ void rt_timebase_reset_globaltime(int arg0) {
     gGlobalTimeBase = arg0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_util/rt_timebase", rt_timebase_update_globaltime);
+extern int gbQueryRecordInitialized;
+typedef struct { unsigned int d[100]; unsigned int count; int next; } RtQueryRecord;
+int rt_timebase_get_percentiledelay(unsigned int *out);
+int rt_timebase_update_globaltime(unsigned int rtt, int base)
+{
+    int pd;
+    int gt;
+    int half;
+    int ret = 1;
+    int idx;
 
-typedef struct { unsigned int d[100]; unsigned int count; } RtQueryRecord;
+    if (gbQueryRecordInitialized != 0) {
+        half = rtt >> 1;
+        idx = ((RtQueryRecord *)&gQueryRecord)->next;
+        ((RtQueryRecord *)&gQueryRecord)->d[idx] = half;
+        if (((RtQueryRecord *)&gQueryRecord)->count < 100) ((RtQueryRecord *)&gQueryRecord)->count++;
+        idx++;
+        rt_timebase_get_percentiledelay((unsigned int *)&pd);
+        rt_timebase_get_globaltime(&gt);
+        if (pd >= half) rt_timebase_reset_globaltime(base + half);
+        if (idx >= 100) idx = 0;
+        ((RtQueryRecord *)&gQueryRecord)->next = idx;
+        ret = 0;
+    }
+    return ret;
+}
+
 int rt_timebase_get_percentiledelay(unsigned int *out)
 {
     unsigned int s[100];
@@ -85,7 +109,6 @@ void rt_timebase_is_query_ready(int *ready)
     }
 }
 
-extern int gbQueryRecordInitialized;
 
 void *memset(void *, int, unsigned int);
 void rt_timebase_start(void)
