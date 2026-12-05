@@ -96,6 +96,7 @@ struct GameProfile {
     void setChapter(int k, ChapterData v) { Chapter[k] = v; }
     bool getUnlockedChapter(std::string k, int &out) const { std::map<std::string, int>::const_iterator it = UnlockedChapters.find(k); if (it == UnlockedChapters.end()) return false; out = it->second; return true; }
     void setUnlockedItem(std::string k, char v) { UnlockedItems[k] = v; }
+    void setUnlockedChapter(std::string k, int v) { UnlockedChapters[k] = v; }
     bool getUnlockedItem(std::string k, char &out) const { std::map<std::string, char>::const_iterator it = UnlockedItems.find(k); if (it == UnlockedItems.end()) return false; out = it->second; return true; }
     void setLanguage(std::string v) { language = v; }
     char pad54[4];
@@ -585,7 +586,20 @@ _object *gameprofile_get_UnlockedChapters(GameProfileBinding *b, _object *idx)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac32gameprofile_set_UnlockedChaptersEPNS_18GameProfileBindingEP7_objectS3_);
+extern "C" char *kwlist_set_UC[] __asm__("_ZZN6cognac32gameprofile_set_UnlockedChaptersEPNS_18GameProfileBindingEP7_objectS3_E6kwlist");
+namespace cognac {
+_object *gameprofile_set_UnlockedChapters(GameProfileBinding *b, _object *args, _object *kw)
+{
+    _object *k = 0, *v = 0;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_003113C8, kwlist_set_UC, &k, &v))
+        return 0;
+    int x = PyInt_AsLong(v);
+    std::string key(PyString_AsString(k));
+    b->p->setUnlockedChapter(key, x);
+    Py_INCREF(Py_None);
+    return Py_None;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac37gameprofile_get_keys_UnlockedChaptersEPNS_18GameProfileBindingE);
 
