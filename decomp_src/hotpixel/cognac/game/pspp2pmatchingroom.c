@@ -73,6 +73,7 @@ public:
     int refusePeer();
     int startMatching();
     int connect();
+    int disconnect();
     static void handlerP2p(int, int, SceNetEtherAddr *, int, void *);
     void setMode(bool);
     bool removePeerByAddress(SceNetEtherAddr *);
@@ -206,7 +207,33 @@ int PspP2pMatchingRoom::connect()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom10disconnectEv);
+extern "C" { extern const char D_002EABC4[], D_002EABDC[], D_002EABF0[], D_002EAC24[], D_002EAC40[]; extern const char fn_disconnect[] __asm__("_ZZN6cognac18PspP2pMatchingRoom10disconnectEvE8__func__"); int sceNetAdhocctlDisconnect(); }
+namespace cognac {
+int PspP2pMatchingRoom::disconnect()
+{
+    if (PspP2pNetwork::getInstance()->getMatchingRoomState() != 2) {
+        zs::PspZslideLog::getInstance()->log(D_002EABC4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x101, fn_disconnect, D_002EA93C);
+        PspP2pNetwork::getInstance()->notifyObserver((char *)D_002EABDC);
+        return -1;
+    }
+    PspP2pNetwork::getInstance()->setMatchingRoomState(4);
+    if (stopMatching() < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAC40, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x109, fn_disconnect, D_002EA93C);
+        return -1;
+    }
+    if (finishMatching() < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EAC24, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x10F, fn_disconnect, D_002EA93C);
+        return -1;
+    }
+    int r = sceNetAdhocctlDisconnect();
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002EABF0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002EA8E4, 0x118, fn_disconnect, D_002EA93C, r);
+        PspP2pNetwork::getInstance()->setMatchingRoomState(2);
+        return r;
+    }
+    return 0;
+}
+}
 
 void PspP2pMatchingRoom::setPlaylistParams(int a, int b, char c, int d, float e, std::vector<unsigned short> &v)
 {
