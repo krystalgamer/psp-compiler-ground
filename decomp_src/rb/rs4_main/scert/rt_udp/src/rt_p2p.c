@@ -1358,7 +1358,31 @@ int rt_p2p_notify_peers_disconnect_forwarding(int mode, char *p, int st, unsigne
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/rt_udp/src/rt_p2p", rt_p2p_notify_peers_disconnect);
+int rt_p2p_notify_peers_disconnect(char *p, unsigned short n, unsigned short idx)
+{
+    unsigned short i;
+    int found = 0;
+
+    i = n - 1;
+    if (n != 0 && idx < n)
+        ;
+    else if (n == 0)
+        i = *(unsigned short *)(p + 0x19C) - 1;
+    else
+        goto send;
+    for (; idx < i; i--) {
+        int st = (*(RtP2PPeer **)(p + 0x184))[i].a;
+        if (st == 3) found = 1;
+        if (st == 4) found = 1;
+    }
+    if (found)
+        goto done;
+send:
+    rt_p2p_send_broadcast_disconnect(p, idx);
+    return 0;
+done:
+    return 0;
+}
 
 int rt_udp_deny();
 int rt_p2p_save_backlog_connection(char *p, int conn)
