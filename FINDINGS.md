@@ -1747,3 +1747,55 @@ have the same cause. The puzzle_bobble parameter tie above is one example.
   out-of-line `send_commandi` writes the result back into its parameter:
   `cmd = (cmd << 24) | (argument & 0xffffff); *(pList->current++) = cmd;`.
   All match with every cc1 (1.5.1.internal's libgu too).
+
+## Callee-saved register ties are FSF 3.3 allocation priority
+
+global.c, local-alloc.c, regclass.c, reload*.c, flow.c and regmove.c of
+1.5.1/1.6.1/1.8.3 are byte-identical to FSF 3.3.3, and 1.9.2's are identical
+to 3.3.6. The mips `REG_ALLOC_ORDER` is numeric (`mips_order_regs_for_local_alloc`
+only moves `$24` for mips16). So when two values live across calls and get
+s-registers in the opposite order, the cause is in the source, not the
+compiler. Instrumented copies (`tmp/toolchains/bin/cc1-{151,161,192}ra`,
+`cc1plus-{161,192}ra`, env `RAWHY=1`, driver `tmp/sregtie/ra.py`) log
+every local-alloc quantity, global allocno and `find_reg` choice. The logs
+show these rules:
+
+1. **local-alloc goes first.** A pseudo that lives in a single basic block
+   is allocated by `block_alloc` before any global pseudo, even when it
+   crosses calls. Quantities go in order of `floor_log2(refs) * freq /
+   (death - birth)` and take s0, s1, ... in turn.
+2. **global-alloc goes in priority order.** The priority is
+   `floor_log2(refs) * freq / live_length`. A tie goes to the lower pseudo
+   number, which follows parameter order, then creation order. In pass 0,
+   `find_reg` only reuses a hard register that is already in use and that
+   the pseudo doesn't conflict with. Otherwise the pseudo takes the lowest
+   unused s-register. So the highest-priority value gets the lowest new
+   s-register. With refs 3→4, 7→8 or 15→16, `floor_log2` goes up by one,
+   which raises the priority by 50–100%.
+3. **`freq` is `REG_FREQ` summed over both life analyses before
+   allocation.** gcc 3.3 never resets it. A pseudo whose refs are all in the
+   entry block has freq = 2 × refs × 1000. A reference that combine later
+   deletes still counts once.
+4. **Block frequencies come from predict.c's static heuristics.** These
+   include `PRED_GOTO` (a user `goto` is predicted not taken, 70%),
+   `continue`, early, const, null and negative returns, the pointer and
+   opcode heuristics, and the loop heuristics. Writing the same control
+   flow as `if (c) goto L; ... L:` instead of a nested `if`, or the other
+   way round, can leave the code identical while moving `REG_FREQ`. That
+   settles ties within about 15%. Fixed rs4_main's `rt_udp_data_cb`
+   (idx/x s4/s5, 805/901 → 945/939 with `if (*p == udp) goto ok;`) and
+   `rt_p2p_notify_peers_disconnect` (`if (found) goto done;` before the
+   shared tail). tony's 2AD8C677 (`if (x == 1) goto end;`) is the same rule.
+5. **`assign_parms` emits the conversion of promoted (char/short)
+   parameters after all parameter copies.** Such a parameter is born later,
+   so its live length is shorter.
+
+Remaining near-misses mostly need a whole `floor_log2` step, which means a
+different variable structure. Declaration order only matters for exact
+ties. Examples: newNode<T> (`&n` 430.6 vs `this` 427.1; the goto shapes
+flip it but change the block layout), html_CAPTION, SDomiCharacterData_replaceData
+(`off` needs 3 refs instead of 4), I3dcs_GetIntersectLineCylA (exact tie, wrong
+parameter first). Details are in tmp/sregtie/NOTES.md.
+
+Confidence: high for the mechanism (logged decisions, byte-identical FSF
+sources). The source levers are proven on two matches.
