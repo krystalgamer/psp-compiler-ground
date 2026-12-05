@@ -116,7 +116,7 @@ struct Image {
     void *brush3;
     void *shape74;
     unsigned char pad78;
-    unsigned char dirty;
+    bool dirty;
 };
 }
 using cognac::RwV2d;
@@ -490,7 +490,19 @@ int image_setUrl(Image *im, _object *v, void *closure)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_setColorPN6cognac5ImageEP7_objectPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z17image_setIdentityPN6cognac5ImageE);
+_object *image_setIdentity(Image *i)
+{
+    i->w20 = i->w28;
+    i->w24 = i->w2c;
+    i->x = 0;
+    i->y = 0;
+    i->angle = 0;
+    i->scaleX = D_0030A458;
+    i->scaleY = D_0030A458;
+    i->dirty = 1;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z27image_setHorizontalFlippingPN6cognac5ImageEP7_objectS3_);
 
