@@ -428,7 +428,25 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z20PspCameraBeginUpdatePvS_i);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z18PspCameraEndUpdatePvS_i);
+extern "C" { int RwPspDLGetVramAddr(void); void RwPspDLTexFlush(void); void _rwPspFlushRenderStates(void); }
+struct PspCamT { void *raster; int w4, w8, wC, w10; };
+extern "C" int D_003FF4F0;
+extern "C" void RwPspDLCopyImage(int, int, int, int, int, int, int, int, int, int, int);
+extern "C++" int PspCameraEndUpdate(void *, void *, int)
+{
+    _rwPspFlushRenderStates();
+    PspCamT *cam = *(PspCamT **)((char *)dgGGlobals + 0x60);
+    unsigned char *ras = (unsigned char *)cam->raster;
+    if (ras[0x20] == 5) {
+        char *ext = (char *)ras + _rwPspRasterExtOffset;
+        int w = cam->wC;
+        int h = cam->w10;
+        int a = cam->w4;
+        RwPspDLCopyImage(*(int *)(ext + 0x50), 0, 0, w, h, 0x200, RwPspDLGetVramAddr() + D_003FF4F0, 0, 0, w, a);
+        RwPspDLTexFlush();
+    }
+    return 1;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z14PspCameraClearPvS_i);
 

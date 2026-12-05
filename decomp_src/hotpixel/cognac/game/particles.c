@@ -98,6 +98,9 @@ public:
     static _object *particles_particle_graphic_pos(Particles *, _object *);
     static _object *particles_particle_color(Particles *, _object *);
     void initParticle(int, float);
+    static int particles_set_x(Particles *, _object *);
+    static int particles_set_y(Particles *, _object *);
+    static int particles_set_z(Particles *, _object *);
     static _object *particles_get_x(Particles *);
     static _object *particles_get_y(Particles *);
     static _object *particles_get_z(Particles *);
@@ -151,6 +154,23 @@ extern char *kw_translate_system[] __asm__("_ZZN6cognac9Particles26particles_tra
 }
 namespace cognac { extern PyTypeObject cognac_vector3d_type; }
 #define PyInt_Check(op) (_PyExt_GetObjType(op) == &PyInt_Type || PyType_IsSubtype(_PyExt_GetObjType(op), &PyInt_Type))
+template <class T>
+struct StrideVector {
+    char *data;
+    unsigned count, stride;
+    struct iterator {
+        char *p;
+        unsigned stride;
+        T &operator*() { return *(T *)p; }
+        T *operator->() { return (T *)p; }
+        iterator &operator++() { p += stride; return *this; }
+        bool operator==(const iterator &o) const { return p == o.p && stride == o.stride; }
+        bool operator!=(const iterator &o) const { return !(*this == o); }
+    };
+    iterator begin() { iterator i = {data, stride}; return i; }
+    iterator end() { iterator i = {data + count * stride, stride}; return i; }
+};
+struct PV4 { float x, y, z, w; };
 struct PTankArray {
     char *data;
     int pad4;
