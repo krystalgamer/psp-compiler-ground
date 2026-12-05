@@ -64,6 +64,9 @@ rodata 0x15A184 -
 cst4 0x15B608-0x15B6D8 CityApp
 rodata 0x15B608 CityApp
 rodata 0x15B6D8 -
+# CityApp.cpp's C++ .bss (the header statics, the sgl colors, light_src_data_folder)
+bss 0x189C60 CityApp
+bss 0x189DA8 -
 rodata 0x1749A0 menu
 # kernel_bridge (Sony's newlib glue, C): its "UserSbrk"
 rodata 0x177FB4 kernel_bridge

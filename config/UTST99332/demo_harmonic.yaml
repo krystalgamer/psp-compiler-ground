@@ -646,6 +646,8 @@ segments:
     subsegments:
       - [0x178F00, data, data]
       - { start: 0x189CE4, type: bss, vram: 0x189C40, name: bss_189C40 }
+      - { start: 0x189CE4, type: .bss, vram: 0x189C60, name: CityApp }
+      - { start: 0x189CE4, type: bss, vram: 0x189DA8, name: bss_189DA8 }
       - { start: 0x189CE4, type: .bss, vram: 0x189E00, name: main_objs/glut_ReshapeFunc }
       - { start: 0x189CE4, type: .bss, vram: 0x189E50, name: main_objs/app3d_Callbacks }
       - { start: 0x189CE4, type: bss, vram: 0x189F14, name: bss_189F14 }

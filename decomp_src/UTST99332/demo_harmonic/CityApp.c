@@ -7,6 +7,9 @@
 #define CITYAPP_COMDAT_BEGIN CITYAPP_HASH 1 "../lib/CityApp_classes.h"
 #define CITYAPP_COMDAT_END CITYAPP_HASH 1 "CityApp.cpp" _Pragma("interface")
 
+#define DEMO_STATICS_MATH
+#define DEMO_STATICS_IOSTREAM
+#define DEMO_STATICS_INTERP
 #define DEMO_TEMPLATE_DEFS
 #define SCENE_GRAPH_TEMPLATE_DEFS
 #define INTERP_LINKONCE_VKFS
@@ -339,7 +342,19 @@ extern const char scene_graph_h_us[] __asm__("D_0015A06C");         /* "_" */
 extern const char D_00159984[];     /* "load test env\n" */
 extern const char D_00159994[];     /* "apply env change\n" */
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _Z41__static_initialization_and_destruction_0ii_3E8);
+/* STAND-IN: the sgl colors are defined here (not DEMO_STATICS_SGL): the original initializes them after interp::CUMULATIVE_BERNSTIEN_BASIS */
+namespace sgl {
+static const Color RED = Color(1, 0, 0, 0);
+static const Color GREEN = Color(0, 1, 0, 0);
+static const Color BLUE = Color(0, 0, 1, 0);
+static const Color BLACK = Color(0, 0, 0, 0);
+static const Color WHITE = Color(1, 1, 1, 0);
+static const Color YELLOW = Color(1, 1, 0, 0);
+static const Color MAGENTA = Color(1, 0, 1, 0);
+static const Color CYAN = Color(0, 1, 1, 0);
+}
+extern const char CityApp_light_src[] __asm__("D_001597F8");
+std::string light_src_data_folder(CityApp_light_src);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/CityApp", _ZN7CityAppC2EN2sh4Args6CommonE);
 
@@ -782,21 +797,12 @@ extern "C" int main(void)
     return 0;
 }
 
-extern "C" {
-void static_init_3E8(int, int) __asm__("_Z41__static_initialization_and_destruction_0ii_3E8");
-void _GLOBAL__I___psp_moduleinfo(void);
-void _GLOBAL__D___psp_moduleinfo(void);
-}
-
-void _GLOBAL__I___psp_moduleinfo(void)
-{
-    static_init_3E8(1, 0xFFFF);
-}
-
-void _GLOBAL__D___psp_moduleinfo(void)
-{
-    static_init_3E8(0, 0xFFFF);
-}
+/* STAND-IN: the asm KeyFrameSequence<float>::evaluate instances refer to the statics by their split labels */
+__asm__("_ZN4math13HERMITE_BASISE_189C60 = _ZN4math13HERMITE_BASISE\n_ZN4math12BEZIER_BASISE_189CA0 = _ZN4math12BEZIER_BASISE");
+/* the module's .ctors/.dtors refer to the static constructor/destructor; cc1plus keys them to the first public definition
+   (light_src_data_folder here, __psp_moduleinfo in the original). STAND-IN aliases */
+__asm__(".globl _GLOBAL__I___psp_moduleinfo\n_GLOBAL__I___psp_moduleinfo = _GLOBAL__I_light_src_data_folder");
+__asm__(".globl _GLOBAL__D___psp_moduleinfo\n_GLOBAL__D___psp_moduleinfo = _GLOBAL__D_light_src_data_folder");
 
 SGL_LINKONCE_BEGIN
 inline common::CmdLine::const_iterator common::CmdLine::find_arg(const char *opts) const
