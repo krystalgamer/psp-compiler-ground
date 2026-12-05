@@ -1001,7 +1001,8 @@ public:
         bool _leaf;                 /* 0x8C */
         int _f90;
         int _f94;
-        Bin *_children[4];          /* 0x98 */
+        /* STAND-IN: separate pointer fields (scheduler: array elements via different base regs always conflict) */
+        union { Bin *_children[4]; struct { Bin *_c0, *_c1, *_c2, *_c3; }; }; /* 0x98 */
         Bin *_parent;               /* 0xA8 */
         std::vector<unsigned int> _indexes;     /* 0xAC: sample indexes (partition) */
         unsigned char _depth;       /* 0xB8 */

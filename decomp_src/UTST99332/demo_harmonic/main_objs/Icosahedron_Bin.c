@@ -34,7 +34,26 @@ Icosahedron::Bin::~Bin()
     delete _children[3];
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/Icosahedron_Bin", _ZN11Icosahedron3Bin11setChildrenEPS0_S1_S1_S1_);
+extern const char D_0016FA0C[], D_0016FA18[], D_0016FA14[], D_0016FA10[];
+extern const char setChildren_name[] __asm__("_ZZN11Icosahedron3Bin11setChildrenEPS0_S1_S1_S1_E19__PRETTY_FUNCTION__");
+#define SC_ASSERT(c, t, l) SGL_ASSERT(c, D_0016F904, t, D_0016F934, setChildren_name, l, D_0016F950)
+void Icosahedron::Bin::setChildren(Bin *b0, Bin *b1, Bin *b2, Bin *b3)
+{
+    SC_ASSERT(b0, D_0016FA0C, 78);
+    SC_ASSERT(b1, D_0016FA18, 79);
+    SC_ASSERT(b2, D_0016FA14, 80);
+    SC_ASSERT(b3, D_0016FA10, 81);
+    _c0 = b0;
+    b0->_parent = this;
+    _c1 = b1;
+    b1->_parent = this;
+    _c2 = b2;
+    _leaf = false;
+    b2->_parent = this;
+    _c3 = b3;
+    b3->_parent = this;
+}
+#undef SC_ASSERT
 
 void Icosahedron::Bin::setBinIndex(unsigned int v)
 {
