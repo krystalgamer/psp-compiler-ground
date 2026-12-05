@@ -1225,7 +1225,26 @@ _object *cognac_SduGetInfo(_object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z30cognac_SDU_CopyBufferToFatFileP7_object);
+extern "C" const char D_0030D940[];
+extern const char fn_CopyBuf[] __asm__("_ZZ30cognac_SDU_CopyBufferToFatFileP7_objectE8__func__");
+_object *cognac_SDU_CopyBufferToFatFile(_object *)
+{
+    PowerLocker locker;
+    if (SaveDataManager::getInstance()->hasReturnedValue()) {
+        zs::PspZslideLog::getInstance()->log(D_0030D940, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030D228, 0x585, fn_CopyBuf, D_0030D0B0);
+        char *buf = 0;
+        int size = 0;
+        char *name = 0;
+        SaveDataManager::getInstance()->getLoadBuffer(&buf, size, 0, &name);
+        if (!buf)
+            goto done; /* STAND-IN: forward goto to the shared None return (layout of the original) */
+        CacheFacade::getInstance()->addObjectFromBuffer(std::string(name), buf, size, true, CacheFacade::OWN_2);
+        SaveDataManager::getInstance()->deleteLoadBuffer();
+    }
+done:
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_SDU_GetFileList(_object *)
 {
