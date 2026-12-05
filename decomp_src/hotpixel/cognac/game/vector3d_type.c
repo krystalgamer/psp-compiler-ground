@@ -1,6 +1,7 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 /* cognac python binding type */
+#include <sstream>
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
@@ -226,7 +227,16 @@ _object *vector3d_is_null(Vector3d *a)
     return &_Py_ZeroStruct;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/vector3d_type", _Z12vector3d_strPN6cognac8Vector3dE);
+extern template std::string std::basic_stringbuf<char>::str() const;
+extern "C" const char D_00310688[], D_0031068C[], D_003106A0[], D_003106A8[], D_003106B0[];
+extern "C" _object *PyString_FromString(const char *);
+_object *vector3d_str(Vector3d *a)
+{
+    std::ostringstream os(D_00310688);
+    os << D_0031068C << a->v.x << D_003106A0 << a->v.y << D_003106A8 << a->v.z << D_003106B0;
+    std::string s = os.str();
+    return PyString_FromString(s.c_str());
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
