@@ -2993,7 +2993,85 @@ int find_Property(u16 *name) {
     return -1;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/css_ParseProperties", ParseCSSDeclaration);
+typedef struct CSSDECL { int x0; int x4; void *x8; void *xC; int x10[3]; s16 prop; s16 important; } CSSDECL;
+typedef u16 *(*CSSPROPPARSER)(void *decl, u16 *p);
+extern CSSPROPPARSER PropertyParser[];
+extern u16 CSSSTR_important[];
+u16 *CSS_SkipXWord(u16 *p);
+CSSDECL *newCSSStyleDeclaration(int prop);
+void freeCSSStyleDeclaration(CSSDECL *d);
+void addCSSStyleDeclaration(void *list, CSSDECL *d);
+void addBrotherCSSStyleDeclaration(CSSDECL *a, CSSDECL *b);
+u16 *ParseCSSDeclaration(void *parent, u16 *p, CSSDECL **out) {
+    u16 *name;
+    CSSDECL *prev = NULL;
+    CSSDECL *first = NULL;
+    CSSDECL *d;
+    u16 *r;
+    u16 c;
+    int idx;
+    while (*p != 0 && *p != '}') {
+        p = CSS_SkipBlanksAndComments(p);
+        r = CSS_ident(p, &name);
+        if (name != NULL && (idx = find_Property(name)) >= 0 && PropertyParser[idx] != NULL) {
+            MEM_free(0, name);
+            p = CSS_SkipBlanksAndComments(r);
+            if (*p != ':')
+                goto skip;
+            p++;
+            p = CSS_SkipBlanksAndComments(p);
+            d = newCSSStyleDeclaration(idx);
+            if (d == NULL) {
+                break;
+            }
+            p = PropertyParser[idx](d, p);
+            p = CSS_SkipBlanksAndComments(p);
+            if (*p == '!') {
+                p++;
+                p = CSS_SkipBlanksAndComments(p);
+                r = CSS_SkipXWord(p);
+                c = *r;
+                *r = 0;
+                if (UCS_strcasecmp(p, CSSSTR_important) == 0) {
+                    d->important = 1;
+                }
+                *r = c;
+                p = r;
+            }
+            if (d->x8 != NULL) {
+                if (parent != NULL) {
+                    addCSSStyleDeclaration(parent, d);
+                } else {
+                    if (prev != NULL) {
+                        addBrotherCSSStyleDeclaration(prev, d);
+                    }
+                    prev = d;
+                }
+                if (first == NULL) {
+                    first = d;
+                }
+            } else {
+                freeCSSStyleDeclaration(d);
+            }
+            goto next;
+        } else {
+            if (name != NULL) {
+                MEM_free(0, name);
+            }
+            p = r;
+        }
+skip:
+        p = CSS_SkipProperty(p);
+next:
+        p = CSS_SkipBlanksAndComments(p);
+        if (*p == ';') {
+            p++;
+            p = CSS_SkipBlanksAndComments(p);
+        }
+    }
+    *out = first;
+    return p;
+}
 
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/css_ParseProperties", CSSUnitNames);
 
