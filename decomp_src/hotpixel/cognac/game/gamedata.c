@@ -24,6 +24,7 @@ struct ChapterData {
 };
 class GameProfile {
 public:
+    std::vector<Property *> props;
     static const int revision;
     static std::string magic;
     int save(const std::string &) const;
@@ -56,7 +57,58 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11Ga
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNK6cognac11GameProfile5writeERSd);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfile4readERSi);
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+namespace cognac {
+class Property {
+public:
+    virtual int write(std::iostream &) const = 0;
+    virtual int read(std::istream &) = 0;
+};
+unsigned computeCheckSum(std::istream &, unsigned);
+}
+extern "C" const char D_003166C8[], D_0031667C[], D_003166FC[];
+extern "C" const char fn_read[] __asm__("_ZZN6cognac11GameProfile4readERSiE8__func__");
+int GameProfile::read(std::istream &in)
+{
+    char buf[9];
+    buf[8] = 0;
+    int version = 0;
+    unsigned checksum = 0;
+    in.read(buf, 8);
+    if (in.fail() || in.eof())
+        return 0x192;
+    if (magic.compare(buf) != 0)
+        return 0x193;
+    in.read((char *)&version, 4);
+    if (in.fail() || in.eof())
+        return 0x192;
+    if (version != revision) {
+        zs::PspZslideLog::getInstance()->log(D_003166C8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0031667C, 0x78, fn_read, D_003166FC, version, revision);
+        return 0x194;
+    }
+    in.read((char *)&checksum, 4);
+    if (in.fail() || in.eof())
+        return 0x192;
+    std::streampos pos = in.tellg();
+    if (checksum != computeCheckSum(in, 0))
+        return 0x195;
+    in.clear();
+    in.seekg(pos);
+    if (in.fail() || in.eof())
+        return 0x192;
+    for (std::vector<Property *>::iterator it = props.begin(); it != props.end(); ++it)
+        if ((*it)->read(in) == 0x192)
+            return 0x192;
+    return 0;
+}
 
 int GameProfile::save(const std::string &name) const
 {
