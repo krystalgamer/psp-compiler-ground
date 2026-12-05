@@ -94,6 +94,7 @@ struct GameProfile {
     std::string saveSlot;
     void setSaveSlot(std::string v) { saveSlot = v; }
     void setChapter(int k, ChapterData v) { Chapter[k] = v; }
+    bool getUnlockedItem(std::string k, char &out) const { std::map<std::string, char>::const_iterator it = UnlockedItems.find(k); if (it == UnlockedItems.end()) return false; out = it->second; return true; }
     void setLanguage(std::string v) { language = v; }
     char pad54[4];
     std::string language;
@@ -117,9 +118,10 @@ struct GameProfile {
     long long creationDate;
     char padb0[4];
     std::map<int, ChapterData> Chapter;
-    char padc0[8];
-    int UnlockedItems_size;
-    char padcc[8];
+    char padc0[4];
+    std::map<std::string, char> UnlockedItems;
+
+    char padcc[4];
     std::map<int, GameData> Game;
     char paddc[8];
     int UnlockedChapters_size;
@@ -498,7 +500,19 @@ _object *gameprofile_get_Chapter_size(GameProfileBinding *b)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_get_UnlockedItemsEPNS_18GameProfileBindingEP7_object);
+namespace cognac {
+_object *gameprofile_get_UnlockedItems(GameProfileBinding *b, _object *idx)
+{
+    std::string k(PyString_AsString(idx));
+    char v;
+    if (b->p->getUnlockedItem(k, v))
+        return PyInt_FromLong(v);
+    _object *s = PyObject_Str(idx);
+    PyErr_Format(PyExc_KeyError, D_003113A8, PyString_AsString(s));
+    Py_XDECREF(s);
+    return 0;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN6cognac29gameprofile_set_UnlockedItemsEPNS_18GameProfileBindingEP7_objectS3_);
 
@@ -507,7 +521,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 namespace cognac {
 _object *gameprofile_get_UnlockedItems_size(GameProfileBinding *b)
 {
-    return PyInt_FromLong(b->p->UnlockedItems_size);
+    return PyInt_FromLong((int)b->p->UnlockedItems.size());
 }
 }
 
