@@ -59,7 +59,14 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLScissor);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLOffset);
+void RwPspDLOffset(int a, int b)
+{
+    unsigned *p = g.list;
+    p[0] = (a << 4) | 0x4C000000;
+    p[1] = (b << 4) | 0x4D000000;
+    p += 2;
+    g.list = p;
+}
 
 void RwPspDLEnable(int cap)
 {
@@ -181,7 +188,14 @@ void RwPspDLSetAA(int a)
     PUT(INS(0x5D000000, a & 0xFF, 0, 8));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLCallList);
+void RwPspDLCallList(unsigned a)
+{
+    unsigned *p = g.list;
+    p[0] = INS(0x10000000, EXT(a, 24, 5), 16, 5);
+    p[1] = INS(0x0A000000, a, 0, 24);
+    p += 2;
+    g.list = p;
+}
 
 void RwPspDLTexWrap(int u, int v)
 {
@@ -202,7 +216,14 @@ void RwPspDLClutLoad(int a, unsigned b)
     PUT(a | 0xC4000000);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexMode);
+void RwPspDLTexMode(int a, int b, int c, int d)
+{
+    unsigned *p = g.list;
+    p[0] = INS(INS(INS(0xC2000000, b, 16, 3), c, 8, 1), d, 0, 1);
+    p[1] = INS(0xC3000000, a, 0, 4);
+    p += 2;
+    g.list = p;
+}
 
 void RwPspDLTexFlush(void)
 {
