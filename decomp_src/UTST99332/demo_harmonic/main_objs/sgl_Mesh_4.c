@@ -1030,7 +1030,11 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
         _partitioned_items[_Node->_start + l] = _partitioned_items[_Node->_start + r];
         _partitioned_items[_Node->_start + r] = t;
     }
-    if (r >= 0 && l < (int)_Node->_size) {
+    /* STAND-IN: the __builtin_expect only steers bb-reorder (the merge arm last) so that the node-building block falls through to the return
+       at sched2 instead of ending in a jump (a block-ending jump is a scheduling barrier and reorders the stores) */
+    if (!__builtin_expect(r >= 0 && l < (int)_Node->_size, 1))
+        merge_node_elements(_Node);
+    else {
         r = _Node->_size - l;
         if (r == 0 || l == 0) {
             KD_ASSERT(r == 1 || l == 1, KD_rl, build, 334);
@@ -1048,8 +1052,7 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
             build(_Node->_right, _Depth + 1);
             build(_Node->_left, _Depth + 1);
         }
-    } else
-        merge_node_elements(_Node);
+    }
 }
 
 template<class T> KdTreeNode *KdTree<T>::find(const T &p, int &retval)
@@ -1137,11 +1140,7 @@ template<class T> KdTreeNode *KdTree<T>::find_rec(KdTreeNode *_Node, const T &p)
 }
 }
 
-/* KdTree<T>::KdTree / build: near-misses (some stores are scheduled in another order), asm */
-extern template void sgl::KdTree<sgl::Position>::build(sgl::KdTreeNode *, unsigned int);
-extern template void sgl::KdTree<sgl::TexCoord>::build(sgl::KdTreeNode *, unsigned int);
-extern template void sgl::KdTree<sgl::Color>::build(sgl::KdTreeNode *, unsigned int);
-extern template void sgl::KdTree<sgl::Normal>::build(sgl::KdTreeNode *, unsigned int);
+/* KdTree<T>::KdTree: near-miss (the three counter stores are scheduled before the callee-saved register saves), asm */
 extern template sgl::KdTree<sgl::Position>::KdTree(std::vector<sgl::Position> &, int, float);
 extern template sgl::KdTree<sgl::TexCoord>::KdTree(std::vector<sgl::TexCoord> &, int, float);
 extern template sgl::KdTree<sgl::Color>::KdTree(std::vector<sgl::Color> &, int, float);
@@ -1164,15 +1163,19 @@ void sgl_Mesh_4_instances(void *p)
     ((sgl::KdTree<sgl::Position> *)p)->find(*(const sgl::Position *)p);
     ((sgl::KdTree<sgl::Position> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Position> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
+    ((sgl::KdTree<sgl::Position> *)p)->build((sgl::KdTreeNode *)p, 0);
     ((sgl::KdTree<sgl::TexCoord> *)p)->find(*(const sgl::TexCoord *)p);
     ((sgl::KdTree<sgl::TexCoord> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::TexCoord> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
+    ((sgl::KdTree<sgl::TexCoord> *)p)->build((sgl::KdTreeNode *)p, 0);
     ((sgl::KdTree<sgl::Color> *)p)->find(*(const sgl::Color *)p);
     ((sgl::KdTree<sgl::Color> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Color> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
+    ((sgl::KdTree<sgl::Color> *)p)->build((sgl::KdTreeNode *)p, 0);
     ((sgl::KdTree<sgl::Normal> *)p)->find(*(const sgl::Normal *)p);
     ((sgl::KdTree<sgl::Normal> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<sgl::Normal> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
+    ((sgl::KdTree<sgl::Normal> *)p)->build((sgl::KdTreeNode *)p, 0);
 }
 
 /* the template instances / out-of-line inline members that stay asm */
@@ -1205,12 +1208,4 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4",
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_5ColorEEC1ERSt6vectorIS1_SaIS1_EEif);
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_6NormalEEC1ERSt6vectorIS1_SaIS1_EEif);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_8PositionEE5buildEPNS_10KdTreeNodeEj);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_8TexCoordEE5buildEPNS_10KdTreeNodeEj);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_5ColorEE5buildEPNS_10KdTreeNodeEj);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/sgl_Mesh_4", _ZN3sgl6KdTreeINS_6NormalEE5buildEPNS_10KdTreeNodeEj);
 
