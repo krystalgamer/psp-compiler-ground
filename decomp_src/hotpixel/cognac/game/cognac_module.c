@@ -404,12 +404,12 @@ using namespace cognac;
 _object *cognac_setKeyStateOverride(_object *, _object *v)
 {
     if (v != Py_None) {
-        if (!(!PyCallable_Check(v)))
-            goto skip0;
-            PyErr_SetString(PyExc_TypeError, D_0030D0B4);
-            return 0;
-        skip0:
-            ;
+        /* STAND-IN: `if (!PyCallable_Check(v)) { error }` as a forward goto (callee-saved allocation priority, REG_FREQ via PRED_GOTO) */
+        if (PyCallable_Check(v))
+            goto callable;
+        PyErr_SetString(PyExc_TypeError, D_0030D0B4);
+        return 0;
+    callable:
         InputManager::getInstance()->setKeyStateOverride(v);
     } else {
         InputManager::getInstance()->setKeyStateOverride(0);
