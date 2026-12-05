@@ -48,7 +48,7 @@ struct Particles;
 #include <vector>
 namespace cognac {
 struct SVGCurveData { char pad[0x70]; float width; };
-struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; float f2c; bool flag30; unsigned char flag31; int pointIndex; float colorThreshold; float thresholdPos; };
+struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; float f2c; bool flag30, flag31; int pointIndex; float colorThreshold; float thresholdPos; };
 int findPoint(SVGCurve *, float &);
 int svgcurve_init(SVGCurve *, _object *, _object *);
 struct Renderware {
@@ -84,7 +84,36 @@ void svgcurve_dealloc(SVGCurve *c)
     c->o.ob_type->tp_free(c);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac13svgcurve_initEPNS_8SVGCurveEP7_objectS3_);
+int cognac::svgcurve_init(SVGCurve *c, _object *args, _object *kw)
+{
+    c->v08 = new std::vector<float>;
+    c->points = new std::vector<float>;
+    c->v10 = new std::vector<float>;
+    c->a = (SVGCurveData *)Rt2dBrushCreate();
+    c->b = (SVGCurveData *)Rt2dBrushCreate();
+    c->path14 = Rt2dPathCreate();
+    c->path18 = Rt2dPathCreate();
+    c->a->width = 0.5f;
+    c->b->width = 0.5f;
+    c->o24 = _PyObject_New(&cognac_color_type);
+    ((SvgColor *)c->o24)->r = 0xFF;
+    ((SvgColor *)c->o24)->g = 0xFF;
+    ((SvgColor *)c->o24)->b = 0xFF;
+    ((SvgColor *)c->o24)->a = 0xFF;
+    c->o28 = _PyObject_New(&cognac_color_type);
+    ((SvgColor *)c->o28)->r = 0xFF;
+    ((SvgColor *)c->o28)->g = 0xFF;
+    ((SvgColor *)c->o28)->b = 0xFF;
+    ((SvgColor *)c->o28)->a = 0xFF;
+    c->f2c = Renderware::getInstance()->vwScale;
+    c->flag30 = 0;
+    c->flag31 = 0;
+    c->colorThreshold = 0;
+    c->pointIndex = 0;
+    c->v10->clear();
+    c->v10->push_back(0.0f);
+    return 0;
+}
 
 float Poly(float a, float b, float c, float d, float t)
 {
