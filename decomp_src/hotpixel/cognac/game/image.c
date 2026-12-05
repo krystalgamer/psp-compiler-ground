@@ -520,7 +520,20 @@ int image_setUrl(Image *im, _object *v, void *closure)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z14image_setColorPN6cognac5ImageEP7_objectPv);
+int image_setColor(Image *im, _object *v, void *)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0030A390);
+        return -1;
+    }
+    im->color = ((ColorObj *)v)->c;
+    if (im->flag55) {
+        Rt2dBrushSetRGBA(im->brush2, &im->color, &im->color, &im->color, &im->color);
+        Rt2dBrushSetRGBA(im->brush3, &im->color, &im->color, &im->color, &im->color);
+    } else
+        Rt2dBrushSetRGBA(im->brush, &im->color, &im->color, &im->color, &im->color);
+    return 0;
+}
 
 _object *image_setIdentity(Image *i)
 {
