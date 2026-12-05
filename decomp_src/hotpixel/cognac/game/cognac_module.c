@@ -1127,7 +1127,24 @@ _object *cognac_listFat(_object *, _object *a, _object *k)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_listDirFromMSP7_objectS0_S0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z20cognac_createDirToMSP7_objectS0_);
+extern "C" const char D_0030D7B0[], D_0030D7D8[];
+_object *cognac_createDirToMS(_object *, _object *arg)
+{
+    PowerLocker locker;
+    /* STAND-IN: `if (!PyString_Check(arg)) { error }` as a forward goto (callee-saved allocation priority, REG_FREQ via PRED_GOTO) */
+    if (_PyExt_GetObjType(arg) == &PyString_Type || PyType_IsSubtype(_PyExt_GetObjType(arg), &PyString_Type))
+        goto isString;
+    PyErr_SetString(PyExc_TypeError, D_0030D7B0);
+    return 0;
+isString:
+    try {
+        int r = MemStickManager::getInstance()->createDir(PyString_AsString(arg));
+        return PyInt_FromLong(r);
+    } catch (MemStickManager::MemStickExceptionCreatDir e) {
+        PyErr_SetString(PyExc_IOError, D_0030D7D8);
+        return 0;
+    }
+}
 
 extern "C" const char D_0030D7FC[];
 _object *cognac_eraseFromMS(_object *, _object *args)
