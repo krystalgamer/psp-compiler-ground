@@ -76,8 +76,6 @@ void L2table_init()
 	}
 }
 
-#ifdef NON_MATCHING
-/* the original keeps %hi(m_option) live for the sbt selection (one lui less) */
 int L2decode_start(MPEG_HEADER *h)
 {
 	int i, j, k;
@@ -120,9 +118,10 @@ int L2decode_start(MPEG_HEADER *h)
 
 	/* set sbt function */
 	bit_code = (m_option.convert & 8) ? 1 : 0;
-	k = 1 + m_option.convert;
 	if (h->mode == 3)
 		k = 0;
+	else
+		k = 1 + m_option.convert;
 	m_sbt_proc = sbt_table[bit_code][m_option.reduction][k];
 
 	/* clear sample buffer, unused sub bands must be 0 */
@@ -131,6 +130,3 @@ int L2decode_start(MPEG_HEADER *h)
 
 	return 1;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mp3/l2init", L2decode_start);
-#endif
