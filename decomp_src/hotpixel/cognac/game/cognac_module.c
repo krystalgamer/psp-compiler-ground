@@ -401,7 +401,22 @@ void playMusic(const std::string &, float, float);
 }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/cognac_module", _Z26cognac_setKeyStateOverrideP7_objectS0_);
+_object *cognac_setKeyStateOverride(_object *, _object *v)
+{
+    if (v != Py_None) {
+        if (!(!PyCallable_Check(v)))
+            goto skip0;
+            PyErr_SetString(PyExc_TypeError, D_0030D0B4);
+            return 0;
+        skip0:
+            ;
+        InputManager::getInstance()->setKeyStateOverride(v);
+    } else {
+        InputManager::getInstance()->setKeyStateOverride(0);
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *cognac_destroyCache(_object *)
 {
