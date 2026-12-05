@@ -119,7 +119,34 @@ INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMess
 
 INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", GrantOwnershipPacketHandler);
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", ReleaseOwnershipPacketHandler);
+void *NetIGetObject(); void AddToObjectUpdateList(); void RemoteObjectUpdate();
+typedef struct { int ci; int owner; int id; int type; int data; } DmeOwnEv;
+int ReleaseOwnershipPacketHandler(char *ci, int b, int c, unsigned short *msg)
+{
+    char *o;
+    int cb;
+    DmeOwnEv ev;
+
+    if (msg == NULL) return -1;
+    o = NetIGetObject(msg[0]);
+    if (o == NULL) return 2;
+    *(int *)(o + 0xC) = -1;
+    if (*(int *)(ci + 0x404) == *(int *)(o + 0x10))
+        AddToObjectUpdateList(msg[0]);
+    cb = *(int *)(ci + 0x478);
+    if (cb == 0) {
+        RemoteObjectUpdate(*(int *)(o + 0xC), msg[0], -2);
+    } else {
+        memset(&ev, 0, 12);
+        ev.ci = *(int *)((char *)gObjectInterfacePtr + 0x138);
+        ev.owner = *(long *)(o + 0xC);
+        ev.id = msg[0];
+        ev.type = 4;
+        ev.data = *(long *)(ci + 0x47C);
+        ((void (*)(DmeOwnEv *))cb)(&ev);
+    }
+    return 2;
+}
 
 typedef struct { unsigned char id, b1, b2, b3, b4, pad; unsigned short size; unsigned short p8; unsigned short len; unsigned char data[1]; } DmeStreamMsg;
 void *DMEmalloc();
