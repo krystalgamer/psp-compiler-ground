@@ -55,7 +55,8 @@ extern "C" const char D_00309EC4[], D_00309E80[], D_00309E48[], D_00309E24[], D_
 extern "C" char *image_move_kwlist[] __asm__("_ZZ10image_movePN6cognac5ImageEP7_objectS3_E6kwlist");
 extern "C" char *image_scale_kwlist[] __asm__("_ZZ11image_scalePN6cognac5ImageEP7_objectS3_E6kwlist");
 extern "C" char *image_setPosition_kwlist[] __asm__("_ZZ17image_setPositionPN6cognac5ImageEP7_objectS3_E6kwlist");
-struct RwImage { int pad0, pad4, pad8; int depth; };
+struct RwImage { int pad0; int width, height, depth, stride; unsigned char *pixels; void *palette; };
+extern "C" RwImage *RwImageCreate(int, int, int);
 extern "C" int RwImageFindRasterFormat(RwImage *, int, int *, int *, int *, int *);
 struct RwTexture;
 namespace zs {
@@ -570,7 +571,27 @@ _object *image_setHorizontalFlipping(Image *im, _object *args, _object *kw)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _ZN6cognac21image_splitHorizontalEP7RwImageiPS1_S2_);
+namespace cognac {
+void image_splitHorizontal(RwImage *src, int h, RwImage **top, RwImage **bot)
+{
+    int depth, fmt;
+    ImageFormatToRasterFormat(src, depth, fmt);
+    *top = RwImageCreate(src->width, h, src->depth);
+    (*top)->pixels = src->pixels;
+    (*top)->stride = src->stride;
+    *bot = RwImageCreate(src->width, src->height - h, src->depth);
+    (*top)->stride = src->stride;
+    (*top)->pixels = src->pixels;
+    (*bot)->pixels = src->pixels + h * src->stride;
+    (*bot)->stride = src->stride;
+    if (src->depth <= 8) {
+        (*top)->palette = src->palette;
+        (*bot)->palette = src->palette;
+    }
+    ImageFormatToRasterFormat(*top, depth, fmt);
+    ImageFormatToRasterFormat(*bot, depth, fmt);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z13recomputePathPN6cognac5ImageE);
 
