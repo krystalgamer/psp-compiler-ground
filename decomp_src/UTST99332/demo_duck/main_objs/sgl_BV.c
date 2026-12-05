@@ -182,11 +182,15 @@ extern const char KD_rl[] __asm__("D_0016D888");           /* "r == 1 || l == 1"
 extern const char KD_no_children[] __asm__("D_0016D89C");  /* "_Node->_left == 0 && _Node->_right == 0" */
 extern const char KD_depth[] __asm__("D_0016D8D4");        /* "_Depth != 80" */
 extern const char KD_depth_msg[] __asm__("D_0016D8E4");    /* "stack overflow might occur, might beed bigger threshold" */
+extern const char KD_dim[] __asm__("D_0016D7D0");          /* "_dim == 2 || _dim == 3 || _dim == 4" */
+extern const char KD_dim_msg[] __asm__("D_0016D7A8");      /* "supported values for k are 2, 3 or 4" */
+extern const char KD_partitioned[] __asm__("D_0016D760");  /* "_partitioned_items[i] == _partitioned_items[retval]" */
 namespace sgl {
 template<class T> struct KdTreeNames {
-    static const char build[], find[], find_rec[], compute_longest_box[], merge_node_elements[];
+    static const char ctor[], build[], find[], find_rec[], compute_longest_box[], merge_node_elements[];
     static const float hundred;
 };
+template<> const char KdTreeNames<math::vector_xyzw>::ctor[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEEC1ERSt6vectorIS2_SaIS2_EEifE19__PRETTY_FUNCTION__");
 template<> const char KdTreeNames<math::vector_xyzw>::build[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE5buildEPNS_10KdTreeNodeEjE19__PRETTY_FUNCTION__");
 template<> const char KdTreeNames<math::vector_xyzw>::find[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE4findERKS2_RiE19__PRETTY_FUNCTION__");
 template<> const char KdTreeNames<math::vector_xyzw>::find_rec[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE8find_recEPNS_10KdTreeNodeERKS2_E19__PRETTY_FUNCTION__");
@@ -208,6 +212,28 @@ template<class T> inline float kd_coord_value(T v, int i) { return kd_coord(v, i
 inline bool kd_equal(const math::vector_xyzw &a, const math::vector_xyzw &b, float eps)
 {
     return fabsf(a.x - b.x) < eps && fabsf(a.y - b.y) < eps && fabsf(a.z - b.z) < eps && fabsf(a.w - b.w) < eps;
+}
+inline bool kd_same(const math::vector_xyzw &a, const math::vector_xyzw &b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+template<class T> KdTree<T>::KdTree(std::vector<T> &items, int dim, float threshold)
+    : _dim(dim), _threshold(threshold), _max_depth(0), _num_nodes(1), _num_leaves(0), _items(items)
+{
+    KD_ASSERT_MSG(_dim == 2 || _dim == 3 || _dim == 4, KD_dim, KD_dim_msg, ctor, 110);
+    if (items.empty())
+        return;
+    _partitioned_items.resize(items.size());
+    for (unsigned int i = 0; i < items.size(); i++)
+        _partitioned_items[i] = i;
+    _root._size = (KdSize)items.size();
+    _root._start = 0;
+    build(&_root, 0);
+    _num_leaves = _num_nodes - _num_leaves;
+    for (unsigned int i = 0; i < items.size(); i++) {
+        int retval = find(items[i]);
+        KD_ASSERT(kd_same(_items[i], _items[retval]), KD_partitioned, ctor, 164);
+    }
 }
 template<class T> int KdTree<T>::find(const T &p)
 {
@@ -348,13 +374,13 @@ template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
 }
 }
 
-/* KdTree<vector_xyzw>::KdTree stays asm (sgl_Mesh_4's instances of it are a near-miss) */
-extern template sgl::KdTree<math::vector_xyzw>::KdTree(std::vector<math::vector_xyzw> &, int, float);
+extern template void std::vector<unsigned int>::_M_fill_insert(__gnu_cxx::__normal_iterator<unsigned int *, std::vector<unsigned int> >, size_t, const unsigned int &);
 
 /* this object's KdTree instances (not linked: they are emitted by the uses here) */
 void sgl_BV_instances(void *p) __attribute__((section(".discard.instances")));
 void sgl_BV_instances(void *p)
 {
+    new (p) sgl::KdTree<math::vector_xyzw>(*(std::vector<math::vector_xyzw> *)p, 0, 0.f);
     ((sgl::KdTree<math::vector_xyzw> *)p)->find(*(const math::vector_xyzw *)p);
     ((sgl::KdTree<math::vector_xyzw> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<math::vector_xyzw> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
@@ -373,5 +399,3 @@ template float math::sqr<float>(float);
 /* the instances / inline members that stay asm (.gnu.linkonce.t) */
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_BV", _ZN3sgl6KdTreeIN4math11vector_xyzwEEC1ERSt6vectorIS2_SaIS2_EEif);
-
