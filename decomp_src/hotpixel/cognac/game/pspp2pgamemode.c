@@ -20,7 +20,9 @@ unsigned strlen(const char *);
 int sprintf(char *, const char *, ...);
 int sceNetAdhocGameModeDeleteMaster();
 int sceNetAdhocGameModeDeleteReplica(int);
-extern const char D_002E8788[], D_002E878C[], D_002E884C[], D_002E8AAC[], D_002E8AE8[], D_002E8B34[], D_002E8B4C[], D_002E8B50[];
+extern const char D_002E8788[] __asm__(".LC11"), D_002E878C[], D_002E884C[], D_002E8AAC[], D_002E8AE8[], D_002E8B34[], D_002E8B4C[], D_002E8B50[];
+/* STAND-IN: gcse orders the hoisted string-address constants by symbol name; the original names this literal .LCn, our D_ placeholder hashes differently (fn/msg s-register order). Define the gcc-style name as an absolute. */
+__asm__(".LC11 = 0x002E8788");
 extern const char fn_clearData[] __asm__("_ZZN6cognac14PspP2pGameMode9clearDataEvE8__func__");
 extern const char fn_setGroupName[] __asm__("_ZZN6cognac14PspP2pGameMode12setGroupNameEPcE8__func__");
 }
@@ -298,7 +300,24 @@ void PspP2pGameMode::clearData()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode12setGroupNameEPc);
+namespace cognac {
+void PspP2pGameMode::setGroupName(char *name)
+{
+    zs::PspZslideLog::getInstance()->log(D_002E8B34, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E878C, 0x117, fn_setGroupName, D_002E8788, name);
+    unsigned len = strlen(name);
+    unsigned hash = 0;
+    if (!(len != 0 && name != 0))
+        goto skip0;
+        hash = 5381;
+        for (unsigned i = 0; i < len; i++)
+            hash = hash * 33 + name[i];
+        hash &= 0x7FFFFFFF;
+    skip0:
+        ;
+    sprintf(groupName, D_002E8B4C, hash);
+    zs::PspZslideLog::getInstance()->log(D_002E8B50, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E878C, 0x133, fn_setGroupName, D_002E8788, groupName);
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pgamemode", _ZN6cognac14PspP2pGameMode6updateEv);
 
