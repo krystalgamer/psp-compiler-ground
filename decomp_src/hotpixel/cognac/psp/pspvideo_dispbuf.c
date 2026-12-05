@@ -14,10 +14,6 @@ public:
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
-extern "C" {
-extern const char D_002E49D4[], D_002E4A24[], D_002E4A48[];
-extern const char fn_dispbuf_create[] __asm__("_ZZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEiiE8__func__");
-}
 namespace pspvideo {
 struct t_displayBuffer {
     char **frames;
@@ -55,7 +51,60 @@ int sceDisplayWaitVblankStart();
 }
 using namespace pspvideo;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/pspvideo_dispbuf", _ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii);
+namespace pspvideo {
+int dispbuf_create(t_displayBuffer *b, int size, int cap)
+{
+    int ret = 0;
+    int i;
+    char *base;
+    b->frames = 0;
+    b->pts = 0;
+    b->capacity = cap;
+    zs::PspZslideLog::getInstance()->log("LargestAvailableMemoryBlock : %u", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, "D:/AutoTest/integration/branches/master-psp/cognac/src/psp/video/display.cpp", 0x39, __func__, "", cognac::getLargestAvailableMemoryBlock());
+    b->frames = (char **)cognac::mallocForVideo(cap * 4);
+    if (!b->frames) {
+        ret = -1;
+        goto fail;
+    }
+    for (i = 0; i < b->capacity; i++)
+        b->frames[i] = 0;
+    for (i = 0; i < b->capacity; i++) {
+        cognac::logHeapStats();
+        zs::PspZslideLog::getInstance()->log("LargestAvailableMemoryBlock : %u", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, "D:/AutoTest/integration/branches/master-psp/cognac/src/psp/video/display.cpp", 0x47, __func__, "", cognac::getLargestAvailableMemoryBlock());
+        b->frames[i] = (char *)cognac::memalignForVideo(0x10, size);
+        if (!b->frames[i]) {
+            ret = -1;
+            goto fail;
+        }
+    }
+    zs::PspZslideLog::getInstance()->log("LargestAvailableMemoryBlock : %u", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, "D:/AutoTest/integration/branches/master-psp/cognac/src/psp/video/display.cpp", 0x50, __func__, "", cognac::getLargestAvailableMemoryBlock());
+    b->pts = (unsigned *)cognac::mallocForVideo(b->capacity * 4);
+    if (!b->pts) {
+        ret = -1;
+        goto fail;
+    }
+    base = (char *)sceGeEdramGetAddr();
+    displayBuf[0] = base + 0x88000;
+    displayBuf[1] = base + 0x110000;
+    return ret;
+fail:
+    if (b->frames) {
+        for (i = 0; i < b->capacity; i++) {
+            if (b->frames[i]) {
+                cognac::freeForVideo(b->frames[i]);
+                b->frames[i] = 0;
+            }
+        }
+        cognac::freeForVideo(b->frames);
+        b->frames = 0;
+    }
+    if (b->pts) {
+        cognac::freeForVideo(b->pts);
+        b->pts = 0;
+    }
+    return ret;
+}
+}
 
 namespace pspvideo {
 int dispbuf_reset(t_displayBuffer *b)
@@ -192,6 +241,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_2BF04\n_Z41__static_initialization_and_destruction_0ii_2BF04 = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN8pspvideo10frameCountE\n_GLOBAL__I__ZN8pspvideo10frameCountE = _GLOBAL__I__ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii__asm\n"
-            ".globl _GLOBAL__D__ZN8pspvideo10frameCountE\n_GLOBAL__D__ZN8pspvideo10frameCountE = _GLOBAL__D__ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii__asm\n");
+            ".globl _GLOBAL__I__ZN8pspvideo10frameCountE\n_GLOBAL__I__ZN8pspvideo10frameCountE = _GLOBAL__I__ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii\n"
+            ".globl _GLOBAL__D__ZN8pspvideo10frameCountE\n_GLOBAL__D__ZN8pspvideo10frameCountE = _GLOBAL__D__ZN8pspvideo14dispbuf_createEPNS_15t_displayBufferEii\n");
 }

@@ -477,6 +477,7 @@ rodata 0x2E34C4 game/messagedialogmanager
 rodata 0x2E34DC -
 rodata 0x2E35F0 psp/rw_override/rtpng/zlib/deflate
 rodata 0x2E3670 -
+rodata 0x2E49C4 psp/pspvideo_dispbuf
 rodata 0x2E4A4C psp/rw_override/rtpng/zlib/infblock
 rodata 0x2E4B34 -
 rodata 0x2E4D78 game/pspprofilerdata_tail

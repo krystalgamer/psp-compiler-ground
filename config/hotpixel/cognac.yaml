@@ -831,6 +831,7 @@ segments:
       - [0x2E3FD0, .rodata, psp/rw_override/rtpng/zlib/inftrees]
       - [0x2E42A8, .rodata, psp/rw_override/rtpng/zlib/infcodes]
       - [0x2E4304, rodata, asm/rodata_2E4204]
+      - [0x2E4AC4, .rodata, psp/pspvideo_dispbuf]
       - [0x2E4B4C, .rodata, psp/rw_override/rtpng/zlib/infblock]
       - [0x2E4C34, rodata, asm/rodata_2E4B34]
       - [0x2E4E78, .rodata, game/pspprofilerdata_tail]
