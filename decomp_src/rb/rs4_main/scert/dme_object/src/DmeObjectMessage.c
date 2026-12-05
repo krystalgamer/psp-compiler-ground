@@ -328,7 +328,22 @@ int ArbitrateJoinPacketHandler(char *o, int a1, unsigned int idx, unsigned char 
     return 4;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/scert/dme_object/src/DmeObjectMessage", SMMigrateOrderPacketHandler);
+extern void *gObjectInterfacePtr;
+int SMMigrateOrderPacketHandler(char *o, int a1, unsigned int idx, int *msg)
+{
+    int sm = 0x100;
+    char *me;
+
+    if (o == NULL) return 4;
+    if (idx >= 256) return 4;
+    if (o != *(char **)((char *)gObjectInterfacePtr + 0x138)) return 4;
+    me = *(char **)(o + 0x400);
+    if (me == NULL) return 4;
+    if (NetIGetSessionMasterClientIndex(&sm, o) != 0 || sm == 0x100) return 4;
+    *(int *)(me + 0x1C) = *msg;
+    SendMyClientStatus(o, -1);
+    return 4;
+}
 
 extern void *gObjectInterfacePtr;
 void *NetIGetClient();
