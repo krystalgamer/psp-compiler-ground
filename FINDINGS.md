@@ -1655,6 +1655,17 @@ rules decide the "only the store order differs" near-misses:
    `GetIntersectPointParam` and spaceinvaders' `ziki_init`/`shield_init`;
    no natural source found for them yet.
 
+Further observations from the demos (KdTree ctor/build):
+- Alias sets work as a constraint solver for these ties: count each
+  store's sched2 dependents per alias set to find which type change
+  flips the order. `long` shares `int`'s alias set here.
+- Final register numbers after scheduling come from regrename, which
+  renames in reverse order of chain closing. Several FP near-misses
+  (`draw_vertex`) are decided there, not by the scheduler.
+- Implicit versus explicit template instantiation changes the output
+  order of `.rodata` and `.rodata.cst4`. Only the implicit order matches
+  the original.
+
 Confidence: high (logged decisions, byte-identical scheduler sources).
 
 ## Symbol names decide some register ties (gcse hashes by name)
