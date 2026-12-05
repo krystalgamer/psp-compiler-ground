@@ -967,6 +967,8 @@ segments:
       - [0x310424, rodata, asm/rodata_310324]
       - [0x3121FC, .rodata, game/leaklogger]
       - [0x312210, rodata, asm/rodata_312110]
+      - [0x312630, .rodata, game/particlescollider]
+      - [0x312634, rodata, asm/rodata_312534]
       - [0x313844, .rodata, game/particles]
       - [0x313864, rodata, asm/rodata_313764]
       - [0x313CDC, .rodata, game/particles_strategy_curve_anim_type]
