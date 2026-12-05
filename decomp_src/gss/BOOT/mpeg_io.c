@@ -393,7 +393,64 @@ INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/mpeg_io", D_0002F554);
 
 INCLUDE_RODATA("tmp/asm/gss/BOOT/nonmatchings/mpeg_io", D_0002F574);
 
-INCLUDE_ASM("tmp/asm/gss/BOOT/nonmatchings/mpeg_io", DvdUmdRetryReadCB);
+static __inline__ SceSSize sceIoReadCB(SceUID fd, void *buf, SceSize nbyte)
+{
+	long long res;
+	int ret;
+
+	ret = sceIoReadAsync(fd, buf, nbyte);
+	if (ret < 0)
+		return ret;
+	ret = sceIoWaitAsyncCB(fd, &res);
+	if (ret == 0)
+		return res;
+	return ret;
+}
+
+SceInt32 DvdUmdRetryReadCB(SceUID fd, void *readbuf, SceSize readsize)
+{
+	int ret = 0;
+
+	for (;;) {
+		if ((sceUmdGetDriveStat() & 0x20) == 0) {
+			printf(D_0002F4E0, "DvdUmdRetryReadCB", 525);
+			ret = sceUmdWaitDriveStatCB(0x20, 0);
+			if (ret < 0) {
+				printf(D_0002F574, "DvdUmdRetryReadCB", ret);
+				break;
+			}
+		}
+		ret = DvdUmdRetryWaitSemaCB();
+		if (ret < 0) {
+			printf("CANCEL SEMA: %s(%x)\n", "DvdUmdRetryReadCB", ret);
+			break;
+		}
+
+		ret = sceIoReadCB(fd, readbuf, readsize);
+
+		DvdUmdRetrySignalSema();
+
+		if (ret >= 0) {
+			break;
+		}
+		else if (ret == (int)0x80010016 ||
+			 ret == (int)0x80010013 ||
+			 ret == (int)0x8001B003 ||
+			 ret == (int)0x8001000E ||
+			 ret == (int)0x80210002 ||
+			 ret == (int)0x8001B001 ||
+			 ret == (int)0x8001005B) {
+			printf("ERROR: CRITICAL ERROR [0x0x%x] !!\n", ret);
+		}
+		printf(D_0002F53C, "DvdUmdRetryReadCB", ret);
+		if (ret == (int)0x80010009) {
+			puts("WARNING: INVALID FILE DESCRIPTOR !!");
+		}
+	}
+
+	return ret;
+}
+
 
 const char D_0002F600[] = "DvdUmdRetryGetStat";
 
