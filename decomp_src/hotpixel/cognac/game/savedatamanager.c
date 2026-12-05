@@ -361,7 +361,22 @@ void SaveDataManager::setReadBuffer(char *src, int n)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager20set_VisualsAndSoundsEv);
+void SaveDataManager::set_VisualsAndSounds()
+{
+    char *c = (char *)this;
+    *(char * *)(c + 0x558C) = _icon0;
+    *(int *)(c + 0x5590) = (int)D_00003E3C;
+    *(int *)(c + 0x55B0) = (int)D_0000F54F;
+    *(int *)(c + 0x5594) = (int)D_00003E3C;
+    *(char * *)(c + 0x55AC) = _pic1;
+    *(int *)(c + 0x55A0) = (int)D_0002A000;
+    *(int *)(c + 0x55B4) = (int)D_0000F54F;
+    *(char * *)(c + 0x559C) = _icon1;
+    *(int *)(c + 0x55A4) = (int)D_0002A000;
+    *(char * *)(c + 0x55BC) = _snd0;
+    *(int *)(c + 0x55C0) = (int)(PspVagD1 + 4);
+    *(int *)(c + 0x55C4) = (int)(PspVagD1 + 4);
+}
 
 void SaveDataManager::set_newdata_item()
 {
