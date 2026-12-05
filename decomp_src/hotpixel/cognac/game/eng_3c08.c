@@ -4,6 +4,25 @@
 #include "common.h"
 #include <iostream>
 extern "C" {
+int sceKernelWaitEventFlag(int, unsigned, unsigned, unsigned *, unsigned *);
+int sceKernelReferEventFlagStatus(int, void *);
+int sceKernelDelayThread(unsigned);
+int sceKernelCheckThreadStack();
+int sceKernelExitThread(int);
+int sceWaveAudioGetRestSample(int);
+extern const char D_002DF180[], D_002DF1CC[], D_002DF1D0[], D_002DF1E4[];
+extern const char fn_sbfunc[] __asm__("_ZZN8pspvideo13soundbuf_funcEjPvE8__func__");
+}
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+extern "C" {
 int sceKernelSetEventFlag(int, unsigned);
 int sceKernelClearEventFlag(int, unsigned);
 int ioc_sceKernelWaitSema(int, int, unsigned *) __asm__("sceKernelWaitSema");
@@ -140,7 +159,37 @@ int pspvideo::soundbuf_setStartFlag(t_soundBuffer *sb)
     return sceKernelSetEventFlag(sb->evflag, 1);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo13soundbuf_funcEjPv);
+namespace pspvideo { int soundbuf_func(unsigned, void *); struct SbArg { void *pDisp; t_soundBuffer *pSound; }; struct EvInfo { int size; char name[32]; unsigned attr, init, cur, w, n; }; }
+int pspvideo::soundbuf_func(unsigned, void *argp)
+{
+    t_soundBuffer *sb = (*(SbArg **)argp)->pSound;
+    EvInfo st;
+    unsigned bits;
+    sceKernelWaitEventFlag(sb->evflag, 1, 1, &bits, 0);
+    for (;;) {
+        st.size = 0x34;
+        sceKernelReferEventFlagStatus(sb->evflag, &st);
+        if ((st.cur & 3) == 3 && sb->count == 0)
+            break;
+        if (sb->count > 0) {
+            soundbuf_output(sb);
+            ioc_sceKernelWaitSema(sb->sema, 1, 0);
+            sb->count--;
+            sceKernelSignalSema(sb->sema, 1);
+            soundframeCount++;
+        } else {
+            soundframeDelay++;
+            sceKernelDelayThread(1000);
+        }
+        sceKernelCheckThreadStack();
+    }
+    while (sceWaveAudioGetRestSample(2) != 0)
+        sceKernelDelayThread(1000);
+    zs::PspZslideLog::getInstance()->log(D_002DF1D0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DF180, 0x154, fn_sbfunc, D_002DF1CC, soundframeCount);
+    zs::PspZslideLog::getInstance()->log(D_002DF1E4, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002DF180, 0x155, fn_sbfunc, D_002DF1CC, soundframeDelay);
+    sceKernelExitThread(0);
+    return 0;
+}
 
 int pspvideo::soundbuf_output(t_soundBuffer *b)
 {
