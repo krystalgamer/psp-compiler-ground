@@ -163,8 +163,6 @@ void xform_dual(void *pcm, int igr)
 	}
 }
 
-#ifdef NON_MATCHING
-/* the original spills more (frame 0x50 vs 0x40) */
 void xform_dual_mono(void *pcm, int igr)
 {
 	int igr_prev, n1, n2, n3;
@@ -179,9 +177,10 @@ void xform_dual_mono(void *pcm, int igr)
 			n2 = m_nsamp[igr][1];
 		if (n2 > m_band_limit)
 			n2 = m_band_limit;
-		n1 = n2;	/* n1 = number long bands */
 		if (m_side_info.gr[igr][0].block_type == 2)
-			n1 = 0;
+			n1 = 0;	/* n1 = number long bands */
+		else
+			n1 = n2;
 		sum_f_bands((float *)m_sample[0][igr], (float *)m_sample[1][igr], n2);
 		n3 = m_nsamp[igr][0] = hybrid((float *)m_sample[0][igr], (float *)m_sample[0][igr_prev],
 		    (float (*)[32])m_yout, m_side_info.gr[igr][0].block_type, n1, n2, m_nsamp[igr_prev][0]);
@@ -212,6 +211,3 @@ void xform_dual_mono(void *pcm, int igr)
 	freq_invert((float (*)[32])m_yout, n3);
 	m_sbt_proc(m_yout, pcm, 0);
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mp3/l3dec", xform_dual_mono);
-#endif
