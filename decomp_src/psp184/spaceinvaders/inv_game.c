@@ -1134,7 +1134,19 @@ void ziki_damage(void *zz, float *pos)
 	status_font_set(1, 0x21, 0x78, 0, 0x14);
 }
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_game", ziki_break_check);
+int ziki_break_check(void)
+{
+	ZIKI *a = &gmain.ziki;
+	TIMER_W *z = &gmain.timer;
+	int ret = 0;
+
+	if (a->item[0] <= 0 || a->item[1] <= 0 || a->item[2] <= 0 || a->item[3] <= 0)
+		goto end;
+	if (z->f[9] >= 3 && z->f[8] < 2)
+		ret = get_now_sound_block() != 11;
+end:
+	return ret;
+}
 
 int ziki_break_success_check(void)
 {
