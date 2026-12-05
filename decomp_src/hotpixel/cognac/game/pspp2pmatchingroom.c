@@ -43,7 +43,8 @@ extern "C" void *memset(void *, int, unsigned);
 }
 #define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
 namespace cognac {
-struct PeerData { const void *addr; char pad[0x158]; };
+struct PlayParams { int a, b; unsigned char c; int d; float e; unsigned count; unsigned short buf[0xA0]; };
+struct PeerData { const void *addr; PlayParams pl; };
 }
 extern "C" int memcmp(const void *, const void *, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
@@ -73,6 +74,7 @@ public:
     int refusePeer();
     int startMatching();
     int connect();
+    _object *getPeersList();
     int disconnect();
     static void handlerP2p(int, int, SceNetEtherAddr *, int, void *);
     void setMode(bool);
@@ -301,7 +303,34 @@ int PspP2pMatchingRoom::refusePeer()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom12getPeersListEv);
+extern "C" { extern const char D_002EAEDC[], D_002EAEE8[] __asm__(".LC26"), D_002EAEF8[], D_002EAF00[], D_002EAF0C[], D_002EAF20[], D_002EAF2C[]; void PyDict_Clear(_object *); _object *PyList_New(int); int PyList_Append(_object *, _object *); _object *PyInt_FromLong(long); _object *PyString_FromString(const char *); int PyDict_SetItemString(_object *, const char *, _object *); _object *Py_BuildValue(const char *, ...); int sceNetEtherNtostr(const void *, char *); }
+/* STAND-IN: gcse orders the hoisted string-address constants by symbol name; the original names this literal .LCn, our D_ placeholder hashes differently (picks seed instead of initialCredits for the loop-invariant register). Define the gcc-style name as an absolute. */
+__asm__(".LC26 = 0x002EAEE8");
+namespace cognac {
+_object *PspP2pMatchingRoom::getPeersList()
+{
+    PyDict_Clear(dict);
+    for (std::map<std::string, PeerData>::iterator it = peers.begin(); it != peers.end(); ++it) {
+        char mac[16];
+        sceNetEtherNtostr(&it->second, mac);
+        PlayParams &pp = it->second.pl;
+        _object *list = PyList_New(0);
+        unsigned short *p = pp.buf;
+        unsigned short *e = p + pp.count;
+        for (; p < e; p++) {
+            _object *n = PyInt_FromLong(*p);
+            PyList_Append(list, n);
+            Py_DECREF(n);
+        }
+        _object *name = PyString_FromString(mac);
+        PyDict_SetItemString(dict, it->first.c_str(), Py_BuildValue(D_002EAF0C, name, D_002EAF20, pp.a, D_002EAF2C, pp.b, D_002EAEDC, pp.c, D_002EAEE8, pp.d, D_002EAEF8, (double)pp.e, D_002EAF00, list));
+        Py_DECREF(name);
+        Py_DECREF(list);
+    }
+    dict->ob_refcnt++;
+    return dict;
+}
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pmatchingroom", _ZN6cognac18PspP2pMatchingRoom7setPeerERNS_8PeerDataE);
 
