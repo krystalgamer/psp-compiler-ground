@@ -217,7 +217,34 @@ FloatImage FloatImage::operator/(const FloatImage &_Value)
     return r;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/FloatImage", _ZN10FloatImage4copyERN8textures7TextureE);
+static inline float fi_clamp(float v)
+{
+    if (v < 0)
+        return 0;
+    if (v > 1)
+        return 1;
+    return v;
+}
+static inline ABGR_FLOAT fi_sat(const ABGR_FLOAT &v)
+{
+    return ABGR_FLOAT(fi_clamp(v.x), fi_clamp(v.y), fi_clamp(v.z), fi_clamp(v.w));
+}
+static inline void fi_store(unsigned char *d, ABGR_FLOAT p)
+{
+    d[0] = (unsigned char)p.x;
+    d[1] = (unsigned char)p.y;
+    d[2] = (unsigned char)p.z;
+    d[3] = (unsigned char)p.z;     /* the original stores z twice (bytes match; p.w does not) */
+}
+void FloatImage::copy(textures::Texture &t)
+{
+    t.make(nx(), ny(), (textures::Format)1);
+    unsigned char *dst = t.image.addr();
+    ABGR_FLOAT *src = addr();
+    for (unsigned int y = 0; y != ny(); y++)
+        for (unsigned int x = 0; x != nx(); x++, src++, dst += 4)
+            fi_store(dst, fi_sat(*src) * 255.0f);
+}
 
 float FloatImage::gaussian1(float x, float sigma)
 {
