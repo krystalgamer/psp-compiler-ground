@@ -307,7 +307,7 @@ void PspP2pGameMode::setGroupName(char *name)
     unsigned len = strlen(name);
     unsigned hash = 0;
     if (!(len != 0 && name != 0))
-        goto skip0;
+        goto skip0; /* STAND-IN: forward goto over the djb2 hash (the natural `if (len != 0 && name != 0) { ... }` does not byte-match, build-checked) */
         hash = 5381;
         for (unsigned i = 0; i < len; i++)
             hash = hash * 33 + name[i];
