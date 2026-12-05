@@ -1558,8 +1558,13 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   Linux build) and is the same on Pac-Man.  So the game developer's
   2.5.3 ran on Cygwin and Sony's internal 2.11.1 on Linux (high
   confidence): config/compilers.txt maps 2.5.3 to `2.11.1-cyg`.  The
-  1.x originals may depend on the host the same way (GCC 3.3 also sorts
-  with qsort): not checked.
+  1.x originals do not: GCC 3.3's qsort comparators (global, local-alloc,
+  haifa-sched, reload1, loop) are all tie-broken by index; only
+  simplify-rtx's plus/minus operand sort (>= 7 operands) and dwarf2out's
+  file table can tie.  cc1 1.5.1/1.6.1/1.9.2 (+cc1plus) built with
+  `--cygwin`: all 107 modules using them still build OK, and 1933 saved
+  near-miss drafts score identically (none becomes 0).  So the 1.x host is
+  undetermined (tmp/qsort1x/NOTES.md); compilers.txt unchanged.
 - **Results** (identical functions / functions with source, relocated
   fields masked):
 
