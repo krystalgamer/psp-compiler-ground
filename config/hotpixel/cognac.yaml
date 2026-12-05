@@ -964,6 +964,8 @@ segments:
       - [0x307DEC, .rodata, Objects/setobject]
       - [0x307F90, .rodata, Python/getcompiler]
       - [0x307FB8, rodata, asm/rodata_307EB8]
+      - [0x30A770, .rodata, game/rtcustomfsgetfileobject]
+      - [0x30A870, rodata, asm/rodata_30A770]
       - [0x30AB88, .rodata, game/renderwarefx]
       - [0x30AB9C, rodata, asm/rodata_30AA9C]
       - [0x30AEE8, .rodata, game/renderware]

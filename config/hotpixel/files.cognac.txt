@@ -101,6 +101,8 @@ rodata 0x307B74 Objects/rangeobject
 rodata 0x307CEC Objects/setobject
 rodata 0x307E90 Python/getcompiler
 rodata 0x307EB8 -
+rodata 0x30A670 game/rtcustomfsgetfileobject
+rodata 0x30A770 -
 rodata 0x30AA88 game/renderwarefx
 rodata 0x30AA9C -
 rodata 0x30ADE8 game/renderware
