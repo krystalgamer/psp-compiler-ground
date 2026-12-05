@@ -601,5 +601,18 @@ inline bool math::matrix::equal(const matrix &m, float e) const
     return true;
 }
 SGL_LINKONCE_END
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph", _ZN6common6handleIN5scene4NodeEEC1EPS2_);
+/* STAND-IN: handle<Node>::handle(Node *) as an extern "C" function with the instance's asm name in its .gnu.linkonce.t section
+   (an explicit instantiation would make the C++ callers in this unit inline it, which the original does not) */
+extern const char D_0015B8D0[];
+extern "C" void scene_Graph_handleNode_ctor(common::handle_internal::data_owner *self, scene::Node *p) __asm__("_ZN6common6handleIN5scene4NodeEEC1EPS2_") __attribute__((weak, section(".gnu.linkonce.t._ZN6common6handleIN5scene4NodeEEC1EPS2_")));
+extern "C" void scene_Graph_handleNode_ctor(common::handle_internal::data_owner *self, scene::Node *p)
+{
+    *(const void **)self = D_0015B8D0;
+    self->d = 0;
+    if (p) {
+        common::handle_internal::data *q = p->d;
+        self->d = q;
+        q->count++;
+    }
+}
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/scene_Graph", _ZN6common6handleIN5scene4NodeEEC1ERKS3_);
