@@ -474,7 +474,7 @@ bss 0x42C28C game/eng_6e6f0
 rodata 0x2E328C psp/rw_override/rtpng/zlib/gzio
 rodata 0x2E32BC -
 rodata 0x2E34C4 game/messagedialogmanager
-rodata 0x2E34DC -
+rodata 0x2E3554 -
 rodata 0x2E35F0 psp/rw_override/rtpng/zlib/deflate
 rodata 0x2E3670 -
 rodata 0x2E49C4 psp/pspvideo_dispbuf

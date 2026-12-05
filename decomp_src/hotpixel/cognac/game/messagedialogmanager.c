@@ -47,6 +47,7 @@ public:
     int start(const char *, int, int);
     int start(UtilityHelper::ErrorCode, int);
     void setCommonParams(int);
+    int update();
 };
 }
 extern template class zs::util::Singleton<cognac::MessageDialogManager>;
@@ -124,7 +125,39 @@ void MessageDialogManager::setCommonParams(int type)
     *(int *)(c + 0x244) = v;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/messagedialogmanager", _ZN6cognac20MessageDialogManager6updateEv);
+extern "C" {  int sceUtilityMsgDialogGetStatus(); int sceUtilityMsgDialogUpdate(int); int sceUtilityMsgDialogShutdownStart(); }
+namespace cognac {
+int MessageDialogManager::update()
+{
+    int r;
+    switch (sceUtilityMsgDialogGetStatus()) {
+    case 2: {
+        r = sceUtilityMsgDialogUpdate(2);
+        if (r)
+            zs::PspZslideLog::getInstance()->log("sceUtilityMsgDialogUpdate failed - 0x%X\n", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E3428, 0x76, __func__, D_002E3480, r);
+        break;
+    }
+    case 3: {
+        r = sceUtilityMsgDialogShutdownStart();
+        if (r)
+            zs::PspZslideLog::getInstance()->log("sceUtilityMsgDialogShutdownStart failed - 0x%X\n", zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E3428, 0x7E, __func__, D_002E3480, r);
+        flag = true;
+        break;
+    }
+    case 0:
+        if (flag) {
+            flag = false;
+            return 1;
+        }
+        break;
+    case 1:
+    case 4:
+    default:
+        break;
+    }
+    return 0;
+}
+}
 
 int MessageDialogManager::getLastDialogAnswer()
 {

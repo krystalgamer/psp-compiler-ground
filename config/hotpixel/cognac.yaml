@@ -825,7 +825,7 @@ segments:
       - [0x2E338C, .rodata, psp/rw_override/rtpng/zlib/gzio]
       - [0x2E33BC, rodata, asm/rodata_2E32BC]
       - [0x2E35C4, .rodata, game/messagedialogmanager]
-      - [0x2E35DC, rodata, asm/rodata_2E34DC]
+      - [0x2E3654, rodata, asm/rodata_2E3554]
       - [0x2E36F0, .rodata, psp/rw_override/rtpng/zlib/deflate]
       - [0x2E3770, rodata, asm/rodata_2E3670]
       - [0x2E3FD0, .rodata, psp/rw_override/rtpng/zlib/inftrees]
