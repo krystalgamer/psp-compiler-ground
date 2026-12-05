@@ -26,7 +26,9 @@ public:
 };
 struct Rectangle { int x, y; unsigned w, h; };
 struct CollisionGrid {
+    CollisionGrid(int, int, unsigned, unsigned, unsigned, unsigned);
     ~CollisionGrid();
+    char pad[0x48];
     void clear();
     void addObject(const Rectangle &, unsigned);
 };
@@ -64,6 +66,7 @@ public:
     CollisionGrid *getCollisionGrid(Particles *);
     void update();
     int removeAllCollidableParticles();
+    int addCollidableParticles(Particles *, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned);
     int removeCollidableParticles(Particles *);
     void updateCollidableParticles(CollidableParticles *);
     CollidableMap collidables;
@@ -85,7 +88,23 @@ ParticlesCollider::~ParticlesCollider()
     removeAllCollidableParticles();
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider22addCollidableParticlesEPNS_9ParticlesEjjjjjj);
+extern std::pair<CollidableTree::iterator, bool> collidableInsert(void *, const CollidablePair &) __asm__("_ZNSt8_Rb_treeIPN6cognac9ParticlesESt4pairIKS2_NS0_17ParticlesCollider19CollidableParticlesEESt10_Select1stIS7_ESt4lessIS2_ESaIS7_EE13insert_uniqueERKS7_");
+int ParticlesCollider::addCollidableParticles(Particles *p, unsigned w, unsigned h, unsigned a, unsigned b, unsigned c, unsigned d)
+{
+    CollidableParticles cp;
+    ((_object *)p)->ob_refcnt++;
+    cp.obj = (_object *)p;
+    cp.w = w;
+    cp.h = h;
+    cp.dx = w >> 1;
+    cp.dy = h >> 1;
+    cp.grid = new CollisionGrid(0, 0x110, a, b, c, d);
+    if (!collidableInsert(&collidables, CollidablePair(p, cp)).second) {
+        delete cp.grid;
+        return -1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider24scaleCollidableParticlesEPNS_9ParticlesEf);
 
