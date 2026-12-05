@@ -127,7 +127,24 @@ float PolyDerivative(float a, float b, float c, float d, float t)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _ZN6cognac17svgcurve_addcurveEPNS_8SVGCurveEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z13svgcurve_movePN6cognac8SVGCurveEP7_object);
+extern "C" const char D_003102F8[];
+_object *svgcurve_move(SVGCurve *s, _object *args)
+{
+    float dx, dy;
+    PyArg_ParseTuple(args, D_003102F8, &dx, &dy);
+    int n = s->v08->size();
+    for (int i = 0; i < n; i += 8) {
+        (*s->v08)[i + 3] += dx;
+        (*s->v08)[i + 7] += dy;
+    }
+    for (int i = 0; i < n; i += 2) {
+        (*s->points)[i] += dx;
+        (*s->points)[i + 1] += dy;
+    }
+    s->flag30 = true;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *svgcurve_getNumControlPoints(SVGCurve *s)
 {
