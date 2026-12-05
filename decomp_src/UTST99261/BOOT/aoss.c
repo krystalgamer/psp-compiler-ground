@@ -107,6 +107,8 @@ void SetPacketHeader(short *hdr, short a, short b, short c, char d, char e, unsi
 int SendPacketUDP(void *buf, int len, unsigned char bcast, int sock);
 unsigned char crc(unsigned char *buf, int len);
 void AddKey(unsigned char *key, unsigned char *buf, int len);
+int GetProductInfo(unsigned char *p, unsigned char *info);
+int GetSecurityType(int t);
 INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/aoss", D_00141118);
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/aoss", AOSS_Init_old);
@@ -322,7 +324,49 @@ int RecvMessage(int state, unsigned char *pkt, int *cnt, unsigned char *ctx)
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/aoss", AstsSetInitRes);
+int AstsSetInitRes(int state, unsigned char *pkt, int *cnt, unsigned char *ctx)
+{
+    unsigned char *hdr;
+    int r;
+    unsigned char *body;
+
+    if (state != 0) {
+        (*cnt)++;
+        return state;
+    }
+    hdr = pkt + 0xC;
+    r = CheckRecvSeqID(ctx, pkt + 0x1C);
+    body = pkt + 0x24;
+    if (r < 0 || AOSS_Ntohs(*(unsigned short *)(body + 2)) == 0) {
+        (*cnt)++;
+        return 0;
+    }
+    if (pkt[0x24] == 7) {
+        if (AOSS_Ntohl(*(int *)(pkt + 0x28)) == -2)
+            aoss_set_error(0x14);
+        else if (AOSS_Ntohl(*(int *)(pkt + 0x28)) == -3)
+            aoss_set_error(0x15);
+        else
+            aoss_set_error(0x18);
+        return -1;
+    }
+    if (pkt[0x24] != 1) {
+        (*cnt)++;
+        return 0;
+    }
+    r = GetProductInfo(pkt + 0x28, ProductInfo);
+    if (r < 0) {
+        if (r == -2) {
+            aoss_set_error(0x16);
+            return -1;
+        }
+        (*cnt)++;
+        return 0;
+    }
+    SecurityType = GetSecurityType(AOSS_Ntohs(*(unsigned short *)(hdr + 0xC)));
+    *cnt = 0;
+    return 1;
+}
 
 int AstsSetSecureRes(int state, unsigned char *pkt, int *cnt, unsigned char *ctx)
 {
