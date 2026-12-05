@@ -3,6 +3,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+struct _object;
 #include <map>
 #include <set>
 #include <string>
@@ -82,6 +83,7 @@ public:
     LogEntry *getEntryFromHashMap(unsigned);
     void getTypeStats(const std::string &, int &, int &, int &);
     void setPythonObjectTraceback(const void *);
+    void setPythonObjectType(const void *, const char *, _object *);
     void setPythonTracebackInEntry(LogEntry *);
     void setBreakAllocNum(int);
     void setPythonReferenceCounterPtr(const void *, int *);
@@ -239,7 +241,21 @@ void LeakLogger::setPythonTracebackInEntry(LogEntry *e)
         gs_bCalledFromLeakLoggerInternalFunction = false;
     }
 }
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19setPythonObjectTypeEPKvPKcP7_object);
+void LeakLogger::setPythonObjectType(const void *addr, const char *type, _object *obj)
+{
+    LeakLoggerGuard g;
+    if (!gs_bCalledFromLeakLoggerInternalFunction && gs_bLeakLoggerEnabled) {
+        gs_bCalledFromLeakLoggerInternalFunction = true;
+        if (pythonLog) {
+            LogEntry *e = getEntryFromHashMap((unsigned)addr);
+            if (e) {
+                e->s14 = type;
+                s18.insert(type);
+            }
+        }
+        gs_bCalledFromLeakLoggerInternalFunction = false;
+    }
+}
 
 void LeakLogger::setPythonReferenceCounterPtr(const void *obj, int *p)
 {
