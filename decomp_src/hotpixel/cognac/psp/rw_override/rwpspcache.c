@@ -11,8 +11,8 @@ struct RwPspCacheT {
     unsigned dirty;
     void *raster;
     int w08;
-    WrapBits wrapU;
-    WrapBits wrapV;
+    unsigned wrapU;
+    unsigned wrapV;
     int w14;
     int depthTestOn;
     int shadeMode;
@@ -201,7 +201,62 @@ int _rwPspGetRenderState(int state, void *out)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspFlushRenderStates);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_SetRaster);
+extern int _rwPspRasterExtOffset;
+extern "C" {
+void RwPspDLTexImage(int n, unsigned w, unsigned h, unsigned stride, unsigned addr);
+void RwPspDLTexMode(int a, int b, int c, int d);
+void RwPspDLTexFlush(void);
+void RwPspDLClutLoad(int a, int b);
+}
+struct TexLvl { unsigned w0, w1; };
+#define LV(i) RwPspDLTexImage(i, __builtin_allegrex_ext(e[i].w0, 0, 10), __builtin_allegrex_ext(e[i].w0, 10, 10), __builtin_allegrex_ext(e[i].w0, 20, 10), e[i].w1)
+void _rwStateCache_SetRaster(void)
+{
+    char *r = (char *)_rwPspCache.raster;
+    if (r) {
+        TexLvl *e = (TexLvl *)(r + _rwPspRasterExtOffset);
+        unsigned f = *(unsigned char *)(r + 0x23) << 8;
+        int i = 0;
+        if (f & 0x8000) {
+            switch (*(int *)(r + 0xC)) {
+            case 0x200:
+                LV(i);
+                i++;
+            case 0x100:
+                LV(i);
+                i++;
+            case 0x80:
+                LV(i);
+                i++;
+            case 0x40:
+                LV(i);
+                i++;
+            case 0x20:
+                LV(i);
+                i++;
+            case 0x10:
+            default:
+                LV(i);
+            }
+        } else
+            LV(0);
+        unsigned c = f & 0x6000;
+        if (c) {
+            unsigned t = c >> 13;
+            t |= (t & 1) << 5;
+            RwPspDLClutLoad(t & 0x22, *(int *)(r + 8));
+        }
+        RwPspDLTexMode(((int *)e)[0x50 / 4], i, 0, ((int *)e)[0x54 / 4]);
+        RwPspDLTexFlush();
+        RwPspDLEnable(_rwPspCache.rasterCap);
+        _rwPspCache.rasterState = 1;
+    } else {
+        RwPspDLDisable(_rwPspCache.rasterCap);
+        _rwPspCache.rasterState = 0;
+    }
+    _rwPspCache.dirty &= ~1;
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwStateCache_SetTexAddr);
 
@@ -491,7 +546,22 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _
 struct RwStream;
 extern "C" RwStream *RwStreamWriteReal(RwStream *, const float *, unsigned);
 extern "C" RwStream *RwStreamReadReal(RwStream *, float *, unsigned);
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _Z21_rwPspMipmapSlopeReadP8RwStreamiPvii);
+struct RwStream;
+extern "C" RwStream *RwStreamReadReal(RwStream *s, float *buf, unsigned n);
+extern int _rwPspRasterExtOffset;
+extern "C++" RwStream *_rwPspMipmapSlopeRead(RwStream *s, int len, void *o, int, int)
+{
+    float v;
+    int c = (len == 4) & (o != 0);
+    if (!c)
+        return 0;
+    if (!RwStreamReadReal(s, &v, 4))
+        return 0;
+    char *p = (char *)*(void **)o;
+    if (p)
+        *(float *)(p + _rwPspRasterExtOffset + 0x60) = v;
+    return s;
+}
 
 extern "C++" RwStream *_rwPspMipmapSlopeWrite(RwStream *stream, int, const void *tex, int, int size)
 {

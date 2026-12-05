@@ -43,14 +43,29 @@ struct Particles;
 }
 #include <string>
 #include <vector>
+#include <map>
 struct PyIntObject { _object o; long ival; };
 extern "C" {
 extern const char D_0031142C[];
-extern _object *PyExc_IndexError;
+extern const char D_003113A8[];
+extern _object *PyExc_IndexError, *PyExc_KeyError;
+_object *PyObject_Str(_object *);
 long PyLong_AsLong(_object *);
 long long PyLong_AsLongLong(_object *);
 _object *PyLong_FromLongLong(long long);
 }
+namespace cognac {
+struct ChapterData {
+    bool b0, b1, b2, b3, b4, b5, b6, b7, b8;
+    int c, d, e, f;
+    ChapterData();
+};
+template <class T> struct PythonType { static _object *toPython(T &); };
+}
+typedef std::pair<const int, cognac::ChapterData> CPair;
+typedef std::_Rb_tree<int, CPair, std::_Select1st<CPair>, std::less<int>, std::allocator<CPair> > CTree;
+template <> CTree::const_iterator CTree::find(const int &__k) const;
+template <> CTree::iterator CTree::find(const int &__k);
 namespace cognac {
 struct GameProfile {
     GameProfile();
@@ -95,9 +110,9 @@ struct GameProfile {
     int goldStarCountOnMS;
     char pad9c[12];
     long long creationDate;
-    char padb0[8];
-    int Chapter_size;
-    char padbc[12];
+    char padb0[4];
+    std::map<int, ChapterData> Chapter;
+    char padc0[8];
     int UnlockedItems_size;
     char padcc[12];
     int Game_size;
@@ -444,7 +459,7 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gameprofile_binding", _ZN
 namespace cognac {
 _object *gameprofile_get_Chapter_size(GameProfileBinding *b)
 {
-    return PyInt_FromLong(b->p->Chapter_size);
+    return PyInt_FromLong(b->p->Chapter.size());
 }
 }
 
