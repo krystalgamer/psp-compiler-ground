@@ -12,6 +12,9 @@ class PspZslideLog {
 public:
     enum LogOutput { LOG_OUT_1 = 1 };
     static PspZslideLog *getInstance();
+    virtual void v0();
+    virtual void v1();
+    virtual void v2(int, const void *, unsigned);
     void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
 };
 }
@@ -49,6 +52,7 @@ public:
     File *getFile(int);
     int isatty(int);
     int close(int);
+    int write(int, const void *, unsigned);
     inline void removeFile(int);
     char pad4[16];
     std::deque<int> freeHandles;
@@ -100,7 +104,33 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge4readEiPvj);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge5writeEiPKvj);
+extern "C" int sceIoWrite(int, const void *, unsigned);
+extern "C" const char D_002E7058[], D_002E706C[], D_002E7084[], D_002E7020[], D_002E6FE8[], D_002E6F50[];
+extern "C" const char fn_write[] __asm__("_ZZN6cognac10LibcBridge5writeEiPKvjE8__func__");
+int LibcBridge::write(int fd, const void *buf, unsigned n)
+{
+    PowerLocker pl;
+    zs::PspZslideLog::getInstance()->log(D_002E7058, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_3, D_002E6E08, 0x152, fn_write, D_002E6E64, fd, buf, n);
+    File *f = getFile(fd);
+    if (!f) {
+        zs::PspZslideLog::getInstance()->log(D_002E6FE8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6E08, 0x157, fn_write, D_002E6F50, fd);
+        return -9;
+    }
+    switch (f->type) {
+    case 1:
+        return sceIoWrite(f->fd, buf, n);
+    case 3:
+        zs::PspZslideLog::getInstance()->v2(1, buf, n);
+        return n;
+    case 2:
+        zs::PspZslideLog::getInstance()->log(D_002E706C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6E08, 0x16F, fn_write, D_002E7084);
+        *(volatile int *)0 = 0x42;
+        return -9;
+    default:
+        zs::PspZslideLog::getInstance()->log(D_002E7020, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6E08, 0x173, fn_write, D_002E6F50, fd);
+        return -9;
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge5lseekEili);
 
