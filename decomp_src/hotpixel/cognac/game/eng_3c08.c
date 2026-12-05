@@ -12,7 +12,6 @@ int sceKernelDeleteSema(int);
 int sceKernelDeleteEventFlag(int);
 void *memcpy(void *, const void *, unsigned);
 int sceWaveAudioWriteBlocking(int, int, int, void *);
-extern const float D_002DF1F8;
 }
 namespace cognac {
 void freeForVideo(void *);
@@ -143,7 +142,16 @@ int pspvideo::soundbuf_setStartFlag(t_soundBuffer *sb)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo13soundbuf_funcEjPv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo15soundbuf_outputEPNS_13t_soundBufferE);
+int pspvideo::soundbuf_output(t_soundBuffer *b)
+{
+    char *src = b->bufs[b->rd];
+    memcpy(output_buf[currentBuf], src, b->p20);
+    b->rd = (b->rd + 1) % b->cap;
+    int vol = (int)(cognac::pspGetVideoVolume() * 32768.0f);
+    sceWaveAudioWriteBlocking(2, vol, vol, output_buf[currentBuf]);
+    currentBuf ^= 1;
+    return 0;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
