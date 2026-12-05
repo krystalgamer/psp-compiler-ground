@@ -267,12 +267,13 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--rodata-order"]:
 
 
 def cst_ranges(config_path: Path):
-    """The `cst4|cst8 LO-HI UNIT` lines of files.MODULE.txt."""
+    """The `cst4|cst8|str1.4 LO-HI UNIT` lines of files.MODULE.txt
+    (str1.4: the unit's merged strings, .rodata.str1.4, placed apart)."""
     files = config_path.parent / f"files.{config_path.stem}.txt"
     ranges = []
     for line in files.read_text().splitlines() if files.is_file() else []:
         f = line.split("#")[0].split()
-        if len(f) == 3 and f[0] in ("cst4", "cst8"):
+        if len(f) == 3 and f[0] in ("cst4", "cst8", "str1.4"):
             lo, hi = (int(x, 16) for x in f[1].split("-"))
             ranges.append((f[0], lo, hi, f[2]))
     return ranges
@@ -353,7 +354,8 @@ def cst_pools(asm_dir: Path, config_path: Path):
     functions' (and INCLUDE_RODATA) data the unit includes from LO to HI goes
     to that section too, so it links with the C code's constants."""
     for kind, lo, hi, unit in cst_ranges(config_path):
-        sec = f'.section .rodata.{kind},"aM",@progbits,{kind[3:]}'
+        sec = (f'.section .rodata.{kind},"aMS",@progbits,1' if kind.startswith("str")
+               else f'.section .rodata.{kind},"aM",@progbits,{kind[3:]}')
         for path in (asm_dir / "nonmatchings" / unit).glob("*.s"):
             lines = path.read_text().splitlines(keepends=True)
             out, block, cur, in_ro, changed = [], [], None, False, False

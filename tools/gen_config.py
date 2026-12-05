@@ -104,7 +104,7 @@ def file_units(t, name, cus, text_end):
     ents, ends = [], []
     for line in path.read_text().splitlines():
         line = line.split("#")[0].split()
-        if line and line[0] not in ("rodata", "bss", "dataunit", "cst4", "cst8", "relocs"):
+        if line and line[0] not in ("rodata", "bss", "dataunit", "cst4", "cst8", "str1.4", "relocs"):
             if line[1:] == ["-"]:
                 ends.append(int(line[0], 16))
                 continue
@@ -228,6 +228,9 @@ def symbol_lines(elf, text_end):
         extra = ""
         if t == "STT_FUNC":
             extra = " // type:func" + (f" size:0x{size:X}" if size else "")
+            # splat writes each function to a file named after it (at most 253 bytes)
+            if len(nm) > 250:
+                extra += f" filename:func_{addr:08X}"
         elif t == "STT_OBJECT" and size:
             extra = f" // size:0x{size:X}"
         out.append(f"{nm} = 0x{addr:08X};{extra}")

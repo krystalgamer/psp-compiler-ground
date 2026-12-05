@@ -1,0 +1,18 @@
+# Pac-Man Rally beta: the SN Systems game stays asm; the psp-gcc 2.4.1 SDK units come from DWARF.
+# The SN linker put every object's .rodata first, then the .rodata.str1.4 sections, then the
+# .rodata.cst4 ones (in link order): the SDK units' pieces of each.
+rodata 0x175B58 crt0
+# __psp_libinfo__ (24 bytes between crt0's and kernel_bridge's .rodata): not crt0.c's
+rodata 0x175B78 -
+rodata 0x175B90 kernel_bridge
+rodata 0x175B9C -
+rodata 0x17D3E0 crt0
+str1.4 0x17D3E0-0x17D3F0 crt0
+rodata 0x17D3F0 kernel_bridge
+str1.4 0x17D3F0-0x17D428 kernel_bridge
+rodata 0x17D428 -
+rodata 0x17D450 quaternion
+cst4 0x17D450-0x17D490 quaternion
+rodata 0x17D490 -
+bss 0x3AA7C8 kernel_bridge
+bss 0x3AA7D8 -

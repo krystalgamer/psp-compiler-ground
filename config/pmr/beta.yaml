@@ -1,0 +1,132 @@
+name: beta (pmr)
+sha1: e64d37c2f0777ce30c9946a0ab6ed9e833559f2b
+options:
+  basename: beta
+  target_path: tmp/baserom/pmr/beta.prx
+  elf_path: tmp/build/pmr/beta.elf
+  base_path: ../..
+  platform: psp
+  compiler: GCC
+
+  asm_path: tmp/asm/pmr/beta
+  src_path: decomp_src/pmr/beta
+  build_path: tmp/build/pmr
+  ld_script_path: tmp/build/pmr/beta.ld
+  cache_path: tmp/build/pmr/.splat_cache.beta
+  symbol_addrs_path:
+    - config/pmr/symbol_addrs.beta.txt
+    - tmp/build/pmr/prx_syms.beta.txt
+  reloc_addrs_path: [tmp/build/pmr/reloc_addrs.beta.txt]
+  asset_path: tmp/assets/pmr/beta
+  extensions_path: tools/splat_ext
+  undefined_funcs_auto_path: tmp/build/pmr/undefined_funcs_auto.beta.txt
+  undefined_syms_auto_path: tmp/build/pmr/undefined_syms_auto.beta.txt
+
+  find_file_boundaries: false
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  migrate_rodata_to_functions: true
+  use_legacy_include_asm: false
+  generate_asm_macros_files: false
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  asm_end_label: endlabel
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  gp_value: 0x0
+  add_set_gp_64: false
+  named_regs_for_c_funcs: false
+  ld_bss_is_noload: true
+  emit_subalign: false
+  ld_align_segment_vram_end: false
+  ld_align_section_vram_end: false
+  disasm_unknown: true
+  global_vram_start: 0x0
+  global_vram_end: 0x416CD8
+
+segments:
+  - [0x0, bin, elf_header]
+  - name: beta
+    type: code
+    start: 0x80
+    vram: 0x0
+    subsegments:
+      - [0x80, asm, asm/text_0]
+      - [0x4232C, c, crt0]
+      - [0x42700, c, kernel_bridge]
+      - [0x42D38, asm, asm/text_42CB8]
+      - [0x14B9D0, c, vector3]
+      - [0x14C140, c, vector4]
+      - [0x14C8BC, c, matrix3]
+      - [0x14D160, c, matrix4]
+      - [0x14DBB4, c, scalar]
+      - [0x14E088, c, quaternion]
+      - [0x14EF64, c, userinterrupt]
+      - [0x14EFD4, asm, asm/text_14EF54]
+      - { start: 0x17255C, type: asm, name: sceStub_text_sceCtrl, linker_section: .sceStub.text.sceCtrl }
+      - { start: 0x17256C, type: asm, name: sceStub_text_InterruptManager, linker_section: .sceStub.text.InterruptManager }
+      - { start: 0x172584, type: asm, name: sceStub_text_sceAtrac3plus, linker_section: .sceStub.text.sceAtrac3plus }
+      - { start: 0x1725C4, type: asm, name: sceStub_text_sceGe_user, linker_section: .sceStub.text.sceGe_user }
+      - { start: 0x17262C, type: asm, name: sceStub_text_sceDisplay, linker_section: .sceStub.text.sceDisplay }
+      - { start: 0x17264C, type: asm, name: sceStub_text_Kernel_Library, linker_section: .sceStub.text.Kernel_Library }
+      - { start: 0x17265C, type: asm, name: sceStub_text_scePower, linker_section: .sceStub.text.scePower }
+      - { start: 0x172664, type: asm, name: sceStub_text_sceSasCore, linker_section: .sceStub.text.sceSasCore }
+      - { start: 0x17272C, type: asm, name: sceStub_text_sceAudio, linker_section: .sceStub.text.sceAudio }
+      - { start: 0x172774, type: asm, name: sceStub_text_sceUtility, linker_section: .sceStub.text.sceUtility }
+      - { start: 0x1727AC, type: asm, name: sceStub_text_sceNetAdhocctl, linker_section: .sceStub.text.sceNetAdhocctl }
+      - { start: 0x1727DC, type: asm, name: sceStub_text_sceNetAdhoc, linker_section: .sceStub.text.sceNetAdhoc }
+      - { start: 0x172814, type: asm, name: sceStub_text_sceNet, linker_section: .sceStub.text.sceNet }
+      - { start: 0x172834, type: asm, name: sceStub_text_sceWlanDrv, linker_section: .sceStub.text.sceWlanDrv }
+      - { start: 0x17283C, type: asm, name: sceStub_text_sceSuspendForUser, linker_section: .sceStub.text.sceSuspendForUser }
+      - { start: 0x17285C, type: asm, name: sceStub_text_UtilsForUser, linker_section: .sceStub.text.UtilsForUser }
+      - { start: 0x172884, type: asm, name: sceStub_text_ThreadManForUser, linker_section: .sceStub.text.ThreadManForUser }
+      - { start: 0x172974, type: asm, name: sceStub_text_SysMemUserForUser, linker_section: .sceStub.text.SysMemUserForUser }
+      - { start: 0x1729AC, type: asm, name: sceStub_text_StdioForUser, linker_section: .sceStub.text.StdioForUser }
+      - { start: 0x1729C4, type: asm, name: sceStub_text_ModuleMgrForUser, linker_section: .sceStub.text.ModuleMgrForUser }
+      - { start: 0x1729FC, type: asm, name: sceStub_text_LoadExecForUser, linker_section: .sceStub.text.LoadExecForUser }
+      - { start: 0x172A0C, type: asm, name: sceStub_text_IoFileMgrForUser, linker_section: .sceStub.text.IoFileMgrForUser }
+      - { start: 0x172A7C, type: asm, name: sceStub_text_sceUmdUser, linker_section: .sceStub.text.sceUmdUser }
+      - { start: 0x172AB4, type: asm, name: sceStub_text_sceRtc, linker_section: .sceStub.text.sceRtc }
+      - { start: 0x172AC4, type: asm, name: sceStub_text_sceMpeg, linker_section: .sceStub.text.sceMpeg }
+      - { start: 0x172B9C, type: rodata, name: lib_ent_top, linker_section: .lib.ent.top }
+      - { start: 0x172BA0, type: rodata, name: lib_ent, linker_section: .lib.ent }
+      - { start: 0x172BB0, type: rodata, name: lib_ent_btm, linker_section: .lib.ent.btm }
+      - { start: 0x172BB4, type: rodata, name: lib_stub_top, linker_section: .lib.stub.top }
+      - { start: 0x172BB8, type: rodata, name: lib_stub, linker_section: .lib.stub }
+      - { start: 0x172DAC, type: rodata, name: lib_stub_btm, linker_section: .lib.stub.btm }
+      - { start: 0x172DB0, type: rodata, name: module_info, linker_section: .rodata.sceModuleInfo }
+      - { start: 0x172DE4, type: rodata, name: resident, linker_section: .rodata.sceResident }
+      - { start: 0x172FDC, type: rodata, name: nid, linker_section: .rodata.sceNid }
+      - { start: 0x1732FC, type: prxpad, order: .rodata }
+      - [0x173300, rodata, asm/rodata_173280]
+      - [0x175BD8, .rodata, crt0]
+      - [0x175BF8, rodata, asm/rodata_175B78]
+      - [0x175C10, .rodata, kernel_bridge]
+      - [0x175C1C, rodata, asm/rodata_175B9C]
+      - [0x17D460, .rodata, crt0]
+      - [0x17D470, .rodata, kernel_bridge]
+      - [0x17D4A8, rodata, asm/rodata_17D428]
+      - [0x17D4D0, .rodata, quaternion]
+      - [0x17D510, rodata, asm/rodata_17D490]
+      - { start: 0x17D530, type: prxpad, order: .rodata }
+      - { start: 0x17D580, type: rodata, name: data, linker_section: .data }
+      - { start: 0x3A250F, type: prxpad, order: .rodata }
+      - { start: 0x3A2510, type: rodata, name: eh_frame, linker_section: .eh_frame }
+      - { start: 0x3A2584, type: rodata, name: ctors, linker_section: .ctors }
+      - { start: 0x3A258C, type: rodata, name: dtors, linker_section: .dtors }
+  - [0x3A2594, bin, seg1_align]
+  - name: beta_seg1
+    type: code
+    start: 0x3A2598
+    vram: 0x3A2518
+    bss_size: 0x6C520
+    subsegments:
+      - [0x3A2598, data, cplinit]
+      - [0x3A26A8, data, linkonce.d]
+      - { start: 0x3AA828, type: bss, vram: 0x3AA7C0, name: bss_3AA7C0 }
+      - { start: 0x3AA828, type: .bss, vram: 0x3AA7C8, name: kernel_bridge }
+      - { start: 0x3AA828, type: bss, vram: 0x3AA7D8, name: bss_3AA7D8 }
+  - [0x3AA828, bin, elf_trailer]
+  - [0x4A867E]

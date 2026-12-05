@@ -114,6 +114,13 @@ NAMED = {
         "cognac": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Hot Pixel (Europe)/USRDIR/"
                    "cognac_release.prx"),
     },
+    # Pac-Man Rally beta (EU, 2007-05-01): an SN Systems game (symbols, its
+    # own code asm) with ten psp-gcc 2.4.1.internal (GCC 4.0.3) SDK units
+    # with DWARF: crt0, crt0mark, kernel_bridge, libvfpu, userinterrupt
+    "pmr": {
+        "beta": ("psp_debug_binaries.zip", "psp_debug_binaries/psp_redump/Pac-Man Rally (Europe) (En,Fr,De,Es,It) "
+                 "(Beta) (2007-05-01)/USRDIR/PMR_PSPwSYM.prx"),
+    },
 }
 
 
