@@ -28,6 +28,8 @@ public:
     static std::string magic;
     int save(const std::string &) const;
     int write(std::iostream &) const;
+    int load(const std::string &);
+    int read(std::istream &);
 };
 }
 using namespace cognac;
@@ -64,7 +66,13 @@ int GameProfile::save(const std::string &name) const
     return 400;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfile4loadERKSs);
+int GameProfile::load(const std::string &name)
+{
+    std::ifstream f(name.c_str(), std::ios::in | std::ios::binary);
+    if (!f.fail())
+        return read(f);
+    return 400;
+}
 
 namespace cognac {
 template <> void serialize<const std::string>(std::iostream &s, const std::string &v)
