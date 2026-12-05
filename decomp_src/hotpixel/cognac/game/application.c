@@ -56,6 +56,7 @@ public:
     bool fakeCurrentFrame();
     int application_initImpl(_object *);
     bool updateInputs();
+    bool initSkin(_object *);
     void disableBindings();
     void restoreBindings();
     void resetBindingsMap();
@@ -546,7 +547,36 @@ _object *application_playSoundB(Application *a, _object *args, _object *kw)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _Z21application_stopSoundPN6cognac11ApplicationEP7_object);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application8initSkinEP7_object);
+extern "C" _object *PyExc_ImportError;
+extern "C" _object *Py_BuildValue(const char *, ...);
+extern "C" const char D_00307EB8[], D_00308A90[], D_00308A98[], D_00308A9C[], D_00308AA4[], D_00308AD8[];
+bool Application::initSkin(_object *skin)
+{
+    _object *mod = PyImport_ImportModule(D_00307EB8);
+    if (!mod) {
+        PyErr_SetString(PyExc_ImportError, D_00308AD8);
+        return false;
+    }
+    _object *cls = PyObject_GetAttrString(mod, D_00308A90);
+    if (!cls) {
+        Py_DECREF(mod);
+        PyErr_SetString(PyExc_ImportError, D_00308AA4);
+        return false;
+    }
+    _object *args = skin ? Py_BuildValue(D_00308A98, skin) : Py_BuildValue(D_00308A9C);
+    if (!args) {
+        Py_DECREF(cls);
+        Py_DECREF(mod);
+        return false;
+    }
+    dict = PyObject_Call(cls, args, 0);
+    if (!dict)
+        return false;
+    Py_DECREF(args);
+    Py_DECREF(cls);
+    Py_DECREF(mod);
+    return true;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/application", _ZN6cognac11Application16resetBindingsMapEv);
 
