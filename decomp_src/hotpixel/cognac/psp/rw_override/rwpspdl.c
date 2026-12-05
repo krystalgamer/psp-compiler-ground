@@ -225,7 +225,21 @@ void RwPspDLLightAtt(int n, float c, float l, float q)
     g.list = p;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLLight);
+void RwPspDLLight(int n, int kind, int type, float *v)
+{
+    int t;
+    if (type == 8)
+        t = 2;
+    else
+        t = type == 6;
+    unsigned *p = g.list;
+    p[0] = ((n + 0x5F) << 24) | (kind << 8) | t;
+    p[1] = ((n + n * 2 + 0x63) << 24) | (*(unsigned *)&v[0] >> 8);
+    p[2] = ((n + n * 2 + 0x64) << 24) | (*(unsigned *)&v[1] >> 8);
+    p[3] = ((n + n * 2 + 0x65) << 24) | (*(unsigned *)&v[2] >> 8);
+    p += 4;
+    g.list = p;
+}
 
 void RwPspDLLightSpot(int n, float a, float b, float *v)
 {
@@ -240,7 +254,17 @@ void RwPspDLLightSpot(int n, float a, float b, float *v)
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLGetMemory);
+void *RwPspDLGetMemory(int size)
+{
+    unsigned *p = g.list;
+    unsigned end = (unsigned)p + (((size + 3) & ~3)) + 8;
+    g.list = (unsigned *)end;
+    unsigned x = (EXT(end, 24, 4) << 16) | 0x10000000;
+    unsigned y = (end & 0xFFFFFF) | 0x08000000;
+    *p++ = x;
+    *p++ = y;
+    return p;
+}
 
 void RwPspDLSetAC(int c)
 {
@@ -354,9 +378,27 @@ void RwPspDLTexSlope(float f)
     g.list = p;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexScale);
+void RwPspDLTexScale(float u, float v)
+{
+    unsigned *p = g.list;
+    unsigned x = 0x48000000 | (fbits(u) >> 8);
+    unsigned y = 0x49000000 | (fbits(v) >> 8);
+    p[0] = x;
+    p++;
+    p[0] = y;
+    g.list = p + 1;
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexOffset);
+void RwPspDLTexOffset(float u, float v)
+{
+    unsigned *p = g.list;
+    unsigned x = 0x4A000000 | (fbits(u) >> 8);
+    unsigned y = 0x4B000000 | (fbits(v) >> 8);
+    p[0] = x;
+    p++;
+    p[0] = y;
+    g.list = p + 1;
+}
 
 /* STAND-IN: noinline - the original calls it from DrawBuffer, -O3 inlines it */
 void RwPspDLDrawBuffer2(unsigned a, unsigned b, unsigned c) __attribute__((noinline));
@@ -539,7 +581,26 @@ void _rxDLDepthRangeWithOffset(int a, int b, int off)
     g.list = p;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z22_RwPspDLCallbackSignaliPvPKv);
+int sceKernelSetEventFlag(int ev, unsigned bits);
+struct SigCtx {
+    void (*cb)(int);
+    int w4;
+    unsigned short ring[16];
+    int n;
+    int ev;
+};
+int _Z22_RwPspDLCallbackSignaliPvPKv(int id, void *c, const void *)
+{
+    SigCtx *s = (SigCtx *)c;
+    int n = s->n;
+    unsigned short sid = id;
+    s->ring[n % 16] = sid;
+    s->n = n + 1;
+    if (s->cb)
+        s->cb(sid);
+    return sceKernelSetEventFlag(s->ev, 1);
+}
+
 
 struct DLCallbackArg { int w0; void (*cb)(int); };
 extern "C++" void _RwPspDLCallbackFinish(int id, void *arg, const void *)
