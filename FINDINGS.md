@@ -1545,6 +1545,86 @@ Sony's psp-gcc 2.x releases are GCC 4.0 with "allegrex-2.2.3" binutils:
   - 2.x's own newlib/libgcc builds: no object with DWARF or a 2.x
     `.comment` seen yet (Pac-Man's libm/newlib code has neither).
 
+<!-- Text for FINDINGS.md "psp-gcc 2.x (GCC 4.0)" (round 3, 2026-12-05). Replaces the "Open" list and updates
+     the results table; the rest adds to the port description. -->
+
+- **Four more Allegrex changes in both trees** (gcc2.4.1_src, gcc2.11.1_src), each from an object no
+  other cc1 reproduces:
+  1. `__builtin_allegrex_ext`, `__builtin_allegrex_ins` and `__builtin_allegrex_sync` exist, as in
+     1.x (pspdev's 4.1 port has none of them; ours compiled them as calls to undeclared functions).
+     The SDK's kernelutils.h uses them: `sceKernelDcacheCreateDirtyExclusiveRange` tests
+     `__builtin_allegrex_ext(uiStart, 30, 1)` (libgmq_model `sceGmqModelCopyPresetEx`: `ext
+     v0,s0,30,1`), `sceKernelMakeUncachedAddr` is `__builtin_allegrex_ins(0x40000000U, v, 0, 29)`
+     (libgiq_picture `sceGiqPictureCopyMemory`: `lui v1,0x4000 ... ins v1,a0,0,29`).  Types and range
+     checks are 1.x's (`unsigned (unsigned, int, int)`, `unsigned (unsigned, unsigned, int, int)`,
+     unspec patterns); ins ties its first argument to the result (one alternative: the constant is
+     loaded straight into the result register; 1.x's three-alternative pattern gives an extra move).
+     The "s1/s2, s4/s5 swap" in CopyPresetEx and the "dst/src copies" in CopyMemory were these calls.
+  2. madd/msub only as 1.x's `maddsi_allegrex`/`msubsi_allegrex` (`=l` with the accumulator tied
+     `0`).  pspdev's named `allegrex_madd`/`allegrex_msub` (`+l`, match_dup) came first in the md, so
+     combine matched `dp -= pitch2 * y_step` to them and regclass kept `dp` in LO across the loop;
+     without them `dp` stays in a GPR with mtlo/msub/mflo per use, as in libgiq_picture
+     `sceGiqPictureLoadBmpCluster`.  Nothing else generated them.
+  3. fdiv.s/sqrt.s keep their latency (30) but do not reserve the FPU for 28 cycles (1.x's
+     function-unit issue delay as our DFA had it): Pac-Man's `sceVfpuQuaternionFromMatrix`
+     (devkit 0.6.0/SDK 1.50 C with `sqrtf`) matches only so; giq/gmq do not change.
+  4. A block move of unknown alignment tests it at run time: `or t,src,dst; andi t,t,3; beq
+     t,zero,aligned`, then a lwl/lwr–swl/swr loop and an lw/sw loop, both in 1.x's
+     store-around-the-increment layout (the unaligned loop steps the destination after the second
+     store).  navi libsmojgb's libjpeg (2.5.3) `jinit_master_decompress` and `read_markers` (MEMCOPY of
+     the range-limit table and of a Huffman table) match only with it; giq, gmq, Pac-Man, libpng and
+     zlib do not change.
+- **Assembler:** vsync2 is `0x486000ff` (objdump: `mfvc zero,$255`), not `0xffff040d`, which is
+  vflush (giq_memory's `vflush; vsync2` pairs).  `tools/libtest.py` writes the right word now.
+  The newer psp-as expands `ulw` (gmq_fcurve.h inline asm) to lwl/lwr, i.e. `as:-mulsw`.
+- **The 1.x Allegrex changes, checked against the 2.x objects:**
+
+  | 1.x change | in 2.x? | evidence |
+  |---|---|---|
+  | allegrex31 rtx costs, BRANCH_COST 3, function units | yes, except fdiv/fsqrt not blocking the FPU | giq/gmq (134 -> 199), Pac-Man FromMatrix |
+  | ext/ins on registers, AND mask -> `ins rd,$0` (`-mext` default) | yes | 21 ext / 45 ins in giq, 59 / 143 in gmq, none from inline asm; Makefiles pass no `-mext` |
+  | `__builtin_allegrex_ext/ins/sync` | yes (added) | gmq CopyPresetEx, giq CopyMemory |
+  | madd/msub LO-only accumulator | yes; no `+l` named patterns | giq LoadBmpCluster |
+  | block_move_loop_allegrex | yes, plus a run-time alignment test | libjpeg (2.5.3) |
+  | abssi2 = neg + max | yes | giq (261 -> 262 in round 1) |
+  | condmove gated by `-mext` | unknown | `-mext` is the default and no 2.x object is `-mno-ext`; 53/110 movz/movn in giq/gmq |
+  | `-mno-ulsw` cc1 default | unknown | every lwl/lwr in giq/gmq is inline asm (assembler side: `-mulsw`) |
+  | 32-bit HOST_WIDE_INT | unknown | no DImode-sensitive code in the evidence (trees: 64-bit, 4.0's mips default) |
+  | 210 hard registers, 32 allocatable VFPU registers | **no allocatable ones** | loop.c's invariant threshold `2*(1+n_non_fixed_regs)` with +1 register breaks gmq `sceGmqModelLoadNames`, +32 breaks 8 gmq functions and giq `LoadPicture`; -1 changes nothing.  Whether the registers exist (fixed) would need a 2.x unwinder (`dwarf_reg_size_table`) |
+  | unsigned builtin types (wsbh, wsbw, bitrev, rotr, rotl) | unknown | no use in the evidence; the trees keep pspdev's `int` types for these |
+
+- **Results now:** Pac-Man 202/202 (both trees), libgiq_picture 263/263, libgmq_model 508/510, navi
+  libsmojgb libjpeg 165 (was 162).
+  - Pac-Man (`pmr`): `sceVfpuScalarAtan2` is the older algorithm (no vcmovt; the special cases first,
+    reconstructed from the object; hotpixel's 1.x object has the same body), Slerp and Ln lack the
+    later `[0:1]` saturation (as Acos/Asin), FromMatrix is devkit 0.6.0's C with `sqrtf`, and Squad
+    (its source position: last) matches too.  The target has all SDK functions in C except Squad:
+    its `1.0f` load points at 0x17D490, outside quaternion's `.rodata.cst4` — SN's linker merged it
+    with a later constant — so C would add a fifth constant.
+- **Open:**
+  - libgmq_model `sceGmqModelImportPicture`/`2`, value-returning sibcalls through a function
+    pointer: the original allocates the pointer to v1 and reload copies it to t9 (`move t9,v1` in a
+    delay slot); ours allocates t9.  The void variants (ExportPicture, TouchMemory, ClusterClose) load
+    straight into t9 in both.  In ours the pseudo's class costs are PIC_FN_ADDR_REG 4, GR_REGS 6
+    (per frequency unit; the 4 is the `=df` output in v0, since GR∪FP's subunion is FP_REGS); the
+    original must have preferred GR_REGS only in the value case.  No flag changes it.
+  - navi libsmojgb zlib `crc32`, `inflate_fast`, `inflate` (the original keeps a copy of a counter
+    or pointer in its own register; ours coalesces it), libjpeg `h2v1_fancy_upsample` (entry copies
+    of a0/a1 in the other order).  Not a zlib define (POSTINC, INFLATE_STRICT, BUILDFIXED,
+    DYNAMIC_CRC_TABLE, NOBYFOUR, NO_GZIP, NO_DIVIDE tried), not 4.0.3 vs 4.0.4.
+  - libpng: every linked function matches with some memory layout (below); there is no libpng or
+    zlib configuration difference left to find (`png_write_data`'s "diff1" is png_read_data's twin
+    placed at the wrong address).
+- **-funroll-loops nondeterminism, measured on libpng:** `png_set_text_2`,
+  `png_init_read_transformations` and `png_do_background` each match in some runs under ASLR and
+  never all three in one (9 runs); `setarch -R` gives a fixed layout in which all three differ.
+  A test-harness cc1 that allocates the split-iv base pseudos in INSN_UID order
+  (`tmp/gcc4/unroll-order.patch`, `UNROLL_IV_ORDER=uid|ruid`; not in the trees) is deterministic:
+  `uid` matches all but png_set_text_2, `ruid` only png_set_text_2 of the three.  So Sony's output
+  is no single deterministic order (it was one hash-table layout), and the trees keep 4.0's
+  behaviour.  For reproducible numbers run under `setarch -R` (or with the uid harness cc1) and
+  report which of the three functions are counted.
+
 ## Symbol names decide some register ties (gcse hashes by name)
 
 gcc 3.3's gcse (`hash_expr_1`, SYMBOL_REF) hashes a global by its NAME
