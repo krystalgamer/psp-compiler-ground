@@ -39,7 +39,54 @@ int sceMpegRingbufferPut(SceMpegRingbuffer *rb, int num, int avail)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/mpeg_ringbuf", func_00003A8C);
+int func_00003A8C(SceMpegRingbuffer *rb, int num, int avail)
+{
+	MpegSys *sys = rb->mp->sys;
+	int (*cb)(void *, int, void *);
+	int ret;
+	int n;
+	int chunk;
+	int got;
+	int total;
+
+	ret = func_00001104(rb->mp);
+	if (ret != 0)
+		return ret;
+	n = (avail < num) ? avail : num;
+	cb = rb->callback;
+	total = 0;
+	func_00005AE4(sys->sema);
+	while (n > 0) {
+		chunk = n;
+		if (rb->iPackNum < rb->iWrite + n)
+			chunk = rb->iPackNum - rb->iWrite;
+		if (cb != NULL) {
+			func_00005B80(sys->sema);
+			got = cb((char *)rb->pBuf + rb->iWrite * rb->iPackSize, chunk, rb->pCallbackData);
+			func_00005AE4(sys->sema);
+			if (got < 0) {
+				if (total <= 0) {
+					func_00005B80(sys->sema);
+					return got;
+				}
+				got = 0;
+			}
+		} else {
+			func_00005B80(sys->sema);
+			return 0x80610103;
+		}
+		total += got;
+		rb->iWrite += got;
+		if (rb->iWrite == rb->iPackNum)
+			rb->iWrite = 0;
+		n -= got;
+		rb->iDataPackNum += got;
+		if (got == 0)
+			break;
+	}
+	func_00005B80(sys->sema);
+	return total;
+}
 
 int sceMpegRingbufferAvailableSize(SceMpegRingbuffer *rb)
 {
