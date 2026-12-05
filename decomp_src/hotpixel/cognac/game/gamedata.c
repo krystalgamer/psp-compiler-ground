@@ -1,12 +1,14 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
 #include <fstream>
+#include <sstream>
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
 #include <string>
 #include <map>
 #include <vector>
+extern template std::string std::basic_stringbuf<char>::str() const;
 namespace cognac {
 class Property;
 template <class T> void serialize(std::iostream &, T &);
@@ -34,6 +36,25 @@ public:
 };
 }
 using namespace cognac;
+namespace zs {
+enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
+class PspZslideLog {
+public:
+    enum LogOutput { LOG_OUT_1 = 1 };
+    static PspZslideLog *getInstance();
+    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
+};
+}
+namespace cognac {
+class Property {
+public:
+    virtual int write(std::iostream &) const = 0;
+    virtual int read(std::istream &) = 0;
+};
+unsigned computeCheckSum(std::istream &, unsigned);
+}
+extern "C" const char D_003166C8[], D_0031667C[], D_003166FC[];
+extern "C" const char fn_read[] __asm__("_ZZN6cognac11GameProfile4readERSiE8__func__");
 const int GameProfile::revision = 2;
 std::string GameProfile::magic("ZsHPXLpr");
 
@@ -55,27 +76,32 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11Ga
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfileD1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNK6cognac11GameProfile5writeERSd);
+extern "C" const char D_0031665C[], D_003166BC[];
+extern "C" const char fn_write[] __asm__("_ZZNK6cognac11GameProfile5writeERSdE8__func__");
+int GameProfile::write(std::iostream &out) const
+{
+    unsigned sum = 0;
+    out.write(magic.c_str(), 8);
+    if (out.fail())
+        return 0x192;
+    out.write((const char *)&revision, 4);
+    if (out.fail())
+        return 0x192;
+    std::stringstream tmpOutStream(std::ios::in | std::ios::out | std::ios::binary);
+    for (std::vector<Property *>::const_iterator it = props.begin(); it != props.end(); ++it)
+        if ((*it)->write(tmpOutStream) == 0x192)
+            return 0x192;
+    sum = computeCheckSum(tmpOutStream, 0);
+    out.write((const char *)&sum, 4);
+    if (out.fail())
+        return 0x192;
+    zs::PspZslideLog::getInstance()->log(D_0031665C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0031667C, 0x52, fn_write, D_003166BC, tmpOutStream.str().size());
+    out.write(tmpOutStream.str().c_str(), tmpOutStream.str().size());
+    if (out.fail())
+        return 0x192;
+    return 0;
+}
 
-namespace zs {
-enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
-class PspZslideLog {
-public:
-    enum LogOutput { LOG_OUT_1 = 1 };
-    static PspZslideLog *getInstance();
-    void log(const char *, LogOutput, LogLevel, const char *, int, const char *, const char *, ...);
-};
-}
-namespace cognac {
-class Property {
-public:
-    virtual int write(std::iostream &) const = 0;
-    virtual int read(std::istream &) = 0;
-};
-unsigned computeCheckSum(std::istream &, unsigned);
-}
-extern "C" const char D_003166C8[], D_0031667C[], D_003166FC[];
-extern "C" const char fn_read[] __asm__("_ZZN6cognac11GameProfile4readERSiE8__func__");
 int GameProfile::read(std::istream &in)
 {
     char buf[9];
