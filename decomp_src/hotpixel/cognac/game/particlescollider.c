@@ -39,7 +39,7 @@ public:
     struct CollidableParticles {
         _object *obj;
         unsigned w, h;
-        int dx, dy;
+        unsigned dx, dy;
         CollisionGrid *grid;
     };
     struct Rect {
@@ -66,6 +66,7 @@ public:
     CollisionGrid *getCollisionGrid(Particles *);
     void update();
     int removeAllCollidableParticles();
+    int scaleCollidableParticles(Particles *, float);
     int addCollidableParticles(Particles *, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned);
     int removeCollidableParticles(Particles *);
     void updateCollidableParticles(CollidableParticles *);
@@ -106,7 +107,18 @@ int ParticlesCollider::addCollidableParticles(Particles *p, unsigned w, unsigned
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider24scaleCollidableParticlesEPNS_9ParticlesEf);
+int ParticlesCollider::scaleCollidableParticles(Particles *p, float s)
+{
+    CollidableMap::iterator it = collidableFind(&collidables, p);
+    if (it == collidables.end())
+        return -1;
+    CollidableParticles &c = it->second;
+    c.w = (unsigned)(c.w * s);
+    c.h = (unsigned)(c.h * s);
+    c.dx = (unsigned)(c.dx * s);
+    c.dy = (unsigned)(c.dy * s);
+    return 0;
+}
 
 int ParticlesCollider::removeCollidableParticles(Particles *p)
 {

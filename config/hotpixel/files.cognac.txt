@@ -111,6 +111,8 @@ rodata 0x310304 game/svgcurve_type
 rodata 0x310324 -
 rodata 0x3120FC game/leaklogger
 rodata 0x312110 -
+rodata 0x312530 game/particlescollider
+rodata 0x312534 -
 rodata 0x313744 game/particles
 rodata 0x313764 -
 rodata 0x313BDC game/particles_strategy_curve_anim_type
@@ -234,6 +236,7 @@ cst4 0x2DFCD8-0x2DFCF0 game/pspbackgroundmusic
 cst4 0x2EA458-0x2EA468 game/cognacinput
 cst4 0x2E1BA8-0x2E1BB0 game/psprenderwarefxnegative
 cst4 0x2E86C0-0x2E86C8 game/psprenderwarefxrotation
+cst4 0x312530-0x312534 game/particlescollider
 cst4 0x2E8D38-0x2E8D4C game/psplibwave
 cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
 cst4 0x310304-0x310324 game/svgcurve_type
