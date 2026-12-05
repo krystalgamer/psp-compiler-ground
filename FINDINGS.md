@@ -1658,7 +1658,11 @@ rules decide the "only the store order differs" near-misses:
 Further observations from the demos (KdTree ctor/build):
 - Alias sets work as a constraint solver for these ties: count each
   store's sched2 dependents per alias set to find which type change
-  flips the order. `long` shares `int`'s alias set here.
+  flips the order. `int`, `long`, pointers, enums and `bool` each get
+  their own alias set (checked in cc1 and cc1plus: a `long` load moves
+  above an `int` store). `char` types are set 0 and conflict with
+  everything. Natural field and access types fixed 8 Hot Pixel and
+  10 SCERT functions this way.
 - Final register numbers after scheduling come from regrename, which
   renames in reverse order of chain closing. Several FP near-misses
   (`draw_vertex`) are decided there, not by the scheduler.
