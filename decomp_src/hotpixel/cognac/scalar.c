@@ -1244,15 +1244,76 @@ float sceVfpuScalarAtan(float s)
 }
 
 
-/* sceVfpuScalarAtan2 stays asm: an older algorithm than SDK 6.6.0's (0xf4 bytes vs 0x15c).  -O4 defers every
-   function (all inlinable) and outputs them in definition order: a public wrapper in .discard.asm defined here
-   includes it in .text at this point. */
-void sceVfpuScalarAtan2__asm(void) __attribute__((section(".discard.asm")));
-void sceVfpuScalarAtan2__asm(void)
+/* older algorithm than SDK 6.6.0's: the C of pmr/beta scalar.c (cc1 1.11.0 -O4 -mext) matches */
+float sceVfpuScalarAtan2(float y, float x)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/scalar", sceVfpuScalarAtan2);
-}
+ float d;
 
+ __asm__ (
+
+  ".set			push\n"
+  ".set			noreorder\n"
+  "lv.s			s000, %1\n"
+  "lv.s			s001, %2\n"
+  "vcmp.p			ES, c000, c000\n"
+  "vcst.s			s002, VFPU_PI_2\n"
+  "bvt			4, 0f\n"
+  "vrcp.s			s003, s001\n"
+  "vmul.s			s003, s000, s003\n"
+  "vcmp.s			EN, s003, s003\n"
+  "bvt			0, 9f\n"
+  "vmov.s			s010, s003\n"
+  "vcmp.s			ES, s003, s003\n"
+  "bvtl			0, 4f\n"
+  "vsgn.s			s010, s000\n"
+  "vmul.s			s011, s003, s003\n"
+  "vone.s			s003\n"
+  "vcmp.s			LT, s010[|x|], s003\n"
+  "vadd.s			s003, s011, s003\n"
+  "bvfl			0, 3f\n"
+  "vrcp.s			s003, s003\n"
+  "vrsq.s			s003, s003\n"
+  "vmul.s			s010, s010, s003\n"
+  "b				4f\n"
+  "vasin.s		s010, s010\n"
+ "0:\n"
+  "vfim.s			s010, -1.0\n"
+  "bvt			5, 9f\n"
+  "vrsq.s			s010, s010\n"
+  "vcmp.p			EN, c000, c000\n"
+  "bvt			4, 9f\n"
+  "vcmp.p			EI, c000, c000\n"
+  "vsgn.s			s000, s000\n"
+  "vcst.s			s002, VFPU_PI_4\n"
+  "bvt			0, 7f\n"
+  "vone.s			s010\n"
+  "vsgn.s			s011, s001\n"
+  "b				7f\n"
+  "vsub.s			s010, s010, s011\n"
+ "3:\n"
+  "vmul.s			s003, s011, s003\n"
+  "vocp.s			s003, s003\n"
+  "vsqrt.s		s003, s003\n"
+  "vasin.s		s003, s003\n"
+  "vocp.s			s010, s003\n"
+ "4:\n"
+  "vsgn.p			c000[,0:1], c000[x,-y]\n"
+  "vcmp.s			EZ, s001, s001\n"
+  "bvt			0, 7f\n"
+  "nop\n"
+  "vsub.s			s010, s010[2], s010[|x|]\n"
+ "7:\n"
+  "vmul.s			s010, s010[|x|], s000\n"
+  "vmul.s			s010, s010, s002\n"
+ "9:\n"
+  "sv.s			s010, %0\n"
+  ".set			pop\n"
+  : "=m"(d)
+  : "m"(y), "m"(x)
+ );
+
+ return (d);
+}
 
 
 

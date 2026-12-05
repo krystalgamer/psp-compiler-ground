@@ -135,7 +135,16 @@ int RwPspDLGetVramSize(void)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBoneMatrix);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexMapMode);
+void RwPspDLTexMapMode(int a, int b, int c)
+{
+    unsigned *p = g.list;
+    p[0] = INS(0xC0000000, g.mapA, 8, 2);
+    p[0] = INS(p[0], a & 3, 0, 2);
+    p[1] = INS(INS(0xC1000000, c, 8, 2), b, 0, 2);
+    p += 2;
+    g.list = p;
+    g.mapB = a & 3;
+}
 
 void RwPspDLTexProjMapMode(int a)
 {
@@ -267,7 +276,15 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPs
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLCopyImage);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexLevelMode);
+extern const float D_002E420C;
+void RwPspDLTexLevelMode(int mode, float bias)
+{
+    int v = (int)(bias * D_002E420C);
+    unsigned *p = g.list;
+    v = __builtin_allegrex_max(__builtin_allegrex_min(v, 127), -128);
+    *p++ = INS(INS(0xC8000000, v, 16, 8), mode, 0, 2);
+    g.list = p;
+}
 
 void RwPspDLClutMode(int a, int b, int c, int d)
 {
