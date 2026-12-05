@@ -256,7 +256,22 @@ void LeakLogger::getTypeStats(const std::string &type, int &count, int &size, in
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger7deallocEPKv);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _Z24sortedEntriesCmpFunctionPN10LeakLogger8LogEntryES1_);
+bool sortedEntriesCmpFunction(LeakLogger::LogEntry *a, LeakLogger::LogEntry *b)
+{
+    LeakLoggerGuard g;
+    if (a && b) {
+        if (a->container != b->container)
+            return a->container > b->container;
+        if (a->caller != b->caller)
+            return a->caller > b->caller;
+        if (a->line != b->line)
+            return a->line > b->line;
+        if (a->size != b->size)
+            return a->size > b->size;
+        return a->f2c > b->f2c;
+    }
+    return a > b;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger10printLeaksEPKc);
 
