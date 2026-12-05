@@ -107,6 +107,8 @@ rodata 0x30ADE8 game/renderware
 rodata 0x30AE0C -
 rodata 0x30E858 game/string_construct_it
 rodata 0x30E884 -
+rodata 0x31031C game/svgcurve_type
+rodata 0x310324 -
 rodata 0x3120FC game/leaklogger
 rodata 0x312110 -
 rodata 0x313744 game/particles
@@ -232,6 +234,7 @@ cst4 0x2E1BA8-0x2E1BB0 game/psprenderwarefxnegative
 cst4 0x2E86C0-0x2E86C8 game/psprenderwarefxrotation
 cst4 0x2E8D38-0x2E8D40 game/psplibwave
 cst4 0x2EA170-0x2EA188 game/psprenderwarefxmirror
+cst4 0x31031C-0x310324 game/svgcurve_type
 
 # zlib 1.1.3 and libpng 1.0.12 objects of RenderWare's rtpng (cognac src/psp/rw_override/rtpng), built as C++
 # (<iostream> included: each has a static ios_base::Init); game code between them stays asm (`ADDR -` ends the object before it)

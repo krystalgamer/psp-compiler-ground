@@ -143,7 +143,28 @@ _object *svgcurve_getColorThreshold(SVGCurve *s, void *)
     return PyFloat_FromDouble(s->colorThreshold);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z18svgcurve_cutBezierPfS_S_fffff);
+void svgcurve_cutBezier(float *p, float *l, float *r, float t, float x, float y, float dx, float dy)
+{
+    float b = t * 0.33333334f;
+    float u = 1.0f - t;
+    float a = u * 0.33333334f;
+    l[0] = p[0];
+    l[1] = p[1];
+    l[2] = p[0] + t * (p[2] - p[0]);
+    l[3] = p[1] + t * (p[3] - p[1]);
+    l[4] = x - b * dx;
+    l[5] = y - b * dy;
+    l[6] = x;
+    l[7] = y;
+    r[0] = x;
+    r[1] = y;
+    r[2] = x + a * dx;
+    r[3] = y + a * dy;
+    r[4] = p[6] - u * (p[6] - p[4]);
+    r[5] = p[7] - u * (p[7] - p[5]);
+    r[6] = p[6];
+    r[7] = p[7];
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z15svgcurve_renderPN6cognac8SVGCurveEP7_object);
 

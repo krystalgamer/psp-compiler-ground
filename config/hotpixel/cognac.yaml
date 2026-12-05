@@ -952,6 +952,8 @@ segments:
       - [0x30AF0C, rodata, asm/rodata_30AE0C]
       - [0x30E958, .rodata, game/string_construct_it]
       - [0x30E984, rodata, asm/rodata_30E884]
+      - [0x31041C, .rodata, game/svgcurve_type]
+      - [0x310424, rodata, asm/rodata_310324]
       - [0x3121FC, .rodata, game/leaklogger]
       - [0x312210, rodata, asm/rodata_312110]
       - [0x313844, .rodata, game/particles]
