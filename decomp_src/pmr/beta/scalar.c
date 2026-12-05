@@ -1,13 +1,10 @@
 /* pmr: SDK libvfpu scalar.o (2.4.1.internal, gcc 4.0.3): the SDK 6.6.0 src/vfpu/scalar.c
-   as of 2007: vocp.s without the later [0:1] saturation (Acos, Asin and the third use);
+   as of 2007: vocp.s without the later [0:1] saturation (Acos, Asin and the third use); Atan2's older
+   algorithm (no vcmovt; the special cases first), reconstructed from the object;
    preprocessed by psp-gcc 2.4.1's cc1 with the 1.7.1 release's newlib headers;
    its inline asm in the syntax our psp-as assembles to the same words (STAND-IN for the newer assembler's
    x/y/z/w destination prefixes, 2-operand vcmp, vctfm/vcmmul). */
 /* cflags: -O4 -std=iso9899:1999 */
-__asm__(".include \"include/labels.inc\"\n");
-/* -O4 outputs the functions in definition order after the top-level asm: an asm function is included into
-   .text from a public wrapper (its own code in .discard.asm) defined where the function was */
-#define DEFER_INCLUDE_ASM(FOLDER, NAME) __asm__(".end " #NAME "__asm\n.text\n.set noat\n.set noreorder\n.include \"" FOLDER "/" #NAME ".s\"\n.set reorder\n.set at\n.section .discard.asm\n.ent " #NAME "__asm\n")
 typedef char char8;
 typedef unsigned char u_char8;
 typedef short short16;
@@ -905,10 +902,74 @@ float sceVfpuScalarAtan(float s)
  return (d);
 }
 
-void sceVfpuScalarAtan2__asm(void) __attribute__((section(".discard.asm")));
-void sceVfpuScalarAtan2__asm(void)
+float sceVfpuScalarAtan2(float y, float x)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/pmr/beta/nonmatchings/scalar", sceVfpuScalarAtan2);
+ float d;
+
+ __asm__ (
+
+  ".set			push\n"
+  ".set			noreorder\n"
+  "lv.s			s000, %1\n"
+  "lv.s			s001, %2\n"
+  "vcmp.p			ES, c000, c000\n"
+  "vcst.s			s002, VFPU_PI_2\n"
+  "bvt			4, 0f\n"
+  "vrcp.s			s003, s001\n"
+  "vmul.s			s003, s000, s003\n"
+  "vcmp.s			EN, s003, s003\n"
+  "bvt			0, 9f\n"
+  "vmov.s			s010, s003\n"
+  "vcmp.s			ES, s003, s003\n"
+  "bvtl			0, 4f\n"
+  "vsgn.s			s010, s000\n"
+  "vmul.s			s011, s003, s003\n"
+  "vone.s			s003\n"
+  "vcmp.s			LT, s010[|x|], s003\n"
+  "vadd.s			s003, s011, s003\n"
+  "bvfl			0, 3f\n"
+  "vrcp.s			s003, s003\n"
+  "vrsq.s			s003, s003\n"
+  "vmul.s			s010, s010, s003\n"
+  "b				4f\n"
+  "vasin.s		s010, s010\n"
+ "0:\n"
+  "vfim.s			s010, -1.0\n"
+  "bvt			5, 9f\n"
+  "vrsq.s			s010, s010\n"
+  "vcmp.p			EN, c000, c000\n"
+  "bvt			4, 9f\n"
+  "vcmp.p			EI, c000, c000\n"
+  "vsgn.s			s000, s000\n"
+  "vcst.s			s002, VFPU_PI_4\n"
+  "bvt			0, 7f\n"
+  "vone.s			s010\n"
+  "vsgn.s			s011, s001\n"
+  "b				7f\n"
+  "vsub.s			s010, s010, s011\n"
+ "3:\n"
+  "vmul.s			s003, s011, s003\n"
+  "vocp.s			s003, s003\n"
+  "vsqrt.s		s003, s003\n"
+  "vasin.s		s003, s003\n"
+  "vocp.s			s010, s003\n"
+ "4:\n"
+  "vsgn.p			c000[,0:1], c000[x,-y]\n"
+  "vcmp.s			EZ, s001, s001\n"
+  "bvt			0, 7f\n"
+  "nop\n"
+  "vsub.s			s010, s010[2], s010[|x|]\n"
+ "7:\n"
+  "vmul.s			s010, s010[|x|], s000\n"
+  "vmul.s			s010, s010, s002\n"
+ "9:\n"
+  "sv.s			s010, %0\n"
+  ".set			pop\n"
+  : "=m"(d)
+  : "m"(y), "m"(x)
+ );
+
+ return (d);
 }
 
 float sceVfpuScalarCeil(float s)

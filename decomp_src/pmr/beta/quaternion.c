@@ -1,5 +1,7 @@
 /* pmr: SDK libvfpu quaternion.o (2.4.1.internal, gcc 4.0.3): the SDK 6.6.0 src/vfpu/quaternion.c
-   as of 2007: -DUSE_MATH_H (atan2f, asinf);
+   as of 2007: -DUSE_MATH_H (atan2f, asinf); Slerp and Ln without the later [0:1] saturation;
+   FromMatrix with sqrtf (as devkit 0.6.0/SDK 1.50; still asm: FP register allocation differs);
+   Squad asm: it matches as C, but SN's linker pointed its 1.0f at 0x17D490, outside this unit;
    preprocessed by psp-gcc 2.4.1's cc1 with the 1.7.1 release's newlib headers;
    its inline asm in the syntax our psp-as assembles to the same words (STAND-IN for the newer assembler's
    x/y/z/w destination prefixes, 2-operand vcmp, vctfm/vcmmul). */
@@ -1127,10 +1129,59 @@ float sceVfpuQuaternionInnerProduct(const ScePspFQuaternion *pq1, const ScePspFQ
 
 }
 
-void sceVfpuQuaternionSlerp__asm(void) __attribute__((section(".discard.asm")));
-void sceVfpuQuaternionSlerp__asm(void)
+ScePspFQuaternion *sceVfpuQuaternionSlerp(ScePspFQuaternion *pq0, const ScePspFQuaternion *pq1, const ScePspFQuaternion *pq2, float t)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/pmr/beta/nonmatchings/quaternion", sceVfpuQuaternionSlerp);
+ __asm__ (
+  ".set			push\n"
+  ".set			noreorder\n"
+  "mfc1			$8,   %3\n"
+  "mtv			$8,   s031\n"
+  "lv.q			c010, %1\n"
+  "lv.q			c020, %2\n"
+  "vcst.s			s001, VFPU_SQRT1_2\n"
+  "vdot.q			s000[-1:1], c010, c020\n"
+  "vfim.s			s002, 0.998047\n"
+  "vcmp.s			GE, s000, s002\n"
+  "bvt			0,    1f\n"
+  "vocp.s			s030, s031\n"
+  "vcmp.s			LT, s000[|x|], s001\n"
+  "vasin.s		s032, s000[|x|]\n"
+  "bvtl			0,    0f\n"
+  "vocp.s			s032, s032\n"
+
+  "vmul.s			s001, s000, s000\n"
+  "vocp.s			s001, s001\n"
+  "vsqrt.s		s001, s001\n"
+  "vasin.s		s032, s001\n"
+
+ "0:\n"
+  "vzero.s		s001\n"
+  "lvi.s			s002, 0.00005\n"
+  "vscl.p			c030, c030, s032\n"
+
+  "vcmp.s			LT,   s000, s001\n"
+  "vsin.t			c030, c030\n"
+
+  "vcmovt.q		c020, c020[-x,-y,-z,-w], 0\n"
+  "vcmp.s			LT,   s032, s002\n"
+  "vrcp.s			s032, s032\n"
+  "vscl.p			c030, c030, s032\n"
+
+  "bvtl			0,    2f\n"
+  "vmov.q			c000, c010\n"
+ "1:\n"
+  "vscl.q			c000, c010, s030\n"
+  "vscl.q			c030, c020, s031\n"
+  "vadd.q			c000, c000, c030\n"
+ "2:\n"
+  "sv.q			c000, %0\n"
+  ".set			pop\n"
+  : "=m"(*pq0)
+  : "m"(*pq1), "m"(*pq2), "f"(t)
+  : "$8"
+ );
+
+ return (pq0);
 }
 
 
@@ -1189,10 +1240,43 @@ ScePspFQuaternion *sceVfpuQuaternionInverse(ScePspFQuaternion *pq0, const ScePsp
  return (pq0);
 }
 
-void sceVfpuQuaternionLn__asm(void) __attribute__((section(".discard.asm")));
-void sceVfpuQuaternionLn__asm(void)
+ScePspFQuaternion *sceVfpuQuaternionLn(ScePspFQuaternion *pq0, const ScePspFQuaternion *pq1)
 {
-    DEFER_INCLUDE_ASM("tmp/asm/pmr/beta/nonmatchings/quaternion", sceVfpuQuaternionLn);
+ __asm__ (
+  ".set			push\n"
+  ".set			noreorder\n"
+  "lv.q			c010, %1\n"
+  "vdot.t			s000, c010, c010\n"
+  "vsqrt.s		s000, s000\n"
+  "vcmp.s			EZ, s000, s000\n"
+  "bvtl			0, 1f\n"
+  "vone.s			s000\n"
+  "vrcp.s			s000, s000\n"
+  "vmul.s			s001, s013, s000\n"
+  "vcst.s			s002, VFPU_SQRT1_2\n"
+  "vcmp.s			LT, s001, s002\n"
+  "vasin.s		s002, s001\n"
+  "vmul.s			s003, s001, s001\n"
+  "vcst.s			s001, VFPU_PI_2\n"
+  "vmul.s			s000, s000, s001\n"
+  "bvtl			0, 0f\n"
+  "vocp.s			s003, s002\n"
+  "vocp.s			s003, s003\n"
+  "vsqrt.s		s003, s003\n"
+  "vasin.s		s003, s003\n"
+
+ "0:\n"
+  "vmul.s			s000, s003, s000\n"
+ "1:\n"
+  "vzero.s		s003\n"
+  "vscl.t			c000, c010, s000\n"
+  "sv.q			c000, %0\n"
+  ".set			pop\n"
+  : "=m"(*pq0)
+  : "m"(*pq1)
+ );
+
+ return (pq0);
 }
 
 ScePspFQuaternion *sceVfpuQuaternionExp(ScePspFQuaternion *pq0, const ScePspFQuaternion *pq1)
