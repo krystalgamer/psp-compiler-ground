@@ -24,8 +24,11 @@ public:
     char pad[0x94];
     unsigned count;
 };
+struct Rectangle { int x, y; unsigned w, h; };
 struct CollisionGrid {
     ~CollisionGrid();
+    void clear();
+    void addObject(const Rectangle &, unsigned);
 };
 class ParticlesCollider : public zs::util::Singleton<ParticlesCollider> {
 public:
@@ -33,7 +36,8 @@ public:
     virtual ~ParticlesCollider();
     struct CollidableParticles {
         _object *obj;
-        char pad[0x10];
+        unsigned w, h;
+        int dx, dy;
         CollisionGrid *grid;
     };
     struct Rect {
@@ -115,7 +119,27 @@ void ParticlesCollider::update()
         updateCollidableParticles(&it->second);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider25updateCollidableParticlesEPNS0_19CollidableParticlesE);
+struct PosArr20 { float *data; int pad; unsigned stride; };
+struct PS20 { float *p; unsigned s; };
+void ParticlesCollider::updateCollidableParticles(CollidableParticles *c)
+{
+    c->grid->clear();
+    PosArr20 *pa = (PosArr20 *)((Particles *)c->obj)->getPositions();
+    PS20 cur;
+    PS20 it;
+    it.p = pa->data;
+    it.s = pa->stride;
+    cur = it;
+    for (int i = 0; i < (int)((Particles *)c->obj)->count; i++) {
+        Rectangle r;
+        r.x = (int)cur.p[0] - c->dx;
+        r.y = (int)cur.p[1] + c->dy;
+        r.w = c->w;
+        r.h = c->h;
+        c->grid->addObject(r, i);
+        cur.p = (float *)((char *)cur.p + cur.s);
+    }
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particlescollider", _ZN6cognac17ParticlesCollider7collideEPNS_9ParticlesES2_jjPFvjjPvES3_);
 
