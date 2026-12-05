@@ -9,6 +9,13 @@ extern "C" {
 extern int _TaskManagerOpened, rwDefaultSizeDL;
 extern void *_rpPspDrawSyncFunction;
 extern int D_0042C190, D_0042C194;
+extern int rwDefaultMaxTasks;
+struct GfxDev { int p0; void (*freeFn)(void *); };
+struct GfxGlobals { int p0; GfxDev *dev; };
+extern GfxGlobals dgGGlobals;
+struct GfxTask { int p0; void *ptr; int f8; int pc; };
+struct GfxMgr { int p0; GfxTask *tasks; };
+extern GfxMgr rwGfxTaskManager;
 }
 
 extern "C" {
@@ -55,7 +62,24 @@ int RwPspGfxTaskManagerGetWriteBack(void)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskManagerClose);
+extern "C" int _rwPspGfxTaskManagerClose(void)
+{
+    int ret = 0;
+    int i;
+    if (_TaskManagerOpened == 1) {
+        /* STAND-IN: pre-decrement loop condition; "i = n - 1; i >= 0; i--" folds the guard to n == 0 */
+        for (i = rwDefaultMaxTasks; --i != -1;) {
+            dgGGlobals.dev->freeFn(rwGfxTaskManager.tasks[i].ptr);
+            rwGfxTaskManager.tasks[i].ptr = 0;
+            rwGfxTaskManager.tasks[i].f8 = 0;
+        }
+        dgGGlobals.dev->freeFn(rwGfxTaskManager.tasks);
+        rwGfxTaskManager.tasks = 0;
+        ret = 1;
+        _TaskManagerOpened = 0;
+    }
+    return ret;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
