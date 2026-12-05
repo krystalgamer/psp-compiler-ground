@@ -107,7 +107,36 @@ extern "C" void tcf_im() __asm__("__tcf_0_543B0");
 ZS_SINGLETON_INSTANCE(cognac::PspUmdManager);
 ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/badaligntest", _Z12badAlignTestv);
+extern "C" const char D_002E7FA0[], D_002E8008[], D_002E800C[], D_002E8010[];
+extern "C" const char fn_badAlign[] __asm__("_ZZ12badAlignTestvE8__func__");
+extern char badAlignC[8] __asm__("_ZZ12badAlignTestvE1c");
+void badAlignTest()
+{
+    int i = 0;
+    zs::PspZslideLog::getInstance()->log(D_002E7FA0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x88, fn_badAlign, D_002E8004, badAlignC);
+    for (i = 0; i < 8; i++)
+        badAlignC[i] = i;
+    for (i = 0; i < 8; i++) {
+        int b = badAlignC[i];
+        zs::PspZslideLog::getInstance()->log(D_002E8008, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x92, fn_badAlign, D_002E8004, b);
+    }
+    zs::PspZslideLog::getInstance()->log(D_002E800C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x94, fn_badAlign, D_002E8004);
+    zs::PspZslideLog::getInstance()->log(D_002E8010, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x97, fn_badAlign, D_002E8004, badAlignC + 1);
+    *(int *)(badAlignC + 1) = 0xAABBCCDD;
+    for (i = 0; i < 8; i++) {
+        int b = badAlignC[i];
+        zs::PspZslideLog::getInstance()->log(D_002E8008, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x9D, fn_badAlign, D_002E8004, b);
+    }
+    zs::PspZslideLog::getInstance()->log(D_002E800C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0x9F, fn_badAlign, D_002E8004);
+    /* STAND-IN: the third dump loop adds the index first (i + base); int arithmetic keeps that operand order */
+    int q = (int)badAlignC;
+    *(int *)badAlignC = 0x55667788;
+    for (i = 0; i < 8; i++) {
+        int b = *(char *)(i + q);
+        zs::PspZslideLog::getInstance()->log(D_002E8008, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0xA7, fn_badAlign, D_002E8004, b);
+    }
+    zs::PspZslideLog::getInstance()->log(D_002E800C, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E7FB4, 0xA9, fn_badAlign, D_002E8004);
+}
 
 void InteractiveMenuImpl::doRunPlaybox()
 {
