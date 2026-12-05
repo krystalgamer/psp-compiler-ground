@@ -177,11 +177,17 @@ extern const char KD_equal[] __asm__("D_0016DA54");        /* "node_element(_Nod
 extern const char KD_children[] __asm__("D_0016DB04");     /* "_Node->_left != 0 && _Node->_right != 0" */
 extern const char KD_axis[] __asm__("D_0016DB2C");         /* "_Node->_longest_axis != -1" */
 extern const char KD_Node[] __asm__("D_0016DB48");         /* "_Node != 0" */
+extern const char KD_axis_range[] __asm__("D_0016D84C");   /* "_Node->_longest_axis >= 0 && _Node->_longest_axis < _dim" */
+extern const char KD_rl[] __asm__("D_0016D888");           /* "r == 1 || l == 1" */
+extern const char KD_no_children[] __asm__("D_0016D89C");  /* "_Node->_left == 0 && _Node->_right == 0" */
+extern const char KD_depth[] __asm__("D_0016D8D4");        /* "_Depth != 80" */
+extern const char KD_depth_msg[] __asm__("D_0016D8E4");    /* "stack overflow might occur, might beed bigger threshold" */
 namespace sgl {
 template<class T> struct KdTreeNames {
-    static const char find[], find_rec[], compute_longest_box[], merge_node_elements[];
+    static const char build[], find[], find_rec[], compute_longest_box[], merge_node_elements[];
     static const float hundred;
 };
+template<> const char KdTreeNames<math::vector_xyzw>::build[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE5buildEPNS_10KdTreeNodeEjE19__PRETTY_FUNCTION__");
 template<> const char KdTreeNames<math::vector_xyzw>::find[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE4findERKS2_RiE19__PRETTY_FUNCTION__");
 template<> const char KdTreeNames<math::vector_xyzw>::find_rec[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE8find_recEPNS_10KdTreeNodeERKS2_E19__PRETTY_FUNCTION__");
 template<> const char KdTreeNames<math::vector_xyzw>::compute_longest_box[] __asm__("_ZZN3sgl6KdTreeIN4math11vector_xyzwEE19compute_longest_boxEPNS_10KdTreeNodeEE19__PRETTY_FUNCTION__");
@@ -293,10 +299,56 @@ template<class T> KdTreeNode *KdTree<T>::find_rec(KdTreeNode *_Node, const T &p)
         return find_rec(_Node->_left, p);
     return find_rec(_Node->_right, p);
 }
+template<class T> void KdTree<T>::build(KdTreeNode *_Node, unsigned int _Depth)
+{
+    KD_WARN(_Depth != 80, KD_depth, KD_depth_msg, build, 229);
+    if (!compute_longest_box(_Node))
+        return;
+    KD_ASSERT(_Node->_longest_axis >= 0 && _Node->_longest_axis < _dim, KD_axis_range, build, 240);
+    if (_max_depth < _Depth)
+        _max_depth = _Depth;
+    int l = 0;
+    int r = _Node->_size - 1;
+    for (;;) {
+        while (kd_coord(node_element(_Node, l), _Node->_longest_axis) <= _Node->_split)
+            if (++l >= (int)_Node->_size)
+                break;
+        while (kd_coord(node_element(_Node, r), _Node->_longest_axis) > _Node->_split)
+            if (--r < 0)
+                break;
+        if (!(l < r))
+            break;
+        unsigned int t = _partitioned_items[_Node->_start + l];
+        _partitioned_items[_Node->_start + l] = _partitioned_items[_Node->_start + r];
+        _partitioned_items[_Node->_start + r] = t;
+    }
+    /* STAND-IN: the __builtin_expect only steers bb-reorder (the merge arm last) so that the node-building block falls through to the return
+       at sched2 instead of ending in a jump (a block-ending jump is a scheduling barrier and reorders the stores) */
+    if (!__builtin_expect(r >= 0 && l < (int)_Node->_size, 1))
+        merge_node_elements(_Node);
+    else {
+        r = _Node->_size - l;
+        if (r == 0 || l == 0) {
+            KD_ASSERT(r == 1 || l == 1, KD_rl, build, 334);
+        } else {
+            _num_nodes += 2;
+            _num_leaves++;
+            _Node->_leaf = false;
+            KD_ASSERT(_Node->_left == 0 && _Node->_right == 0, KD_no_children, build, 344);
+            _Node->_left = new KdTreeNode;
+            _Node->_right = new KdTreeNode;
+            _Node->_left->_start = _Node->_start;
+            _Node->_left->_size = l;
+            _Node->_right->_start = _Node->_start + l;
+            _Node->_right->_size = r;
+            build(_Node->_right, _Depth + 1);
+            build(_Node->_left, _Depth + 1);
+        }
+    }
+}
 }
 
-/* KdTree<vector_xyzw>::KdTree / build stay asm (sgl_Mesh_4's instances of them are near-misses) */
-extern template void sgl::KdTree<math::vector_xyzw>::build(sgl::KdTreeNode *, unsigned int);
+/* KdTree<vector_xyzw>::KdTree stays asm (sgl_Mesh_4's instances of it are a near-miss) */
 extern template sgl::KdTree<math::vector_xyzw>::KdTree(std::vector<math::vector_xyzw> &, int, float);
 
 /* this object's KdTree instances (not linked: they are emitted by the uses here) */
@@ -306,6 +358,7 @@ void sgl_BV_instances(void *p)
     ((sgl::KdTree<math::vector_xyzw> *)p)->find(*(const math::vector_xyzw *)p);
     ((sgl::KdTree<math::vector_xyzw> *)p)->compute_longest_box((sgl::KdTreeNode *)p);
     ((sgl::KdTree<math::vector_xyzw> *)p)->merge_node_elements((sgl::KdTreeNode *)p);
+    ((sgl::KdTree<math::vector_xyzw> *)p)->build((sgl::KdTreeNode *)p, 0);
 }
 
 /* the object's math::sqr<float> instance (KdTree<vector_xyzw>::build, still asm, uses it) */
@@ -321,6 +374,4 @@ template float math::sqr<float>(float);
 #undef INCLUDE_ASM
 #define INCLUDE_ASM INCLUDE_ASM_LINKONCE
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_BV", _ZN3sgl6KdTreeIN4math11vector_xyzwEEC1ERSt6vectorIS2_SaIS2_EEif);
-
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_BV", _ZN3sgl6KdTreeIN4math11vector_xyzwEE5buildEPNS_10KdTreeNodeEj);
 
