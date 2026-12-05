@@ -48,7 +48,7 @@ struct Particles;
 #include <vector>
 namespace cognac {
 struct SVGCurveData { char pad[0x70]; float width; };
-struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; float f2c; unsigned char flag30, flag31; int pointIndex; float colorThreshold; float thresholdPos; };
+struct SVGCurve { _object o; std::vector<float> *v08; std::vector<float> *points; std::vector<float> *v10; void *path14; void *path18; SVGCurveData *a; SVGCurveData *b; _object *o24; _object *o28; float f2c; bool flag30; unsigned char flag31; int pointIndex; float colorThreshold; float thresholdPos; };
 int findPoint(SVGCurve *, float &);
 int svgcurve_init(SVGCurve *, _object *, _object *);
 struct Renderware {
@@ -172,7 +172,18 @@ _object *svgcurve_getWidth(SVGCurve *s, void *)
     return PyFloat_FromDouble(s->a->width + s->a->width);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgcurve_type", _Z26svgcurve_setColorThresholdPN6cognac8SVGCurveEP7_objectPv);
+int svgcurve_setColorThreshold(SVGCurve *s, _object *v, void *)
+{
+    float t = PyFloat_AsDouble(v);
+    float pos = t;
+    int i = findPoint(s, pos);
+    if (i == -1) return -1;
+        s->colorThreshold = t;
+        s->pointIndex = i;
+        s->thresholdPos = pos;
+        s->flag30 = true;
+    return 0;
+}
 
 _object *svgcurve_getColorThreshold(SVGCurve *s, void *)
 {
