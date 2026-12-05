@@ -18,6 +18,7 @@ public:
     PspProfilerData();
     ~PspProfilerData();
     void setValues(const SceProfilerRegs &);
+    void accumulate(const PspProfilerData &);
     std::string toString() const;
     float cpi() const { unsigned e = exec(); return e ? ((float)values[2] - (float)values[7]) / (float)e : 0.0f; }
     float icacheHit() const { unsigned e = exec(); return e ? D_002E4DA4 - (float)values[13] / (float)e : 0.0f; }
@@ -38,7 +39,27 @@ PspProfilerData::~PspProfilerData()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspprofilerdata", _ZN6cognac15PspProfilerData10accumulateERKS0_);
+void PspProfilerData::accumulate(const PspProfilerData &o)
+{
+    values[1] += o.values[1];
+    values[2] += o.values[2];
+    values[3] += o.values[3];
+    values[4] += o.values[4];
+    values[5] += o.values[5];
+    values[6] += o.values[6];
+    values[7] += o.values[7];
+    values[8] += o.values[8];
+    values[9] += o.values[9];
+    values[10] += o.values[10];
+    values[11] += o.values[11];
+    values[12] += o.values[12];
+    values[13] += o.values[13];
+    values[14] += o.values[14];
+    values[15] += o.values[15];
+    values[16] += o.values[16];
+    values[17] += o.values[17];
+    values[18] += o.values[18];
+}
 
 void PspProfilerData::setValues(const SceProfilerRegs &r)
 {
