@@ -262,7 +262,38 @@ _object *image_getColor(Image *im, _object *)
     return Py_BuildValue(D_0030A0D8, im->color.r, im->color.g, im->color.b, im->color.a);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z12image_renderPN6cognac5ImageE);
+extern "C" const float D_0030A454;
+struct RwGlobalsI {
+    char pad0[0x20];
+    int (*renderStateSet)(int, int);
+};
+extern "C" RwGlobalsI *RwEngineInstance;
+extern "C" void Rt2dDeviceSetLayerDepth(float);
+extern "C" void Rt2dShapeRender(void *);
+void recomputePath(Image *);
+_object *image_render(Image *i)
+{
+    if (i->isVisible) {
+        if (i->dirty)
+            recomputePath(i);
+        RwEngineInstance->renderStateSet(8, 1);
+        RwEngineInstance->renderStateSet(6, i->pad78 != 0);
+        if (i->flag54)
+            Rt2dDeviceSetLayerDepth(*(float *)(Renderware::getInstance()->camera + 0x84) - D_0030A454);
+        else
+            Rt2dDeviceSetLayerDepth(i->z);
+        if (i->flag55) {
+            Rt2dShapeRender(i->shape64);
+            Rt2dShapeRender(i->shape74);
+        } else
+            Rt2dShapeRender(i->shape14);
+        if (!i->pad78)
+            RwEngineInstance->renderStateSet(6, 1);
+        Renderware::getInstance()->addTemporaryRef(&i->o);
+    }
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *image_getx(Image *i, void *)
 {
