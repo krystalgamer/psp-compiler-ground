@@ -50,15 +50,21 @@ struct RtFile {
     void *fp;
     int fd;
 };
+struct RtFileSystem;
+typedef void (*RtFn)();
 struct RtFileSystem {
     int p0;
     unsigned count;
-    char pad[0x58 - 8];
+    int p8, pC, p10;
+    RtFn getFileObject, closeFn;
+    int p1C, p20, p24;
+    RtFn fopenFn, fcloseFn, freadFn, fwriteFn, setPosFn, fsyncFn, abortFn, iseofFn, getStatusFn, fileExistsFn;
+    int p50, p54;
     RtFile *files;
 };
 struct RwGlobals {
-    char pad0[0x10C];
-    void (*free)(void *);
+    char pad0[0x108]; void *(*alloc)(unsigned, unsigned);
+    void (*free)(void *); int p110; void *(*calloc)(unsigned, unsigned, unsigned);
 };
 extern "C" RwGlobals *RwEngineInstance;
 int RtCustomFSFClose(RtFile *);
@@ -154,7 +160,46 @@ int RtCustomFSFileGetStatus(RtFile *f)
     return f->status;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rtcustomfsgetfileobject", _Z19RtCustomFSystemInitiPcS_);
+extern "C" RtFileSystem *RtFSManagerGetFileSystemFromName(const char *);
+extern "C" int _rtFSInit(RtFileSystem *, int, const char *, const char *);
+int RtCustomFSFOpen(RtFileSystem *, RtFile *, const char *, unsigned);
+int RtCustomFSSetPosition(unsigned, RtFile *, int, RtFileSeekMethod);
+bool RtCustomFSFileExists(RtFileSystem *, const char *);
+RtFileSystem *RtCustomFSystemInit(int n, char *p, char *q)
+{
+    if (RtFSManagerGetFileSystemFromName(q))
+        return 0;
+    RtFileSystem *fs = (RtFileSystem *)RwEngineInstance->alloc(0x5C, 0x40000);
+    if (fs) {
+        fs->getFileObject = (RtFn)RtCustomFSGetFileObject;
+        fs->closeFn = (RtFn)RtCustomFSClose;
+        fs->fopenFn = (RtFn)RtCustomFSFOpen;
+        fs->fcloseFn = (RtFn)RtCustomFSFClose;
+        fs->freadFn = (RtFn)RtCustomFSFRead;
+        fs->fwriteFn = (RtFn)RtCustomFSFWrite;
+        fs->setPosFn = (RtFn)RtCustomFSSetPosition;
+        fs->fsyncFn = (RtFn)RtCustomFSFSync;
+        fs->abortFn = (RtFn)RtCustomFSAbort;
+        fs->iseofFn = (RtFn)RtCustomFSIsEOF;
+        fs->getStatusFn = (RtFn)RtCustomFSFileGetStatus;
+        fs->fileExistsFn = (RtFn)RtCustomFSFileExists;
+        fs->files = (RtFile *)RwEngineInstance->calloc(n, 0x48, 0x40000);
+        if (fs->files) {
+            for (int i = 0; i < n; i++)
+                *(RtFileSystem **)((char *)&fs->files[i] + 0x38) = fs;
+            if (_rtFSInit(fs, n, q, p) == 1)
+                goto out; /* STAND-IN: forward goto to the single exit (register scheduling of the _rtFSInit call) */
+        }
+        if (fs) {
+            if (fs->files)
+                RwEngineInstance->free(fs->files);
+            RwEngineInstance->free(fs);
+            fs = 0;
+        }
+    }
+out:
+    return fs;
+}
 
 void RtCustomFSClose(RtFileSystem *fs)
 {
