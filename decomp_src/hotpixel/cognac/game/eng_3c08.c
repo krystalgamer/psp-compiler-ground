@@ -29,11 +29,16 @@ int ioc_sceKernelWaitSema(int, int, unsigned *) __asm__("sceKernelWaitSema");
 int sceKernelSignalSema(int, int);
 int sceKernelDeleteSema(int);
 int sceKernelDeleteEventFlag(int);
+int sceKernelCreateEventFlag(const char *, unsigned, unsigned, void *);
+int sceWaveAudioSetSample(int, int);
+extern const char D_002DF148[], D_002DF158[];
 void *memcpy(void *, const void *, unsigned);
 int sceWaveAudioWriteBlocking(int, int, int, void *);
 }
 namespace cognac {
 void freeForVideo(void *);
+void *mallocForVideo(unsigned);
+void *memalignForVideo(int, unsigned);
 float pspGetVideoVolume();
 }
 namespace pspvideo {
@@ -62,7 +67,70 @@ int soundbuf_setBuf(t_soundBuffer *);
 }
 using namespace pspvideo;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/eng_3c08", _ZN8pspvideo15soundbuf_createEPNS_13t_soundBufferEii);
+namespace pspvideo { int soundbuf_create(t_soundBuffer *, int, int); }
+int pspvideo::soundbuf_create(t_soundBuffer *sb, int size, int cap)
+{
+    int ret = 0;
+    int i;
+    sb->p20 = size;
+    sb->cap = cap;
+    sb->bufs = 0;
+    sb->pts = 0;
+    if (sceWaveAudioSetSample(2, 0x800) != 0) {
+        ret = -1;
+        goto fail;
+    }
+    sb->sema = sceKernelCreateSema(D_002DF148, 0, 1, 1, 0);
+    sb->evflag = sceKernelCreateEventFlag(D_002DF158, 0, 0, 0);
+    sb->bufs = (char **)cognac::mallocForVideo(sb->cap * 4);
+    if (!sb->bufs) {
+        ret = -1;
+        goto fail;
+    }
+    for (i = 0; i < sb->cap; i++)
+        sb->bufs[i] = 0;
+    for (i = 0; i < sb->cap; i++) {
+        sb->bufs[i] = (char *)cognac::memalignForVideo(0x40, sb->p20);
+        if (!sb->bufs[i]) {
+            ret = -1;
+            goto fail;
+        }
+    }
+    sb->pts = (unsigned *)cognac::mallocForVideo(sb->cap * 4);
+    if (!sb->pts) {
+        ret = -1;
+        goto fail;
+    }
+    for (i = 0; i < 2; i++) {
+        output_buf[i] = (char *)cognac::mallocForVideo(sb->p20);
+        if (!output_buf[i])
+            goto fail;
+    }
+    soundIntervalSize = 0x1053;
+    return ret;
+fail:
+    if (sb->bufs) {
+        for (i = 0; i < sb->cap; i++) {
+            if (sb->bufs[i]) {
+                cognac::freeForVideo(sb->bufs[i]);
+                sb->bufs[i] = 0;
+            }
+        }
+        cognac::freeForVideo(sb->bufs);
+        sb->bufs = 0;
+    }
+    if (sb->pts) {
+        cognac::freeForVideo(sb->pts);
+        sb->pts = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        if (output_buf[i]) {
+            cognac::freeForVideo(output_buf[i]);
+            output_buf[i] = 0;
+        }
+    }
+    return ret;
+}
 
 int pspvideo::soundbuf_reset(t_soundBuffer *sb)
 {

@@ -23,6 +23,8 @@ extern const char fn_set_param_normal_save[] __asm__("_ZZN6cognac15SaveDataManag
 extern const char D_002E4FDC[], D_002E5030[], D_002E5024[], D_002E5034[], D_002E4F58[];
 extern char _icon0[], _icon1[], _pic1[], _snd0[], _icon_new[];
 extern char D_00003E3C[], D_0002A000[], D_0000F54F[], D_000032FB[];
+/* the original passes the number 0x3E3C; it was a label inside the soundbuf_create stub */
+__asm__(".globl D_00003E3C\nD_00003E3C = 0x00003E3C");
 extern char PspVagD1[] __asm__("_ZN6cognac6PspVagD1Ev");
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1 };
