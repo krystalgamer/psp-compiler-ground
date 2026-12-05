@@ -222,7 +222,23 @@ void LeakLogger::pyAlloc(const void *obj, int size)
     }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger25setPythonTracebackInEntryEPNS_8LogEntryE);
+void LeakLogger::setPythonTracebackInEntry(LogEntry *e)
+{
+    LeakLoggerGuard g;
+    if (!gs_bCalledFromLeakLoggerInternalFunction && gs_bLeakLoggerEnabled) {
+        gs_bCalledFromLeakLoggerInternalFunction = true;
+        if (pythonLog) {
+            PyTState *ts = _PyThreadState_Current;
+            if (ts && ts->frame) {
+                PyFrame *f = ts->frame;
+                e->container = f->f_code->co_filename->sval;
+                e->caller = f->f_code->co_name->sval;
+                e->line = f->f_lineno;
+            }
+        }
+        gs_bCalledFromLeakLoggerInternalFunction = false;
+    }
+}
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/leaklogger", _ZN10LeakLogger19setPythonObjectTypeEPKvPKcP7_object);
 
 void LeakLogger::setPythonReferenceCounterPtr(const void *obj, int *p)
