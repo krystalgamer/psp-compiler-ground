@@ -102,7 +102,102 @@ void RwPspDLStencilOp(int a, int b, int c);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspSetRenderState);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspGetRenderState);
+/* the state index -> _rwPspCache word mapping of the original jump table; the words are read as int whatever their field type */
+#define RSW(f) (*(int *)&_rwPspCache.f)
+int _rwPspGetRenderState(int state, void *out)
+{
+    int r = 1;
+    switch (state) {
+    case 1:
+        *(int *)out = RSW(raster);
+        break;
+    case 2:
+        *(int *)out = RSW(w08);
+        break;
+    case 3:
+        *(int *)out = RSW(wrapU);
+        break;
+    case 4:
+        *(int *)out = RSW(wrapV);
+        break;
+    case 5:
+        *(int *)out = RSW(w14);
+        break;
+    case 6:
+        *(int *)out = RSW(depthTestOn);
+        break;
+    case 7:
+        *(int *)out = RSW(shadeMode);
+        break;
+    case 8:
+        *(int *)out = RSW(depthWriteOn);
+        break;
+    case 9:
+        *(int *)out = RSW(texFilter);
+        break;
+    case 10:
+        *(int *)out = RSW(blendA);
+        break;
+    case 11:
+        *(int *)out = RSW(blendB);
+        break;
+    case 12:
+        *(int *)out = RSW(alphaEnableOn);
+        break;
+    case 13:
+        *(int *)out = RSW(w34);
+        break;
+    case 14:
+        *(int *)out = RSW(fogOn);
+        break;
+    case 15:
+        *(int *)out = RSW(fogColor);
+        break;
+    case 16:
+        *(int *)out = RSW(w40);
+        break;
+    case 17:
+        *(float *)out = *(float *)&_rwPspCache.w44;
+        break;
+    case 20:
+        *(int *)out = RSW(cullMode);
+        break;
+    case 21:
+        *(int *)out = RSW(stencilEnableOn);
+        break;
+    case 22:
+        *(int *)out = RSW(stencilFail);
+        break;
+    case 23:
+        *(int *)out = RSW(stencilZFail);
+        break;
+    case 24:
+        *(int *)out = RSW(stencilZPass);
+        break;
+    case 25:
+        *(int *)out = RSW(stencilFunc);
+        break;
+    case 26:
+        *(int *)out = RSW(stencilRef);
+        break;
+    case 27:
+        *(int *)out = RSW(stencilMask);
+        break;
+    case 28:
+        *(int *)out = RSW(w68);
+        break;
+    case 29:
+        *(int *)out = RSW(alphaFunc);
+        break;
+    case 30:
+        *(int *)out = RSW(alphaRef);
+        break;
+    default:
+        r = 0;
+        break;
+    }
+    return r;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspcache", _rwPspFlushRenderStates);
 
