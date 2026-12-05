@@ -78,7 +78,45 @@ extern "C" void Icosahedron_tri_subdiv_statics(int v)
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/Icosahedron_Bin", _ZN11Icosahedron10tri_subdivEN4math11vector_xyzwES1_S1_hh);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_harmonic/nonmatchings/main_objs/Icosahedron_Bin", _ZN11Icosahedron8draw_binERNS_3BinEh);
+extern const char D_0016FB88[];
+extern const char D_0016FB78[];
+extern const char D_0016FB68[];
+extern const char D_0016FB58[];
+extern const char D_0016FBBC[];
+extern const char D_0016FBB0[];
+extern const char D_0016FBA4[];
+extern const char D_0016FB98[];
+extern const char draw_bin_name[] __asm__("_ZZN11Icosahedron8draw_binERNS_3BinEhE19__PRETTY_FUNCTION__");
+void Icosahedron::draw_bin(Bin &b, unsigned char depth)
+{
+    if (depth == 0) {
+        const float *c = &b._color.x;
+        glColor3f(c[0], c[1], c[2]);
+        glBegin(4);
+        glNormal3fv(&b._face.x);
+        glVertex3fv(&b._v[0].x);
+        glVertex3fv(&b._v[1].x);
+        glVertex3fv(&b._v[2].x);
+        glEnd();
+    } else {
+        if (b._leaf) {
+            SGL_ASSERT(b._children[0] == 0, D_0016F904, D_0016FB88, D_0016F934, draw_bin_name, 206, D_0016F950);
+            SGL_ASSERT(b._children[1] == 0, D_0016F904, D_0016FB78, D_0016F934, draw_bin_name, 207, D_0016F950);
+            SGL_ASSERT(b._children[2] == 0, D_0016F904, D_0016FB68, D_0016F934, draw_bin_name, 208, D_0016F950);
+            SGL_ASSERT(b._children[3] == 0, D_0016F904, D_0016FB58, D_0016F934, draw_bin_name, 209, D_0016F950);
+        } else {
+            SGL_ASSERT(b._children[0] != 0, D_0016F904, D_0016FBBC, D_0016F934, draw_bin_name, 214, D_0016F950);
+            SGL_ASSERT(b._children[1] != 0, D_0016F904, D_0016FBB0, D_0016F934, draw_bin_name, 215, D_0016F950);
+            SGL_ASSERT(b._children[2] != 0, D_0016F904, D_0016FBA4, D_0016F934, draw_bin_name, 216, D_0016F950);
+            SGL_ASSERT(b._children[3] != 0, D_0016F904, D_0016FB98, D_0016F934, draw_bin_name, 217, D_0016F950);
+            depth--;
+            draw_bin(*b._children[0], depth);
+            draw_bin(*b._children[1], depth);
+            draw_bin(*b._children[2], depth);
+            draw_bin(*b._children[3], depth);
+        }
+    }
+}
 
 void Icosahedron::draw()
 {
