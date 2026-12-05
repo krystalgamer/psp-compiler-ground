@@ -317,7 +317,17 @@ void RwPspDLTexFilter(int a, int b)
     PUT(b << 8 | a | 0xC6000000);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLTexImage);
+void RwPspDLTexImage(int n, unsigned w, unsigned h, unsigned stride, unsigned addr)
+{
+    unsigned lw = 31 - __builtin_allegrex_clz(w);
+    unsigned lh = 31 - __builtin_allegrex_clz(h);
+    unsigned x = ((n + 0xA0) << 24) | (addr & 0xFFFFFF);
+    unsigned y = ((n + 0xA8) << 24) | (EXT(addr, 24, 4) << 16) | stride;
+    unsigned z = ((n + 0xB8) << 24) | (lh << 8) | lw;
+    PUT(x);
+    PUT(y);
+    PUT(z);
+}
 
 void RwPspDLClutLoad(int a, unsigned b)
 {
