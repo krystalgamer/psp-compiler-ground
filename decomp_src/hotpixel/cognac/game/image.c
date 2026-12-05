@@ -255,7 +255,17 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z10image_movePN6
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z11image_scalePN6cognac5ImageEP7_objectS3_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z17image_setPositionPN6cognac5ImageEP7_objectS3_);
+_object *image_setPosition(Image *im, _object *args, _object *kw)
+{
+    float x, y;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030A0D4, image_setPosition_kwlist, &x, &y))
+        return 0;
+    im->x = x;
+    im->y = y;
+    im->dirty = 1;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *image_getColor(Image *im, _object *)
 {
