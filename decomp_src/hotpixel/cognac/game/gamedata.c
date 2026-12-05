@@ -1,5 +1,6 @@
 /* lang: c++ */
 /* cflags: -O3 -fno-builtin-memcpy */
+#include <fstream>
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
@@ -25,6 +26,8 @@ class GameProfile {
 public:
     static const int revision;
     static std::string magic;
+    int save(const std::string &) const;
+    int write(std::iostream &) const;
 };
 }
 using namespace cognac;
@@ -53,7 +56,13 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNK6cognac11G
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfile4readERSi);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZNK6cognac11GameProfile4saveERKSs);
+int GameProfile::save(const std::string &name) const
+{
+    std::fstream f(name.c_str(), std::ios::out | std::ios::binary);
+    if (!f.fail())
+        return write(f);
+    return 400;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/gamedata", _ZN6cognac11GameProfile4loadERKSs);
 
