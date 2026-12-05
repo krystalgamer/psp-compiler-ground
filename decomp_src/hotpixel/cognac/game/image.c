@@ -263,7 +263,19 @@ _object *image_move(Image *im, _object *args, _object *kw)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/image", _Z11image_scalePN6cognac5ImageEP7_objectS3_);
+_object *image_scale(Image *im, _object *args, _object *kw)
+{
+    float x, y;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_0030A0D4, image_scale_kwlist, &x, &y))
+        return 0;
+    im->w20 *= x;
+    im->w24 *= y;
+    im->scaleX *= x;
+    im->scaleY *= y;
+    im->dirty = 1;
+    Py_INCREF(Py_None);
+    return Py_None;
+}
 
 _object *image_setPosition(Image *im, _object *args, _object *kw)
 {
