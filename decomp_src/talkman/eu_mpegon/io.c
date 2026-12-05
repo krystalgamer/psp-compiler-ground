@@ -54,6 +54,10 @@ extern const char D_00012BBC[];
 extern char D_00012BCC[];
 extern char D_00012BE0[];
 extern const char D_00012C04[];
+extern char D_00012C28[];
+extern char D_00012C40[];
+extern char D_00012C60[];
+int puts(const char *s);
 extern const char D_00012CEC[];
 extern const char D_00012D00[];
 int sceUmdWaitDriveStat(int stat);
@@ -338,7 +342,50 @@ SceInt32 DvdUmdRetryOpenCB(const char *filepath, int flag, SceMode mode)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/talkman/eu_mpegon/nonmatchings/io", DvdUmdRetryRead);
+const char D_00012C18[] = "DvdUmdRetryRead";
+
+SceInt32 DvdUmdRetryRead(SceUID fd, void *readbuf, SceSize readsize)
+{
+	int ret = 0;
+
+	for (;;) {
+		if ((sceUmdGetDriveStat() & 0x20) == 0) {
+			printf(D_00012BCC, D_00012C18, 459);
+			ret = sceUmdWaitDriveStat(0x20);
+			if (ret < 0) {
+				break;
+			}
+		}
+		ret = DvdUmdRetryWaitSema();
+		if (ret < 0) {
+			printf(D_00012C60, D_00012C18, ret);
+			break;
+		}
+
+		ret = sceIoRead(fd, readbuf, readsize);
+
+		DvdUmdRetrySignalSema();
+
+		if (ret >= 0) {
+			break;
+		}
+		else if (ret == (int)0x80010016 ||
+			 ret == (int)0x80010013 ||
+			 ret == (int)0x8001B003 ||
+			 ret == (int)0x8001000E ||
+			 ret == (int)0x80210002 ||
+			 ret == (int)0x8001B001 ||
+			 ret == (int)0x8001005B) {
+			printf(D_00012BE0, ret);
+		}
+		printf(D_00012C28, D_00012C18, ret);
+		if (ret == (int)0x80010009) {
+			puts(D_00012C40);
+		}
+	}
+
+	return ret;
+}
 
 INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/io", D_00012C28);
 
@@ -346,7 +393,63 @@ INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/io", D_00012C40);
 
 INCLUDE_RODATA("tmp/asm/talkman/eu_mpegon/nonmatchings/io", D_00012C60);
 
-INCLUDE_ASM("tmp/asm/talkman/eu_mpegon/nonmatchings/io", DvdUmdRetryReadCB);
+static __inline__ SceSSize sceIoReadCB(SceUID fd, void *buf, SceSize nbyte)
+{
+	long long res;
+	int ret;
+
+	ret = sceIoReadAsync(fd, buf, nbyte);
+	if (ret < 0)
+		return ret;
+	ret = sceIoWaitAsyncCB(fd, &res);
+	if (ret == 0)
+		return res;
+	return ret;
+}
+
+SceInt32 DvdUmdRetryReadCB(SceUID fd, void *readbuf, SceSize readsize)
+{
+	int ret = 0;
+
+	for (;;) {
+		if ((sceUmdGetDriveStat() & 0x20) == 0) {
+			printf(D_00012BCC, "DvdUmdRetryReadCB", 525);
+			ret = sceUmdWaitDriveStatCB(0x20, 0);
+			if (ret < 0) {
+				printf(D_00012C60, "DvdUmdRetryReadCB", ret);
+				break;
+			}
+		}
+		ret = DvdUmdRetryWaitSemaCB();
+		if (ret < 0) {
+			printf("CANCEL SEMA: %s(%x)\n", "DvdUmdRetryReadCB", ret);
+			break;
+		}
+
+		ret = sceIoReadCB(fd, readbuf, readsize);
+
+		DvdUmdRetrySignalSema();
+
+		if (ret >= 0) {
+			break;
+		}
+		else if (ret == (int)0x80010016 ||
+			 ret == (int)0x80010013 ||
+			 ret == (int)0x8001B003 ||
+			 ret == (int)0x8001000E ||
+			 ret == (int)0x80210002 ||
+			 ret == (int)0x8001B001 ||
+			 ret == (int)0x8001005B) {
+			printf("ERROR: CRITICAL ERROR [0x0x%x] !!\n", ret);
+		}
+		printf(D_00012C28, "DvdUmdRetryReadCB", ret);
+		if (ret == (int)0x80010009) {
+			puts("WARNING: INVALID FILE DESCRIPTOR !!");
+		}
+	}
+
+	return ret;
+}
 
 const char D_00012CEC[] = "DvdUmdRetryGetStat";
 
