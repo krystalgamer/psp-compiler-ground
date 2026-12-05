@@ -45,10 +45,35 @@ extern "C" {
 extern _object *D_003FB808;
 extern const char D_00311F4C[];
 }
-namespace cognac { struct ParticlesStrategyBlackHole { _object o; char pad[0x28]; _object *cb2; _object *cb; }; }
+namespace cognac { /* STAND-IN: enum field gives it its own alias set, which orders the sched2 stores like the original */
+enum StallE { SE0 }; struct ParticlesStrategyBlackHole { _object o; char pad0[0x14]; int f1C; StallE f20; bool f24; float f28; float f2C; _object *cb2; _object *cb; }; }
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles_strategy_black_hole_type", _ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3_);
+namespace cognac {
+struct ParticlesStrategyCentralForce;
+struct Vector3d;
+int particles_strategy_central_force_init(ParticlesStrategyCentralForce *, _object *, _object *);
+extern PyTypeObject cognac_vector3d_type;
+}
+extern "C" _object *PyTuple_New(int);
+extern "C" const float D_00311F58;
+int vector3d_init(cognac::Vector3d *, _object *, _object *);
+namespace cognac {
+int particles_strategy_central_black_hole_init(ParticlesStrategyBlackHole *s, _object *a, _object *b)
+{
+    particles_strategy_central_force_init((ParticlesStrategyCentralForce *)s, a, b);
+    s->f1C = 0;
+    s->cb2 = _PyObject_New(&cognac_vector3d_type);
+    vector3d_init((Vector3d *)s->cb2, PyTuple_New(0), 0);
+    s->f20 = SE0;
+    s->f24 = 0;
+    s->f28 = D_00311F58;
+    s->f2C = D_00311F58;
+    s->cb = Py_None;
+    Py_INCREF(Py_None);
+    return 0;
+}
+}
 
 namespace cognac {
 int particles_strategy_black_hole_traverse(ParticlesStrategyBlackHole *s, int (*visit)(_object *, void *), void *arg)
@@ -96,6 +121,6 @@ static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), use
 static void hotpixel_asm_names(void)
 {
     __asm__(".globl _Z41__static_initialization_and_destruction_0ii_1C9A6C\n_Z41__static_initialization_and_destruction_0ii_1C9A6C = _Z41__static_initialization_and_destruction_0ii\n"
-            ".globl _GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE\n_GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE = _GLOBAL__I__ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3___asm\n"
-            ".globl _GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE\n_GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE = _GLOBAL__D__ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3___asm\n");
+            ".globl _GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE\n_GLOBAL__I__ZN6cognac41cognac_particles_strategy_black_hole_typeE = _GLOBAL__I__ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3_\n"
+            ".globl _GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE\n_GLOBAL__D__ZN6cognac41cognac_particles_strategy_black_hole_typeE = _GLOBAL__D__ZN6cognac42particles_strategy_central_black_hole_initEPNS_26ParticlesStrategyBlackHoleEP7_objectS3_\n");
 }
