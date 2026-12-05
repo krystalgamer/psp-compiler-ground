@@ -42,6 +42,7 @@ extern int handler_id_1EDF08;
 
 static void apctl_handler(int prev_state, int new_state, int event, int error_code, void *arg);
 static int NetMgrIcyOpenDirect(ICY_PARAM *p);
+extern int NetMgrIcyReadStatus;
 #define apctl_handler apctl_handler_A268
 #define NetMgrHttpRewind NetMgrHttpRewind_A56C
 #define SkipBlank SkipBlank_A7D8
@@ -502,7 +503,138 @@ int NetMgrIcyClose(int fd)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mp3/netmgr", NetMgrIcyRead);
+int NetMgrIcyRead(int fd, void *buf, SceSize size)
+{
+	ICY_PARAM *p;
+	unsigned char *dst;
+	int total;
+	int redirect;
+	int n;
+	int len;
+	int ret;
+	int c;
+	int code;
+	int need;
+	char loc[1024];
+
+	NetMgrIcyReadStatus = 0;
+	p = (ICY_PARAM *)fd;
+	redirect = 0;
+	if (fd <= 0)
+		goto bad;
+restart:
+	dst = buf;
+	total = 0;
+	while (size != 0) {
+		need = p->buf_top < p->buf_size;
+		NetMgrIcyReadStatus = 1;
+		if (!need) {
+			NetMgrIcyReadStatus = fd;
+			len = sceNetInetRecv(p->s, p->recv_buf, sizeof(p->recv_buf), 0);
+			NetMgrIcyReadStatus = 7;
+			if (len < 0) {
+				NetMgrIcyReadStatus = 9;
+				return len;
+			}
+			NetMgrIcyReadStatus = 8;
+			p->buf_top = 0;
+			p->buf_size = len;
+			if (len == 0)
+				goto done;
+		}
+		n = p->buf_size - p->buf_top;
+		NetMgrIcyReadStatus = 2;
+		if (size < n)
+			n = size;
+		if (p->header_skip >= 0) {
+			NetMgrIcyReadStatus = 3;
+			for (len = 0; len < n; len++) {
+				c = p->recv_buf[p->buf_top++];
+				if (p->header_count < 0x3FF) {
+					p->header_buf[p->header_count++] = c;
+					p->header_buf[p->header_count] = 0;
+				}
+				if (c == '\n' || c == '\r') {
+					p->header_skip++;
+					if (p->header_skip >= 4) {
+						p->header_skip = -1;
+						printf("\ncount: %d\n%s\n", p->header_count, p->header_buf);
+						code = StrGetInt(SearchBlank(SkipBlank(p->header_buf)));
+						printf("retcode:%d\n", code);
+						if (code == 302)
+							goto redirect_it;
+						if (code != 200)
+							return -1;
+						p->meta_int = StrScanInt(p->header_buf, "icy-metaint:");
+						p->meta_buf[p->meta_buf_index][0] = 0;
+						p->meta_count = 0;
+						p->meta_tagint = 0;
+						p->meta_tagcount = 0;
+						printf("metaint:%d\n", p->meta_int);
+						break;
+					}
+				} else {
+					p->header_skip = 0;
+				}
+			}
+		} else {
+			NetMgrIcyReadStatus = 4;
+			for (len = 0; len < n; len++) {
+				if (p->meta_int <= 0 || p->meta_count < p->meta_int) {
+					if (dst) {
+						*dst++ = p->recv_buf[p->buf_top++];
+					}
+					size--;
+					total++;
+					p->meta_count++;
+				} else {
+					if (p->meta_tagint > 0) {
+						p->meta_buf[p->meta_buf_index][p->meta_tagcount++] = p->recv_buf[p->buf_top++];
+						p->meta_buf[p->meta_buf_index][p->meta_tagcount] = 0;
+						if (p->meta_tagcount < p->meta_tagint)
+							continue;
+						if (strcmp(p->meta_buf[p->meta_buf_index], p->meta_buf[p->meta_buf_index ^ 1]) != 0) {
+							printf("meta-tag size:%d\n'%s'\n", p->meta_tagint, p->meta_buf[p->meta_buf_index]);
+							p->meta_buf_index ^= 1;
+						}
+					} else {
+						p->meta_tagcount = 0;
+						p->meta_tagint = p->recv_buf[p->buf_top++] << 4;
+						if (p->meta_tagint > 0) {
+							p->meta_buf[p->meta_buf_index][0] = 0;
+							continue;
+						}
+						p->meta_count = 0;
+						continue;
+					}
+					p->meta_tagint = 0;
+					p->meta_tagcount = 0;
+					p->meta_count = 0;
+				}
+			}
+		}
+		NetMgrIcyReadStatus = 5;
+	}
+done:
+	return total;
+redirect_it:
+	redirect++;
+	if (redirect >= 3)
+		return -1;
+	NetMgrIcyCloseDirect(p);
+	free(p->uri);
+	StrScanStr(p->header_buf, "location:", loc, sizeof(loc));
+	printf("Location:'%s'\n", loc);
+	p->uri = strdup(loc);
+	ret = NetMgrIcyOpenDirect(p);
+	if (ret < 0)
+		return -1;
+	goto restart;
+bad:
+	printf("NetMgrIcyRead: error illigal fd %08x\n", fd);
+	return -1;
+}
+
 
 SceOff NetMgrIcySeek(int fd, SceOff offset, SceInt32 whence)
 {
