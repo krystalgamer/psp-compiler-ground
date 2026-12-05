@@ -131,4 +131,348 @@ dispatch:
 	}
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/mp3/l2dec", unpack_samp);
+extern char m_group3_table[32][3];
+extern char m_group5_table[128][3];
+extern short m_group9_table[1024][3];
+int bitget(int n);
+void bitget_skip(int n);
+void unpack_samp()	/* unpack samples */
+{
+	int i, j, k;
+	float *s;
+	int n;
+	long tmp;
+
+	s = m_sample;
+	for (i = 0; i < 3; i++) {	/* 3 groups of scale factors */
+		for (j = 0; j < 4; j++) {
+			k = -1;
+dispatch:
+			switch (m_samp_dispatch[++k]) {
+			case 0:	/* no bits */
+				s[k] = 0.0F;
+				s[k + 64] = 0.0F;
+				s[k + 128] = 0.0F;
+				goto dispatch;
+			case 1:
+				bitget_check(5);
+				n = mac_bitget(5);
+				s[k] = m_cs_factor[i][k] * m_group3_table[n][0];
+				s[k + 64] = m_cs_factor[i][k] * m_group3_table[n][1];
+				s[k + 128] = m_cs_factor[i][k] * m_group3_table[n][2];
+				goto dispatch;
+			case 2:
+				bitget_check(7);
+				n = mac_bitget(7);
+				s[k] = m_cs_factor[i][k] * m_group5_table[n][0];
+				s[k + 64] = m_cs_factor[i][k] * m_group5_table[n][1];
+				s[k + 128] = m_cs_factor[i][k] * m_group5_table[n][2];
+				goto dispatch;
+			case 3:
+				bitget_check(9);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(3) - 3);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(3) - 3);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(3) - 3);
+				goto dispatch;
+			case 4:
+				bitget_check(10);
+				n = mac_bitget(10);
+				s[k] = m_cs_factor[i][k] * m_group9_table[n][0];
+				s[k + 64] = m_cs_factor[i][k] * m_group9_table[n][1];
+				s[k + 128] = m_cs_factor[i][k] * m_group9_table[n][2];
+				goto dispatch;
+			case 5:
+				bitget_check(12);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(4) - 7);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(4) - 7);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(4) - 7);
+				goto dispatch;
+			case 6:
+				bitget_check(15);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(5) - 15);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(5) - 15);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(5) - 15);
+				goto dispatch;
+			case 7:
+				bitget_check(18);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(6) - 31);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(6) - 31);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(6) - 31);
+				goto dispatch;
+			case 8:
+				bitget_check(21);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(7) - 63);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(7) - 63);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(7) - 63);
+				goto dispatch;
+			case 9:
+				bitget_check(24);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(8) - 127);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(8) - 127);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(8) - 127);
+				goto dispatch;
+			case 10:
+				bitget_check(18);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(9) - 255);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(9) - 255);
+				bitget_check(9);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(9) - 255);
+				goto dispatch;
+			case 11:
+				bitget_check(20);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(10) - 511);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(10) - 511);
+				bitget_check(10);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(10) - 511);
+				goto dispatch;
+			case 12:
+				bitget_check(22);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(11) - 1023);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(11) - 1023);
+				bitget_check(11);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(11) - 1023);
+				goto dispatch;
+			case 13:
+				bitget_check(24);
+				s[k] = m_cs_factor[i][k] * (mac_bitget(12) - 2047);
+				s[k + 64] = m_cs_factor[i][k] * (mac_bitget(12) - 2047);
+				bitget_check(12);
+				s[k + 128] = m_cs_factor[i][k] * (mac_bitget(12) - 2047);
+				goto dispatch;
+			case 14:
+				s[k] = m_cs_factor[i][k] * (bitget(13) - 4095);
+				s[k + 64] = m_cs_factor[i][k] * (bitget(13) - 4095);
+				s[k + 128] = m_cs_factor[i][k] * (bitget(13) - 4095);
+				goto dispatch;
+			case 15:
+				s[k] = m_cs_factor[i][k] * (bitget(14) - 8191);
+				s[k + 64] = m_cs_factor[i][k] * (bitget(14) - 8191);
+				s[k + 128] = m_cs_factor[i][k] * (bitget(14) - 8191);
+				goto dispatch;
+			case 16:
+				s[k] = m_cs_factor[i][k] * (bitget(15) - 16383);
+				s[k + 64] = m_cs_factor[i][k] * (bitget(15) - 16383);
+				s[k + 128] = m_cs_factor[i][k] * (bitget(15) - 16383);
+				goto dispatch;
+			case 17:
+				s[k] = m_cs_factor[i][k] * (bitget(16) - 32767);
+				s[k + 64] = m_cs_factor[i][k] * (bitget(16) - 32767);
+				s[k + 128] = m_cs_factor[i][k] * (bitget(16) - 32767);
+				goto dispatch;
+			case 18:
+				s[k] = 0.0F;
+				s[k + 1] = 0.0F;
+				s[k + 64] = 0.0F;
+				s[k + 65] = 0.0F;
+				s[k + 128] = 0.0F;
+				s[k + 129] = 0.0F;
+				k++;
+				goto dispatch;
+			case 19:
+				n = bitget(5);
+				s[k] = m_cs_factor[i][k] * m_group3_table[n][0];
+				s[k + 1] = m_cs_factor[i][k + 1] * m_group3_table[n][0];
+				s[k + 64] = m_cs_factor[i][k] * m_group3_table[n][1];
+				s[k + 65] = m_cs_factor[i][k + 1] * m_group3_table[n][1];
+				s[k + 128] = m_cs_factor[i][k] * m_group3_table[n][2];
+				s[k + 129] = m_cs_factor[i][k + 1] * m_group3_table[n][2];
+				k++;
+				goto dispatch;
+			case 20:
+				n = bitget(7);
+				s[k] = m_cs_factor[i][k] * m_group5_table[n][0];
+				s[k + 1] = m_cs_factor[i][k + 1] * m_group5_table[n][0];
+				s[k + 64] = m_cs_factor[i][k] * m_group5_table[n][1];
+				s[k + 65] = m_cs_factor[i][k + 1] * m_group5_table[n][1];
+				s[k + 128] = m_cs_factor[i][k] * m_group5_table[n][2];
+				s[k + 129] = m_cs_factor[i][k + 1] * m_group5_table[n][2];
+				k++;
+				goto dispatch;
+			case 21:
+				tmp = bitget(3) - 3;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(3) - 3;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(3) - 3;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 22:
+				n = bitget(10);
+				s[k] = m_cs_factor[i][k] * m_group9_table[n][0];
+				s[k + 1] = m_cs_factor[i][k + 1] * m_group9_table[n][0];
+				s[k + 64] = m_cs_factor[i][k] * m_group9_table[n][1];
+				s[k + 65] = m_cs_factor[i][k + 1] * m_group9_table[n][1];
+				s[k + 128] = m_cs_factor[i][k] * m_group9_table[n][2];
+				s[k + 129] = m_cs_factor[i][k + 1] * m_group9_table[n][2];
+				k++;
+				goto dispatch;
+			case 23:
+				tmp = bitget(4) - 7;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(4) - 7;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(4) - 7;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 24:
+				tmp = bitget(5) - 15;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(5) - 15;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(5) - 15;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 25:
+				tmp = bitget(6) - 31;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(6) - 31;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(6) - 31;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 26:
+				tmp = bitget(7) - 63;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(7) - 63;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(7) - 63;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 27:
+				tmp = bitget(8) - 127;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(8) - 127;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(8) - 127;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 28:
+				tmp = bitget(9) - 255;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(9) - 255;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(9) - 255;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 29:
+				tmp = bitget(10) - 511;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(10) - 511;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(10) - 511;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 30:
+				tmp = bitget(11) - 1023;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(11) - 1023;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(11) - 1023;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 31:
+				tmp = bitget(12) - 2047;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(12) - 2047;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(12) - 2047;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 32:
+				tmp = bitget(13) - 4095;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(13) - 4095;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(13) - 4095;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 33:
+				tmp = bitget(14) - 8191;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(14) - 8191;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(14) - 8191;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 34:
+				tmp = bitget(15) - 16383;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(15) - 16383;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(15) - 16383;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 35:
+				tmp = bitget(16) - 32767;
+				s[k] = m_cs_factor[i][k] * tmp;
+				s[k + 1] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(16) - 32767;
+				s[k + 64] = m_cs_factor[i][k] * tmp;
+				s[k + 65] = m_cs_factor[i][k + 1] * tmp;
+				tmp = bitget(16) - 32767;
+				s[k + 128] = m_cs_factor[i][k] * tmp;
+				s[k + 129] = m_cs_factor[i][k + 1] * tmp;
+				k++;
+				goto dispatch;
+			case 37:
+				bitget_skip(m_bit_skip);
+			case 36:
+				s += 192;
+				break;
+			}
+		}
+	}
+}
+
