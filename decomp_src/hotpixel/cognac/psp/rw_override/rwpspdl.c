@@ -131,7 +131,24 @@ void RwPspDLSetTEC(int c)
     PUT(INS(0xCA000000, c, 0, 24));
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLFog);
+extern const float D_002E4204;
+void RwPspDLFog(float a, float b, int color)
+{
+    float d = b - a;
+    float r;
+    if (d > 0)
+        r = D_002E4204 / d;
+    else if (d < 0)
+        r = 0;
+    else
+        r = 0;
+    unsigned x = (color & 0xFFFFFF) | 0xCF000000;
+    unsigned y = 0xCD000000 | (fbits(b) >> 8);
+    unsigned z = 0xCE000000 | (fbits(r) >> 8);
+    PUT(x);
+    PUT(y);
+    PUT(z);
+}
 
 int RwPspDLGetVramAddr(void)
 {
@@ -353,7 +370,22 @@ void RwPspDLDrawBuffer(unsigned a, unsigned b, unsigned c)
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDispBuffer2);
+int sceDisplaySetMode(int mode, int w, int h);
+int sceDisplaySetFrameBuf(unsigned fb, int w, int fmt, int sync);
+void RwPspDLDispBuffer2(int a, unsigned b, unsigned c, int d, int e)
+{
+    g.dispBuf = b;
+    g.dispBufW = c;
+    g.w2c = d;
+    g.w20 = a;
+    if (!g.w24)
+        g.w24 = e;
+    g.w24 = e;
+    sceDisplaySetMode(0, g.dispBuf, g.dispBufW);
+    if (g.w04)
+        sceDisplaySetFrameBuf(g.vramAddr + g.w2c, e, a, 1);
+}
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDispBuffer);
 
@@ -432,7 +464,13 @@ void RwPspDLColorFunc(int a, unsigned b, unsigned c)
     PUT((c & 0xFFFFFF) | 0xDA000000);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLSetDither);
+void RwPspDLSetDither(int *m)
+{
+    PUT(0xE2000000 | ((m[3] & 15) << 12) | ((m[2] & 15) << 8) | ((m[1] & 15) << 4) | (m[0] & 15));
+    PUT(0xE3000000 | ((m[7] & 15) << 12) | ((m[6] & 15) << 8) | ((m[5] & 15) << 4) | (m[4] & 15));
+    PUT(0xE4000000 | ((m[11] & 15) << 12) | ((m[10] & 15) << 8) | ((m[9] & 15) << 4) | (m[8] & 15));
+    PUT(0xE5000000 | ((m[15] & 15) << 12) | ((m[14] & 15) << 8) | ((m[13] & 15) << 4) | (m[12] & 15));
+}
 
 void RwPspDLLogicalOp(int op)
 {
@@ -462,7 +500,27 @@ void RwPspDLTerm(void)
     sceGeUnsetCallback(D_00429ED4);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _rxDLDepthRangeWithOffset);
+void _rxDLDepthRangeWithOffset(int a, int b, int off)
+{
+    unsigned lo, hi;
+    if (a < b) {
+        lo = a;
+        hi = b;
+    } else {
+        lo = b;
+        hi = a;
+    }
+    float fa = (float)a;
+    float mid = (float)((a + b) >> 1);
+    float fo = (float)off;
+    unsigned *p = g.list;
+    p[0] = 0x44000000 | (fbits(mid - fa) >> 8);
+    p[1] = 0x47000000 | (fbits(mid + fo) >> 8);
+    p[2] = lo | 0xD6000000;
+    p[3] = hi | 0xD7000000;
+    p += 4;
+    g.list = p;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z22_RwPspDLCallbackSignaliPvPKv);
 
@@ -478,7 +536,30 @@ INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z28
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z11__SetStatusii);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", _Z19__ScissorTestEnablei);
+void _Z19__ScissorTestEnablei(int on)
+{
+    int x, y, r, b;
+    g.scissorOn = on;
+    if (on) {
+        x = g.scissorX;
+        y = g.scissorY;
+        r = g.scissorR;
+        b = g.scissorB;
+    } else {
+        x = 0;
+        y = 0;
+        r = g.w54 - 1;
+        b = g.w58 - 1;
+    }
+    unsigned *p = g.list;
+    p[0] = ((y << 10) | x) | 0xD4000000;
+    p[1] = ((b << 10) | r) | 0xD5000000;
+    p[2] = 0x15000000;
+    p[3] = ((b << 10) | r) | 0x16000000;
+    p += 4;
+    g.list = p;
+}
+
 
 }
 
