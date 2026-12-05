@@ -119,7 +119,31 @@ MemStickManager::~MemStickManager()
 {
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/memstickmanager", _ZN6cognac15MemStickManager11convertFlagEi);
+int MemStickManager::convertFlag(int flags)
+{
+    int m;
+    int rd = flags & 1;
+    /* STAND-IN: the original tests a char-converted copy of the read bit first */
+    if ((unsigned char)rd)
+        m = 1;
+    else if (flags & 2)
+        m = 2;
+    else if (flags & 4)
+        m = 3;
+    else
+        throw MemStickExceptionInvalidFlag();
+    if (flags & 8)
+        m |= 0x200;
+    if (!rd) {
+        if (flags & 8)
+            m |= 0x200;
+        if (flags & 0x10)
+            m |= 0x100;
+        else
+            m |= 0x400;
+    }
+    return m;
+}
 
 int MemStickManager::init()
 {
