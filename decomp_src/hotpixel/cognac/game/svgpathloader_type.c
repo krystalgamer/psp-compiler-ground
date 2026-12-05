@@ -56,7 +56,42 @@ int svgpathloader_init(_object *s, _object *args, _object *kw)
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _Z21readControlPoint_readP7_objectS0_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/svgpathloader_type", _ZN6cognac23svgpathloader_loadCurveEP7_objectS1_);
+extern "C" int PyList_Size(_object *);
+extern "C" _object *PyList_GetItem(_object *, int);
+extern "C" _object *Py_BuildValue(const char *, ...);
+extern "C" const char D_00315C40[];
+namespace cognac {
+struct SVGCurve;
+extern PyTypeObject cognac_svgcurve_type;
+int svgcurve_init(SVGCurve *, _object *, _object *);
+void svgcurve_addcurve(SVGCurve *, _object *);
+}
+_object *readControlPoint_read(_object *, _object *);
+namespace cognac {
+_object *svgpathloader_loadCurve(_object *a, _object *b)
+{
+    _object *list = readControlPoint_read(a, b);
+    SVGCurve *curve = (SVGCurve *)_PyObject_New(&cognac_svgcurve_type);
+    svgcurve_init(curve, 0, 0);
+    int n = PyList_Size(list);
+    for (int i = 0; i < n; i++) {
+        _object *p = PyList_GetItem(list, i);
+        _object *x0 = PyList_GetItem(p, 0);
+        _object *x1 = PyList_GetItem(p, 1);
+        _object *x2 = PyList_GetItem(p, 2);
+        _object *x3 = PyList_GetItem(p, 3);
+        _object *x4 = PyList_GetItem(p, 4);
+        _object *x5 = PyList_GetItem(p, 5);
+        _object *x6 = PyList_GetItem(p, 6);
+        _object *x7 = PyList_GetItem(p, 7);
+        _object *t = Py_BuildValue(D_00315C40, x0, x1, x2, x3, x4, x5, x6, x7);
+        svgcurve_addcurve(curve, t);
+        Py_DECREF(t);
+    }
+    Py_DECREF(list);
+    return (_object *)curve;
+}
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
