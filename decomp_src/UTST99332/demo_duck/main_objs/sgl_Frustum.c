@@ -29,7 +29,54 @@ INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _Z
 
 INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7Frustum6updateERKN4math6matrixES4_);
 
-INCLUDE_ASM("tmp/asm/UTST99332/demo_duck/nonmatchings/main_objs/sgl_Frustum", _ZN3sgl7Frustum9intersectERNS_2BVE);
+namespace {
+/* STAND-IN: the same plane record seen from `this` (the original indexes it at this + 0x4C * i + 0x40) */
+struct FPlaneT { char _pad[0x40]; int pi, ni; float _p[8]; math::vector_xyzw n; float _p2[4]; float d; };
+struct FPlane { int pi, ni; float _p[8]; math::vector_xyzw n; float _p2[4]; float d; };
+}
+extern "C" const char D_0016DCB4[], D_0016DCB8[], D_0016DCC4[], D_0016DCF0[];
+extern const char Frustum_intersect_name[] __asm__("_ZZN3sgl7Frustum9intersectERNS_2BVEE19__PRETTY_FUNCTION__");
+#define PL(i) (*(FPlaneT *)((char *)this + 0x4C * (i)))
+int sgl::Frustum::intersect(BV &bv)
+{
+    if (!_f8)
+        return 1;
+    SGL_ASSERT((unsigned)bv._type < 2, D_0016DCB8, D_0016DCC4, D_0016DCF0, Frustum_intersect_name, 317, D_0016DCB4);
+    if (bv._type == 1) {
+        for (int i = 0; i < 6; i++) {
+            math::vector_xyzw v = PL(i).n * bv._m84;
+            FindBestAlignedDiagonal(v, (Box::Vertex &)bv._pc[i].pi, (Box::Vertex &)bv._pc[i].ni);
+        }
+    } else if (bv._type == 0) {
+        for (unsigned i = 0; i < 6; i++) {
+            FPlaneT &pl = PL(i);
+            bv._pc[i].pi = pl.pi;
+            bv._pc[i].ni = pl.ni;
+        }
+    }
+    unsigned j = 0;
+    BV::PlaneCache *q = bv._pc;
+    for (; j < 6; j++, q++) {
+        q->dp = 0;
+        q->dn = 0;
+    }
+    bv._flags = 0;
+    int r = 2;
+    for (int i = 0; i < 6; i++) {
+        FPlaneT &pl = PL(i);
+        BV::PlaneCache &c = bv._pc[i];
+        c.dp = dot(pl.n, bv._c[c.pi]) + pl.d;
+        if (!(c.dp > 0)) {
+            r = 1;
+            c.dn = dot(pl.n, bv._c[c.ni]) + pl.d;
+            if (c.dn >= 0)
+                bv._flags |= 1 << i;
+            else
+                return 0;
+        }
+    }
+    return r;
+}
 
 void sgl::Frustum::enable()
 {
@@ -124,10 +171,6 @@ void sgl::Frustum::setFov(float fov)
     *this = Frustum(_fC, _f10, _f14, _f18, fov, _f1C, _f20, _f38);
 }
 
-namespace {
-/* STAND-IN: Frustum plane record (0x4C bytes at _f40 + 0x4C * i) */
-struct FPlane { int pi, ni; float _p[8]; math::vector_xyzw n; float _p2[4]; float d; };
-}
 int sgl::Frustum::intersect1(BV &bv, PlaneEnum e)
 {
     FPlane &pl = ((FPlane *)&_f40[0])[e];

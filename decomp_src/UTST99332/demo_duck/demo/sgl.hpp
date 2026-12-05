@@ -1105,7 +1105,7 @@ public:
     virtual ~Frustum();
     enum PlaneEnum { };
     int intersect1(BV &, PlaneEnum);
-    bool intersect(BV &);
+    int intersect(BV &);
     void print() const;
     void setFov(float);
     void enable();
