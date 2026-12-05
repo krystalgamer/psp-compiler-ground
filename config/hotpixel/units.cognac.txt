@@ -271,6 +271,10 @@ Objects/setobject                            1.9.2           Objects/setobject.c
 Python/getcompiler                           1.9.2           Python/getcompiler.c
 game/application                             1.9.2           game/application.c
 game/application_tail                        1.9.2           game/application_tail.c
+game/application_tail6                       1.9.2           game/application_tail6.c
+game/application_tail4                       1.9.2           game/application_tail4.c
+game/application_tail7                       1.9.2           game/application_tail7.c
+game/application_tail5                       1.9.2           game/application_tail5.c
 game/application_tail1                       1.9.2           game/application_tail1.c
 game/application_tail2                       1.9.2           game/application_tail2.c
 game/application_tail3                       1.9.2           game/application_tail3.c
