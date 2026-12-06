@@ -36,6 +36,7 @@ public:
     Buffer();
     virtual ~Buffer();
     void release();
+    const void *getData() const;
 private:
     void *data;
     unsigned size;
@@ -67,6 +68,7 @@ class PspLibSas : public SoundEngine {
 public:
     PspLibSas();
     virtual ~PspLibSas();
+    static int soundThreadProc(unsigned, void *);
     void setLogLevel(int);
     float getSoundMasterVolume(int);
     void applyVoiceVolume(int, int);
@@ -81,7 +83,7 @@ public:
 private:
     int f4, f8, fC, f10, f14, f18, f1c;
     int sema;
-    bool f24;
+    volatile bool f24;
     int f28;
     int *groupCount;
     int *groupBase;
@@ -101,6 +103,8 @@ public:
     PspLibWaveAudio();
     virtual ~PspLibWaveAudio();
     void shutdown();
+    void setVolume(int, float, float);
+    int writeBlocking(int, float, float, const char *);
     char pad[4];
 };
 class PspModulesManager : public zs::util::Singleton<PspModulesManager> {
@@ -119,6 +123,12 @@ int sceKernelWaitThreadEnd(int, void *);
 int sceKernelDeleteThread(int);
 int sceKernelDeleteSema(int);
 int sceSasExit();
+int sceSasCore(const void *);
+int sceSasGetEndFlag();
+int sceKernelCheckThreadStack();
+extern const char D_002E0994[], D_002E0A34[], D_002E09B8[], D_002E0A04[];
+extern const char fn_soundThreadProc[] __asm__("_ZZN6cognac9PspLibSas15soundThreadProcEjPvE8__func__");
+extern const float D_002E0A6C;
 extern const char D_002E0790[];
 extern const char fn_shutdown[] __asm__("_ZZN6cognac9PspLibSas8shutdownEvE8__func__");
 }
@@ -288,7 +298,45 @@ float PspLibSas::getSoundMasterVolume(int i)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/psplibsas_class", _ZN6cognac9PspLibSas15soundThreadProcEjPv);
+int PspLibSas::soundThreadProc(unsigned argc, void *argp)
+{
+    PspLibSas *self = *(PspLibSas **)argp;
+    PspLibWaveAudio::getInstance()->setVolume(self->f14, D_002E0A6C, D_002E0A6C);
+    self->f18 = 0;
+    if (sceSasGetEndFlag() != -1)
+        zs::PspZslideLog::getInstance()->log(D_002E0994, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x1DF, fn_soundThreadProc, D_002E0600);
+    if (!self->f24)
+        return 0;
+    do {
+        sceKernelWaitSema(self->sema, 1, 0);
+        int r = sceSasCore(self->bufs[self->f18].getData());
+        if (r != 0)
+            zs::PspZslideLog::getInstance()->log(D_002E0A34, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x1E8, fn_soundThreadProc, D_002E0600, r);
+        unsigned flags = sceSasGetEndFlag();
+        for (int i = 0; i < 32; i++) {
+            unsigned bit = 1 << i;
+            int id = self->voiceIds[i];
+            if (flags & bit) {
+                if (id != -1) {
+                    if (self->logLevel > 0)
+                        zs::PspZslideLog::getInstance()->log(D_002E09B8, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E05B4, 0x1F6, fn_soundThreadProc, D_002E0598, id, i, bit, flags);
+                    self->voiceIds[i] = -1;
+                    self->released[i] = false;
+                }
+            }
+        }
+        sceKernelSignalSema(self->sema, 1);
+        PspLibWaveAudio *wa = PspLibWaveAudio::getInstance();
+        const char *data = (const char *)self->bufs[self->f18].getData();
+        float v = D_002E0A6C;
+        int n = wa->writeBlocking(self->f14, v, v, data);
+        if (n < 0)
+            zs::PspZslideLog::getInstance()->log(D_002E0A04, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E05B4, 0x204, fn_soundThreadProc, D_002E0600, n);
+        self->f18 ^= 1;
+        sceKernelCheckThreadStack();
+    } while (self->f24);
+    return 0;
+}
 
 /* names the asm (.ctors/.dtors, .eh_frame) uses for this object's static init: from a discarded function output last */
 static void hotpixel_asm_names(void) __attribute__((section(".discard.asm"), used));
