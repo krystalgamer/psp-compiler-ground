@@ -986,6 +986,8 @@ segments:
       - [0x313CE0, rodata, asm/rodata_313BE0]
       - [0x316734, .rodata, game/gamedata]
       - [0x316744, rodata, asm/rodata_316644]
+      - [0x317048, .rodata, game/physicprofile]
+      - [0x317050, rodata, asm/rodata_316F50]
       - [0x367660, .rodata, libgu]
       - [0x367ADC, .rodata, fpu]
       - [0x367AFC, .rodata, triangle]

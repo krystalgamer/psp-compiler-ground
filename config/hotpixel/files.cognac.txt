@@ -929,3 +929,6 @@ rodata 0x368FA0 -
 0x2A6948 crtend 1.9.2 crtend.c
 rodata 0x2E202C game/p2pnetwork_init
 rodata 0x2E2048 -
+cst4 0x316F48-0x316F50 game/physicprofile
+rodata 0x316F48 game/physicprofile
+rodata 0x316F50 -

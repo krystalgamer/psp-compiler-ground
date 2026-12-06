@@ -7,11 +7,13 @@
 #include <vector>
 namespace cognac {
 struct V3D {
+    V3D() : x(0), y(0), z(0) {}
     float x, y, z, w;
 };
 class PhysicProfile {
 public:
-    struct Properties {
+    enum Properties { P0 = 0 };
+    struct PropertiesOld {
         int a, b;
     };
     PhysicProfile(float, int, int, Properties);
@@ -25,10 +27,16 @@ public:
 };
 }
 using namespace cognac;
+template <> void std::vector<V3D>::reserve(unsigned);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/physicprofile", _ZN6cognac13PhysicProfileC2EfiiNS0_10PropertiesE);
+PhysicProfile::PhysicProfile(float f, int n, int cap, Properties p) : f4(n), f8(f), fC(-1.0f), v10(n), v1C(n), v28(n), f34(p), f38(0)
+{
+    v1C.reserve(cap);
+    v10.reserve(cap);
+    v28.reserve(cap);
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/physicprofile", _ZN6cognac13PhysicProfileC1EfiiNS0_10PropertiesE);
+
 
 PhysicProfile::PhysicProfile(const PhysicProfile &o) : f4(o.f4), f8(o.f8), fC(o.fC)
 {
