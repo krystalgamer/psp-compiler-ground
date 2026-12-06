@@ -222,7 +222,40 @@ INCLUDE_RODATA("tmp/asm/tony_libs/ifhandle/nonmatchings/mbuf", D_00003A44);
 
 INCLUDE_RODATA("tmp/asm/tony_libs/ifhandle/nonmatchings/mbuf", D_00003A50);
 
-INCLUDE_ASM("tmp/asm/tony_libs/ifhandle/nonmatchings/mbuf", sceNetMCopydata);
+void sceNetMCopydata(struct mbuf *m, int off, int len, char *cp)
+{
+	unsigned int oldk1;
+	unsigned int count;
+
+	K1_SAVE(oldk1);
+	K1_EXTRA_REF(oldk1);
+	if (m == 0 || (K1_USER() && (int)m < 0))
+		goto out;
+	if (off < 0 || len < 0)
+		MBUF_PANIC();
+	while (off > 0) {
+		if (m == 0)
+			MBUF_PANIC();
+		if (off < m->m_len)
+			break;
+		off -= m->m_len;
+		m = m->m_next;
+	}
+	while (len > 0) {
+		if (m == 0)
+			MBUF_PANIC();
+		count = len;
+		if (m->m_len - off < count)
+			count = m->m_len - off;
+		memcpy(cp, mtod(m, char *) + off, count);
+		len -= count;
+		cp += count;
+		off = 0;
+		m = m->m_next;
+	}
+out:
+	K1_RESTORE(oldk1);
+}
 
 INCLUDE_ASM("tmp/asm/tony_libs/ifhandle/nonmatchings/mbuf", sceNetMAdj);
 
@@ -422,7 +455,37 @@ struct mbuf *sceNetMDup(struct mbuf *m, int off, int len, int wait)
 	return n;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/ifhandle/nonmatchings/mbuf", sceNetMCat);
+static inline int k1okx(const void *p)
+{
+	if (!K1_USER())
+		return 1;
+	return ((unsigned int)p >> 31) ^ 1;
+}
+
+void sceNetMCat(struct mbuf *m, struct mbuf *n)
+{
+	unsigned int oldk1;
+
+	K1_SAVE(oldk1);
+	K1_EXTRA_REF(oldk1);
+	if (m == 0 || !k1okx(m))
+		goto out;
+	if (n != 0 && K1_USER() && (int)n < 0)
+		goto out;
+	while (m->m_next)
+		m = m->m_next;
+	while (n) {
+		if ((m->m_flags & M_EXT) || m->m_data + m->m_len + n->m_len >= &m->m_dat[MLEN]) {
+			m->m_next = n;
+			goto out;
+		}
+		memcpy(m->m_data + m->m_len, n->m_data, n->m_len);
+		m->m_len += n->m_len;
+		n = sceNetMFree(n);
+	}
+out:
+	K1_RESTORE(oldk1);
+}
 
 int sceNetIfhandle_lib_5FB31C72(int *a, int *b, int *c, int *d)
 {
