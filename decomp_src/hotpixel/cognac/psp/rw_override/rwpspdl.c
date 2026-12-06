@@ -549,6 +549,8 @@ void RwPspDLDrawBuffer(unsigned a, unsigned b, unsigned c)
 
 int sceDisplaySetMode(int mode, int w, int h);
 int sceDisplaySetFrameBuf(unsigned fb, int w, int fmt, int sync);
+/* STAND-IN: DispBuffer2 is inlined into RwPspDLDispBuffer but keeps its out-of-line copy (always_inline without `inline`) */
+void RwPspDLDispBuffer2(int a, unsigned b, unsigned c, int d, int e) __attribute__((always_inline));
 void RwPspDLDispBuffer2(int a, unsigned b, unsigned c, int d, int e)
 {
     g.dispBuf = b;
@@ -564,7 +566,13 @@ void RwPspDLDispBuffer2(int a, unsigned b, unsigned c, int d, int e)
 }
 
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDispBuffer);
+void RwPspDLDispBuffer(int a, unsigned b, int c, int d)
+{
+    RwPspDLDispBuffer2(g.w20, a, b, c, d);
+    g.w50 = g.w20;
+    g.w54 = g.dispBuf;
+    g.w58 = g.dispBufW;
+}
 
 void RwPspDLDepthBuffer(unsigned a, unsigned b)
 {
