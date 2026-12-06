@@ -122,6 +122,13 @@ public:
 }
 extern "C" {
 void Rt2dFontDestroy(void *);
+void Rt2dFontSetPath(const char *);
+void *Rt2dFontRead(const char *);
+extern const char D_0030F604[], D_0030F624[], D_0030F630[], D_0030F660[], D_0030F680[];
+extern const char fn_getRwFont[] __asm__("_ZZ9getRwFontPKcE8__func__");
+}
+namespace cognac { int getHeapUsage(); }
+extern "C" {
 extern const char D_0030F3A4[], D_0030F3A8[], D_0030F3F0[], D_0030F410[];
 extern const char fn_unloadRwFont[] __asm__("_ZZN6cognac12unloadRwFontEPKcE8__func__");
 }
@@ -411,7 +418,26 @@ _object *label_getBackColor(Label *l, void *)
     return &o->o;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _Z9getRwFontPKc);
+void *getRwFont(const char *name)
+{
+    std::map<std::string, Rt2dFont *>::const_iterator it = rwFontMap.find(std::string(name));
+    if (it != rwFontMap.end())
+        return it->second;
+    else {
+        zs::PspZslideLog::getInstance()->log(D_0030F604, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030F3A8, 0x19, fn_getRwFont, D_0030F3A4, name);
+        int before = cognac::getHeapUsage();
+        Rt2dFontSetPath(D_0030F624);
+        void *f = Rt2dFontRead(name);
+        if (!f) {
+            zs::PspZslideLog::getInstance()->log(D_0030F660, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_0030F3A8, 0x22, fn_getRwFont, D_0030F680, name);
+            return 0;
+        }
+        int after = cognac::getHeapUsage();
+        rwFontMap[std::string(name)] = (Rt2dFont *)f;
+        zs::PspZslideLog::getInstance()->log(D_0030F630, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030F3A8, 0x29, fn_getRwFont, D_0030F3A4, after - before);
+        return f;
+    }
+}
 
 RwTexture *TextureFilterMode(RwTexture *t, void *mode)
 {
