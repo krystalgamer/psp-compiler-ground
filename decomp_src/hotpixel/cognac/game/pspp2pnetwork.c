@@ -15,6 +15,12 @@ typedef _typeobject PyTypeObject;
 struct _object { int ob_refcnt; PyTypeObject *ob_type; };
 extern "C" {
 int sceNetAdhocctlDelHandler(int);
+int sceNetInit(int, int, int, int, int);
+int sceNetAdhocInit();
+int sceNetAdhocctlInit(int, int, void *);
+int sceNetAdhocctlAddHandler(void (*)(int, int, void *), void *);
+extern const char D_002E63DC[], D_002E63F0[], D_002E6438[], D_002E6464[], D_002E6490[];
+extern const char fn_init[] __asm__("_ZZN6cognac13PspP2pNetwork4initEvE8__func__");
 int sceNetAdhocctlTerm();
 int sceNetAdhocTerm();
 int sceNetTerm();
@@ -41,6 +47,7 @@ public:
     PspModulesManager();
     virtual ~PspModulesManager();
     bool netUnload();
+    bool netLoad();
     int pad[4];
 };
 }
@@ -84,6 +91,9 @@ public:
     bool notifyObserver(char *);
     void disconnect();
     void finish();
+    int init();
+    static char adhocId[16];
+    static void adhocCtlHandler(int, int, void *);
     PspP2pNetwork();
     virtual ~PspP2pNetwork();
     virtual void onStandBy();
@@ -94,7 +104,7 @@ public:
 private:
     int f8;
     bool netModules;
-    char pad0d;
+    bool inited;
     bool f0e;
     char pad0f;
     std::set<_object *> observers;
@@ -221,7 +231,45 @@ bool PspP2pNetwork::isBusy;
 std::queue<int> PspP2pNetwork::events;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork4initEv);
+int PspP2pNetwork::init()
+{
+    int r;
+    inited = true;
+    errorCode = 0;
+    stateFlag = 0;
+    isBusy = false;
+    eventFlag = 0;
+    while (!events.empty())
+        events.pop();
+    matchingRoomState = 8;
+    gameModeState = 8;
+    if (!PspModulesManager::getInstance()->netLoad())
+        netModules = true;
+    r = sceNetInit(0x20000, 0x28, 0, 0x28, 0);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E6490, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0x8D, fn_init, D_002E6424, r);
+        return -1;
+    }
+    r = sceNetAdhocInit();
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E6464, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0x94, fn_init, D_002E6424, r);
+        return -1;
+    }
+    r = sceNetAdhocctlInit(0x2C00, 0x30, &adhocId);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E6438, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0x9C, fn_init, D_002E6424, r);
+        return -1;
+    }
+    eventFlag = 0;
+    r = sceNetAdhocctlAddHandler(adhocCtlHandler, 0);
+    if (r < 0) {
+        zs::PspZslideLog::getInstance()->log(D_002E63F0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0xA4, fn_init, D_002E6424, r);
+        return r;
+    }
+    f8 = r;
+    zs::PspZslideLog::getInstance()->log(D_002E63DC, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_002E6330, 0xAA, fn_init, D_002E63EC);
+    return 0;
+}
 
 namespace cognac {
 void PspP2pNetwork::disconnect()
