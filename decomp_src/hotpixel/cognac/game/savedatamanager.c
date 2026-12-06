@@ -9,6 +9,9 @@
 template <> std::list<tm>::iterator std::list<tm>::insert(std::list<tm>::iterator, const tm &);
 template <> std::list<std::string>::iterator std::list<std::string>::insert(std::list<std::string>::iterator, const std::string &);
 extern "C" unsigned strlen(const char *);
+extern "C" char *strncpy(char *, const char *, unsigned);
+#include <algorithm>
+extern "C" char *strcpy(char *, const char *);
 extern "C" void *memset(void *, int, unsigned);
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern "C" int sprintf(char *, const char *, ...);
@@ -109,6 +112,7 @@ public:
     void show_userId_list();
     void set_params(char *, char *, char *);
     void set_param_listload(int);
+    void set_param_load(int, char *, char *);
     void set_param_save(char *, int, char *, char *, char *, char *);
     void set_param_listsave(char *, int, char *, char *, char *);
     void set_param_normal_save(char *, char *, int, char *, char *, char *, char *);
@@ -275,7 +279,20 @@ int SaveDataManager::deleteLoadBuffer()
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager5startEiPciS1_S1_S1_S1_S1_);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/savedatamanager", _ZN6cognac15SaveDataManager14set_param_loadEiPcS1_);
+/* STAND-IN: a read-only INITIALISED source (a string literal in the original) lets the scheduler hoist the loads above the stores; the weak copy lives in a discarded section, the real bytes are the asm rodata */
+extern const char secure[] __asm__("D_002E4FD0") __attribute__((weak, aligned(4), section(".discard.str"))) = "SECURE.BIN";
+void SaveDataManager::set_param_load(int size, char *name, char *userId)
+{
+    set_titleAndUserId(userId);
+    if (name) { unsigned n = strlen(name); unsigned m = 12; strncpy((char *)f506C, name, std::min(n, m)); } else __builtin_memcpy(f506C, secure, 11);
+    if (!loadBuf) {
+        loadBuf = new char[size];
+        loadSize = size;
+        memset(loadBuf, 0, size);
+    }
+    memset((char *)this + 0x5088, 0, 0x504);
+    set_VisualsAndSounds();
+}
 
 void SaveDataManager::set_param_listload(int size)
 {
