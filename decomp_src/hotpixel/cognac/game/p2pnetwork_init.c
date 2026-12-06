@@ -3,6 +3,7 @@
 #include "cxx/defer_asm.h"
 #include "common.h"
 #include <iostream>
+#include <vector>
 #include "zs_singleton.h"
 struct _object;
 struct _typeobject;
@@ -58,6 +59,7 @@ public:
     int connect();
     void setMode(bool);
     int acceptPeer(char *);
+    void setPlaylistParams(int, int, char, int, float, std::vector<unsigned short> &);
     char pad[0x288 - 4];
 };
 class PspP2pGameMode : public zs::util::Singleton<PspP2pGameMode> {
@@ -139,7 +141,50 @@ _object *p2pnetwork_setMode(_object *, _object *args)
     RET_NONE;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/p2pnetwork_init", _Z28p2pnetwork_setPlaylistParamsP7_objectS0_S0_);
+extern "C" {
+int PyArg_ParseTupleAndKeywords(_object *, _object *, const char *, char **, ...);
+int PySequence_Check(_object *);
+_object *PySeqIter_New(_object *);
+_object *PyIter_Next(_object *);
+long PyInt_AsLong(_object *);
+_typeobject *_PyExt_GetObjType(_object *);
+extern _object *PyExc_TypeError;
+extern const char D_002E2048[], D_002E2050[];
+extern const float D_002E2370;
+}
+struct _typeobject { char pad0[0x18]; void (*tp_dealloc)(_object *); };
+#define Py_DECREF(o) do { if (--((_object *)(o))->ob_refcnt == 0) _PyExt_GetObjType((_object *)(o))->tp_dealloc((_object *)(o)); } while (0)
+extern "C" const char D_002E1FE0[], D_002E1FEC[], D_002E1FFC[], D_002E2008[], D_002E2018[], D_002E2020[];
+template <> void std::vector<unsigned short>::reserve(unsigned);
+template <> void std::vector<unsigned short>::_M_insert_aux(std::vector<unsigned short>::iterator, const unsigned short &);
+_object *p2pnetwork_setPlaylistParams(_object *, _object *args, _object *kw)
+{
+    int a = -1;
+    int b = -1;
+    int c = -1;
+    int d = -1;
+    float f = D_002E2370;
+    _object *seq;
+    char *kwlist[] = { (char *)D_002E1FE0, (char *)D_002E1FEC, (char *)D_002E1FFC, (char *)D_002E2008, (char *)D_002E2018, (char *)D_002E2020, 0 };
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_002E2048, kwlist, &a, &b, &c, &d, &f, &seq))
+        return 0;
+    if (!PySequence_Check(seq)) {
+        PyErr_SetString(PyExc_TypeError, D_002E2050);
+        return 0;
+    }
+    _object *it = PySeqIter_New(seq);
+    _object *item = PyIter_Next(it);
+    std::vector<unsigned short> v;
+    v.reserve(0xA0);
+    while (item) {
+        v.push_back((unsigned short)PyInt_AsLong(item));
+        Py_DECREF(item);
+        item = PyIter_Next(it);
+    }
+    Py_DECREF(it);
+    PspP2pMatchingRoom::getInstance()->setPlaylistParams(a, b, (char)c, d, f, v);
+    RET_NONE;
+}
 
 _object *p2pnetwork_getPeersList(_object *)
 {
