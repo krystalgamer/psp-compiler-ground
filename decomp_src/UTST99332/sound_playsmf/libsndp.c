@@ -83,7 +83,24 @@ int sceSsInit(int maxvoice)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99332/sound_playsmf/nonmatchings/libsndp", sceSsBindSoundData);
+int sceSsBindSoundData(SsSoundData *sd, void *hd, void *bd)
+{
+	unsigned int i;
+
+	if (g_state == -1)
+		return 0x80450001;
+	if (sd == 0 || hd == 0 || bd == 0)
+		return 0x8054000A;
+	for (i = 0; i < 32; i++) {
+		if (g_hd[i] == 0) {
+			g_hd[i] = sd;
+			sd->hd = hd;
+			sd->bd = bd;
+			return i;
+		}
+	}
+	return 0x8054000F;
+}
 
 int sceSsUnbindSoundData(unsigned int hd)
 {
