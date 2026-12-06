@@ -1609,7 +1609,25 @@ int I3dcs_IsIntersectCapCapA(const float *a, const float *b, const float *c, con
     return ret;
 }
 
-INCLUDE_ASM("tmp/asm/rb/rs4_main/nonmatchings/i3d_collision", I3dcs_GetIntersectLineSphereA);
+extern const float D_00109B80;
+float sqrtf(float);
+int I3dcs_GetIntersectLineSphereA(const float *c, const float *d, const float *s, float *pmin, float *pmax)
+{
+	float v[4] __attribute__((aligned(16)));
+	float r = s[3];
+	float a, b, disc, q, inv;
+	I3dVecSubA(v, s, c);
+	a = I3dVecDotA(d, d);
+	b = I3dVecDotA(v, d);
+	disc = b * b - a * (I3dVecDotA(v, v) - r * r);
+	if (disc < 0.0f) return 0;
+	q = sqrtf(disc);
+	inv = D_00109B80 / a;
+	if (pmin != 0) *pmin = (b - q) * inv;
+	if (pmax != 0) *pmax = (b + q) * inv;
+	return 0x111;
+}
+const float D_00109B80 = 1.0f;
 
 int I3dcs_GetIntersectRaySphereA(const float *c, const float *d, const float *s, float *pmin, float *pmax)
 {
