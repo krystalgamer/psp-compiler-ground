@@ -10,11 +10,13 @@ extern int _TaskManagerOpened, rwDefaultSizeDL;
 extern void *_rpPspDrawSyncFunction;
 extern int D_0042C190, D_0042C194;
 extern int rwDefaultMaxTasks;
-struct GfxDev { int p0; void (*freeFn)(void *); };
+struct GfxDev { void *(*allocFn)(unsigned, int); void (*freeFn)(void *); };
 struct GfxGlobals { int p0; GfxDev *dev; };
 extern GfxGlobals dgGGlobals;
 struct GfxTask { int p0; void *ptr; int f8; int pc; };
-struct GfxMgr { int p0; GfxTask *tasks; };
+struct GfxMgr { int count; GfxTask *tasks; int cur; int f0c, f10, f14; };
+void sceKernelDcacheWritebackAll(void);
+void RwPspDLStart(int, void *, int);
 extern GfxMgr rwGfxTaskManager;
 }
 
@@ -37,7 +39,43 @@ void RwPspGfxTaskManagerSetDrawSyncCallBack(void *cb)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskManagerOpen);
+extern "C" int _rwPspGfxTaskManagerOpen(void)
+{
+    int ret = 0;
+    int i;
+    if (!_TaskManagerOpened) {
+        rwGfxTaskManager.count = rwDefaultMaxTasks;
+        rwGfxTaskManager.cur = -1;
+        rwGfxTaskManager.f0c = 0;
+        rwGfxTaskManager.f10 = 0;
+        rwGfxTaskManager.f14 = 0;
+        rwGfxTaskManager.tasks = 0;
+        rwGfxTaskManager.tasks = (GfxTask *)dgGGlobals.dev->allocFn(rwDefaultMaxTasks * 16, 0x411);
+        if (!rwGfxTaskManager.tasks)
+            return 0;
+        for (i = 0; i < rwDefaultMaxTasks; i++) {
+            rwGfxTaskManager.tasks[i].p0 = rwDefaultSizeDL;
+            rwGfxTaskManager.tasks[i].ptr = 0;
+            rwGfxTaskManager.tasks[i].ptr = dgGGlobals.dev->allocFn(rwDefaultSizeDL + 0x40, 0x411);
+            if (!rwGfxTaskManager.tasks[i].ptr) {
+                for (int j = i; --j != -1;) {
+                    dgGGlobals.dev->freeFn(rwGfxTaskManager.tasks[j].ptr);
+                    rwGfxTaskManager.tasks[j].ptr = 0;
+                }
+                dgGGlobals.dev->freeFn(rwGfxTaskManager.tasks);
+                rwGfxTaskManager.tasks = 0;
+                return 0;
+            }
+            rwGfxTaskManager.tasks[i].f8 = ((int)rwGfxTaskManager.tasks[i].ptr + 0x3F) & ~0x3F;
+            rwGfxTaskManager.tasks[i].pc = 0;
+        }
+        sceKernelDcacheWritebackAll();
+        _TaskManagerOpened = 1;
+        RwPspDLStart(1, (void *)rwGfxTaskManager.tasks[rwGfxTaskManager.f0c].f8, rwGfxTaskManager.tasks[rwGfxTaskManager.f0c].p0);
+        ret = 1;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/rwgfxtask", _rwPspGfxTaskManagerSwitchTask);
 
