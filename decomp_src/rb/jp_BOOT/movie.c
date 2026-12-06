@@ -568,7 +568,76 @@ static int init_pinfo(void)
 	return 0;
 }
 
-INCLUDE_ASM("tmp/asm/rb/jp_BOOT/nonmatchings/movie", MovieInit);
+int dispbuf_func(unsigned int size, void *argp);
+int soundbuf_func(unsigned int size, void *argp);
+int read_func(unsigned int size, void *argp);
+int puts(const char *s);
+int MovieInit(void)
+{
+	SceInt32 bufferSize;
+	SceInt32 workSize;
+	SceInt32 ret;
+
+	decodeMode.iDecodeMode = -1;
+	audioFlag = 1;
+	decodeMode.iPixelFormat = 3;
+	ret = sceMpegInit();
+	if (ret != 0) {
+		printf("fatal error : sceMpegInit() %x\n", ret);
+		return -1;
+	}
+	bufferSize = sceMpegRingbufferQueryMemSize(960);
+	if (bufferSize < 0) {
+		printf("fatal error : sceMpegRingbufferQueryMemSize %x\n", bufferSize);
+		return -1;
+	}
+	workSize = sceMpegQueryMemSize(0);
+	if (workSize < 0) {
+		printf("fatal error : sceMpegQueryMemSize %x\n", workSize);
+		return -1;
+	}
+	pPSPStream = malloc(bufferSize);
+	if (pPSPStream == NULL) {
+		puts("fatal error : malloc pPSPStream");
+		return -1;
+	}
+	pWorkBuf = malloc(workSize);
+	if (pWorkBuf == NULL) {
+		printf("fatal error : malloc pWorkBuf\n;");
+		return -1;
+	}
+	ret = sceMpegRingbufferConstruct(&ringbuf, 960, pPSPStream, bufferSize, ringbufferCallBack, &strFile);
+	if (ret != 0) {
+		printf("fatal error : sceMpegRingbufferConstruct() %x\n", ret);
+		return -1;
+	}
+	ret = sceMpegCreate(&mpeg, pWorkBuf, workSize, &ringbuf, 512, 0, 0);
+	if (ret != 0) {
+		printf("fatal error : sceMpegCreate() %x\n", ret);
+		return -1;
+	}
+	sceMpegAvcDecodeMode(&mpeg, &decodeMode);
+	sceKernelChangeThreadPriority(sceKernelGetThreadId(), 0x40);
+	dispThread = sceKernelCreateThread("displayThread", dispbuf_func, 0x3F, 0x800, 0, NULL);
+	readThread = sceKernelCreateThread("readThread", read_func, 0x41, 0x800, 0, NULL);
+	if (audioFlag)
+		soundThread = sceKernelCreateThread("soundThread", soundbuf_func, 0x3D, 0x800, 0, NULL);
+	playInfo.playMode = 0;
+	thumb_load();
+	if (strFileOpen(&strFile, "disc0:/PSP_GAME/USRDIR/MOVIE/tento.pmf", 1) < 0) {
+		puts(D_0001634C);
+		return -1;
+	}
+	if (readHeader(&mpeg, &strFile, &fileSize, &streamOffset) != 0) {
+		puts("fatal error : readHeader");
+		return -1;
+	}
+	init_pinfo();
+	BgmStart();
+	return 0;
+}
+
+
 
 int MovieMain(void)
 {
