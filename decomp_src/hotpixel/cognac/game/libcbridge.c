@@ -6,6 +6,8 @@
 #include <iostream>
 #include <string>
 #include <deque>
+#include <vector>
+#include "zs_singleton.h"
 namespace zs {
 enum LogLevel { LOG_LEVEL_0 = 0, LOG_LEVEL_1 = 1, LOG_LEVEL_3 = 3 };
 class PspZslideLog {
@@ -38,7 +40,7 @@ struct LibcStream {
     virtual void v0();
     virtual void close(int);
 };
-class LibcBridge {
+class LibcBridge : public zs::util::Singleton<LibcBridge> {
 public:
     struct File {
         int type;
@@ -55,8 +57,10 @@ public:
     int close(int);
     int write(int, const void *, unsigned);
     inline void removeFile(int);
-    char pad4[16];
+    bool flag;
+    std::vector<File> files;
     std::deque<int> freeHandles;
+    File fin, fout, ferr;
 };
 template <> void std::deque<int>::_M_push_back_aux(const int &);
 inline void LibcBridge::removeFile(int h)
@@ -72,17 +76,24 @@ inline void LibcBridge::removeFile(int h)
     freeHandles.push_back(h);
 }
 }
+ZS_SINGLETON_INSTANCE(cognac::LibcBridge);
+template <> void zs::util::Singleton<cognac::LibcBridge>::destroyInstance();
+extern template class zs::util::Singleton<cognac::LibcBridge>;
 using namespace cognac;
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeC2Ev);
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeC1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeD2Ev);
+namespace cognac {
+LibcBridge::~LibcBridge()
+{
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeD1Ev);
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeD0Ev);
+
+
 
 INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridge4openEPKci);
 
