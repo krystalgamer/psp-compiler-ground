@@ -690,7 +690,18 @@ int RwPspDLEndObject(void)
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLDisplay);
+int RwPspDLDisplay(int on)
+{
+    int old;
+    if (on == 0) {
+        sceDisplaySetFrameBuf(0, 0, 0, 1);
+    } else {
+        sceDisplaySetFrameBuf(g.vramAddr + g.w2c, g.w24, g.w20, 1);
+    }
+    old = g.w04;
+    g.w04 = on;
+    return old;
+}
 
 extern int intrParam_429FD8[2];
 int sceKernelCpuSuspendIntr(void);
