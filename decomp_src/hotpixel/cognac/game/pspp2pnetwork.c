@@ -19,7 +19,8 @@ int sceNetInit(int, int, int, int, int);
 int sceNetAdhocInit();
 int sceNetAdhocctlInit(int, int, void *);
 int sceNetAdhocctlAddHandler(void (*)(int, int, void *), void *);
-extern const char D_002E63DC[], D_002E63F0[], D_002E6438[], D_002E6464[], D_002E6490[];
+extern const char D_002E63DC[], D_002E63F0[], D_002E6438[], D_002E6464[], D_002E6490[], D_002E65A0[];
+extern const char fn_adhocCtl[] __asm__("_ZZN6cognac13PspP2pNetwork15adhocCtlHandlerEiiPvE8__func__");
 extern const char fn_init[] __asm__("_ZZN6cognac13PspP2pNetwork4initEvE8__func__");
 int sceNetAdhocctlTerm();
 int sceNetAdhocTerm();
@@ -306,7 +307,42 @@ void PspP2pNetwork::finish()
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/pspp2pnetwork", _ZN6cognac13PspP2pNetwork15adhocCtlHandlerEiiPv);
+void PspP2pNetwork::adhocCtlHandler(int event, int error, void *)
+{
+    if (error == 0)
+        isBusy = false;
+    if (event == 0) {
+        eventFlag |= 1;
+        errorCode = error;
+        zs::PspZslideLog::getInstance()->log(D_002E65A0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_0, D_002E6330, 0xF0, fn_adhocCtl, D_002E6424, errorCode);
+        if (error == (int)0x80410714)
+            isBusy = true;
+        else {
+            int v = error;
+            events.push(v);
+        }
+    } else if (event == 1) {
+        eventFlag |= 2;
+        errorCode = 0;
+        if (PspP2pNetwork::getInstance()->getMatchingRoomState() == 1)
+            events.push(2);
+    } else if (event == 2) {
+        eventFlag |= 4;
+        errorCode = 0;
+        if (PspP2pNetwork::getInstance()->getMatchingRoomState() == 4)
+            events.push(4);
+        if (PspP2pNetwork::getInstance()->getGameModeState() == 4)
+            events.push(5);
+    } else if (event == 3) {
+        eventFlag |= 8;
+        errorCode = 0;
+    } else if (event == 4) {
+        eventFlag |= 0x10;
+        errorCode = 0;
+        if (PspP2pNetwork::getInstance()->getGameModeState() == 1)
+            events.push(3);
+    }
+}
 
 namespace cognac {
 bool PspP2pNetwork::checkNetModules()
