@@ -12,7 +12,26 @@ unsigned int strlen(const char *s);
 char *strcpy(char *d, const char *s);
 
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_html_meta", unquote_str);
+char *unquote_str(char *s)
+{
+    char *d;
+    char *o = s;
+    int len;
+    char c = *s;
+    if ((c != '\'') & (c != '"'))
+        return o;
+    s++;
+    len = strlen(s);
+    if (len <= 0)
+        return o;
+    d = MEM_malloc(0, len + 1);
+    strcpy(d, s);
+    c = d[len - 1];
+    if ((c == '\'') | (c == '"'))
+        d[len - 1] = 0;
+    MEM_free(0, o);
+    return d;
+}
 
 INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/lo_html_meta", html_META);
 
