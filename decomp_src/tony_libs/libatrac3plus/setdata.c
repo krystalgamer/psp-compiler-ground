@@ -63,7 +63,16 @@ int func_00002504(AtracInfo *info, int type)
 	return ret;
 }
 
-INCLUDE_ASM("tmp/asm/tony_libs/libatrac3plus/nonmatchings/setdata", func_00002550);
+/* STAND-IN: the original loads from fmt are not scheduled above the stores to info (they alias there), and x gets a 4th
+   reference (global-alloc priority above fmt).  may_alias loads + REF_BUMP reproduce both; the natural source is unknown. */
+typedef unsigned short U16A __attribute__((may_alias));
+void func_00002550(AtracInfo *info, unsigned int x, WaveFmt *fmt)
+{
+	asm("" : "+r"(x));
+	info->unk10 = func_0000222C(info) + x;
+	info->channel = *(U16A *)&fmt->nChannels;
+	info->sampleSize = *(U16A *)&fmt->nBlockAlign;
+}
 
 void func_000025A4(AtracInfo *info, unsigned int endSample, unsigned int dataSize, int skip0, int loopStart, int loopEnd)
 {
