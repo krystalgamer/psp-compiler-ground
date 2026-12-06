@@ -293,7 +293,64 @@ char *strtok_r(char *s1, const char *s2, char **lasts)
 	return t;
 }
 
-INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/libc_str", func_00006DEC);
+static inline int __strtol_digit(int c)
+{
+	int f = __ctype_flags(c);
+
+	if (f & 4)
+		return c - '0';
+	if (__ctype_flags(c) & 3)
+		return __tolower_i(c) - 'a' + 10;
+	return 9999999;
+}
+
+long func_00006DEC(const char *s, char **endptr, int base)
+{
+	int neg = 1;
+	long v = 0;
+	long cutoff;
+	int d;
+
+	if (s == NULL)
+		return 0;
+	while (__ctype_flags(*s) & 8)
+		s++;
+	while (*s == '-') {
+		s++;
+		neg = -neg;
+	}
+	if ((unsigned int)(base - 2) >= 35)
+		base = 0;
+	if (base == 0)
+		base = 10;
+	if (*s == '0') {
+		s++;
+		switch (*s) {
+		case 'x':
+		case 'X':
+			s++;
+			base = 16;
+			break;
+		case 'b':
+		case 'B':
+			s++;
+			base = 2;
+			break;
+		}
+	} else if (toupper(*s) == 'O') {
+		s++;
+		base = 8;
+	}
+	while ((d = __strtol_digit(*s++)) < base) {
+		/* STAND-IN: dead overflow bound; keeps the original's divide-by-zero trap in the loop */
+		cutoff = (unsigned long)0x7FFFFFFF / base;
+		v *= base;
+		v += d;
+	}
+	if (endptr != NULL)
+		*endptr = (char *)s - 1;
+	return v * neg;
+}
 
 unsigned long func_00006FBC(const char *s, char **endptr, int base)
 {
