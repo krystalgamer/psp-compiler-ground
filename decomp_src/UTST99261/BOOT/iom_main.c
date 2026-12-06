@@ -327,7 +327,25 @@ int iom_freeMsg(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/iom_main", iom_sendMsg);
+/* m is a late-declared copy of the parameter: it loses the s-reg priority tie (pseudo order) */
+void iom_sendMsg(IOMMSG *m_0, int mq)
+{
+    int q = mq;
+    IOMMSG *m;
+
+    m = m_0;
+    if (mq != iom.mqReply && mq != iom.mq8) {
+        if (mq == iom.mq) {
+            q = iom.mqReply;
+            m->b.x4 = 10;
+        } else if (mq == 0) {
+            q = iom.mq;
+            m->b.x4 = 5;
+        }
+    }
+    OS_mq_send(q, m, 0x24, 0);
+    MEM_free(0, m);
+}
 
 IOMMSG *iom_recvMsg(int mq) {
     IOMMSG *msg;
