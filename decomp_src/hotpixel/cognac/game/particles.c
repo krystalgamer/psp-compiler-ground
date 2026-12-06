@@ -90,6 +90,7 @@ public:
     static _object *particles_get_constant_size(Particles *);
     static _object *particles_translate_system(Particles *, _object *, _object *);
     static _object *particles_get_particle_speed(Particles *, _object *);
+    static int particles_set_pixelTexturePath(Particles *, _object *);
     static _object *particles_set_particle_speed(Particles *, _object *);
     static _object *particles_particle_position(Particles *, _object *);
     static _object *particles_particle_pos(Particles *, _object *);
@@ -189,7 +190,7 @@ extern const char D_003133F0[], D_003133F8[];
 namespace cognac { extern PyTypeObject cognac_vector3d_type; }
 extern "C" { extern const char D_00313400[], D_00313420[], D_00313834[]; }
 namespace cognac { float frame_getLastFrameTime(); }
-extern "C" { extern const char D_00313834[]; }
+extern "C" { extern const char D_00313834[]; extern const char D_003132B4[], D_003132B8[]; extern PyTypeObject PyString_Type; extern _object *PyExc_IOError; void RwImageSetPath(const char *); void RwTextureSetMipmapping(int); void RwTextureSetAutoMipmapping(int); }
 using namespace cognac;
 
 namespace cognac {
@@ -690,7 +691,42 @@ int Particles::particles_set_mass(Particles *p, _object *v)
 }
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/particles", _ZN6cognac9Particles30particles_set_pixelTexturePathEPS0_P7_object);
+namespace cognac { RwTexture *loadRwTexture(const char *); }
+int Particles::particles_set_pixelTexturePath(Particles *p, _object *v)
+{
+    if (!v) {
+        PyErr_SetString(PyExc_TypeError, D_0031345C);
+        return -1;
+    }
+    if (v == Py_None) {
+        Py_XDECREF(p->pixelTexturePath);
+        p->pixelTexturePath = v;
+        if (v)
+            Py_INCREF(v);
+        AtomP *a = (AtomP *)p->atomic;
+        RpMaterialSetTexture(a->geom->materials[0], 0);
+        return 0;
+    }
+    if (_PyExt_GetObjType(v) != &PyString_Type && !PyType_IsSubtype(_PyExt_GetObjType(v), &PyString_Type)) {
+        PyErr_SetString(PyExc_TypeError, D_003135EC);
+        return -1;
+    }
+    Py_XDECREF(p->pixelTexturePath);
+    p->pixelTexturePath = v;
+    if (v)
+        Py_INCREF(v);
+    p->name0c = PyString_AsString(v);
+    RwImageSetPath(D_003132B4);
+    RwTextureSetMipmapping(0);
+    RwTextureSetAutoMipmapping(0);
+    RwTexture *t = loadRwTexture(p->name0c);
+    p->pixelTexture = t;
+    if (!t) {
+        PyErr_Format(PyExc_IOError, D_003132B8, p->name0c);
+        return -1;
+    }
+    return particles_init_pixel_texture(p, t, false);
+}
 
 namespace cognac {
 _object *Particles::particles_get_pixelTexturePath(Particles *p)
