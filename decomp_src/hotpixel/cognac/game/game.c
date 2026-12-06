@@ -53,7 +53,8 @@ public:
     _object *getMediaImpl(_object *, _object *);
     bool setNextSubApplicationImpl(_object *);
     bool updateInputs();
-    char pad0[8];
+    _object *o08;
+    char pad0c[4];
     _object *o10;
     char pad0b[0x18];
     _object *o2c;
@@ -870,7 +871,7 @@ _object *game_quit(Game *g)
     return Py_None;
 }
 
-_object *game_abort(Game *g)
+/* STAND-IN: the original inlines game_abort into game_afterSubUpdate and keeps the out-of-line copy */ __attribute__((always_inline)) _object *game_abort(Game *g)
 {
     if (g->state == 5) {
         g->state = 4;
@@ -1040,7 +1041,49 @@ _object *game_endIntro(Game *g, _object *)
     return Py_None;
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/game", _Z19game_afterSubUpdatePN6cognac4GameEP7_objectS3_);
+extern "C" { extern const char D_00314DDC[], D_00314DE0[], D_00314DF4[], D_00314428[]; extern char *kw_afterSubUpdate[] __asm__("_ZZ19game_afterSubUpdatePN6cognac4GameEP7_objectS3_E6kwlist"); }
+_object *game_afterSubUpdate(Game *g, _object *args, _object *kw)
+{
+    unsigned char flag;
+    if (!PyArg_ParseTupleAndKeywords(args, kw, D_00314DDC, kw_afterSubUpdate, &flag))
+        return 0;
+    if (flag && g->state == 5) {
+        _object *a = PyObject_GetAttrString(g->o08, D_00314DE0);
+        if (!a)
+            return 0;
+        if (a == Py_True) {
+            Py_DECREF(Py_True);
+            _object *b = PyObject_GetAttrString(g->o08, D_00314DF4);
+            if (!b)
+                return 0;
+            if (b == a) {
+                Py_DECREF(Py_True);
+                a = game_resume(g);
+                if (!a)
+                    return 0;
+            } else {
+                Py_DECREF(b);
+                _object *rn = game_abort(g);
+                if (!rn)
+                    return 0;
+                Py_DECREF(rn);
+                Py_INCREF(&_Py_ZeroStruct);
+                return &_Py_ZeroStruct;
+            }
+        }
+        Py_DECREF(a);
+    }
+    _object *rs = cognac_getRebootState(0);
+    if (rs == Py_True) {
+        g->state = 4;
+        Py_DECREF(Py_True);
+        Py_INCREF(&_Py_ZeroStruct);
+        return &_Py_ZeroStruct;
+    }
+    Py_DECREF(rs);
+    Py_INCREF(Py_True);
+    return Py_True;
+}
 
 _object *game_updateTimer(Game *g, _object *)
 {
