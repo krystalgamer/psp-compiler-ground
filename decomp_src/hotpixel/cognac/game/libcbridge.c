@@ -23,7 +23,10 @@ public:
 extern "C" {
 int sceIoGetDevType(int);
 int sceIoClose(int);
-extern const char D_002E6EC8[], D_002E6ED4[], D_002E6F20[];
+extern const char D_002E6EC8[], D_002E6ED4[], D_002E6F20[], D_002E6DE0[], D_002E6DE8[], D_002E6DF4[];
+int sceKernelStdin(void);
+int sceKernelStdout(void);
+int sceKernelStderr(void);
 extern const char fn_close[] __asm__("_ZZN6cognac10LibcBridge5closeEiE8__func__");
 extern const char fn_removeFile[] __asm__("_ZZN6cognac10LibcBridge10removeFileEiE8__func__");
 extern const char D_002E6E08[], D_002E6E64[], D_002E70D4[], D_002E6FE8[], D_002E6F50[], D_002E7020[];
@@ -50,6 +53,7 @@ public:
             LibcStream *obj;
         };
     };
+    LibcBridge();
     virtual ~LibcBridge();
     File *getFile(int);
     int isatty(int);
@@ -81,9 +85,24 @@ template <> void zs::util::Singleton<cognac::LibcBridge>::destroyInstance();
 extern template class zs::util::Singleton<cognac::LibcBridge>;
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeC2Ev);
+namespace cognac {
+/* STAND-IN: the original copy-constructs the member from a live temporary (no copy elision) */
+static inline const std::deque<int> &id(const std::deque<int> &d) { return d; }
+LibcBridge::LibcBridge() : flag(true), freeHandles(id(std::deque<int>()))
+{
+    fin.type = 3;
+    fin.name = D_002E6DE0;
+    fin.fd = sceKernelStdin();
+    fout.type = 3;
+    fout.name = D_002E6DE8;
+    fout.fd = sceKernelStdout();
+    ferr.type = 3;
+    ferr.name = D_002E6DF4;
+    ferr.fd = sceKernelStderr();
+}
+}
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/libcbridge", _ZN6cognac10LibcBridgeC1Ev);
+
 
 namespace cognac {
 LibcBridge::~LibcBridge()
