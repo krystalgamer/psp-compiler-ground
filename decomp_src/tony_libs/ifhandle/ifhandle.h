@@ -3,9 +3,6 @@
 
 #define K1_SAVE(old) asm volatile(".set noreorder\n\tmove %0, $27\n\tsrl $27, $27, 16\n\t.set reorder" : "=r"(old))
 #define K1_RESTORE(old) asm volatile("move $27, %0" : : "r"(old))
-/* STAND-IN: an extra (code-less) reference to the saved $k1 raises its global-alloc priority (4 refs); the original gets that from
-   something we have not identified */
-#define K1_EXTRA_REF(old) asm volatile("" : : "r"(old))
 #define K1_USER() ({ unsigned int _u; asm volatile("andi %0, $27, 0x18" : "=r"(_u)); _u; })
 
 typedef struct {

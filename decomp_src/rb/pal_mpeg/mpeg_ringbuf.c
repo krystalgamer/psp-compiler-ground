@@ -136,29 +136,7 @@ int sceMpegRingbufferQueryMemSize(int packNum)
 	return (packNum << 11) + packNum * 0x68;
 }
 
-/* STAND-IN: the code-less asm gives buf the 4th reference (higher global-alloc priority than packNum) that the original's
-   source provides some other way; without it buf and packNum swap s1/s2 */
-#define REF_BUMP(x) asm("" : "+r"(x))
-
-int sceMpegRingbufferConstruct(SceMpegRingbuffer *rb, int packNum, void *buf, int size, int (*cb)(void *, int, void *), void *data)
-{
-	REF_BUMP(buf);
-	if (size < (packNum << 11) + packNum * 0x68)
-		return SCE_MPEG_ERROR_OUT_OF_MEMORY;
-	func_00005AE4(D_00007D8C);
-	rb->pPack = (char *)buf + (packNum << 11);
-	rb->iPackSize = 0x800;
-	rb->iPackNum = packNum;
-	rb->callback = cb;
-	rb->pCallbackData = data;
-	rb->mp = NULL;
-	rb->iDataPackNum = 0;
-	rb->iWrite = 0;
-	rb->iRead = 0;
-	rb->pBuf = buf;
-	func_00005B80(D_00007D8C);
-	return 0;
-}
+INCLUDE_ASM("tmp/asm/rb/pal_mpeg/nonmatchings/mpeg_ringbuf", sceMpegRingbufferConstruct);
 
 int sceMpegRingbufferDestruct(SceMpegRingbuffer *rb)
 {
