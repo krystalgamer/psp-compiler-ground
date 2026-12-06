@@ -22,9 +22,6 @@ extern int isconnect;
 extern WLLA_BSS_LIST *pListOld;
 extern struct SceNetApDialogDummyParam ap_dialog_dummy_param;
 
-/* the asm of localConnect calls localSetNetParam by splat's unique name */
-#define localSetNetParam localSetNetParam_E7974
-
 static int localConnect(void);
 static WLLA_BSS_LIST *CopyBSSList(WLLA_BSS_LIST *pSrc);
 
@@ -46,8 +43,6 @@ static int localSetNetParam(int code, union SceUtilityNetParamEntry *entry)
 	return ret;
 }
 
-#ifdef NON_MATCHING
-/* Close: the state wait loop is 8 bytes shorter. */
 static int localConnect(void)
 {
 	int ret;
@@ -82,12 +77,11 @@ static int localConnect(void)
 		printf("sceNetApctlConnect() failed. %x\n", ret);
 		return -1;
 	}
+	sceKernelDelayThread(1000000);
 	while (1) {
-		sceKernelDelayThread(1000000);
-		if (sceNetApctlGetState(&state) != 0)
-			continue;
-		if (state == 4 || state == 0)
+		if (sceNetApctlGetState(&state) == 0 && (state == 4 || state == 0))
 			break;
+		sceKernelDelayThread(1000000);
 	}
 	if (state == 0) {
 		puts("failed to Join or Get IP addr.");
@@ -115,9 +109,6 @@ static int localConnect(void)
 	isconnect = 1;
 	return 0;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/aosspsp/aosspsp", localConnect);
-#endif
 
 static int localDisconnect(void)
 {
