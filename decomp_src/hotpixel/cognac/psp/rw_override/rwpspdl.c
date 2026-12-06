@@ -33,6 +33,14 @@ static inline unsigned fbits(float f)
     return x.u;
 }
 
+/* libgu-style packet helpers (sceGupPut*: _sceGupCommand / _sceGupBaseAddr) */
+static inline void gcmd(unsigned w) { *g.list++ = w; }
+static inline void gbase(unsigned bc, unsigned ac, unsigned bp, const void *p)
+{
+    *g.list++ = (bc << 24) | ((((unsigned)p >> 24) & 0x0FU) << 16) | bp;
+    *g.list++ = (ac << 24) | ((unsigned)p & 0x00FFFFFFU);
+}
+
 void RwPspDLBlendEquation(int a, int b, int c)
 {
     PUT(INS(INS(INS(0xDF000000, a, 8, 3), c, 4, 4), b, 0, 4));
@@ -668,7 +676,22 @@ void RwPspDLMorphWeight(int n, float w)
     PUT((n + 0x2C) << 24 | fbits(w) >> 8);
 }
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/psp/rw_override/rwpspdl", RwPspDLBeginObject);
+void RwPspDLBeginObject(int vtype, int count, const void *idx, const void *vtx)
+{
+    if (vtype != 0) {
+        gcmd((0x12U << 24) | (vtype & 0x00FFFFFF));
+    }
+    if (idx != 0) {
+        gbase(0x10U, 0x02U, 0U, idx);
+    }
+    if (vtx != 0) {
+        gbase(0x10U, 0x01U, 0U, vtx);
+    }
+    gcmd((0x07U << 24) | count);
+    g.stack[g.stackDepth++] = g.list;
+    gcmd((0x10U << 24) | 0);
+    gcmd((0x09U << 24) | 0);
+}
 
 int sceGeListUpdateStallAddr(int id, void *stall);
 int RwPspDLEndObject(void)
