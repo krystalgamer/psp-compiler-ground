@@ -135,9 +135,6 @@ static int localDisconnect(void)
 	return 0;
 }
 
-#ifdef NON_MATCHING
-/* Matches, but shares its "Memory full" string with AOSS_WLANGetBSSList,
-   whose asm refers to it by label: asm until that one is decompiled. */
 static WLLA_BSS_LIST *CopyBSSList(WLLA_BSS_LIST *pSrc)
 {
 	WLLA_BSS_LIST *pDst;
@@ -157,18 +154,11 @@ static WLLA_BSS_LIST *CopyBSSList(WLLA_BSS_LIST *pSrc)
 		memcpy(&pDst->BssInfo[i], &pSrc->BssInfo[i], sizeof(WLLA_BSS_INFO));
 	return pDst;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/aosspsp/aosspsp", CopyBSSList);
-#endif
 
-#ifndef NON_MATCHING
-INCLUDE_RODATA("tmp/asm/UTST99261/BOOT/nonmatchings/aosspsp/aosspsp", D_00140EB4);
-#endif
 
-#ifdef NON_MATCHING
-/* Draft: the control flow around the retries and errors differs. */
-INT AOSS_WLANGetBSSList(WLLA_BSS_LIST **bssList)
-{
+/* retry/BSS loops are written with gotos: real loops make loop.c hoist the string addresses into s-regs;
+   the bssList copy is declared last so it loses the equal-priority s-reg tie (STAND-IN shape) */
+INT AOSS_WLANGetBSSList(WLLA_BSS_LIST **bssList_0) {
 	INT result;
 	int nCount;
 	int i;
@@ -182,7 +172,9 @@ INT AOSS_WLANGetBSSList(WLLA_BSS_LIST **bssList)
 	WLLA_BSS_INFO *pInfo;
 	int retryCount;
 	int oldconnect;
+	WLLA_BSS_LIST **bssList;
 
+	bssList = bssList_0;
 	result = -1;
 	bssid = NULL;
 	puts("AOSS_WLANGetBSSList");
@@ -191,33 +183,32 @@ INT AOSS_WLANGetBSSList(WLLA_BSS_LIST **bssList)
 	if (oldconnect)
 		localDisconnect();
 	retryCount = 3;
-	while (1) {
-		if (retryCount-- <= 0) {
-			puts("AOSS_WLANGetBSSList Error!");
-			goto end;
-		}
-		scan_flag = 0;
-		ret = sceNetApctlScanUser();
-		if (ret < 0) {
-			printf("sceNetApctlScanUser: %08x\n", ret);
-			continue;
-		}
-		for (i = 0; i < 600; i++) {
-			if (scan_flag != 0)
-				break;
-			sceKernelDelayThread(100000);
-		}
-		if (scan_flag < 0)
-			continue;
-		buflen = 0;
-		ret = sceNetApctlGetBSSDescIDListUser(&buflen, NULL);
-		if (ret < 0) {
-			printf("sceNetApctlGetBSSDescIDListUser 1: %08x\n", ret);
-			continue;
-		}
-		if (buflen > 0)
-			break;
+again:
+	if (retryCount-- <= 0) {
+		puts("AOSS_WLANGetBSSList Error!");
+		goto end;
 	}
+	scan_flag = 0;
+	ret = sceNetApctlScanUser();
+	if (ret < 0) {
+		printf("sceNetApctlScanUser: %08x\n", ret);
+		goto again;
+	}
+	for (i = 0; i < 600; i++) {
+		if (scan_flag != 0)
+			break;
+		sceKernelDelayThread(100000);
+	}
+	if (scan_flag < 0)
+		goto again;
+	buflen = 0;
+	ret = sceNetApctlGetBSSDescIDListUser(&buflen, NULL);
+	if (ret < 0) {
+		printf("sceNetApctlGetBSSDescIDListUser 1: %08x\n", ret);
+		goto again;
+	}
+	if (buflen <= 0)
+		goto again;
 	bssid = malloc(buflen + 16);
 	if (bssid == NULL) {
 		puts("Memory full");
@@ -241,7 +232,11 @@ INT AOSS_WLANGetBSSList(WLLA_BSS_LIST **bssList)
 		memset(&pList->BssInfo[i], 0, sizeof(WLLA_BSS_INFO));
 	printf(" nCount:%d\n", nCount);
 	pInfo = pList->BssInfo;
-	for (p = bssid; p != NULL; p = p->next) {
+	p = bssid;
+	if (p == NULL)
+		goto listdone;
+next:
+	{
 		ret = sceNetApctlGetBSSDescEntryUser(p->bssdesc_id, 1, &bssdesc);
 		if (ret < 0)
 			goto entry_error;
@@ -265,39 +260,40 @@ INT AOSS_WLANGetBSSList(WLLA_BSS_LIST **bssList)
 		if (len > 5)
 			len = 5;
 		strncpy(pInfo->Bssid, bssdesc.bssid, len);
+		pInfo->SupportRates.Num = -1;
 		pInfo->BeaconPeriod = -1;
 		pInfo->Capability = 3;
-		pInfo->SupportRates.Num = -1;
 		pInfo++;
+		p = p->next;
 		pList->Num++;
 	}
+	if (p != NULL)
+		goto next;
+listdone:
 	*bssList = pList;
 	goto done;
 entry_error:
 	printf("sceNetApctlGetBSSDescEntryUser: %08x\n", ret);
 	*bssList = pList;
 done:
+	result = 0;
 	if (pListOld) {
 		free(pListOld);
 		pListOld = NULL;
 	}
 	pListOld = CopyBSSList(pList);
-	result = 0;
 end:
 	localDisconnect();
 	if (bssid)
 		free(bssid);
 	printf(" result:%d\n", result);
-	if (oldconnect) {
-		puts("try to reconect");
-		sceKernelDelayThread(1000000);
-		localConnect();
-	}
+	if (oldconnect == 0)
+		return result;
+	puts("try to reconect");
+	sceKernelDelayThread(1000000);
+	localConnect();
 	return result;
 }
-#else
-INCLUDE_ASM("tmp/asm/UTST99261/BOOT/nonmatchings/aosspsp/aosspsp", AOSS_WLANGetBSSList);
-#endif
 
 INT AOSS_WLANConnect(WLLA_CONNECT_PARAM *conParam, WLLA_LINK_STAT *linkStat)
 {
