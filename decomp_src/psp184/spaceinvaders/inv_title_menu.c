@@ -589,7 +589,109 @@ INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_title_menu", game_cnt
 
 INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_title_menu", game_cnt_help);
 
-INCLUDE_ASM("tmp/asm/psp184/spaceinvaders/nonmatchings/inv_title_menu", game_cnt_hiscore_5710C);
+typedef struct { int f0, f4, f8; u8 pad[0x44 - 0xC]; int f44; u8 pad2[0x5C - 0x48]; int f5C; } TM_HS;
+/* STAND-IN: decl-typed alias of title_main (field stores need a decl-based alias set to schedule like the original) */
+extern TM_HS tm_hs __asm__("title_main");
+#define TMHS tm_hs
+typedef struct { u8 p0[8]; int sc0[5]; char nm0[5][9]; u8 p1[0x80 - 0x49]; int sc1[5]; char nm1[5][9]; } HS2_T;
+#define HS2 (*(HS2_T *)&save_data)
+extern int D_003491C8, D_003491CC, D_003491D0;
+extern int save_data;
+extern char *D_00083644, *D_0008364C;
+extern char *future_name_list[];
+extern int game_count;
+typedef struct { int v[8]; } HSP_T;
+extern const HSP_T D_0007EB34;
+extern char D_0007EAD0[], D_0007EAD4[];
+int sprintf(char *, const char *, ...);
+int pad_cansel_button(void);
+void game_bg_start(int);
+void game_bg_end(int);
+void game_cnt_hiscore_5710C(void)
+{
+	HSP_T p = D_0007EB34;
+	char buf[0x100];
+	int i, a;
+	char *bp;
+	if (TMHS.f4 == 0) {
+		D_003491D0 = 0;
+		D_003491C8 = 0;
+		TMHS.f44 = 0;
+		TMHS.f5C = 0;
+		D_003491CC = 0;
+		TMHS.f8 = 0;
+		TMHS.f4 = 10;
+	} else if (TMHS.f4 == 10) {
+		TMHS.f8 += 8;
+		if (TMHS.f8 >= 256)
+			TMHS.f8 = 255;
+		if (D_003491C8 == 0)
+			D_003491CC = TMHS.f8;
+		D_003491D0 = TMHS.f8;
+		if (TMHS.f8 >= 255) {
+			TMHS.f4++;
+			TMHS.f8 = 0;
+		}
+	} else if (TMHS.f4 == 11) {
+		if (D_003491C8 == 0)
+			game_bg_start(0);
+		else
+			game_bg_start(2);
+		if (pad_sw() & (pad_ret_button() | pad_cansel_button())) {
+			game_bg_end(-1);
+			TMHS.f8 = 0;
+			TMHS.f4++;
+		}
+	} else if (TMHS.f4 == 12) {
+		TMHS.f8 += 8;
+		if (TMHS.f8 >= 256)
+			TMHS.f8 = 255;
+		if (D_003491C8 == 1)
+			D_003491CC = 255 - TMHS.f8;
+		D_003491D0 = 255 - TMHS.f8;
+		if (TMHS.f8 >= 255) {
+			TMHS.f8 = 0;
+			if (D_003491C8 == 0)
+				TMHS.f4 = 10;
+			else
+				TMHS.f4 = 20;
+			D_003491C8++;
+		}
+	} else {
+		TMHS.f44 = 1;
+		TMHS.f5C = 1;
+		TMHS.f0 = 1;
+		TMHS.f4 = 0;
+		TMHS.f8 = 0;
+	}
+	if (D_003491CC > 0) {
+		inv_font_ascii_posf(future_name_list[107], p.v[0], p.v[1], 100, 100, 255, 255, 255, D_003491CC, 3);
+		poly_set(0, p.v[1] + 12, 480, 1, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1000, 2, 1, D_003491CC);
+	}
+	if (D_003491D0 > 0) {
+		if (D_003491C8 == 0)
+			sprintf(bp = buf /* STAND-IN: bp assignment per arm (orig keeps &buf in s8) */, D_0007EAD0, D_00083644);
+		else
+			sprintf(bp = buf /* STAND-IN: bp assignment per arm (orig keeps &buf in s8) */, D_0007EAD0, D_0008364C);
+		inv_font_ascii_posf(bp, 240, p.v[1], 100, 100, 0, 255, 255, D_003491D0, 4);
+		for (i = 0; i < 5; i++) {
+			a = 255;
+			if (i == 0)
+				a = sinf_nb((game_count % 45 * 4) / 180.0f * 3.1415927f) * 255.0f;
+			inv_font_ascii_posf(future_name_list[110 + i], p.v[2], p.v[3] + i * 40, 100, 100, 255, 255, a, D_003491D0, 4);
+			if (D_003491C8 == 0)
+				sprintf(bp, D_0007EAD0, HS2.nm0[i]);
+			else
+				sprintf(bp, D_0007EAD0, HS2.nm1[i]);
+			inv_font_ascii_posf(bp, p.v[4], p.v[5] + i * 40, 100, 100, 255, 255, a, D_003491D0, 3);
+			if (D_003491C8 == 0)
+				sprintf(bp, D_0007EAD4, HS2.sc0[i]);
+			else
+				sprintf(bp, D_0007EAD4, HS2.sc1[i]);
+			inv_font_ascii_posf(bp, p.v[6], p.v[7] + i * 40, 100, 100, 255, 255, a, D_003491D0, 5);
+		}
+	}
+}
 
 typedef struct { int f0, f4, f8; float x, y, dx, dy; } STAR_T;
 
