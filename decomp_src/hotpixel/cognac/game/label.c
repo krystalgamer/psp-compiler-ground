@@ -145,7 +145,19 @@ extern const float D_0030F690, D_0030F694, D_0030F698;
 extern const cognac::RwRGBA label_init_white __asm__("_ZZ10label_initPN6cognac5LabelEP7_objectS3_E5white");
 using namespace cognac;
 
-INCLUDE_ASM("tmp/asm/hotpixel/cognac/nonmatchings/game/label", _ZN6cognac12unloadRwFontEPKc);
+namespace cognac {
+void unloadRwFont(const char *name)
+{
+    zs::PspZslideLog::getInstance()->log(D_0030F3F0, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030F3A8, 0x37, fn_unloadRwFont, D_0030F3A4, name);
+    std::map<std::string, Rt2dFont *>::const_iterator it = rwFontMap.find(std::string(name));
+    if (it == rwFontMap.end()) {
+        zs::PspZslideLog::getInstance()->log(D_0030F410, zs::PspZslideLog::LOG_OUT_1, zs::LOG_LEVEL_1, D_0030F3A8, 0x3B, fn_unloadRwFont, D_0030F3A4, name);
+        return;
+    }
+    Rt2dFontDestroy(it->second);
+    rwFontMap.erase(std::string(name));
+}
+}
 
 extern "C" const char D_0030F44C[];
 extern const char fn_clearRwFontCache[] __asm__("_ZZN6cognac16clearRwFontCacheEvE8__func__");
